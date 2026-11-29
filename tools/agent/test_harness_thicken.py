@@ -34,6 +34,7 @@ class _R:
     model = "qwen3.7-plus"
     stop_reason = None
     max_tools = 20
+    max_wall = 7200
     t0 = time.monotonic()
     bridge = _B()
 

@@ -202,7 +202,14 @@ def test_dispatch_uses_factory_projects_and_preserves_native_runner(factory):
     assert child["parent_mission_id"] == m["id"]
 
 
-def test_stale_claim_reaping_does_not_touch_another_organization(factory):
+def test_stale_claim_reaping_does_not_touch_another_organization(factory, monkeypatch):
+    from api import tensor_missions
+    from datetime import datetime, timedelta, timezone
+
+    # This test exercises tenant scope after startup, not the independent
+    # five-minute recovery grace. Do not depend on suite duration/order.
+    monkeypatch.setattr(tensor_missions, "_CLAIM_REAP_BOOT_AT",
+                        datetime.now(timezone.utc) - timedelta(minutes=6))
     r = request(factory, "POST", "/tensor/missions", 7, json={
         "goal": "Other organization owns this isolated task", "repo": "factory-project", "runner": "native"})
     mid = r.json()["id"]
@@ -235,7 +242,12 @@ def test_failed_evidence_gate_cannot_request_acceptance(factory):
     assert saved['status']=='failed' and saved['result']['quality_gate']['passed'] is False
     assert saved['result']['continuation']['action']=='continue'
 
-def test_native_mission_api_remains_usable_without_factory_profile(factory,monkeypatch):
+def test_native_mission_api_remains_usable_without_factory_profile(factory,monkeypatch,tmp_path):
+    from api import tensor_missions
+
+    checkout = tmp_path / 'TensorFVM'
+    subprocess.run(['git', 'init', '-q', str(checkout)], check=True)
+    monkeypatch.setitem(tensor_missions._REPO_ALIASES, 'TensorFVM', str(checkout))
     monkeypatch.delenv('FACTORY_PROFILE',raising=False)
     c=factory['client'];h=factory['headers']
     created=c.post('/api/v1/tensor/missions',headers=h(2),json={'goal':'Inspect TensorFVM regression results and report actual evidence','repo':'TensorFVM','runner':'native'})

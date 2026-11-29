@@ -4,8 +4,11 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
@@ -66,14 +69,122 @@ def test_digest_is_independent_of_object_key_order():
     assert acceptance_criteria_sha256(a) == acceptance_criteria_sha256(b)
 
 
-def test_mission_api_persists_and_carries_frozen_criteria_end_to_end():
-    api = (ROOT / "backend" / "api" / "tensor_missions.py").read_text(encoding="utf-8")
-    assert "CAST(:criteria AS jsonb), :criteria_sha256, now(), 'mission_created'" in api
-    assert 'criteria = row["acceptance_criteria"] or []' in api
-    assert '"acceptance_criteria": criteria' in api
-    assert "verify_frozen_acceptance_criteria(criteria, digest)" in api
-    assert '"acceptance_criteria": criteria' in api
-    assert '"acceptance_criteria_integrity": criteria_integrity' in api
+def _request(factory, method, path, ident=2, **kwargs):
+    return factory["client"].request(
+        method, "/api/v1/tensor/" + path,
+        headers=factory["headers"](ident), **kwargs,
+    )
+
+
+def _create(factory, **fields):
+    body = {
+        "goal": "Preserve the declared acceptance contract for this task",
+        "repo": "factory-project",
+        "runner": "native",
+        **fields,
+    }
+    response = _request(factory, "POST", "missions", json=body)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _snapshot(factory, mission_id):
+    with factory["engine"].connect() as db:
+        return dict(db.execute(text("""
+            SELECT acceptance_criteria, acceptance_criteria_sha256,
+                   acceptance_criteria_frozen_at, acceptance_criteria_version,
+                   acceptance_criteria_freeze_source
+            FROM tensor_dev_missions WHERE id = :mid
+        """), {"mid": mission_id}).mappings().one())
+
+
+@pytest.mark.parametrize("fields", [{}, {"acceptance_criteria": None}, {"acceptance_criteria": []}],
+                         ids=["omitted", "null", "empty"])
+def test_undeclared_criteria_are_null_and_idempotent_without_fabricated_freeze(factory, fields):
+    task_key = "acceptance-undeclared-" + uuid4().hex
+    created = _create(factory, task_key=task_key, **fields)
+    snapshot = _snapshot(factory, created["id"])
+    assert snapshot == {
+        "acceptance_criteria": None,
+        "acceptance_criteria_sha256": None,
+        "acceptance_criteria_frozen_at": None,
+        "acceptance_criteria_version": 1,
+        "acceptance_criteria_freeze_source": "not_declared",
+    }
+    detail = _request(factory, "GET", f"missions/{created['id']}")
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["acceptance_criteria_status"] == "not_declared"
+    assert detail.json()["acceptance_criteria_integrity"] == "inconclusive"
+
+    retried = _create(factory, task_key=task_key, **fields)
+    assert retried["id"] == created["id"]
+    assert retried["idempotent"] is True
+    assert _snapshot(factory, created["id"]) == snapshot
+
+
+def test_declared_criteria_are_frozen_in_http_and_postgres(factory):
+    criteria = [{"statement": "Return a verifiable result", "requires_test": True}]
+    created = _create(factory, acceptance_criteria=criteria)
+    expected = canonicalize_acceptance_criteria(criteria)
+    snapshot = _snapshot(factory, created["id"])
+    assert snapshot["acceptance_criteria"] == expected
+    assert snapshot["acceptance_criteria_sha256"] == acceptance_criteria_sha256(expected)
+    assert snapshot["acceptance_criteria_frozen_at"] is not None
+    assert snapshot["acceptance_criteria_freeze_source"] == "mission_created"
+    detail = _request(factory, "GET", f"missions/{created['id']}")
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["acceptance_criteria"] == expected
+    assert detail.json()["acceptance_criteria_status"] == "declared"
+    assert detail.json()["acceptance_criteria_integrity"] == "verified"
+
+    # Nullable storage must not provide a way to erase or relabel a frozen contract.
+    for assignment in (
+        "acceptance_criteria = NULL",
+        "acceptance_criteria_sha256 = NULL",
+        "acceptance_criteria_frozen_at = NULL",
+        "acceptance_criteria_version = acceptance_criteria_version + 1",
+        "acceptance_criteria_freeze_source = 'not_declared'",
+    ):
+        with pytest.raises(DBAPIError, match="frozen and immutable"):
+            with factory["engine"].begin() as db:
+                db.execute(text(f"UPDATE tensor_dev_missions SET {assignment} WHERE id = :mid"),
+                           {"mid": created["id"]})
+        assert _snapshot(factory, created["id"]) == snapshot
+
+
+def test_undeclared_criteria_cannot_be_retroactively_predeclared(factory):
+    created = _create(factory)
+    criteria = canonicalize_acceptance_criteria([{"statement": "A later declaration"}])
+    with pytest.raises(DBAPIError, match="cannot be retroactively marked as predeclared"):
+        with factory["engine"].begin() as db:
+            db.execute(text("""
+                UPDATE tensor_dev_missions
+                SET acceptance_criteria = CAST(:criteria AS jsonb),
+                    acceptance_criteria_sha256 = :digest,
+                    acceptance_criteria_frozen_at = now(),
+                    acceptance_criteria_freeze_source = 'mission_created'
+                WHERE id = :mid
+            """), {"criteria": json.dumps(criteria), "digest": acceptance_criteria_sha256(criteria),
+                   "mid": created["id"]})
+    assert _snapshot(factory, created["id"])["acceptance_criteria"] is None
+
+
+def test_start_of_undeclared_task_does_not_claim_predeclared_acceptance(factory):
+    created = _create(factory)
+    claimed = _request(factory, "POST", "missions/claim", ident=3,
+                       json={"agent_id": "undeclared-contract-worker", "runner": "native"})
+    assert claimed.status_code == 200, claimed.text
+    mission = claimed.json()["mission"]
+    assert mission["id"] == created["id"]
+    assert mission["acceptance_criteria_status"] == "not_declared"
+    started = _request(factory, "POST", f"missions/{created['id']}/start", ident=3,
+                       json={"claim_token": mission["claim_token"]})
+    assert started.status_code == 200, started.text
+    assert started.json()["acceptance_criteria_status"] == "not_declared"
+    assert started.json()["acceptance_criteria_freeze_source"] == "legacy_start"
+    snapshot = _snapshot(factory, created["id"])
+    assert snapshot["acceptance_criteria"] == []
+    assert snapshot["acceptance_criteria_freeze_source"] == "legacy_start"
 
 
 def test_non_finite_criterion_values_are_rejected():
@@ -96,9 +207,54 @@ def test_qualitative_criteria_strings_are_canonicalized_for_campaign_tasks():
     assert len(acceptance_criteria_sha256(criteria)) == 64
 
 
-def test_campaign_dispatch_persists_task_criteria_at_creation():
-    strategy_api = (ROOT / "backend" / "api" / "factory_strategy.py").read_text(encoding="utf-8")
-    assert '"requires_code": task.execution_mode == "python-package"' in strategy_api
-    assert "canonicalize_acceptance_criteria([" in strategy_api
-    assert "acceptance_criteria_freeze_source" in strategy_api
-    assert "'mission_created'" in strategy_api
+def test_campaign_dispatch_persists_task_criteria_at_creation(factory):
+    sessions = {}
+    for role in ("strategy", "platform", "data"):
+        response = _request(factory, "POST", "factory/agents", ident=1, json={
+            "worker_id": "acceptance-" + role, "role": role,
+            "model": "gpt-6.1-sol", "user_id": 3,
+        })
+        assert response.status_code == 200, response.text
+        sessions[role] = response.json()["agent_session_id"]
+    campaign = _request(factory, "POST", "factory/campaigns", ident=1, json={
+        "name": "Acceptance contract persistence",
+        "objective": "Preserve each workstream's explicit acceptance criteria before execution.",
+        "agent_session_id": sessions["strategy"],
+    })
+    assert campaign.status_code == 200, campaign.text
+    scheduled = _request(factory, "POST", "factory/campaigns/tick/" + sessions["strategy"],
+                         ident=3, json={})
+    assert scheduled.status_code == 200, scheduled.text
+    parent_id = scheduled.json()["mission_id"]
+    claimed = _request(factory, "POST", "missions/claim", ident=3, json={
+        "agent_id": "acceptance-strategy", "agent_session_id": sessions["strategy"],
+        "worker_role": "strategy", "model": "gpt-6.1-sol", "runner": "native",
+    })
+    assert claimed.status_code == 200, claimed.text
+    token = claimed.json()["mission"]["claim_token"]
+    started = _request(factory, "POST", f"missions/{parent_id}/start", ident=3,
+                       json={"claim_token": token})
+    assert started.status_code == 200, started.text
+    modes = {"platform": "python-package", "data": "design"}
+    dispatched = _request(factory, "POST", f"factory/campaigns/{campaign.json()['id']}/dispatch",
+                          ident=3, json={
+        "parent_id": parent_id, "claim_token": token, "plan": {"summary": "Contract regression"},
+        "tasks": [{"role": role, "execution_mode": mode,
+                   "goal": "Deliver the stated workstream with independently verifiable evidence",
+                   "acceptance_criteria": ["Deliver the stated artifact and verification evidence"]}
+                  for role, mode in modes.items()],
+    })
+    assert dispatched.status_code == 200, dispatched.text
+    children = dispatched.json()["children"]
+    assert len(children) == 2
+    for child in children:
+        code_required = modes[child["worker_role"]] == "python-package"
+        expected = [{
+            "statement": "Deliver the stated artifact and verification evidence",
+            "requires_code": code_required, "requires_test": code_required, "criterion_id": "C001",
+        }]
+        snapshot = _snapshot(factory, child["id"])
+        assert snapshot["acceptance_criteria"] == expected
+        assert snapshot["acceptance_criteria_sha256"] == acceptance_criteria_sha256(expected)
+        assert snapshot["acceptance_criteria_frozen_at"] is not None
+        assert snapshot["acceptance_criteria_freeze_source"] == "mission_created"

@@ -69,3 +69,9 @@ This repository's role, interface boundaries, data-exchange requirements and rec
 ## Optional resident agent community
 
 Persistent sessions, personal memory, peer discussion and reviewed source development are available as an opt-in extension. See [setup and limitations](docs/factory/resident-community.md) and [comparison and validation report](docs/engineering/RESIDENT_COMMUNITY_EXTRACTION_2026-10-21.md).
+
+Observed execution attempts, worker cancellation after ownership loss, and an
+opt-in resident mission supervisor are described in
+[Mission execution supervision](docs/engineering/ORCA_MISSION_SUPERVISION_2026-11-29.md).
+Execution history and task acceptance remain separate; deployment requires the
+additive migration and the documented configuration.

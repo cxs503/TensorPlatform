@@ -44,7 +44,7 @@ class NativeHarness:
     def __init__(self, runner: Any, workspace: str, state_dir: str) -> None:
         self.r = runner                    # MissionRunner（预算/stop_reason/bridge）
         self.workspace = workspace
-        self.stop_event = threading.Event()
+        self.stop_event = getattr(runner, "cancel_event", None) or threading.Event()
         self.state_path = os.path.join(state_dir, "native_messages.json")
         bare = self.r.model or os.environ.get("LLM_MODEL", "deepseek-v4-flash")
         bare = bare.split("/", 1)[-1]
@@ -362,6 +362,7 @@ class NativeHarness:
     # ── 工具执行：桥工具复用 tensor_agent 实现，bash/编辑器为本文件自有 ──
 
     def _exec(self, name: str, args: dict[str, Any]) -> str:
+        self._gate()
         if self._delivery_mode and name not in _DELIVERY_TOOLS:
             return ("【交付模式】工作预算已进入交付保留区且尚未交付——诊断工具"
                     f"已锁。允许：{' / '.join(sorted(_DELIVERY_TOOLS))}。请立即收尾："
@@ -374,16 +375,19 @@ class NativeHarness:
             return fn(self, args)
         except _Paused:
             raise
+        except ta.MissionInterrupted:
+            raise _Paused from None
         except Exception as exc:  # noqa: BLE001  工具失败要回给模型而不是掀桌子
             return f"工具 {name} 执行失败：{type(exc).__name__}: {exc}"
 
     def _bash(self, args: dict[str, Any]) -> str:
+        self._gate()
         command = args.get("command", "")
         timeout = min(int(args.get("timeout", 120)), 600)
         try:
-            proc = subprocess.run(
+            proc = ta._run_process(
                 ["bash", "-lc", command], cwd=self.workspace,
-                capture_output=True, text=True, timeout=timeout)
+                timeout=timeout, cancel_event=self.stop_event)
         except subprocess.TimeoutExpired:
             return f"命令超时（>{timeout}s）被杀。"
         out = (proc.stdout or "") + (("\n[stderr]\n" + proc.stderr) if proc.stderr else "")
