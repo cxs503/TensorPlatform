@@ -3,19 +3,30 @@ on:
   pull_request:
     paths:
       - 'backend/api/tensor_*.py'
+      - 'backend/main.py'
+      - 'backend/services/mission_supervision.py'
+      - 'backend/services/mission_attempts.py'
+      - 'backend/migrations/128_mission_execution_attempts.sql'
+      - 'backend/migrations/129_mission_undeclared_acceptance.sql'
+      - 'backend/migrations/130_feature_ledger_base.sql'
+      - 'backend/contracts/mission_execution_attempts.v1.json'
       - 'backend/api/domain/__init__.py'
       - 'backend/**/factory*'
       - 'backend/**/soul_*.py'
       - 'backend/migrations/09*_factory_*.sql'
       - 'backend/migrations/09*_soul_*.sql'
       - 'tools/factory/**'
+      - 'tools/agent/**'
       - 'tests/factory/**'
+      - 'tests/factory_postgres_tcp.py'
+      - 'tests/test_mission_attempts_standalone.py'
       - 'scripts/*factory*'
       - 'scripts/*resident*'
       - 'scripts/*platform_workspace*'
       - 'scripts/verify_soul_phase1.py'
       - 'requirements-factory*.txt'
       - 'frontend-factory/**'
+      - 'frontend-console/**'
       - 'deploy/*sandbox.py'
       - 'deploy/platform*'
       - '.github/workflows/resident-community.yml'
@@ -30,7 +41,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-factory-dev.txt
-      - run: python -m pytest tests/factory -q --junitxml=resident-tests.xml
+      - run: python -m pytest tests/factory tests/test_mission_attempts_standalone.py tools/agent/test_worker_mission_supervision.py -q --junitxml=resident-tests.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,15 +49,18 @@ jobs:
           path: resident-tests.xml
   console:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [frontend-factory, frontend-console]
     defaults:
       run:
-        working-directory: frontend-factory
+        working-directory: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend-factory/package-lock.json
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run build

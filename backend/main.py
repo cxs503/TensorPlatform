@@ -231,7 +231,11 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.exception("Realtime sensor monitor initialization failed: %s", e)
 
-    yield
+    from services.mission_supervision import mission_supervision_lifespan
+    from api.tensor_missions import write_mission_supervision_event
+
+    async with mission_supervision_lifespan(app, event_writer=write_mission_supervision_event):
+        yield
 
     if scheduler_task:
         scheduler_task.cancel()
@@ -726,6 +730,7 @@ def _capability_ledger_field() -> dict:
 @app.get("/api/v1/health")
 async def health_check(db: Session = Depends(get_db)):
     """健康检查端点"""
+    from services.mission_supervision import supervision_health
     try:
         db.execute(text("SELECT 1"))
         db_status = "up"
@@ -740,6 +745,7 @@ async def health_check(db: Session = Depends(get_db)):
         },
         # 证据台账体检：path/sha256/capabilities/unverified/overclaim（m5352 消费者契约门）
         "capability_ledger": _capability_ledger_field(),
+        "mission_supervision": supervision_health(app),
     }
 
 

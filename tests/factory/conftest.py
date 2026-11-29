@@ -33,7 +33,16 @@ def pytest_collection_modifyitems(config, items):
 if pgserver is not None:
     RUNTIME = tempfile.TemporaryDirectory(prefix="factory-project-tests-")
     runtime = Path(RUNTIME.name)
-    postgres = pgserver.get_server(runtime / "pg", cleanup_mode="stop")
+    transport = os.getenv("FACTORY_TEST_PG_TRANSPORT", "pgserver").strip().lower()
+    if transport == "tcp":
+        from factory_postgres_tcp import TemporaryTcpPostgres
+
+        postgres = TemporaryTcpPostgres(
+            runtime / "pg", binaries=Path(pgserver.__file__).parent / "pginstall" / "bin")
+    elif transport == "pgserver":
+        postgres = pgserver.get_server(runtime / "pg", cleanup_mode="stop")
+    else:
+        raise ValueError("FACTORY_TEST_PG_TRANSPORT must be pgserver or tcp")
     os.environ["DATABASE_URL"] = postgres.get_uri().replace("postgresql://", "postgresql+psycopg2://", 1)
     os.environ["JWT_SECRET_KEY"] = secrets.token_hex(32)
     os.environ["REFRESH_SECRET_KEY"] = secrets.token_hex(32)

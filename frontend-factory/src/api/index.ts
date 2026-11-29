@@ -66,9 +66,41 @@ export const llmApi = {
 }
 
 // ── dev missions (autonomous agent development tasks) ──
+// Public execution history deliberately excludes worker credentials.
+export interface MissionAttempt {
+  attempt_id: string
+  attempt_number: number
+  status: string
+  worker_id: string | null
+  runner: string
+  model: string | null
+  observed_at: string
+  claimed_at: string | null
+  started_at: string | null
+  heartbeat_at: string | null
+  finished_at: string | null
+  end_reason: string | null
+  source: 'claim' | 'reclaim' | 'ownership_change' | 'legacy_observed'
+  session_id: number | null
+  agent_session_id: string | null
+  mission_budget_used: Record<string, unknown>
+}
+
+export interface MissionAttemptsPage {
+  contract_version: 1
+  mission_id: number
+  mission_status: string
+  history_scope: 'observed_claims_only'
+  attempts: MissionAttempt[]
+  has_more: boolean
+  next_before_attempt: number | null
+}
+
 export const missionApi = {
   list: (params?: any) => http.get<any>('/tensor/missions', params),
   get: (id: number) => http.get<any>(`/tensor/missions/${id}`),
+  attempts: (id: number, params?: { limit?: number; before_attempt?: number }) =>
+    http.get<MissionAttemptsPage>(`/tensor/missions/${id}/attempts`, params),
   create: (body: {
     goal: string
     repo: string

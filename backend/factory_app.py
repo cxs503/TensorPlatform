@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import hashlib
+from functools import partial
 
 if len(os.getenv("JWT_SECRET_KEY", "")) < 32 or len(os.getenv("REFRESH_SECRET_KEY", "")) < 32:
     raise RuntimeError("Configure distinct JWT_SECRET_KEY and REFRESH_SECRET_KEY (at least 32 characters)")
@@ -18,7 +19,8 @@ from api.auth import router as upstream_auth
 from api.deps import require_auth
 from api.domain.tensor_common import resolved_org
 from api.tensor_approvals import router as approvals
-from api.tensor_missions import router as missions
+from api.tensor_missions import router as missions, write_mission_supervision_event
+from api.tensor_mission_lifecycle import router as mission_lifecycle
 from api.tensor_sessions import router as sessions
 from api.factory_models import router as models
 from api.factory_residents import router as residents
@@ -28,24 +30,27 @@ from api.campaign_plans import router as campaign_plans
 from api.breakthrough_problems import router as breakthrough_problems
 from database.config import get_db
 from services.factory_profile import get_factory_profile
+from services.mission_supervision import mission_supervision_lifespan, supervision_health
 
 profile = get_factory_profile()
 if profile is None:
     raise RuntimeError("FACTORY_PROFILE is required for the TensorPlatform agent application")
 
-app = FastAPI(title=profile.name, version="0.1.0")
+app = FastAPI(title=profile.name, version="0.1.0", lifespan=partial(
+    mission_supervision_lifespan, event_writer=write_mission_supervision_event))
 # Reuse the existing login/refresh contract without enabling public registration.
 auth = APIRouter()
 auth.routes.extend(route for route in upstream_auth.routes if route.path in ("/login", "/refresh"))
 app.include_router(auth, prefix="/api/v1/auth")
-for router in (missions, sessions, approvals, models, residents, strategy, soul, campaign_plans, breakthrough_problems):
+for router in (mission_lifecycle, missions, sessions, approvals, models, residents, strategy, soul, campaign_plans, breakthrough_problems):
     app.include_router(router, prefix="/api/v1")
 
 
 @app.get("/api/v1/health")
 def health():
     return {"status": "ready", "service": "tensorplatform-resident-community",
-            "revision": os.getenv("FACTORY_REVISION", "unknown")}
+            "revision": os.getenv("FACTORY_REVISION", "unknown"),
+            "mission_supervision": supervision_health(app)}
 
 
 @app.get("/api/v1/tensor/factory")

@@ -9,7 +9,8 @@ Protocol (agent = host daemon authenticated as a real platform user):
                                              (+ pending dev_acceptance approval row)
   POST /tensor/missions/{id}/stop         -> owner stop-payment (terminal 'stopped')
   POST /tensor/missions/{id}/reclaim      -> daemon-restart recovery for own claim
-Stale claims (heartbeat > 90s) are reaped lazily inside claim. Acceptance is
+Stale claims (heartbeat > 240s) are reaped inside claim and, when enabled,
+by the resident mission supervisor even when the queue is idle. Acceptance is
 decided by ADMIN through the shared approval queue (kind=dev_acceptance).
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ import uuid
 from typing import Any
 
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -35,7 +36,7 @@ from services.budget_accounting import (
     record_budget_used,
 )
 from services.factory_profile import get_factory_profile, validate_projects, validate_base_ref, require_factory_agent
-from api.domain.tensor_common import append_event, resolved_org
+from api.domain.tensor_common import append_event, insert_event_row, next_event_seq, resolved_org
 from database.config import get_db
 from services.breakthrough_admission import (
     admission_decision,
@@ -48,6 +49,8 @@ from services.mission_acceptance import (
     canonicalize_acceptance_criteria,
     verify_frozen_acceptance_criteria,
 )
+from services.mission_attempts import attempt_history, latest_attempt
+from services.mission_supervision import reap_stale_missions
 
 
 # 2026-11-03 事故：后端停摆（04:48）→ 复活（04:50:41）后首个 claim 的 lazy-reap
@@ -57,6 +60,18 @@ from services.mission_acceptance import (
 # （只延后误报，不放过真死）。
 _CLAIM_REAP_BOOT_AT = datetime.now(timezone.utc)
 _CLAIM_REAP_BOOT_GRACE = timedelta(seconds=300)
+
+
+def write_mission_supervision_event(db, session_id: int, payload: dict) -> None:
+    """Adapt lease supervision to the existing single session-event writer.
+
+    append_event's legacy collision retry can roll back the caller's entire
+    transaction. Settlement instead locks the sequence and propagates failure,
+    so the mission, session, lifecycle record and event commit together.
+    """
+    db.execute(text("SELECT pg_advisory_xact_lock(:sid)"), {"sid": session_id})
+    insert_event_row(db, session_id, next_event_seq(db, session_id), "decision", payload)
+
 
 router = APIRouter(prefix="/tensor/missions", tags=["开发任务"])
 
@@ -403,8 +418,14 @@ _REPO_ALIASES = {
 
 def _repo_resolvable(name: str) -> bool:
     import os
-    path = _REPO_ALIASES.get(name, f"/srv/tensor/workspace/{name}")
-    return os.path.isdir(os.path.join(path, ".git"))
+    profile = get_factory_profile()
+    if profile and name in profile.projects:
+        path = profile.projects[name]["path"]
+    else:
+        path = _REPO_ALIASES.get(name, f"/srv/tensor/workspace/{name}")
+    git_entry = os.path.join(path, ".git")
+    # A linked Git worktree has a .git file rather than a directory.
+    return os.path.isdir(git_entry) or os.path.isfile(git_entry)
 
 DISPATCH_MAX_CHILDREN = 8          # per orchestrator mission
 DISPATCH_DAILY_CAP = 24            # agent-originated missions per 24h (global)
@@ -862,6 +883,7 @@ def get_mission(
     if int(row["organization_id"]) != int(org_id) and not is_admin(user):
         raise HTTPException(status_code=404, detail="mission not found")
     out = _mission_row(row)
+    out["execution_attempt"] = latest_attempt(db, mission_id, int(row["organization_id"]))
     if row["session_id"]:
         session = db.execute(
             text("""
@@ -896,6 +918,23 @@ def get_mission(
     return out
 
 
+@router.get("/{mission_id}/attempts", dependencies=[Depends(require_auth)])
+def get_mission_attempts(
+    mission_id: int,
+    limit: int = Query(default=50, ge=1, le=100),
+    before_attempt: int | None = Query(default=None, ge=1),
+    db: Session = Depends(get_db),
+    user: dict = Depends(require_auth),
+):
+    """Inspect execution intervals without exposing the worker claim token."""
+    mission = _load_mission(db, mission_id, user)
+    return {
+        "mission_id": mission_id, "mission_status": mission["status"],
+        **attempt_history(db, mission_id, int(mission["organization_id"]),
+                          limit=limit, before_attempt=before_attempt),
+    }
+
+
 # ───────────────────────── agent protocol ─────────────────────────
 
 class MissionClaim(BaseModel):
@@ -919,6 +958,7 @@ def claim_mission(
     body: MissionClaim,
     db: Session = Depends(get_db),
     user: dict = Depends(require_auth),
+    request: Request = None,
 ):
     require_factory_agent(user)
     org_id = resolved_org(None, user, db)
@@ -951,32 +991,13 @@ def claim_mission(
     # 后端自身停摆（2026-10-19 m49 事件，一个 claim 挂 170s）期间心跳落不了
     # 地，恢复后第一个 claim 把健康的在飞 mission 收割成 agent_lost。真死
     # daemon 4 分钟内也能检出，换 240s 只延后误报、不放过真死。
-    reaped = db.execute(
-        text("""
-            UPDATE tensor_dev_missions
-            SET status = 'failed', finished_at = now(),
-                result = result || CAST(:patch AS jsonb)
-            WHERE organization_id = :org AND status IN ('claimed','running')
-              AND :reap_ready
-              AND heartbeat_at < now() - interval '240 seconds'
-            RETURNING id, session_id
-        """),
-        {"org": org_id, "reap_ready": datetime.now(timezone.utc) - _CLAIM_REAP_BOOT_AT >= _CLAIM_REAP_BOOT_GRACE,
-             "patch": _dumps({"stop_condition": "agent_lost"})},
-    ).mappings().all()
-    for dead in reaped:
-        # FP15-BUDGET-ACCOUNTING：被收割的 in-flight 单也必须有账
-        try:
-            record_budget_used(db, int(dead["id"]))
-        except Exception as _exc:  # pragma: no cover - 记账不阻断 claim
-            logging.getLogger(__name__).warning("reap budget accounting skipped: %s", _exc)
-        if dead["session_id"]:
-            db.execute(
-                text("UPDATE tensor_agent_sessions SET status='failed', closed_at=now() WHERE id=:sid"),
-                {"sid": dead["session_id"]},
-            )
-            append_event(db, dead["session_id"], "decision",
-                         {"status": "failed", "stop_condition": "agent_lost"})
+    reap_ready = datetime.now(timezone.utc) - _CLAIM_REAP_BOOT_AT >= _CLAIM_REAP_BOOT_GRACE
+    supervisor = getattr(request.app.state, "mission_supervision", None) if request is not None else None
+    if supervisor is not None:
+        reap_ready = reap_ready and supervisor.reaping_ready()
+    reaped = reap_stale_missions(
+        db, organization_id=org_id, event_writer=write_mission_supervision_event,
+    ) if reap_ready else []
 
     # dashed canonical form: the UUID column normalizes on store, so the
     # returned token must round-trip byte-identically (plain .hex would not)
@@ -1024,6 +1045,9 @@ def claim_mission(
         {"tok": token, "agent": body.agent_id, "uid": user["id"], "org": org_id, "runner": body.runner,
          "claim_model": body.model, "claim_mission_id": body.mission_id, "worker_role": body.worker_role, "agent_session_id": str(body.agent_session_id) if body.agent_session_id else None},
     ).mappings().first()
+    # Read while the claim's mission-row lock is held. A later reclaim must not
+    # pair its public attempt identifier with this response's older token.
+    execution_attempt = latest_attempt(db, int(row["id"]), org_id) if row else None
     db.commit()
 
     if not row:
@@ -1075,6 +1099,8 @@ def claim_mission(
                 else "not_declared" if not criteria else "legacy_unverified"
             ),
             "claim_token": token,
+            "attempt_id": execution_attempt["attempt_id"] if execution_attempt else None,
+            "attempt_number": execution_attempt["attempt_number"] if execution_attempt else None,
         },
         "session_id": row["session_id"],
         "reaped": [int(r["id"]) for r in reaped],
@@ -1689,7 +1715,7 @@ def reclaim_mission(
 ):
     """Daemon-restart recovery: the same agent re-arms its own claim."""
     require_factory_agent(user)
-    _load_mission(db, mission_id, user, lock=True)
+    mission = _load_mission(db, mission_id, user, lock=True)
     row = db.execute(
         text("""SELECT id, status, claimed_by, claimed_user_id, session_id,
                        acceptance_criteria, acceptance_criteria_sha256,
@@ -1719,6 +1745,7 @@ def reclaim_mission(
         """),
         {"tok": token, "st": new_status, "mid": mission_id},
     )
+    execution_attempt = latest_attempt(db, mission_id, int(mission["organization_id"]))
     if row["session_id"]:
         append_event(db, row["session_id"], "note",
                      {"subtype": "mission_reclaimed", "agent": body.agent_id})
@@ -1726,6 +1753,8 @@ def reclaim_mission(
     return {
         "id": mission_id,
         "claim_token": token,
+        "attempt_id": execution_attempt["attempt_id"] if execution_attempt else None,
+        "attempt_number": execution_attempt["attempt_number"] if execution_attempt else None,
         "status": new_status,
         "acceptance_criteria": criteria,
         "acceptance_criteria_sha256": row.get("acceptance_criteria_sha256"),

@@ -15,8 +15,11 @@ really exists in the bootstrapped schema.
 """
 from pathlib import Path
 import re
+from uuid import uuid4
 
+import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 from services.factory_bootstrap import (
     BASE_PREFIX,
@@ -26,7 +29,7 @@ from services.factory_bootstrap import (
     factory_migration_files,
 )
 
-FACTORY_TABLES = ("tensor_dev_missions", "campaign_plans")
+FACTORY_TABLES = ("tensor_dev_missions", "campaign_plans", "feature_ledger")
 
 
 def _numbered_migrations() -> list[Path]:
@@ -106,12 +109,161 @@ def test_mission_acceptance_snapshot_columns_are_migrated(factory):
     assert not missing, f"mission acceptance snapshot columns missing: {missing}"
 
 
-def test_mission_acceptance_freeze_trigger_is_declared():
-    migration = (MIGRATIONS_DIR / "111_mission_acceptance_criteria_freeze.sql").read_text()
-    assert "CREATE TRIGGER trg_protect_frozen_mission_acceptance_criteria" in migration
-    assert "OLD.acceptance_criteria_frozen_at IS NOT NULL" in migration
-    assert "cannot be retroactively marked as predeclared" in migration
-    assert "NEW.acceptance_criteria_sha256 IS DISTINCT FROM OLD.acceptance_criteria_sha256" in migration
+def _replay_migration(engine, filename):
+    # Each forward migration owns its BEGIN/COMMIT, just as during bootstrap.
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as db:
+        db.exec_driver_sql((MIGRATIONS_DIR / filename).read_text(),
+                           execution_options={"no_parameters": True})
+
+
+def test_acceptance_compatibility_migration_preserves_snapshots_and_trigger_on_replay(factory):
+    for criteria in (None, [{"statement": "Retain this declared acceptance contract"}]):
+        response = factory["client"].post("/api/v1/tensor/missions", headers=factory["headers"](2),
+                                          json={"goal": "Verify forward migration compatibility",
+                                                "repo": "factory-project",
+                                                "acceptance_criteria": criteria})
+        assert response.status_code == 200, response.text
+    with factory["engine"].begin() as db:
+        # Preserve the pre-111-compatible default as well as the two API contracts.
+        db.execute(text("""INSERT INTO tensor_dev_missions (organization_id, goal, repo)
+                           VALUES (1, 'Legacy default acceptance snapshot', 'factory-project')"""))
+    snapshot_sql = text("""
+        SELECT id, acceptance_criteria, acceptance_criteria_sha256,
+               acceptance_criteria_frozen_at, acceptance_criteria_version,
+               acceptance_criteria_freeze_source
+        FROM tensor_dev_missions ORDER BY id
+    """)
+    trigger_sql = text("""
+        SELECT oid, tgenabled, pg_get_triggerdef(oid) FROM pg_trigger
+        WHERE tgrelid = 'tensor_dev_missions'::regclass
+          AND tgname = 'trg_protect_frozen_mission_acceptance_criteria'
+    """)
+    with factory["engine"].connect() as db:
+        before = db.execute(snapshot_sql).all()
+        trigger_before = db.execute(trigger_sql).one()
+    assert {row.acceptance_criteria_freeze_source for row in before} == {
+        "not_declared", "mission_created", "legacy_unfrozen",
+    }
+    assert trigger_before.tgenabled == "O"
+    for _ in range(2):
+        _replay_migration(factory["engine"], "129_mission_undeclared_acceptance.sql")
+        with factory["engine"].connect() as db:
+            assert db.execute(snapshot_sql).all() == before
+            assert db.execute(trigger_sql).one() == trigger_before
+            assert db.execute(text("""
+                SELECT is_nullable FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'tensor_dev_missions'
+                  AND column_name = 'acceptance_criteria'
+            """)).scalar_one() == "YES"
+
+    with pytest.raises(DBAPIError, match="acceptance_criteria_freeze_source_check"):
+        with factory["engine"].begin() as db:
+            db.execute(text("""
+                UPDATE tensor_dev_missions SET acceptance_criteria_freeze_source = 'invented_source'
+                WHERE acceptance_criteria_freeze_source = 'not_declared'
+            """))
+
+
+def test_feature_ledger_schema_and_existing_rows_survive_migration_replay(factory):
+    expected = {
+        "id": ("integer", "NO"), "slug": ("text", "NO"), "title": ("text", "NO"),
+        "domain": ("text", "NO"), "source": ("text", "NO"), "acceptance": ("text", "NO"),
+        "ledger_group": ("text", "YES"), "status": ("text", "NO"),
+        "evidence": ("text", "YES"), "mission_id": ("bigint", "YES"),
+        "created_at": ("timestamp with time zone", "YES"),
+        "done_at": ("timestamp with time zone", "YES"),
+    }
+    slug = "schema-replay-" + uuid4().hex
+    try:
+        with factory["engine"].begin() as db:
+            columns = {row.column_name: (row.data_type, row.is_nullable) for row in db.execute(text("""
+                SELECT column_name, data_type, is_nullable FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'feature_ledger'
+            """))}
+            assert columns == expected
+            row = db.execute(text("""
+                INSERT INTO feature_ledger (slug, title, domain, source, acceptance)
+                VALUES (:slug, 'Schema replay fixture', 'platform', 'test fixture', 'Preserve ledger data')
+                RETURNING *
+            """), {"slug": slug}).mappings().one()
+            before = dict(row)
+            oid = db.execute(text("SELECT 'feature_ledger'::regclass::oid")).scalar_one()
+        assert isinstance(before["id"], int)
+        assert before["status"] == "planned"
+        assert before["created_at"] is not None
+        assert all(before[key] is None for key in ("ledger_group", "evidence", "mission_id", "done_at"))
+        for _ in range(2):
+            _replay_migration(factory["engine"], "130_feature_ledger_base.sql")
+            with factory["engine"].connect() as db:
+                assert db.execute(text("SELECT 'feature_ledger'::regclass::oid")).scalar_one() == oid
+                assert dict(db.execute(text("SELECT * FROM feature_ledger WHERE slug = :slug"),
+                                       {"slug": slug}).mappings().one()) == before
+        with pytest.raises(DBAPIError, match="feature_ledger_slug_key"):
+            with factory["engine"].begin() as db:
+                db.execute(text("""
+                    INSERT INTO feature_ledger (slug, title, domain, source, acceptance)
+                    VALUES (:slug, 'Duplicate', 'platform', 'test fixture', 'Must be rejected')
+                """), {"slug": slug})
+    finally:
+        with factory["engine"].begin() as db:
+            db.execute(text("DELETE FROM feature_ledger WHERE slug = :slug"), {"slug": slug})
+
+
+def test_task_key_report_debt_gate_remains_enforced_and_tenant_scoped(factory):
+    slug = "report-debt-" + uuid4().hex
+    # An isolated prior terminal mission is scenario setup, not a fabricated
+    # acceptance result. Its large ID avoids unrelated reports left by old fixtures.
+    prior_id = 1_000_000_000 + uuid4().int % 1_000_000_000
+    report_id = None
+    try:
+        with factory["engine"].begin() as db:
+            db.execute(text("""
+                INSERT INTO feature_ledger (slug, title, domain, source, acceptance)
+                VALUES (:slug, 'Debt gate fixture', 'platform', 'test fixture', 'Require prior report')
+            """), {"slug": slug})
+            db.execute(text("""
+                INSERT INTO tensor_dev_missions
+                    (id, organization_id, goal, repo, task_key, status, finished_at)
+                VALUES (:id, 1, 'Prior anchored mission fixture', 'factory-project',
+                        :key, 'succeeded', now())
+            """), {"id": prior_id, "key": slug + "-previous"})
+        body = {"goal": "Continue the same anchored work after recording its report",
+                "repo": "factory-project", "task_key": slug + "-next"}
+        denied = factory["client"].post("/api/v1/tensor/missions",
+                                        headers=factory["headers"](2), json=body)
+        assert denied.status_code == 422, denied.text
+        assert denied.json()["detail"]["report_debt"] == [
+            {"mission_id": prior_id, "task_key": slug + "-previous"},
+        ]
+        with factory["engine"].connect() as db:
+            assert db.execute(text("""
+                SELECT count(*) FROM tensor_dev_missions
+                WHERE organization_id = 1 AND task_key = :key
+            """), {"key": body["task_key"]}).scalar_one() == 0
+
+        other_tenant = factory["client"].post("/api/v1/tensor/missions",
+                                              headers=factory["headers"](7), json=body)
+        assert other_tenant.status_code == 200, other_tenant.text
+        with factory["engine"].begin() as db:
+            report_id = db.execute(text("""
+                INSERT INTO tensor_reports
+                    (organization_id, title, markdown, mission_id, created_by)
+                VALUES (1, 'Prior mission report fixture', 'Recorded evidence for the prior mission', :mid, 2)
+                RETURNING id
+            """), {"mid": prior_id}).scalar_one()
+        admitted = factory["client"].post("/api/v1/tensor/missions",
+                                          headers=factory["headers"](2), json=body)
+        assert admitted.status_code == 200, admitted.text
+        retried = factory["client"].post("/api/v1/tensor/missions",
+                                         headers=factory["headers"](2), json=body)
+        assert retried.status_code == 200, retried.text
+        assert retried.json()["id"] == admitted.json()["id"]
+        assert retried.json()["idempotent"] is True
+    finally:
+        with factory["engine"].begin() as db:
+            db.execute(text("DELETE FROM feature_ledger WHERE slug = :slug"), {"slug": slug})
+            if report_id is not None:
+                db.execute(text("DELETE FROM tensor_reports WHERE id = :id"), {"id": report_id})
 
 
 def test_withheld_gate_repair_corrects_plpgsql_raise_contract():

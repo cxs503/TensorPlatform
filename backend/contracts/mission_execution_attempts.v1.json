@@ -1,0 +1,33 @@
+{
+  "contract": "mission_execution_attempts",
+  "version": 1,
+  "owner_repo": "TensorPlatform",
+  "endpoint": "GET /api/v1/tensor/missions/{mission_id}/attempts",
+  "authorization": "Existing mission tenant read authorization; attempt_id is never a credential.",
+  "ordering": "Descending attempt_number; limit 1..100, before_attempt exclusive.",
+  "history_scope": "observed_claims_only",
+  "semantics": {
+    "attempt_id": "Public random UUID, generated independently from the secret claim token.",
+    "attempt_number": "Monotonic ordinal of observed intervals for this mission; not a claim about pre-migration attempts.",
+    "source": "claim, reclaim, ownership_change, or legacy_observed",
+    "claimed_at": "Timestamp of an observed ownership grant; null for a pre-existing grant whose start is unknown.",
+    "started_at": "Observed transition to running; null when never started or historical start is unknown.",
+    "finished_at": "End of this execution ownership interval, independent of later acceptance or merge decisions.",
+    "status": "Last observed execution state. awaiting_acceptance is a submitted result, not successful acceptance.",
+    "mission_budget_used": "Mission cumulative budget snapshot; do not sum across attempts as per-attempt spending."
+  },
+  "invariants": [
+    "At most one unfinished attempt exists per mission.",
+    "Claim rotation settles the preceding interval and creates a new public attempt identifier.",
+    "The existing principal and claim-token checks continue to fence all worker mutation requests.",
+    "Settled records and attempt identity fields are immutable; deleting the parent mission follows existing retention behavior.",
+    "Historical terminal missions are not backfilled with invented attempts or timestamps.",
+    "Attempt projections never contain claim_token or raw worker result payloads."
+  ],
+  "provenance": {
+    "reference": "https://orca.dev/docs/cli/orchestration",
+    "upstream": "https://github.com/stablyai/orca/tree/9f6effb781c69a731f51912fdb509aa9cab2dafa",
+    "upstream_license": "MIT",
+    "reuse": "Design reference only; implementation is original for the existing PostgreSQL mission protocol."
+  }
+}

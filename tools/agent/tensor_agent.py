@@ -24,6 +24,7 @@ import os
 import queue
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -116,20 +117,50 @@ class PlatformAPI:
         self.password = os.environ.get("TENSOR_AGENT_PASS", "")
         self.token: str | None = None
 
-    def login(self) -> None:
+    @staticmethod
+    def _response_json(response, deadline: float | None = None):
+        if deadline is None:
+            return json.loads(response.read() or b"null")
+        payload = bytearray()
+        while True:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("platform response deadline elapsed")
+            # read() can wait forever for EOF while a broken endpoint drips
+            # bytes. read1() returns after one buffered/socket read so the
+            # total heartbeat deadline is checked between received chunks.
+            chunk = response.read1(65536)
+            if not chunk:
+                return json.loads(payload or b"null")
+            payload.extend(chunk)
+            if len(payload) > 1_000_000:
+                raise ValueError("platform control response too large")
+
+    def login(self, timeout: float = 30, *, deadline: float | None = None) -> None:
         body = json.dumps({"username": self.user, "password": self.password}).encode()
         req = urllib.request.Request(
             f"{self.base}/auth/login", data=body,
             headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = json.loads(resp.read())
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = self._response_json(resp, deadline)
         self.token = data["access_token"]
 
-    def api(self, method: str, path: str, body: dict | None = None) -> tuple[int, Any]:
+    def api(self, method: str, path: str, body: dict | None = None,
+            *, deadline: float | None = None) -> tuple[int, Any]:
+        def remaining(limit: float) -> float:
+            if deadline is None:
+                return limit
+            value = min(limit, deadline - time.monotonic())
+            if value <= 0:
+                raise TimeoutError("platform request deadline elapsed")
+            return value
+
         for attempt in (1, 2):  # one relogin on stale JWT
             if not self.token:
                 try:
-                    self.login()
+                    self.login(timeout=remaining(5 if deadline is not None else 30),
+                               deadline=deadline)
+                except urllib.error.HTTPError as exc:
+                    return exc.code, {"detail": "platform authentication rejected"}
                 except Exception as exc:  # noqa: BLE001
                     return 0, f"login failed: {exc}"
             data = json.dumps(body).encode() if body is not None else None
@@ -138,18 +169,20 @@ class PlatformAPI:
                 headers={"Content-Type": "application/json",
                          "Authorization": f"Bearer {self.token}"})
             try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    return resp.status, json.loads(resp.read() or b"null")
+                with urllib.request.urlopen(req, timeout=remaining(5 if deadline is not None else 60)) as resp:
+                    return resp.status, self._response_json(resp, deadline)
             except urllib.error.HTTPError as exc:
                 if exc.code == 401 and attempt == 1:
                     self.token = None
                     continue
                 try:
-                    return exc.code, json.loads(exc.read() or b"null")
+                    return exc.code, self._response_json(exc, deadline)
                 except Exception:  # noqa: BLE001
                     return exc.code, {}
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
                 return 0, f"transport: {exc}"
+            except ValueError:
+                return 0, "invalid platform JSON response"
         return 0, "unreachable"
 
 
@@ -272,13 +305,70 @@ def resolve_repo(name: str) -> tuple[str, str]:
     raise RuntimeError(f"unknown repo {name!r}; known: {sorted(REPO_PATHS)}")
 
 
-def run(cmd: list[str], cwd: str | None = None, timeout: int = 120) -> tuple[int, str]:
-    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+class MissionInterrupted(RuntimeError):
+    """The local worker must not start or continue mission side effects."""
+
+
+def _run_process(cmd, *, cwd: str | None = None, timeout: float = 120,
+                 shell: bool = False,
+                 cancel_event: threading.Event | None = None) -> subprocess.CompletedProcess:
+    """Run one owned process group, cancelling only that group on local stop.
+
+    A fresh session keeps cancellation away from the worker, other missions,
+    and unrelated processes. It also covers shell children, not only bash.
+    """
+    if cancel_event is None:
+        return subprocess.run(cmd, cwd=cwd, shell=shell, capture_output=True,
+                              text=True, timeout=timeout)
+    if cancel_event.is_set():
+        raise MissionInterrupted("mission execution has stopped")
+    proc = subprocess.Popen(cmd, cwd=cwd, shell=shell, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True, start_new_session=True)
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            if cancel_event.is_set():
+                raise MissionInterrupted("mission execution has stopped")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(cmd, timeout)
+            try:
+                stdout, stderr = proc.communicate(timeout=min(0.2, remaining))
+            except subprocess.TimeoutExpired:
+                continue
+            if cancel_event.is_set():
+                raise MissionInterrupted("mission execution has stopped")
+            return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+    except BaseException:
+        # The PGID is the child PID because start_new_session=True. Even if
+        # its leader exited, descendants may still hold our pipe descriptors.
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(proc.pid, sig)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.communicate(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                pass
+        proc.wait()
+        raise
+
+
+def run(cmd: list[str], cwd: str | None = None, timeout: int = 120,
+        *, cancel_event: threading.Event | None = None) -> tuple[int, str]:
+    proc = _run_process(cmd, cwd=cwd, timeout=timeout, cancel_event=cancel_event)
     return proc.returncode, (proc.stdout + proc.stderr)[-4000:]
 
 
-def _add_worktree(repo_path: str, wt: str, mid: int, base_ref: str) -> None:
+def _add_worktree(repo_path: str, wt: str, mid: int, base_ref: str,
+                  *, cancel_event: threading.Event | None = None) -> None:
     """One jailed checkout of repo_path at wt, branch agent/m<mid>."""
+    if cancel_event is not None and cancel_event.is_set():
+        raise MissionInterrupted("mission execution has stopped")
+    def command(args, **kwargs):
+        return run(args, cancel_event=cancel_event, **kwargs)
+
     os.makedirs(os.path.dirname(wt), exist_ok=True)
     # worktree 的 .git 是文件（gitdir 指针）不是目录——isdir 恒假会让
     # refill 重认领撞"branch already exists"崩溃（m49 实战教训）
@@ -291,29 +381,29 @@ def _add_worktree(repo_path: str, wt: str, mid: int, base_ref: str) -> None:
     # merge_main_before_push 兜底。
     ref = base_ref
     if base_ref == "main":
-        run(["git", "-C", repo_path, "fetch", "origin", "main", "--no-tags"],
+        command(["git", "-C", repo_path, "fetch", "origin", "main", "--no-tags"],
             timeout=300)
-        rc0, _ = run(["git", "-C", repo_path, "cat-file", "-e",
+        rc0, _ = command(["git", "-C", repo_path, "cat-file", "-e",
                       "origin/main^{commit}"])
         if rc0 == 0:
             ref = "origin/main"
     if ref == base_ref:
-        rc, _ = run(["git", "-C", repo_path, "cat-file", "-e", f"{base_ref}^{{commit}}"])
+        rc, _ = command(["git", "-C", repo_path, "cat-file", "-e", f"{base_ref}^{{commit}}"])
         if rc != 0:
             log(f"base_ref {base_ref} not local — fetching")
-            rc, out = run(["git", "-C", repo_path, "fetch", "origin", base_ref,
+            rc, out = command(["git", "-C", repo_path, "fetch", "origin", base_ref,
                            "--depth=1", "--no-tags"], timeout=300)
             if rc == 0:
                 ref = "FETCH_HEAD"
             else:
-                rc2, _ = run(["git", "-C", repo_path, "cat-file", "-e", "origin/main^{commit}"])
+                rc2, _ = command(["git", "-C", repo_path, "cat-file", "-e", "origin/main^{commit}"])
                 if rc2 == 0:
                     log(f"fetch failed ({out[:120]}) — falling back to origin/main")
                     ref = "origin/main"
                 else:
                     raise RuntimeError(f"cannot resolve base ref {base_ref}: {out[:200]}")
     branch = f"agent/m{mid}"
-    rc, out = run(["git", "-C", repo_path, "worktree", "add", "-b", branch, wt, ref],
+    rc, out = command(["git", "-C", repo_path, "worktree", "add", "-b", branch, wt, ref],
                   timeout=300)
     if rc != 0:
         raise RuntimeError(f"worktree add failed: {out}")
@@ -323,19 +413,19 @@ def _add_worktree(repo_path: str, wt: str, mid: int, base_ref: str) -> None:
         ("user.name", "tensor-agent"),
         ("user.email", "tensor-agent@tensor-platform"),
     ):
-        run(["git", "-C", wt, "config", key, val])
+        command(["git", "-C", wt, "config", key, val])
 
 
-def prep_worktree(mission: dict) -> str:
+def prep_worktree(mission: dict, *, cancel_event: threading.Event | None = None) -> str:
     repo_name, repo_path = resolve_repo(mission["repo"])
     mid = mission["id"]
     base_ref = mission.get("base_ref") or "main"
     wt = os.path.join(STATE_ROOT, f"m{mid}", repo_name)
-    _add_worktree(repo_path, wt, mid, base_ref)
+    _add_worktree(repo_path, wt, mid, base_ref, cancel_event=cancel_event)
     return wt
 
 
-def prep_co_worktrees(mission: dict) -> dict[str, str]:
+def prep_co_worktrees(mission: dict, *, cancel_event: threading.Event | None = None) -> dict[str, str]:
     """Cross-project composition: sibling checkouts for co_repos, all under
     the mission directory (m<id>/<repo>) so one workspace spans the coupled
     solvers. Co-repos always ride origin/main; per-repo refs can be added
@@ -345,7 +435,7 @@ def prep_co_worktrees(mission: dict) -> dict[str, str]:
     for name in (mission.get("co_repos") or []):
         repo_name, repo_path = resolve_repo(name)
         wt = os.path.join(STATE_ROOT, f"m{mid}", repo_name)
-        _add_worktree(repo_path, wt, mid, "main")
+        _add_worktree(repo_path, wt, mid, "main", cancel_event=cancel_event)
         out[repo_name] = wt
     return out
 
@@ -395,10 +485,18 @@ class BridgeState:
         self.acceptance_requested = False
         self.acceptance_response: dict = {}
         self.stop_reason: str | None = None   # owner_stopped / budget_exceeded
+        self.cancel_event = threading.Event()
         self.conversation: Any = None
 
 
 BRIDGE: BridgeState | None = None  # single-mission daemon
+
+
+def _assert_mission_active() -> None:
+    cancelled = getattr(BRIDGE, "cancel_event", None)
+    if BRIDGE is not None and (getattr(BRIDGE, "stop_reason", None)
+                              or (cancelled is not None and cancelled.is_set())):
+        raise MissionInterrupted("mission execution has stopped")
 
 
 # ───────────────────────── SDK imports & custom tools ─────────────────────────
@@ -544,11 +642,14 @@ class AwaitChildrenObservation(Observation):
 
 def _git(args: list[str]) -> tuple[int, str]:
     assert BRIDGE is not None
-    return run(["git", "-C", BRIDGE.worktree] + args, timeout=180)
+    _assert_mission_active()
+    return run(["git", "-C", BRIDGE.worktree] + args, timeout=180,
+               cancel_event=getattr(BRIDGE, "cancel_event", None))
 
 
 def do_commit(action: CommitAction) -> CommitObservation:
     assert BRIDGE is not None
+    _assert_mission_active()
     BRIDGE.tool_calls += 1
     _git(["add", "-A"])
     rc, out = _git(["commit", "-m", action.message])
@@ -565,6 +666,7 @@ def do_commit(action: CommitAction) -> CommitObservation:
 
 def do_run_tests(action: RunTestsAction) -> RunTestsObservation:
     assert BRIDGE is not None
+    _assert_mission_active()
     BRIDGE.tool_calls += 1
     default_python = REPO_TEST_PYTHON.get(
         BRIDGE.repo_name, REPO_TEST_PYTHON["_default"])
@@ -573,8 +675,8 @@ def do_run_tests(action: RunTestsAction) -> RunTestsObservation:
         " -m pytest -q tests --continue-on-collection-errors")
     BRIDGE.events.emit("tool_call", {"tool": "run_tests", "command": cmd})
     try:
-        proc = subprocess.run(cmd, shell=True, cwd=BRIDGE.worktree,
-                              capture_output=True, text=True, timeout=1800)
+        proc = _run_process(cmd, shell=True, cwd=BRIDGE.worktree, timeout=1800,
+                            cancel_event=getattr(BRIDGE, "cancel_event", None))
         out = (proc.stdout + proc.stderr)
         ok = proc.returncode == 0
     except subprocess.TimeoutExpired:
@@ -717,9 +819,9 @@ def _gates_preflight(worktree: str) -> str | None:
     if not (GATES_CHECK.exists() and Path(GATES_PY).exists()):
         return None
     try:
-        r = subprocess.run(
+        r = _run_process(
             [GATES_PY, str(GATES_CHECK), "--worktree", worktree, "--auto"],
-            capture_output=True, text=True, timeout=300)
+            timeout=300, cancel_event=getattr(BRIDGE, "cancel_event", None))
     except (subprocess.TimeoutExpired, OSError) as exc:
         log(f"gates 预检异常 {type(exc).__name__} → 放行（push 侧兜底）")
         return None
@@ -745,9 +847,11 @@ def _gates_preflight(worktree: str) -> str | None:
 
 def do_request_acceptance(action: RequestAcceptanceAction) -> RequestAcceptanceObservation:
     assert BRIDGE is not None
+    _assert_mission_active()
     # C5 协议门（m42 教训）：交付必须先落 commit——脏工作树提请验收会被
     # gc 回收蒸发。审批器同规则双保险（auto_approver C5 硬规）。
-    rc, dirty = run(["git", "-C", BRIDGE.worktree, "status", "--porcelain"])
+    rc, dirty = run(["git", "-C", BRIDGE.worktree, "status", "--porcelain"],
+                    cancel_event=getattr(BRIDGE, "cancel_event", None))
     if rc == 0 and dirty.strip():
         return RequestAcceptanceObservation(
             ok=False,
@@ -801,11 +905,13 @@ def do_request_acceptance(action: RequestAcceptanceAction) -> RequestAcceptanceO
         "summary": summary,
         "checks": {"passed": action.checks_passed, "total": action.checks_total},
     }
+    _assert_mission_active()
     code, resp = BRIDGE.api.api(
         "POST", f"/tensor/missions/{BRIDGE.mission_id}/complete", payload)
-    if code != 200:  # one transport-level retry, then surface everything
+    if code not in (200, 401, 403, 404, 409):
         log(f"m{BRIDGE.mission_id}: acceptance HTTP {code}: {str(resp)[:300]}")
         time.sleep(5)
+        _assert_mission_active()
         code, resp = BRIDGE.api.api(
             "POST", f"/tensor/missions/{BRIDGE.mission_id}/complete", payload)
     ok = code == 200
@@ -945,17 +1051,37 @@ class _FnExecutor(ToolExecutor):
 
     def __init__(self, fn) -> None:
         self._fn = fn
+        self._mission_bridge = BRIDGE
 
     def __call__(self, action, conversation=None):  # noqa: ARG002
+        if self._mission_bridge is not BRIDGE:
+            raise MissionInterrupted("tool belongs to an earlier mission")
+        _assert_mission_active()
         return self._fn(action)
 
 
-def _fixed(name: str, description: str, action_type, observation_type, fn):
-    executor = _FnExecutor(fn)
+class _SupervisedTerminalExecutor(TerminalExecutor):
+    """Preserve SDK construction/lifecycle while guarding new terminal calls.
 
+    Pause cannot guarantee interruption of an already running SDK tool. This
+    wrapper only prevents another terminal call after local ownership is lost.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._mission_bridge = BRIDGE
+
+    def __call__(self, *args, **kwargs):
+        if self._mission_bridge is not BRIDGE:
+            raise MissionInterrupted("tool belongs to an earlier mission")
+        _assert_mission_active()
+        return super().__call__(*args, **kwargs)
+
+
+def _fixed(name: str, description: str, action_type, observation_type, fn):
     def create(cls, conv_state, **params):  # noqa: ARG001, N805
         return [cls(description=description, action_type=action_type,
-                    observation_type=observation_type, executor=executor)]
+                    observation_type=observation_type, executor=_FnExecutor(fn))]
     klass = type(name, (_FixedTool,), {
         "create": classmethod(create),
         "__doc__": description,
@@ -1008,9 +1134,9 @@ class MissionToolSet(ToolDefinition[Action, Observation]):
     @classmethod
     def create(cls, conv_state, **params) -> Sequence[ToolDefinition]:
         working_dir = conv_state.workspace.working_dir
-        terminal = TerminalExecutor(working_dir=working_dir,
-                                    terminal_type="subprocess",
-                                    no_change_timeout_seconds=600)
+        terminal = _SupervisedTerminalExecutor(working_dir=working_dir,
+                                               terminal_type="subprocess",
+                                               no_change_timeout_seconds=600)
         tools: list[ToolDefinition] = [
             TerminalTool.create(conv_state, executor=terminal)[0],
         ]
@@ -1241,44 +1367,87 @@ class MissionRunner:
         self.stop_reason: str | None = None
         self.finished = False  # set once terminal bookkeeping is done
         self.bridge: EventBridge | None = None
+        self.bridge_state: BridgeState | None = None
+        self.conversation: Any = None
+        self.cancel_event = threading.Event()
+        self._watch_done = threading.Event()
+        self._stop_lock = threading.Lock()
+        self._pause_started = False
+        self._skip_completion = False
+        self._heartbeat_confirmed_at = self.t0
+        # The server expires a claim after 240s. Leave room for request time
+        # and scheduling; this setting may never extend execution past a lease.
+        self.heartbeat_grace = min(180.0, max(30.0, float(
+            os.environ.get("TENSOR_HEARTBEAT_GRACE_SECONDS", "120"))))
+
+    def _stop_local(self, reason: str, *, control_lost: bool = False) -> None:
+        with self._stop_lock:
+            if self.finished:
+                return
+            if control_lost:
+                self._skip_completion = True
+            if self.stop_reason is None or control_lost:
+                self.stop_reason = reason
+            if self.bridge_state is not None:
+                self.bridge_state.stop_reason = self.stop_reason
+            self.cancel_event.set()
+        self._pause()
 
     # ── heartbeat + budget thread ──
     def watch(self) -> None:
         assert self.bridge is not None
-        while True:
-            time.sleep(HEARTBEAT_SECONDS)
+        while not self._watch_done.wait(HEARTBEAT_SECONDS):
+            if self.finished:
+                return
+            deadline = self._heartbeat_confirmed_at + self.heartbeat_grace
+            if time.monotonic() >= deadline:
+                self._stop_local("heartbeat_unavailable", control_lost=True)
+                return
             elapsed = int(time.monotonic() - self.t0)
             progress = {"tool_calls": self.bridge.action_count,
                         "elapsed_seconds": elapsed,
-                        "max_wall_seconds": self.max_wall,
-                        "head": worktree_head(BRIDGE.worktree) if BRIDGE else None}
-            code, resp = self.api.api(
-                "POST", f"/tensor/missions/{self.mission['id']}/heartbeat",
-                {"claim_token": self.claim_token, "progress": progress})
-            if code in (401, 403, 404, 409):
-                return  # mission closed (acceptance/decide/terminal): stop beating
-            if code == 200 and resp.get("action") == "stop":
-                self.stop_reason = "owner_stopped"
-                self._pause()
+                        "max_wall_seconds": self.max_wall}
+            try:
+                code, resp = self.api.api(
+                    "POST", f"/tensor/missions/{self.mission['id']}/heartbeat",
+                    {"claim_token": self.claim_token, "progress": progress},
+                    deadline=deadline)
+            except (OSError, TimeoutError, ValueError):
+                code, resp = 0, {}
+            if self.finished or self._watch_done.is_set():
                 return
+            if code in (401, 403, 404, 409):
+                self._stop_local("claim_lost", control_lost=True)
+                return
+            if code == 200 and isinstance(resp, dict) and resp.get("action") == "stop":
+                self._stop_local("owner_stopped", control_lost=True)
+                return
+            # Include the request duration in the outage window. A late or
+            # malformed response cannot retroactively authorize local work.
+            if time.monotonic() >= deadline:
+                self._stop_local("heartbeat_unavailable", control_lost=True)
+                return
+            if code == 200 and isinstance(resp, dict) and resp.get("action") == "continue":
+                self._heartbeat_confirmed_at = time.monotonic()
             if self.stop_reason is None:
                 if (elapsed > self.max_wall
                         or self.bridge.action_count > self.max_tools + 10):
-                    self.stop_reason = "budget_exceeded"
-                    self._pause()
+                    self._stop_local("budget_exceeded")
                     # do NOT return here: run()'s terminal bookkeeping can
                     # take minutes (in-flight LLM call + pause + complete
                     # round trips) while the claim reaper strikes at 90s and
                     # marks agent_lost first — m19/m21 both died this way
                     # with a 409 on the final complete. Keep beating until
                     # run() sets self.finished.
-            elif self.finished:
-                return
 
     def _pause(self) -> None:
+        with self._stop_lock:
+            if self._pause_started or self.finished:
+                return
+            self._pause_started = True
         try:
-            if BRIDGE and BRIDGE.conversation is not None:
-                BRIDGE.conversation.pause()
+            if self.conversation is not None:
+                self.conversation.pause()
         except Exception as exc:  # noqa: BLE001
             log(f"pause failed: {exc}")
         # Watchdog: pause() cannot interrupt an in-flight LLM call that has
@@ -1291,33 +1460,53 @@ class MissionRunner:
         # stop → honest budget_exceeded misfiled as agent_lost again).
         unwind = int(os.environ.get("LLM_TIMEOUT_SECONDS", "120")) * 5 + 60
         def _escalate() -> None:
-            time.sleep(unwind)
-            if not self.finished:
+            if not self._watch_done.wait(unwind) and not self.finished:
                 log(f"m{self.mission['id']}: watchdog — run() wedged past stop "
                     f"({self.stop_reason}); exiting for flock restart")
                 os._exit(3)
         threading.Thread(target=_escalate, daemon=True).start()
 
     def run(self) -> None:
+        try:
+            self._run()
+        except MissionInterrupted:
+            log(f"m{self.mission['id']}: local execution stopped ({self.stop_reason})")
+        finally:
+            self.finished = True
+            self._watch_done.set()
+            if self.bridge is not None:
+                self.bridge.close()
+
+    def _run(self) -> None:
         global BRIDGE
         mid = self.mission["id"]
-        worktree = prep_worktree(self.mission)
-        co_wts = prep_co_worktrees(self.mission)
+        code, started = self.api.api("POST", f"/tensor/missions/{mid}/start",
+                                     {"claim_token": self.claim_token})
+        if code != 200 or not isinstance(started, dict) or started.get("status") != "running":
+            # A failed/unknown start is not permission to execute. Do not
+            # replay the write or touch a worktree another attempt may own.
+            self.stop_reason = "start_unconfirmed"
+            self._skip_completion = True
+            log(f"m{mid}: start not confirmed (HTTP {code}); preserving workspace")
+            return
+        self._heartbeat_confirmed_at = time.monotonic()
+        self.bridge = EventBridge(self.api, self.session_id)
+        repo_name, _ = resolve_repo(self.mission["repo"])
+        worktree = os.path.join(STATE_ROOT, f"m{mid}", repo_name)
+        self.bridge_state = BridgeState(self.api, self.mission, self.claim_token,
+                                        worktree, self.bridge)
+        self.bridge_state.cancel_event = self.cancel_event
+        BRIDGE = self.bridge_state
+        watcher = threading.Thread(target=self.watch, daemon=True)
+        watcher.start()
+        worktree = prep_worktree(self.mission, cancel_event=self.cancel_event)
+        co_wts = prep_co_worktrees(self.mission, cancel_event=self.cancel_event)
         # multi-repo missions work from the mission root so one terminal
         # sees every coupled solver; single-repo missions keep cwd=worktree
         workspace = os.path.dirname(worktree) if co_wts else worktree
         log(f"m{mid}: worktree {worktree} @ {worktree_head(worktree)}"
             + (f" (+co {', '.join(co_wts)})" if co_wts else ""))
-        self.api.api("POST", f"/tensor/missions/{mid}/start",
-                     {"claim_token": self.claim_token})
-
-        self.bridge = EventBridge(self.api, self.session_id)
-        BRIDGE = BridgeState(self.api, self.mission, self.claim_token,
-                             worktree, self.bridge)
-
-        watcher = threading.Thread(target=self.watch, daemon=True)
-        watcher.start()
-
+        _assert_mission_active()
         state_dir = os.path.join(STATE_ROOT, f"m{mid}", "state")
         os.makedirs(state_dir, exist_ok=True)
         runner_kind = self.mission.get("runner") or "openhands"
@@ -1326,7 +1515,6 @@ class MissionRunner:
             # 惰性导入避免环（native_harness 反向 import 本模块拿桥工具）。
             from native_harness import NativeHarness
             conversation = NativeHarness(self, workspace, state_dir)
-            BRIDGE.conversation = conversation
         else:
             agent = Agent(llm=build_llm(self.model),
                           tools=[Tool(name=FileEditorTool.name),
@@ -1339,11 +1527,13 @@ class MissionRunner:
                 visualizer=None,
                 max_iteration_per_run=self.max_tools + 10,
             )
-            BRIDGE.conversation = conversation
             # Enable streaming end-to-end: the SDK degrades to a non-streaming
             # completion when on_token is None (LLM.stream=True alone is not
             # enough), and non-streaming big-context requests hang this relay.
             conversation.set_token_callbacks([lambda *_a, **_k: None])
+        self.conversation = conversation
+        self.bridge_state.conversation = conversation
+        _assert_mission_active()
         repo_name, _ = resolve_repo(self.mission["repo"])
         if co_wts:
             repo_layout = (f"主仓库检出在工作区 ./{repo_name}/ 子目录，agent/m{mid} 分支，"
@@ -1362,6 +1552,7 @@ class MissionRunner:
             tool_budget=self.max_tools, wall_minutes=self.max_wall // 60,
             orchestration_tools=ORCHESTRATION_TOOLS,
             orchestration=ORCHESTRATION_BLOCK.format(max_children=DISPATCH_MAX_CHILDREN))
+        _assert_mission_active()
         conversation.send_message(goal)
         log(f"m{mid}: conversation running (budget {self.max_tools} tools / "
             f"{self.max_wall}s, model={self.model or 'env-default'}, "
@@ -1375,6 +1566,8 @@ class MissionRunner:
         abort_resumes_left = 6  # endpoint-timeout aborts: just re-run(), free
         consecutive_aborts = 0
         while True:
+            if self.stop_reason:
+                break
             error = None
             try:
                 conversation.run()
@@ -1393,6 +1586,8 @@ class MissionRunner:
                         f"resume {6 - abort_resumes_left}/6 in 10s")
                     self.bridge.emit("error", {"text": error[:400]})
                     time.sleep(10)
+                    if self.stop_reason:
+                        break
                     if consecutive_aborts % 2 == 0:
                         try:
                             conversation.send_message(
@@ -1425,10 +1620,16 @@ class MissionRunner:
                 log(f"m{mid}: nudge send failed: {exc}")
                 break
         time.sleep(3)  # let the event queue drain
-        self.bridge.close()
 
         # ── terminal bookkeeping ──
+        if self._skip_completion:
+            # The server owns the stopped/reclaimed attempt. Preserve local
+            # artifacts; an old worker must not clean a new worker's checkout.
+            log(f"m{mid}: {self.stop_reason}; no stale completion or workspace cleanup")
+            return
         head = worktree_head(worktree)
+        if self._skip_completion:
+            return
         self.finished = True  # acceptance path: watch thread already exited
         if BRIDGE.acceptance_requested:
             log(f"m{mid}: awaiting acceptance (approval "
@@ -1462,6 +1663,10 @@ class MissionRunner:
              "checks": {}})
         self.finished = True
         log(f"m{mid}: complete -> {code} {str(resp)[:160]} (stop={stop})")
+        if code != 200:
+            # A rejected or unknown write is not a confirmed terminal record;
+            # preserve artifacts in case the server has reassigned this mission.
+            return
         append_memory(mid, {"status": status, "stop": stop, "head": head[:12],
                             "detail": f"tool_calls={self.bridge.action_count}"},
                       goal=self.mission.get("goal"))
