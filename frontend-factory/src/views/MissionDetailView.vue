@@ -28,6 +28,13 @@
           <div class="tf-card-title">任务状态</div>
           <div class="tf-md-meta">
             <div class="tf-md-row"><span>状态</span><StatusBadge :status="mission.status" /></div>
+            <div class="tf-md-row"><span>执行模型</span><span class="tf-mono">{{ mission.result?.model || mission.model || '未记录' }}</span></div>
+            <div class="tf-md-row"><span>执行智能体</span><span class="tf-mono">{{ mission.claimed_by || '尚未领取' }}</span></div>
+            <div class="tf-md-row" v-if="mission.agent_session_id"><span>Agent Session</span><span class="tf-mono" style="overflow-wrap:anywhere;max-width:72%">{{ mission.agent_session_id }}</span></div>
+            <div class="tf-md-row"><span>研究报告</span>
+              <router-link v-if="mission.report_id" class="tf-link" :to="`/reports?report_id=${mission.report_id}`">查看报告 #{{ mission.report_id }}</router-link>
+              <span v-else>{{ mission.report_owed ? '待补归档' : '完工后自动归档' }}</span>
+            </div>
             <div class="tf-md-row"><span>分支</span><span class="tf-mono">agent/m{{ mission.id }}</span></div>
             <div class="tf-md-row"><span>基线</span><span class="tf-mono">{{ mission.base_ref }}</span></div>
             <div class="tf-md-row"><span>心跳</span>
@@ -499,6 +506,11 @@ onUnmounted(() => {
   max-height: 260px; overflow: auto; line-height: 1.5; font-size: 11.5px;
 }
 .tf-md-empty { font-size: 13px; color: #a5aeb8; padding: 8px 0; }
+.tf-md-attempt { border-top: 1px solid var(--tf-line-200); padding: 10px 0; }
+.tf-md-attempt-heading { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.tf-md-attempt-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.tf-md-attempt-note { color: var(--tf-ink-500); font-size: 12px; line-height: 1.6; margin: 8px 0; }
+@media (max-width: 600px) { .tf-md-attempt-facts { grid-template-columns: minmax(0, 1fr); } }
 .tf-md-stream { max-height: 640px; overflow: auto; }
 .tf-md-ev {
   padding: 6px 4px; border-bottom: 1px solid #f0f3f7; cursor: pointer;

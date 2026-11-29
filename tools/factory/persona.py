@@ -32,6 +32,9 @@ class Persona:
   temp=self.folder/('persona-'+uuid.uuid4().hex+'.tmp')
   with temp.open('x') as out:out.write(json.dumps(data,ensure_ascii=False,indent=2))
   os.replace(temp,self.path)
+  if getattr(self,'soul',None):
+   self.soul.observe({'profile':data},'persona-profile')
+   self.soul.checkpoint('profile-updated',persona=data)
   return data
  def append(self,text,*,kind='experience',evidence_refs=None):
   if not isinstance(text,str) or not 1<=len(text)<=4000:raise ValueError('memory text must have 1..4000 characters')
@@ -40,9 +43,12 @@ class Persona:
   if not isinstance(refs,list) or len(refs)>16 or any(not isinstance(r,str) or len(r)>300 for r in refs):raise ValueError('invalid evidence references')
   item={'id':str(uuid.uuid4()),'agent_session_id':self.session_id,'kind':kind,'text':text,'evidence_refs':refs,'created_at':time.time()}
   with self.memory.open('a') as out:out.write(json.dumps(item,ensure_ascii=False)+'\n')
+  if getattr(self,'soul',None):self.soul.observe(item,'legacy-persona-memory')
   return item
  def search(self,query='',limit=6):
   if not isinstance(query,str) or len(query)>200:raise ValueError('invalid memory query')
+  if getattr(self,'soul',None):
+   return self.soul.api.call('POST','/tensor/soul/recall',{'agent_id':self.soul.agent_id,'task_context':query,'limit':max(1,min(12,int(limit))),'max_chars':2400})
   matches=[]
   if self.memory.exists():
    for line in self.memory.open():

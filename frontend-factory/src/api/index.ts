@@ -72,7 +72,7 @@ export interface MissionAttempt {
   attempt_number: number
   status: string
   worker_id: string | null
-  runner: string
+  runner: string | null
   model: string | null
   observed_at: string
   claimed_at: string | null
@@ -80,6 +80,7 @@ export interface MissionAttempt {
   heartbeat_at: string | null
   finished_at: string | null
   end_reason: string | null
+  fail_stage: string | null
   source: 'claim' | 'reclaim' | 'ownership_change' | 'legacy_observed'
   session_id: number | null
   agent_session_id: string | null

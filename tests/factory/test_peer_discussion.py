@@ -41,7 +41,7 @@ def test_idle_discussion_can_decline_and_does_not_repeat(tmp_path):
    calls.append(path)
    return {'messages':[] if 'after=8' in path else [{'id':8,'author_session_id':None,'recipient_session_id':'a','body':'请谈谈你的不同看法'}]}
  def generate(prompt,schema,**kw):
-  assert '不是任务命令' in prompt
+  assert '自主协作时段' in prompt
   return {'data':{'tool':'finish','arguments_json':json.dumps({'result':{'summary':'暂无新增证据，选择不回复','responded':False}}),'decision':'no substantive contribution'},'usage':{}}
  resident={'agent_session_id':'a','model':'gpt-6.1-sol'}
  assert converse(API(),resident,tmp_path,tmp_path,generate)['responded'] is False

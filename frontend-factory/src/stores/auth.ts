@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api'
-import { saveTokens, clearAuth, getToken } from '@/api/request'
+import { saveTokens, clearAuth, getToken, tryAutoLogin } from '@/api/request'
 
 const USER_KEY = 'tensor_factory_user'
 
@@ -11,12 +11,14 @@ interface PlatformUser {
   role: string
   is_admin?: boolean
   organization_id?: number | null
+  auto_login?: boolean
 }
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<PlatformUser | null>(loadUser())
   const isLoggedIn = computed(() => !!getToken() && !!user.value)
   const isAdmin = computed(() => user.value?.role === 'ADMIN' || !!user.value?.is_admin)
+  const isAutoLogin = computed(() => !!user.value?.auto_login)
   const canOperate = computed(() =>
     ['ADMIN', 'MANAGER', 'ENGINEER'].includes(user.value?.role || '')
   )
@@ -46,5 +48,11 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
   }
 
-  return { user, isLoggedIn, isAdmin, canOperate, login, logout }
+  async function autoLogin() {
+    const success = await tryAutoLogin()
+    if (success) user.value = loadUser()
+    return success
+  }
+
+  return { user, isLoggedIn, isAdmin, isAutoLogin, canOperate, login, autoLogin, logout }
 })

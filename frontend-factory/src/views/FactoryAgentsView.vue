@@ -1,13 +1,15 @@
 <template>
   <div class="tf-page">
-    <HeroPanel><template #title>常驻智能体</template><template #sub>每个持久 session 是一个独立智能体。分工与 GPT 模型可调整，切换模型保留该 session 的记忆。</template></HeroPanel>
+    <HeroPanel><template #title>常驻智能体</template><template #sub>智能体通过 Soul agent_id 保持稳定身份。会话承载运行状态，模型与分工可调整，记忆随身份保留。</template></HeroPanel>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <div class="tf-card">
       <div class="tf-card-title">智能体 session · {{ sessions.filter(s => s.online && s.enabled).length }} 在线 / {{ sessions.length }} 个</div>
       <el-table :data="sessions" empty-text="尚未注册常驻 session">
-        <el-table-column label="智能体 / 独立 session" min-width="300"><template #default="{ row }"><b>{{ row.persona_name || row.worker_id }}</b><div>{{ row.worker_id }} · 档案 v{{ row.persona_version || 0 }} · 长期记忆 {{ row.durable_memory_count || 0 }} 条</div><div style="font-size:11px;word-break:break-all">{{ row.agent_session_id }}</div></template></el-table-column>
+        <el-table-column label="智能体 / Soul 身份" min-width="300"><template #default="{ row }"><b>{{ row.persona_name || row.worker_id }}</b><div>{{ row.worker_id }} · 档案 v{{ row.persona_version || 0 }} · 长期记忆 {{ row.durable_memory_count || 0 }} 条</div><div style="font-size:11px;word-break:break-all">Soul：{{ row.soul?.agent_id || '未接入' }}<br />运行会话：{{ row.agent_session_id }}</div></template></el-table-column>
+        <el-table-column label="Soul" width="150"><template #default="{ row }"><span v-if="row.soul?.soul_session_id">已接入 · 检查点 {{ row.soul.checkpoint_version }}<div style="font-size:11px">已恢复 v{{ row.soul.last_restored_version }}</div></span><span v-else>未接入</span></template></el-table-column>
+        <el-table-column label="能力" width="140"><template #default="{ row }">{{ row.model_capability?.kind || 'chat' }}</template></el-table-column>
         <el-table-column label="分工" width="125"><template #default="{ row }">{{ roleNames[row.role] || row.role }}</template></el-table-column>
-        <el-table-column label="GPT 模型" min-width="180"><template #default="{ row }">
+        <el-table-column label="模型" min-width="180"><template #default="{ row }">
           <el-select v-if="auth.isAdmin" :model-value="row.model" @change="model => configure(row, { model })"><el-option v-for="m in models" :key="m" :value="m" :label="m" /></el-select><span v-else>{{ row.model }}</span>
         </template></el-table-column>
         <el-table-column label="状态" min-width="130"><template #default="{ row }">{{ !row.enabled ? '已停用' : !row.online ? '离线' : row.state === 'running' ? '执行中' : row.state === 'error' ? '执行出错' : '在线待命' }}<div v-if="row.last_error">{{ row.last_error }}</div></template></el-table-column>

@@ -410,8 +410,29 @@ def promote_to_shared(db: Session, *, organization_id: int, event_id: int,
 # ── recall / prepare（有界）────────────────────────────────────────────────
 def _text_of(payload: Any) -> str:
     if isinstance(payload, dict):
-        return " ".join(str(v) for v in payload.values() if isinstance(v, (str, int, float)))
+        return " ".join(_text_of(v) for v in payload.values())
+    if isinstance(payload, (list, tuple)):
+        return " ".join(_text_of(v) for v in payload)
     return str(payload)
+
+
+def bounded_memory(item: dict, budget: int, terms=()) -> dict | None:
+    """Budget the complete serialized record, retaining an expandable event ID."""
+    if len(canonical(item)) <= budget:
+        return item
+    projected = dict(item, payload_truncated=True)
+    projected['payload'] = {'text': ''}
+    text = _text_of(item['payload'])
+    hits = [text.lower().find(term) for term in terms if term in text.lower()]
+    start = max(0, min(hits)-80) if hits else 0
+    if start:projected['excerpt_offset'] = start
+    room = budget - len(canonical(projected))
+    if room < 24:
+        return None
+    projected['payload']['text'] = text[start:start+room]
+    while len(canonical(projected)) > budget:
+        projected['payload']['text'] = projected['payload']['text'][:-8]
+    return projected
 
 
 def _terms(context: str) -> set[str]:
@@ -442,16 +463,20 @@ def recall(db: Session, *, organization_id: int, agent_id: str,
     _agent(db, agent_id, organization_id)
     limit = max(1, min(24, int(limit)))
     max_chars = max(200, min(20000, int(max_chars)))
+    wanted = _terms(task_context or "")
+    # Rank against the whole authorized history BEFORE limiting fetched rows.
+    # Values are bound parameters, including Chinese substring terms.
+    terms = sorted(wanted, key=lambda term: (-len(term), term))[:64]
+    rank = ' + '.join(f"CASE WHEN strpos(lower(payload::text || ' ' || source), :term{i}) > 0 THEN 1 ELSE 0 END" for i in range(len(terms))) or 'CAST(0 AS integer)'
     rows = db.execute(text("""SELECT * FROM factory_memory_events
         WHERE organization_id=:org
           AND (agent_id=:aid
                OR (:shared AND sensitivity IN ('organization','shared')
                    AND verification_status='validated'))
-          AND verification_status <> 'rejected'
-        ORDER BY event_id DESC LIMIT :scan"""),
+          AND verification_status NOT IN ('rejected','superseded')
+        ORDER BY (""" + rank + """) DESC, event_id DESC LIMIT :scan"""),
         {"org": organization_id, "aid": agent_id, "shared": include_shared,
-         "scan": RECALL_SCAN_LIMIT}).mappings().all()
-    wanted = _terms(task_context or "")
+         "scan": RECALL_SCAN_LIMIT, **{f'term{i}': term for i, term in enumerate(terms)}}).mappings().all()
     scored = []
     for row in rows:
         item = dict(row)
@@ -463,27 +488,37 @@ def recall(db: Session, *, organization_id: int, agent_id: str,
         # 排序键：上下文重合 > 已验证 > 本人 > 新近（数据库已倒序，索引即次序）
         scored.append((overlap, trusted, own, item))
     scored.sort(key=lambda entry: (entry[0], entry[1], entry[2]), reverse=True)
+    relevant_count=sum(1 for entry in scored if entry[0]>0) or 1
+    per_item=max(400, max_chars//min(3,relevant_count))
     selected, used, truncated, irrelevant = [], 0, False, 0
     for overlap, _trusted, own, item in scored:
         if overlap == 0 and selected:
             irrelevant += 1   # 已有匹配后不再塞零匹配记录，避免噪音倾倒
             continue
-        cost = len(_text_of(item["payload"])) + len(item["source"])
-        if used + cost > max_chars or len(selected) >= limit:
+        if len(selected) >= limit:
             truncated = True
             continue
-        used += cost
-        selected.append({
+        candidate = {
             "event_id": item["event_id"], "event_type": item["event_type"],
             "source": item["source"], "provenance": item["provenance"],
             "payload": item["payload"], "scope": item["sensitivity"],
             "verification_status": item["verification_status"],
             "own_agent": bool(own), "relevance": overlap,
-            "agent_id": str(item["agent_id"]), "task_id": item["task_id"]})
-    return {"matches": selected, "count": len(selected), "chars_used": used,
+            "agent_id": str(item["agent_id"]), "task_id": item["task_id"]}
+        # Preserve full small records; excerpt an oversized record rather than
+        # silently throwing away its only relevant memory.
+        fitted = bounded_memory(candidate, min(per_item,max_chars-used-2-len(selected)), wanted)
+        if fitted is None:
+            truncated = True
+            continue
+        truncated = truncated or bool(fitted.get('payload_truncated'))
+        used += len(canonical(fitted))
+        selected.append(fitted)
+    return {"matches": selected, "count": len(selected), "chars_used": len(canonical(selected)),
             "char_budget": max_chars, "truncated": truncated,
             "filtered_irrelevant": irrelevant,
             "scanned": len(rows), "scan_limit": RECALL_SCAN_LIMIT,
+            "retrieval": "whole-history-lexical/v1",
             "scope": "own + organization-validated", "task_context_terms": sorted(wanted)}
 
 
@@ -529,34 +564,50 @@ def prepare(db: Session, *, organization_id: int, session_id: str,
         "kind": "memories",
         "items": memo["matches"],
     }]
-    encoded, used, dropped = [], 0, 0
-    for section in sections:
-        body = canonical(section)
-        if used + len(body) > max_chars:
+    # Reserve actual serialized space for memories before metadata. Oversized
+    # session plans/checkpoints must not evict all task-relevant experience.
+    memories = {'kind': 'memories', 'items': []}
+    dropped = 0
+    reserve = max_chars * 3 // 5
+    for item in memo['matches']:
+        room = reserve - len(canonical(memories)) - 1
+        fitted = bounded_memory(item, room)
+        if fitted is None:
             dropped += 1
-            if section["kind"] == "memories":
-                kept = []
-                for item in section["items"]:
-                    piece = canonical(item)
-                    if used + len(piece) <= max_chars:
-                        kept.append(item)
-                        used += len(piece)
-                    else:
-                        dropped += 1
-                if kept:
-                    encoded.append({"kind": "memories", "items": kept,
-                                    "note": "bounded: remaining memories omitted"})
-            continue
-        used += len(body)
-        encoded.append(section)
-    return {"sections": encoded, "chars_used": used, "char_budget": max_chars,
-            "truncated": dropped > 0, "sections_dropped": dropped,
-            "recall": {"count": memo["count"], "truncated": memo["truncated"],
-                       "scope": memo["scope"]},
-            "transcript_dump": False,
-            "identity_key": "agent_id", "model_binding_is_identity_key": False,
-            "agent_id": str(agent["agent_id"])}
-
+        else:
+            memories['items'].append(fitted)
+    remaining = max_chars - len(canonical(memories)) - 8
+    identity = sections[0]
+    if len(canonical(identity)) > max(160, remaining // 2):
+        identity = {'kind': 'identity', 'agent_id': str(agent['agent_id']),
+                    'role': agent['role'], 'goal': agent['goal'][:160],
+                    'metadata_truncated': True}
+    encoded = []
+    for section in [identity, sections[1], sections[2]]:
+        available = remaining - sum(len(canonical(s)) + 1 for s in encoded)
+        if len(canonical(section)) > available:
+            if section['kind'] == 'session':
+                section = {'kind': 'session', 'session_id': session_id,
+                           'checkpoint': dict(checkpoint) if checkpoint else None,
+                           'metadata_truncated': True}
+            elif section['kind'] == 'task_context':
+                section = {'kind': 'task_context', 'text': section['text'][:max(0, available-40)]}
+        if len(canonical(section)) <= available:
+            encoded.append(section)
+        else:
+            dropped += 1
+    encoded.append(memories)
+    used = len(canonical(encoded))
+    delivered = len(memories['items'])
+    return {'sections': encoded, 'chars_used': used, 'char_budget': max_chars,
+            'truncated': dropped > 0 or memo['truncated'] or any(s.get('metadata_truncated') for s in encoded),
+            'sections_dropped': dropped,
+            'recall': {'count': delivered, 'retrieved_count': memo['count'],
+                       'truncated': memo['truncated'] or delivered < memo['count'],
+                       'scope': memo['scope']},
+            'transcript_dump': False,
+            'identity_key': 'agent_id', 'model_binding_is_identity_key': False,
+            'agent_id': str(agent['agent_id'])}
 
 # ── learn / consolidate（LearningCandidate 晋级门）────────────────────────
 def propose_candidate(db: Session, *, organization_id: int, agent_id: str,

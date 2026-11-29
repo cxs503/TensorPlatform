@@ -25,10 +25,10 @@ def model_status(user=Depends(require_auth)):
 
 
 @router.post("/test")
-def test_model(user=Depends(require_role("ADMIN"))):
+def test_model(model: str | None = None, user=Depends(require_role("ADMIN"))):
     result = factory_codex.generate(
         'Return JSON with marker exactly "TENSORPLATFORM_GPT_OK". Do not use any tools.',
-        factory_codex.PROBE_SCHEMA)
+        factory_codex.PROBE_SCHEMA, **({"model": model} if model is not None else {}))
     if result["data"] != {"marker": "TENSORPLATFORM_GPT_OK"}:
         raise HTTPException(502, "模型连接测试未返回预期标记")
     return {"ok": True, "model": result["model"], "usage": result["usage"],

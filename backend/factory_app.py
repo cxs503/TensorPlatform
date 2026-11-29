@@ -21,9 +21,12 @@ from api.domain.tensor_common import resolved_org
 from api.tensor_approvals import router as approvals
 from api.tensor_missions import router as missions, write_mission_supervision_event
 from api.tensor_mission_lifecycle import router as mission_lifecycle
+from api.tensor_reports import router as reports
 from api.tensor_sessions import router as sessions
 from api.factory_models import router as models
 from api.factory_residents import router as residents
+from api.factory_objectives import router as objectives
+from api.objective_coordination import router as coordination
 from api.factory_strategy import router as strategy
 from api.soul_runtime import router as soul
 from api.campaign_plans import router as campaign_plans
@@ -42,7 +45,9 @@ app = FastAPI(title=profile.name, version="0.1.0", lifespan=partial(
 auth = APIRouter()
 auth.routes.extend(route for route in upstream_auth.routes if route.path in ("/login", "/refresh"))
 app.include_router(auth, prefix="/api/v1/auth")
-for router in (mission_lifecycle, missions, sessions, approvals, models, residents, strategy, soul, campaign_plans, breakthrough_problems):
+for router in (mission_lifecycle, missions, sessions, approvals, models, residents,
+               strategy, soul, campaign_plans, breakthrough_problems, reports,
+               objectives, coordination):
     app.include_router(router, prefix="/api/v1")
 
 

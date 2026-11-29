@@ -26,7 +26,9 @@
         <span class="tf-user-presence" aria-hidden="true" />
         <span class="tf-user-name">{{ auth.user?.username || '平台用户' }}</span>
         <el-tag size="small" effect="dark" round>{{ auth.user?.role || 'VIEWER' }}</el-tag>
-        <el-button link size="small" class="tf-logout" @click="auth.logout(); $router.push('/login')">退出</el-button>
+        <span v-if="auth.isAutoLogin" class="tf-user-name">免登录</span>
+        <el-button v-if="auth.isAutoLogin && !auth.isAdmin" link size="small" class="tf-logout" @click="$router.push('/login')">管理登录</el-button>
+        <el-button v-else link size="small" class="tf-logout" @click="auth.logout(); $router.push('/login')">退出</el-button>
       </div>
     </header>
     <main class="tf-main">

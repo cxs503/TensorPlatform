@@ -143,6 +143,7 @@ def create_approval(
 class ApprovalDecision(BaseModel):
     decision: str = Field(pattern="^(approved|rejected)$")
     note: str | None = Field(default=None, max_length=2000)
+    expected_evidence_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 # AOG SPEC v1.0 §7 六个 Capability Delta 类别（合法枚举；无实质增量需说明原因）
@@ -213,7 +214,7 @@ def decide_approval(
 ):
     row = db.execute(
         text("""
-            SELECT a.id, a.organization_id, a.scenario_id, a.mission_id, a.kind, a.to_stage, a.status,
+            SELECT a.id, a.organization_id, a.scenario_id, a.mission_id, a.kind, a.to_stage, a.status, a.evidence,
                    s.scenario_key, m.session_id AS mission_session_id, m.result AS mission_result
             FROM tensor_approval_requests a
             LEFT JOIN tensor_scenarios s ON s.id = a.scenario_id
@@ -227,6 +228,10 @@ def decide_approval(
         raise HTTPException(status_code=404, detail="approval not found")
     if row["status"] != "pending":
         raise HTTPException(status_code=409, detail=f"approval already {row['status']}")
+    if body.expected_evidence_sha256 is not None:
+        from services.mission_acceptance import approval_evidence_sha256
+        if approval_evidence_sha256(row["evidence"] or {}) != body.expected_evidence_sha256:
+            raise HTTPException(status_code=409, detail="approval evidence changed; review again")
 
     if row["kind"] == "dev_acceptance":
         # mission acceptance: approve -> succeeded, reject -> failed; the mission

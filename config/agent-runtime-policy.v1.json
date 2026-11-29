@@ -1,0 +1,9 @@
+{
+  "schema": "agent-runtime-policy/v1",
+  "enabled": false,
+  "authority": "host-user",
+  "native_codex": true,
+  "inference_timeout_seconds": 3600,
+  "goal": "<operator-provided long-running objective>",
+  "authorization": "<operator-defined scope and principal; never encode per-deployment authorization decisions in this template>"
+}

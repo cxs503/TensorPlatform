@@ -43,6 +43,7 @@ from services.breakthrough_admission import (
     exemption_guard,
     requires_admission,
 )
+from services.mission_reports import archive_mission_report
 from services.mission_acceptance import (
     AcceptanceCriteriaError,
     acceptance_criteria_sha256,
@@ -111,6 +112,8 @@ def _mission_row(r: Any) -> dict[str, Any]:
         "model": r.get("model"),
         "agent_session_id": str(r["agent_session_id"]) if r.get("agent_session_id") else None,
         "worker_role": r.get("worker_role"),
+        "report_id": r.get("report_id"),
+        "report_owed": bool(r.get("report_owed")),
         "campaign_id": r.get("campaign_id"),
         "campaign_phase": r.get("campaign_phase"),
         "status": r["status"],
@@ -159,10 +162,10 @@ def _load_mission(db: Session, mission_id: int, user: dict | None = None, *, loc
     row = db.execute(
         text("""
             SELECT id, organization_id, goal, repo, base_ref, co_repos,
-                   parent_mission_id, budget, runner, origin,
+                   parent_mission_id, budget, runner, origin, task_key,
                    model, agent_session_id, worker_role, campaign_id, campaign_phase, status, claim_token, claimed_by, session_id, result,
                    budget_used, fail_stage, created_by, created_at, heartbeat_at,
-                   finished_at, acceptance_criteria, acceptance_criteria_sha256,
+                   finished_at, report_id, report_owed, acceptance_criteria, acceptance_criteria_sha256,
                    acceptance_criteria_frozen_at, acceptance_criteria_version,
                    acceptance_criteria_freeze_source
             FROM tensor_dev_missions WHERE id = :mid
@@ -419,13 +422,15 @@ _REPO_ALIASES = {
 def _repo_resolvable(name: str) -> bool:
     import os
     profile = get_factory_profile()
-    if profile and name in profile.projects:
-        path = profile.projects[name]["path"]
+    if profile:
+        project = profile.projects.get(name)
+        if project is None:
+            return False
+        path = project["path"]
     else:
         path = _REPO_ALIASES.get(name, f"/srv/tensor/workspace/{name}")
-    git_entry = os.path.join(path, ".git")
-    # A linked Git worktree has a .git file rather than a directory.
-    return os.path.isdir(git_entry) or os.path.isfile(git_entry)
+    # Worktrees use a .git file, ordinary checkouts a directory.
+    return os.path.exists(os.path.join(path, ".git"))
 
 DISPATCH_MAX_CHILDREN = 8          # per orchestrator mission
 DISPATCH_DAILY_CAP = 24            # agent-originated missions per 24h (global)
@@ -629,7 +634,7 @@ def list_missions(
             SELECT id, goal, repo, base_ref, co_repos, parent_mission_id, budget,
                    runner, origin, model, agent_session_id, worker_role, campaign_id, campaign_phase, status,
                    claimed_by, session_id, result, budget_used, fail_stage,
-                   created_by, created_at, heartbeat_at, finished_at, task_key,
+                   created_by, created_at, heartbeat_at, finished_at, report_id, report_owed, task_key,
                    acceptance_criteria, acceptance_criteria_sha256,
                    acceptance_criteria_frozen_at, acceptance_criteria_version,
                    acceptance_criteria_freeze_source
@@ -1525,6 +1530,13 @@ def complete_mission(
         ),
     }
 
+    # Archive in the same transaction, before acknowledging a finished delivery.
+    # Reuses the existing catalog and preserves the original report where available.
+    body.report_id = archive_mission_report(
+        db, mission, summary=body.summary, checks=body.checks,
+        outcome='awaiting_acceptance' if body.acceptance else body.status,
+        report_id=body.report_id, author_id=user['id'])
+
     approval_id = None
     if body.acceptance:
         existing = db.execute(
@@ -1573,7 +1585,7 @@ def complete_mission(
                 UPDATE tensor_dev_missions
                 SET status = 'awaiting_acceptance', claim_token = NULL,
                     result = result || CAST(:summary AS jsonb),
-                    report_id = :report_id,
+                    report_id = :report_id, report_owed = FALSE,
                     budget_used = CAST(:bu AS jsonb)
                 WHERE id = :mid
             """),
@@ -1592,11 +1604,10 @@ def complete_mission(
                                          mission.get("repo") or "", body.summary or {},
                                          body.report_id, body.branch)
         return {"id": mission_id, "status": "awaiting_acceptance",
-                "approval_id": approval_id, "memory_loop": loop_res}
+                "approval_id": approval_id, "report_id": body.report_id, "memory_loop": loop_res}
 
     # Report gate: 成功无报告 或 失败无分支/证据 → 欠报告
-    report_owed = ((body.status == "succeeded" and body.report_id is None)
-                   or (body.status == "failed" and not body.branch and not evidence.get("branch")))
+    report_owed = body.report_id is None
     db.execute(
         text("""
             UPDATE tensor_dev_missions
@@ -1604,7 +1615,7 @@ def complete_mission(
                 result = result || CAST(:summary AS jsonb),
                 report_id = :report_id,
                 fail_stage = COALESCE(:fs, fail_stage),
-                report_owed = CASE WHEN :ro THEN TRUE ELSE report_owed END,
+                report_owed = :ro,
                 budget_used = CAST(:bu AS jsonb),
                 worktree_recyclable = TRUE
             WHERE id = :mid
@@ -1661,7 +1672,7 @@ def complete_mission(
                                      mission.get("repo") or "", body.summary or {},
                                      body.report_id, body.branch)
     return {"id": mission_id, "status": body.status, "approval_id": None,
-            "report_owed": report_owed, "memory_loop": loop_res}
+            "report_owed": report_owed, "report_id": body.report_id, "memory_loop": loop_res}
 
 
 class StopRequest(BaseModel):
@@ -1698,8 +1709,10 @@ def stop_mission(
             text("UPDATE tensor_agent_sessions SET status='stopped', closed_at=now() WHERE id=:sid"),
             {"sid": row["session_id"]},
         )
+    rid = archive_mission_report(db, row, outcome='stopped',
+        summary={'stop_condition': (body.reason if body else None) or 'owner requested'})
     db.commit()
-    return {"id": mission_id, "status": "stopped"}
+    return {"id": mission_id, "status": "stopped", "report_id": rid}
 
 
 class ReclaimRequest(BaseModel):

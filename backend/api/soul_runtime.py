@@ -327,6 +327,30 @@ def change_verification(event_id: int, body: VerificationChange,
         validator=body.validator, superseded_by=body.superseded_by))}
 
 
+@router.get('/events/{event_id}')
+def read_event(event_id: int, offset: int = 0, limit: int = 6000,
+               agent_id: uuid.UUID | None = None,
+               db: Session = Depends(get_db), user=Depends(require_auth)):
+    """Expand a recalled event without replaying an unbounded payload."""
+    org = resolved_org(None, user, db)
+    row = db.execute(text('SELECT * FROM factory_memory_events WHERE event_id=:id AND organization_id=:org'),
+                     {'id': event_id, 'org': org}).mappings().first()
+    if row is None:
+        raise HTTPException(404, 'memory event not found')
+    if not (row['sensitivity'] in ('organization', 'shared') and row['verification_status'] == 'validated'):
+        if agent_id is not None and str(row['agent_id']) != str(agent_id):
+            raise HTTPException(403, 'private event belongs to another agent')
+        _own(db, user, str(row['agent_id']))
+    if agent_id is not None:
+        _own(db, user, str(agent_id))
+    content = soul.canonical(row['payload'])
+    start = max(0, offset); size = max(1, min(20000, limit))
+    return {'event_id': event_id, 'source': row['source'], 'scope': row['sensitivity'],
+            'verification_status': row['verification_status'], 'provenance': row['provenance'],
+            'content': content[start:start+size], 'offset': start, 'total_characters': len(content),
+            'has_more': start+size < len(content)}
+
+
 @router.post('/events/{event_id}/promote')
 def promote(event_id: int, db: Session = Depends(get_db),
             user=Depends(require_role('ADMIN', 'MANAGER', 'ENGINEER'))):
