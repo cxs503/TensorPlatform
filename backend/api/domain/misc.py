@@ -25,6 +25,10 @@ router.include_router(ice_uq_router)
 from api.ice_optimization import router as ice_optimization_router  # prefix="/ice_optimization"
 router.include_router(ice_optimization_router)
 
+# ── G-OPT Optimizer (gradient-free optimisation) ──
+from api.optimize import router as optimize_router                # prefix="/optimize"
+router.include_router(optimize_router)
+
 # ── JupyterLab ──
 from api.jupyter import router as jupyter_router                  # prefix="/jupyter"
 

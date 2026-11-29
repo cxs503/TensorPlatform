@@ -4,6 +4,7 @@ Domain-free optimization kernels + solver/gradient protocols:
 
 ``cmaes``       derivative-free CMA-ES (restarts, noise resampling, full
                 termination-criterion set)
+``neldermead``  simplex-based Nelder-Mead (gradient-free, bounded)
 ``slsqp``       own SLSQP (gradient callback + dense convex QP with active-set
                 polish), for smooth constrained problems
 ``interfaces``  the standard "solver -> gradient function -> optimizer" adjoint
@@ -25,12 +26,16 @@ from .interfaces import (
     adjoint_consistency_check,
     finite_difference_gradient,
 )
+from .neldermead import NelderMeadOptimizer, NelderMeadResult, minimize_neldermead
 from .slsqp import SLSQPOptimizer, SLSQPResult, minimize_slsqp, solve_qp
 
 __all__ = [
     "CMAESOptimizer",
     "CMAESResult",
     "minimize_cmaes",
+    "NelderMeadOptimizer",
+    "NelderMeadResult",
+    "minimize_neldermead",
     "SLSQPOptimizer",
     "SLSQPResult",
     "minimize_slsqp",
