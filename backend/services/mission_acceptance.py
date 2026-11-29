@@ -11,6 +11,14 @@ class AcceptanceCriteriaError(ValueError):
     """Acceptance criteria are malformed or their frozen fingerprint drifted."""
 
 
+def approval_evidence_sha256(evidence: dict) -> str:
+    """Fingerprint the exact evidence reviewed before an approval decision."""
+    return hashlib.sha256(json.dumps(
+        evidence, sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")).hexdigest()
+
+
 def canonicalize_acceptance_criteria(value: Any) -> list[dict[str, Any]]:
     """Validate criteria and assign deterministic IDs without changing their meaning.
 
@@ -74,6 +82,16 @@ def canonicalize_acceptance_criteria(value: Any) -> list[dict[str, Any]]:
                 or any(not isinstance(ref, str) or not ref.strip() for ref in item[refs_field])
             ):
                 raise AcceptanceCriteriaError(f"criterion {index} {refs_field} must be an array of non-empty strings")
+        if "evidence_pointer" in item:
+            pointer = item["evidence_pointer"]
+            if not isinstance(pointer, str) or not pointer.startswith("/") or len(pointer) > 512:
+                raise AcceptanceCriteriaError(f"criterion {index} evidence_pointer must be a bounded JSON pointer")
+            if "expected" not in item:
+                raise AcceptanceCriteriaError(f"criterion {index} evidence_pointer requires expected")
+            try:
+                json.dumps(item["expected"], ensure_ascii=False, allow_nan=False)
+            except (TypeError, ValueError) as exc:
+                raise AcceptanceCriteriaError(f"criterion {index} expected must be JSON-safe") from exc
         criterion_id = item.get("criterion_id", item.get("id"))
         if criterion_id is None:
             criterion_id = f"C{index:03d}"
@@ -112,3 +130,29 @@ def verify_frozen_acceptance_criteria(criteria: Any, expected_sha256: str | None
         return acceptance_criteria_sha256(criteria) == expected_sha256.lower()
     except (AcceptanceCriteriaError, TypeError, ValueError):
         return False
+
+
+def criterion_evidence_matches(criterion: Mapping[str, Any], evidence: Mapping[str, Any]) -> bool:
+    """Evaluate an exact, declared JSON-pointer evidence assertion.
+
+    This is a reusable platform primitive: criteria remain authored by the
+    task owner/domain adapter, while the harness enforces the frozen assertion
+    without asking a reviewer model to infer whether a value is present.
+    """
+    pointer = criterion.get("evidence_pointer")
+    if not isinstance(pointer, str) or not pointer.startswith("/") or "expected" not in criterion:
+        return False
+    value: Any = evidence
+    try:
+        for token in pointer[1:].split("/"):
+            token = token.replace("~1", "/").replace("~0", "~")
+            if isinstance(value, Mapping):
+                value = value[token]
+            elif isinstance(value, list) and token.isdigit():
+                value = value[int(token)]
+            else:
+                return False
+    except (KeyError, IndexError, TypeError, ValueError):
+        return False
+    expected = criterion["expected"]
+    return type(value) is type(expected) and value == expected

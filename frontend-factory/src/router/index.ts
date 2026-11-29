@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import { getToken } from '@/api/request'
+import { useAuthStore } from '@/stores/auth'
 
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'),
@@ -22,12 +23,16 @@ const routes: RouteRecordRaw[] = [
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
+const buildEnv = import.meta.env
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(buildEnv.BASE_URL),
   routes,
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (!getToken() && buildEnv.VITE_FACTORY_SHARED_ACCESS === '1') await auth.autoLogin()
+  if (to.name === 'login' && auth.isAutoLogin && auth.isAdmin) return { path: '/' }
   if (to.meta.public) return true
   if (!getToken()) {
     return { path: '/login', query: { redirect: to.fullPath } }

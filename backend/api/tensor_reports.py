@@ -56,7 +56,18 @@ class ReportCreate(BaseModel):
 
 
 _SELECT = """SELECT id, title, summary, scenario_key, mission_id, stage, tags,
-markdown, figures, status, created_by, created_at FROM tensor_reports"""
+markdown, figures, status, created_by, created_at,
+(SELECT COALESCE(m.result->>'model',m.model) FROM tensor_dev_missions m
+ WHERE m.id=tensor_reports.mission_id AND m.organization_id=tensor_reports.organization_id) AS model,
+(SELECT m.claimed_by FROM tensor_dev_missions m
+ WHERE m.id=tensor_reports.mission_id AND m.organization_id=tensor_reports.organization_id) AS worker_id,
+(SELECT m.agent_session_id FROM tensor_dev_missions m
+ WHERE m.id=tensor_reports.mission_id AND m.organization_id=tensor_reports.organization_id) AS agent_session_id,
+(SELECT m.status FROM tensor_dev_missions m
+ WHERE m.id=tensor_reports.mission_id AND m.organization_id=tensor_reports.organization_id) AS mission_status,
+(SELECT m.result->'artifacts' FROM tensor_dev_missions m
+ WHERE m.id=tensor_reports.mission_id AND m.organization_id=tensor_reports.organization_id) AS artifacts
+FROM tensor_reports"""
 
 
 def _row(r: Any, *, with_markdown: bool = True) -> dict[str, Any]:
@@ -66,6 +77,10 @@ def _row(r: Any, *, with_markdown: bool = True) -> dict[str, Any]:
         "summary": r["summary"],
         "scenario_key": r["scenario_key"],
         "mission_id": r["mission_id"],
+        "model": r.get("model"),
+        "worker_id": r.get("worker_id"),
+        "mission_status": r.get("mission_status"),
+        "agent_session_id": str(r["agent_session_id"]) if r.get("agent_session_id") else None,
         "stage": r["stage"],
         "tags": r["tags"] or [],
         "figures": [
@@ -77,6 +92,7 @@ def _row(r: Any, *, with_markdown: bool = True) -> dict[str, Any]:
     }
     if with_markdown:
         out["markdown"] = r["markdown"]
+        out["artifacts"] = r.get("artifacts") or []
     return out
 
 
@@ -89,17 +105,17 @@ def list_reports(
     user: dict = Depends(require_auth),
 ):
     org_id = resolved_org(None, user, db)
-    filters = ["r.organization_id = :org"]
+    filters = ["tensor_reports.organization_id = :org"]
     params: dict[str, Any] = {"org": org_id, "limit": min(max(limit, 1), 100)}
     if scenario_key:
-        filters.append("r.scenario_key = :skey")
+        filters.append("tensor_reports.scenario_key = :skey")
         params["skey"] = scenario_key
     if mission_id:
-        filters.append("r.mission_id = :mid")
+        filters.append("tensor_reports.mission_id = :mid")
         params["mid"] = mission_id
     rows = db.execute(
-        text(f"""{_SELECT.replace('FROM tensor_reports', 'FROM tensor_reports r')}
-             WHERE {' AND '.join(filters)} ORDER BY r.created_at DESC LIMIT :limit"""),
+        text(f"""{_SELECT}
+             WHERE {' AND '.join(filters)} ORDER BY tensor_reports.created_at DESC LIMIT :limit"""),
         params,
     ).mappings().all()
     return {"items": [_row(r, with_markdown=False) for r in rows], "total": len(rows)}
@@ -269,6 +285,25 @@ def create_report(
     return out
 
 
+@router.post("/archive-completed", dependencies=[Depends(require_role("ADMIN"))])
+def archive_completed_reports(limit: int = 100, db: Session = Depends(get_db),
+                              user: dict = Depends(require_auth)):
+    """Idempotent catch-up for historical tasks and alternate terminal paths."""
+    from services.mission_reports import archive_mission_report
+    org = resolved_org(None, user, db)
+    rows = db.execute(text("""SELECT m.* FROM tensor_dev_missions m
+        WHERE m.organization_id=:org
+          AND m.status IN ('succeeded','failed','stopped','revoked','orphan','awaiting_acceptance','awaiting_pr_merge')
+          AND (m.report_owed OR m.report_id IS NULL OR NOT EXISTS (
+              SELECT 1 FROM tensor_reports r WHERE r.id=m.report_id
+              AND r.mission_id=m.id AND r.organization_id=m.organization_id AND r.status='published'))
+        ORDER BY m.id LIMIT :limit FOR UPDATE SKIP LOCKED"""),
+        {'org': org, 'limit': min(max(limit, 1), 200)}).mappings().all()
+    items = [{'mission_id': m['id'], 'report_id': archive_mission_report(db, m)} for m in rows]
+    db.commit()
+    return {'items': items, 'archived': len(items)}
+
+
 @router.get("/{report_id}", dependencies=[Depends(require_auth)])
 def get_report(report_id: int, db: Session = Depends(get_db), user: dict = Depends(require_auth)):
     org_id = resolved_org(None, user, db)
@@ -351,7 +386,7 @@ def qa_check_report(
     """Run paper-quality QA check on a report. Returns pass/fail with issues."""
     org_id = resolved_org(None, user, db)
     report = db.execute(
-        text(f"{_SELECT.replace('FROM tensor_reports', 'FROM tensor_reports r')} WHERE r.id = :rid AND r.organization_id = :org"),
+        text(f"{_SELECT} WHERE tensor_reports.id = :rid AND tensor_reports.organization_id = :org"),
         {"rid": body.report_id, "org": org_id},
     ).mappings().first()
     if not report:

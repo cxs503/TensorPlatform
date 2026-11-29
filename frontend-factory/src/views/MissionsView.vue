@@ -3,9 +3,22 @@
     <HeroPanel>
       <template #title>任务中心 <span class="tf-hero-mint">· 规划与交付</span></template>
       <template #sub>
-        明确任务目标、执行步骤与验收标准。GPT 可协助生成规划草稿，执行结果由独立账号验收。
+        查看执行模型与智能体、任务进度及研究报告。完工自动归档报告，执行结果由独立账号自动验收。
       </template>
     </HeroPanel>
+
+    <div v-if="objectives.length" class="tf-card" style="margin-bottom:16px">
+      <h3>长期研究目标 · 自主推进</h3>
+      <p class="tf-dim">每轮自主诊断、修改源码和实测；交付验收通过后，未解决的目标继续下一轮。</p>
+      <el-table :data="objectives" size="small">
+        <el-table-column label="原始任务" width="105"><template #default="{ row }"><router-link :to="`/missions/${row.root_mission_id}`">#{{ row.root_mission_id }}</router-link></template></el-table-column>
+        <el-table-column prop="model" label="模型" min-width="190" />
+        <el-table-column label="目标状态" width="140"><template #default="{ row }">{{ objectiveStates[row.state] || row.state }}</template></el-table-column>
+        <el-table-column prop="cycles" label="接续轮数" width="90" />
+        <el-table-column label="当前执行" width="150"><template #default="{ row }"><router-link :to="`/missions/${row.current_mission_id}`">#{{ row.current_mission_id }}</router-link> · {{ row.current_task_status }}</template></el-table-column>
+        <el-table-column label="最近决策" min-width="250"><template #default="{ row }">{{ row.last_decision?.reason || '等待当前轮结束后判断下一步' }}</template></el-table-column>
+      </el-table>
+    </div>
 
     <div class="tf-card">
       <div class="tf-missions-toolbar">
@@ -22,6 +35,21 @@
         <el-table-column label="目标" min-width="320">
           <template #default="{ row }">
             <router-link class="tf-mono tf-link" :to="`/missions/${row.id}`">{{ goalBrief(row.goal) }}</router-link>
+          </template>
+        </el-table-column>
+        <el-table-column label="模型 / 执行智能体" min-width="245">
+          <template #default="{ row }">
+            <div class="tf-mono">{{ row.result?.model || row.model || '未记录模型' }}</div>
+            <div class="tf-dim" :title="row.agent_session_id || ''">
+              {{ row.claimed_by || agentName(row.agent_session_id) || '未指派智能体' }}
+              <span v-if="!row.claimed_by"> · 待执行</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="研究报告" width="105">
+          <template #default="{ row }">
+            <router-link v-if="row.report_id" class="tf-link" :to="`/reports?report_id=${row.report_id}`">报告 #{{ row.report_id }}</router-link>
+            <span v-else class="tf-dim">{{ row.report_owed ? '待补归档' : '完工后归档' }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="repo" label="仓库" width="130" />
@@ -107,6 +135,7 @@
 </template>
 
 <script setup lang="ts">
+import request from '@/api/request'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -122,6 +151,8 @@ const router = useRouter()
 const items = ref<any[]>([])
 const now = ref(Date.now())
 const filter = ref('')
+const objectives = ref<any[]>([])
+const objectiveStates: Record<string,string> = { active:'持续研究中', waiting_budget:'等待预算恢复', blocked:'能力或数据缺口', resolved:'目标验证通过', stopped:'已停止' }
 const createDialog = ref(false)
 const repos = ref<string[]>([])
 const residentSessions = ref<any[]>([])
@@ -139,7 +170,11 @@ const form = ref({
   max_tool_calls: 80, max_wall_minutes: 120, acceptance_criteria_text: '',
 })
 
+function agentName(sid?: string) {
+  return residentSessions.value.find(a => a.agent_session_id === sid)?.worker_id || sid
+}
 function goalBrief(goal: string) {
+  try { const task = JSON.parse(goal); if (task.schema === 'research-work-package/v1') goal = task.objective } catch {}
   return goal.length > 60 ? goal.slice(0, 60) + '…' : goal
 }
 function fmtTime(t?: string) {
@@ -152,7 +187,8 @@ function heartbeatClass(row: any) {
 
 async function load() {
   const params = filter.value ? { status: filter.value } : {}
-  const res = await missionApi.list(params)
+  const [res, goals] = await Promise.all([missionApi.list(params), request.get<any>('/tensor/factory/objectives')])
+  objectives.value = goals.items || []
   items.value = res.items || []
 }
 

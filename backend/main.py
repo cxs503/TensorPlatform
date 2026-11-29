@@ -736,6 +736,7 @@ async def health_check(db: Session = Depends(get_db)):
         db_status = "up"
     except Exception:
         db_status = "down"
+    from services.mission_supervision import supervision_health
     return {
         "status": "healthy",
         "version": "2.2.0",

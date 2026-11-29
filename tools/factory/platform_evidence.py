@@ -20,6 +20,23 @@ def sanitize(text: str) -> str:
                      for line in text.splitlines())
 
 
+def sanitize_evidence(text: str) -> str:
+    """Preserve reproducibility IDs; redact credential fields, not SHA digests."""
+    import json
+    def scrub(value):
+        if isinstance(value,dict):
+            return {k:('[REDACTED: credential]' if re.search(r'^(password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|private[_-]?key|authorization|credential)$',k,re.I) else scrub(v)) for k,v in value.items()}
+        if isinstance(value,list):return [scrub(v) for v in value]
+        if isinstance(value,str):return re.sub(r'\bsk-[A-Za-z0-9_-]{12,}','[REDACTED: credential]',value)
+        return value
+    try:return json.dumps(scrub(json.loads(text)),ensure_ascii=False,indent=2)
+    except (ValueError,TypeError):
+        # Fragment/page boundaries can split JSON. Preserve ordinary digest and
+        # run paths, while applying assignment and known token-pattern redaction.
+        return re.sub(r'\bsk-[A-Za-z0-9_-]{12,}','[REDACTED: credential]',
+            re.sub(r'(?i)(["\']?(?:password|api_key|access_token|authorization)["\']?\s*[:=]\s*)[^,\n]+',r'\1"[REDACTED: credential]"',text))
+
+
 def safe_path(root: Path, relative: str) -> Path:
     if relative not in BOOTSTRAP and not relative.startswith(ALLOWED):
         raise ValueError("source path outside exploration allowlist")

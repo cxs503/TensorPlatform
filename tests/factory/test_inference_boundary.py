@@ -42,3 +42,12 @@ def test_prompt_limit_includes_incoming_message_and_keeps_input(tmp_path):
         with boundary.admit('task', max_prompt_bytes=4):
             pytest.fail('oversized model input must not run')
     assert not boundary.inbox.path.exists()
+
+
+def test_operator_authority_removes_local_admission_and_character_caps(tmp_path,monkeypatch):
+    (tmp_path/'config').mkdir()
+    (tmp_path/'config/agent-runtime-policy.v1.json').write_text(json.dumps({'schema':'agent-runtime-policy/v1','enabled':True}))
+    monkeypatch.setattr('inference_boundary.inference_slot',lambda *args:pytest.fail('operator-authorized inference must not use old local concurrency gate'))
+    boundary=InferenceBoundary(API(),tmp_path,'a',time.monotonic()+5)
+    with boundary.admit('task',max_prompt_bytes=1) as prompt:assert 'new review evidence' in prompt
+    assert json.loads(boundary.inbox.path.read_text())['after']==9

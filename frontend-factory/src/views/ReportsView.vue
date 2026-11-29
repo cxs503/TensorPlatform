@@ -1,10 +1,9 @@
 <template>
   <div class="tf-page">
     <HeroPanel>
-      <template #title>进展报告 <span class="tf-hero-mint">· research progress</span></template>
+      <template #title>研究报告 <span class="tf-hero-mint">· research progress</span></template>
       <template #sub>
-        每个完成的任务/阶段发布一篇进展报告：案例详细计算结果、云图与曲线。
-        判据数字与图全部出自运行工件，零手抄。
+        完工任务自动归档，记录执行模型、智能体、方法、结果与局限。失败和停止任务保留过程报告；报告归档与任务验收分别记录。
       </template>
     </HeroPanel>
 
@@ -16,6 +15,13 @@
       <el-table :data="items" size="small" @row-click="open" style="cursor: pointer">
         <el-table-column prop="id" label="#" width="60" />
         <el-table-column prop="title" label="标题" min-width="240" />
+        <el-table-column label="任务" width="85">
+          <template #default="{ row }"><router-link v-if="row.mission_id" :to="`/missions/${row.mission_id}`" @click.stop>#{{ row.mission_id }}</router-link></template>
+        </el-table-column>
+        <el-table-column label="模型 / 智能体" min-width="230">
+          <template #default="{ row }"><div>{{ row.model || '未记录模型' }}</div><small>{{ row.worker_id || row.agent_session_id || '未记录智能体' }}</small></template>
+        </el-table-column>
+        <el-table-column label="任务状态" width="130"><template #default="{ row }"><StatusBadge v-if="row.mission_status" :status="row.mission_status" /></template></el-table-column>
         <el-table-column label="场景/阶段" width="190">
           <template #default="{ row }">
             <el-tag v-if="row.scenario_key" size="small" effect="plain">{{ row.scenario_key }}</el-tag>
@@ -39,7 +45,18 @@
         <h2 class="rep-title">{{ detail.title }}</h2>
         <el-button size="small" @click="closeDetail">收起</el-button>
       </div>
+      <p v-if="detail.mission_id"><router-link :to="`/missions/${detail.mission_id}`">关联任务 #{{ detail.mission_id }}</router-link> · {{ detail.model || '模型未记录' }} · {{ detail.worker_id || '智能体未记录' }}</p>
       <div class="tf-md" v-html="rendered"></div>
+      <div v-if="detail.artifacts?.length" class="rep-artifacts">
+        <h3>原始附件与复现材料</h3>
+        <el-button v-for="a in detail.artifacts" :key="a.name" link @click="downloadArtifact(a.name)">{{ a.name }}</el-button>
+      </div>
+      <div class="rep-figs">
+        <figure v-for="f in artifactFigures" :key="f.name">
+          <img v-if="f.url" :src="f.url" :alt="f.name" />
+          <figcaption>{{ f.name }}{{ f.error ? ' · 图件校验或读取失败，可从附件检查' : '' }}</figcaption>
+        </figure>
+      </div>
       <div class="rep-figs">
         <figure v-for="f in detail.figures || []" :key="f.name">
           <a :href="figUrl(f.name)" target="_blank" rel="noopener">
@@ -53,12 +70,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import http, { authDownload } from '@/api/request'
+import StatusBadge from '@/components/StatusBadge.vue'
 import { ElMessage } from 'element-plus'
 import { reportApi } from '@/api'
 import HeroPanel from '@/components/HeroPanel.vue'
 import { renderMarkdown } from '@/utils/markdown'
 
+const route = useRoute(), router = useRouter()
+const artifactFigures = ref<{name: string; url?: string; error?: boolean}[]>([])
+let openVersion = 0
 const items = ref<any[]>([])
 const scenarioKeys = ref<string[]>([])
 const scenarioFilter = ref('')
@@ -89,22 +112,53 @@ function figUrl(name: string) {
 }
 function onFigError(name: string) { figErrors.value[name] = true }
 async function open(row: any) {
+  const version = ++openVersion
+  clearArtifactFigures()
   try {
-    detail.value = await reportApi.get(row.id)
+    const report = await reportApi.get(row.id)
+    if (version !== openVersion) return
+    detail.value = report
     curId.value = row.id
     figErrors.value = {}
+    await router.replace({ query: { ...route.query, report_id: String(row.id) } })
+    const pngs = (report.artifacts || []).filter((a: any) => /^[A-Za-z0-9_.-]+\.png$/.test(a.name)).slice(0, 12)
+    await Promise.all(pngs.map(async (a: any) => {
+      try {
+        const blob = await http.getBlob(`/tensor/factory/missions/${report.mission_id}/artifacts/${encodeURIComponent(a.name)}`)
+        if (version === openVersion) artifactFigures.value.push({ name: a.name, url: URL.createObjectURL(blob) })
+      } catch { if (version === openVersion) artifactFigures.value.push({ name: a.name, error: true }) }
+    }))
   } catch {
     ElMessage.error('报告加载失败')
   }
 }
 
+function clearArtifactFigures() {
+  artifactFigures.value.forEach(f => { if (f.url) URL.revokeObjectURL(f.url) })
+  artifactFigures.value = []
+}
+async function downloadArtifact(name: string) {
+  try { await authDownload(`/tensor/factory/missions/${detail.value.mission_id}/artifacts/${encodeURIComponent(name)}`, name) }
+  catch (e: any) { ElMessage.error(e.message) }
+}
 function closeDetail() {
+  ++openVersion
+  clearArtifactFigures()
+  const { report_id, ...query } = route.query
+  router.replace({ query })
   detail.value = null
   curId.value = null
   figErrors.value = {}
 }
 
-onMounted(load)
+async function openQueryReport() {
+  const id = Number(route.query.report_id)
+  if (Number.isInteger(id) && id > 0 && id !== curId.value) await open({ id })
+  else if (!route.query.report_id && detail.value) closeDetail()
+}
+watch(() => route.query.report_id, openQueryReport)
+onMounted(async () => { await load(); await openQueryReport() })
+onUnmounted(() => { ++openVersion; clearArtifactFigures() })
 </script>
 
 <style scoped>

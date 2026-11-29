@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "qwen3.8-27b",
+      "kind": "chat"
+    },
+    {
+      "id": "qwen3-embedding-0.6b",
+      "kind": "embeddings"
+    },
+    {
+      "id": "qwen3-embedding:0.6b",
+      "kind": "embeddings"
+    },
+    {
+      "id": "qwen3-reranker:0.6b",
+      "kind": "rerank"
+    },
+    {
+      "id": "paddleocr-vl",
+      "kind": "ocr"
+    },
+    {
+      "id": "qwen3.5-4b",
+      "kind": "chat"
+    },
+    {
+      "id": "qwen3.5-4b-vl",
+      "kind": "chat"
+    },
+    {
+      "id": "qwen3.6-35b-a3b",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-deepseek-flash-2",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-deepseek-v4-pro-2",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-glm-5.3-flash",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-glm-5.3-flashx",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-kimi-k3.1-pro",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-kimi-k3.1-pro-highspeed",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-mimo-v2.6-flash",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-mimo-v2.6-pro",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-minimax-m3",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-minimax-m3.1-flash",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-qwen3.8-flash",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-dom-qwen3.8-max",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-intl-claude-opus-5",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-intl-claude-opus-5-5",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-intl-claude-sonnet-5",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-intl-claude-sonnet-5-5",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-intl-gpt-6.1-sol",
+      "kind": "chat"
+    },
+    {
+      "id": "ext-intl-gpt-image-2.5-flare",
+      "kind": "image-generation"
+    }
+  ]
+}

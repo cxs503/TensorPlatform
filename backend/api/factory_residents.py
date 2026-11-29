@@ -11,6 +11,7 @@ from api.deps import require_auth, require_role
 from api.domain.tensor_common import resolved_org
 from database.config import get_db
 from services.factory_codex import allowed_models
+from services.factory_model_catalog import model_capability
 
 router = APIRouter(prefix='/tensor/factory/agents', tags=['factory-agents'])
 Role = Literal['platform', 'data', 'models', 'applications', 'infrastructure', 'verifier', 'strategy']
@@ -30,6 +31,39 @@ class Beat(BaseModel):
     current_mission_id: int | None = None
     last_error: str | None = Field(default=None, max_length=500)
     memory_entry: str | None = Field(default=None, max_length=1800)
+
+
+@router.post('/{sid}/soul')
+def connect_soul(sid: uuid.UUID, db: Session = Depends(get_db), user=Depends(require_auth)):
+    """Bind the authenticated resident to the existing Soul runtime, idempotently."""
+    resident = load(db, sid, user)
+    if resident['user_id'] != user['id'] and str(user.get('role', '')).upper() != 'ADMIN':
+        raise HTTPException(403, 'agent session belongs to another principal')
+    from services import soul_runtime as soul
+    org = resident['organization_id']
+    agent = soul.ensure_agent_for_resident_session(db, organization_id=org, resident_session_id=str(sid))
+    episode = db.execute(text("SELECT * FROM factory_soul_sessions WHERE agent_id=:aid AND status='open' ORDER BY episode DESC LIMIT 1"),
+                         {'aid': str(agent['agent_id'])}).mappings().first()
+    binding = None
+    if episode and episode['model_binding_id']:
+        binding = soul.get_binding(db, organization_id=org, binding_id=str(episode['model_binding_id']))
+    if not binding or binding['model'] != resident['model']:
+        binding = soul.register_binding(db, organization_id=org, name='resident:'+resident['worker_id'],
+            provider='codex' if resident['model']=='gpt-6.1-sol' else 'model-gateway', model=resident['model'],
+            adapter=model_capability(resident['model']), created_by=user['id'])
+    if not episode:
+        episode = soul.open_session(db, organization_id=org, agent_id=str(agent['agent_id']), model_binding_id=str(binding['binding_id']))
+    elif str(episode['model_binding_id']) != str(binding['binding_id']):
+        episode = soul.switch_binding(db, organization_id=org, session_id=str(episode['session_id']),
+            binding_id=str(binding['binding_id']), switched_by=user['id'])['session']
+    episode = dict(episode)
+    if not episode['checkpoint_version']:
+        soul.commit_checkpoint(db, organization_id=org, session_id=str(episode['session_id']),version=1,
+                               state={'resident_session_id':str(sid),'phase':'connected'})
+    restored = soul.restore_checkpoint(db, organization_id=org, session_id=str(episode['session_id']))
+    return {'agent_id':str(agent['agent_id']), 'session_id':str(episode['session_id']),
+            'binding_id':str(binding['binding_id']), 'model':resident['model'],
+            'checkpoint':restored['checkpoint'], 'schema_version':1}
 
 
 def load(db, sid, user, *, owner=False, lock=False):
@@ -55,8 +89,16 @@ def listing(db: Session = Depends(get_db), user=Depends(require_auth)):
         FROM factory_resident_workers WHERE organization_id=:org ORDER BY created_at,worker_id"""),
         {'org': resolved_org(None, user, db)}).mappings().all()
     sessions=[]
+    soul_rows=db.execute(text("""SELECT l.agent_session_id,l.agent_id,s.session_id AS soul_session_id,
+        s.checkpoint_version,s.last_restored_version FROM factory_soul_legacy_sessions l
+        JOIN factory_agent_identities i ON i.agent_id=l.agent_id
+        LEFT JOIN factory_soul_sessions s ON s.agent_id=l.agent_id AND s.status='open'
+        WHERE i.organization_id=:org ORDER BY s.episode DESC"""),{'org':resolved_org(None,user,db)}).mappings().all()
+    soul_links={}
+    for link in soul_rows:soul_links.setdefault(str(link['agent_session_id']),dict(link))
     for row in rows:
-        item=dict(row);folder=Path(__file__).resolve().parents[2]/'.runtime/sessions'/str(row['agent_session_id'])
+        item=dict(row);item['model_capability']=model_capability(row['model']);folder=Path(__file__).resolve().parents[2]/'.runtime/sessions'/str(row['agent_session_id'])
+        item['soul']=soul_links.get(str(row['agent_session_id']))
         try:
             persona=json.loads((folder/'persona.json').read_text())
             item['persona_name']=persona.get('name','');item['persona_version']=persona.get('version',0)
@@ -66,7 +108,8 @@ def listing(db: Session = Depends(get_db), user=Depends(require_auth)):
         except OSError:item['durable_memory_count']=0
         sessions.append(item)
     return {'sessions': sessions, 'models': allowed_models(),
-            'identity_boundary': 'agent_session_id', 'task_session_is_audit_trace': True}
+            'identity_boundary': 'agent_session_id', 'stable_identity_boundary': 'soul.agent_id',
+            'task_session_is_audit_trace': True}
 
 @router.get('/comparisons')
 def comparisons(db: Session = Depends(get_db), user=Depends(require_auth)):

@@ -68,7 +68,7 @@ if pgserver is not None:
     @pytest.fixture()
     def factory():
         with engine.begin() as db:
-            db.execute(text("TRUNCATE organizations RESTART IDENTITY CASCADE"))
+            db.execute(text("TRUNCATE organizations, tensor_reports RESTART IDENTITY CASCADE"))
             db.execute(text("INSERT INTO organizations (id,name) VALUES (1,'TensorPlatform'),(2,'Other')"))
             for ident, name, role, org in ((1, "admin", "ADMIN", 1), (2, "engineer", "ENGINEER", 1),
                                           (3, "agent", "AGENT", 1), (4, "agent2", "AGENT", 1),

@@ -39,6 +39,7 @@ export async function tryAutoLogin(): Promise<boolean> {
       const u = { ...d.user, role: String(d.user.role || 'VIEWER').toUpperCase() }
       localStorage.setItem(USER_KEY, JSON.stringify(u))
     }
+    sessionStorage.removeItem('tp_auto_login_tries')
     return true
   } catch {
     return false
