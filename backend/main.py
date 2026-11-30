@@ -511,6 +511,18 @@ try:
 except Exception as _exc:  # pragma: no cover - 部署面兜底
     logging.getLogger(__name__).warning("soul_runtime router 接线跳过: %s", _exc)
 
+# ── 证据密度调度自优化（m28559）──
+# 基于证据密度的动态权重分配：任务池按证据密度（count/quality/coverage/need）
+# 计算动态权重并重排优先级；默认关闭，只有 TP_EVIDENCE_DENSITY_SCHEDULER=1 时
+# 才挂载，未开启时线上派发路径一行未改。
+# 详见 docs/evidence_density_scheduler_mechanism.md。
+if os.getenv("TP_EVIDENCE_DENSITY_SCHEDULER", "0") == "1":
+    try:
+        from api import evidence_density_scheduler as _evidence_density_scheduler  # noqa: E402
+        app.include_router(_evidence_density_scheduler.router, prefix="/api/v1")
+    except Exception as _exc:  # pragma: no cover - 部署面兜底
+        logging.getLogger(__name__).warning("evidence_density_scheduler router 接线跳过: %s", _exc)
+
 # ── 任务梯度与探索预算机制（IN19-Q6）──
 # 平台当前处于冻结期（owner 2026-11-02）：本机制以「附加、默认关闭」方式落地，
 # 只有 TP_MISSION_GRADIENT=1 时才挂载；未开启时线上派发路径一行未改。
