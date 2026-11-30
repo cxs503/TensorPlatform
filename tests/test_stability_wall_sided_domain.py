@@ -12,6 +12,12 @@ Acceptance criteria encoded below:
     the exact solution to machine precision (rel <= 1e-6) -> the formula is REAL;
   * beyond deck-edge immersion the error must exceed the 15 % acceptability bound
     at 45 deg -> the formula is NOT valid there, and the endpoint must say so.
+
+Field-name note (m1564 canon): the endpoint reports the deck-edge immersion /
+bilge-emergence limit under ``wall_sided_limit_deg`` (and the alias
+``heel_validity_limit_deg``); the pre-canon ``deck_edge_immersion_deg`` field was
+retired.  ``validity_note`` is a human-readable string in both the in-domain and
+out-of-domain branches (it is *not* None inside the domain).
 """
 from __future__ import annotations
 
@@ -141,8 +147,11 @@ def test_endpoint_value_matches_formula_and_reference(client, case):
     assert data["righting_arm_m"] == pytest.approx(expected, abs=1e-6)  # response is rounded to 1e-6 m
     assert data["righting_arm_m"] == pytest.approx(exact_gz(case, heel)["gz_m"], abs=1e-5)
     assert data["wall_sided_valid"] is True
-    assert data["deck_edge_immersion_deg"] == pytest.approx(case.deck_edge_immersion_deg, abs=1e-3)
-    assert data["validity_note"] is None
+    # canon field name for the deck-edge / bilge-emergence limit
+    assert data["wall_sided_limit_deg"] == pytest.approx(case.deck_edge_immersion_deg, abs=1e-3)
+    assert data["heel_validity_limit_deg"] == data["wall_sided_limit_deg"]
+    # in-domain branch carries a human-readable note (not None)
+    assert data["validity_note"] and "within wall-sided domain" in data["validity_note"]
 
 
 def test_endpoint_flags_out_of_domain(client):
@@ -151,7 +160,10 @@ def test_endpoint_flags_out_of_domain(client):
     assert resp.status_code == 200
     data = resp.json()
     assert data["wall_sided_valid"] is False
-    assert data["validity_note"] and "甲板边缘入水角" in data["validity_note"]
+    assert data["formula_valid"] is False
+    # out-of-domain branch returns the independently integrated box-barge arm
+    assert data["gz_basis"] == "hydrostatics_box_exact"
+    assert data["validity_note"] and "OUTSIDE wall-sided domain" in data["validity_note"]
 
 
 def test_endpoint_reports_unknown_domain_without_geometry(client):
@@ -161,8 +173,10 @@ def test_endpoint_reports_unknown_domain_without_geometry(client):
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert data["wall_sided_valid"] is None
-    assert data["deck_edge_immersion_deg"] is None
+    # no geometry -> conservative default limit (25 deg) is assumed, 10 deg is inside it
+    assert data["wall_sided_valid"] is True
+    assert data["wall_sided_limit_deg"] == pytest.approx(25.0, abs=1e-9)
+    assert data["validity_limit_source"] == "default"
     assert data["validity_note"]
     # legacy numeric fields are untouched by the hardening
     assert data["righting_arm_m"] == pytest.approx(
@@ -170,10 +184,15 @@ def test_endpoint_reports_unknown_domain_without_geometry(client):
     )
 
 
-@pytest.mark.parametrize("heel", [90.0, -90.0, 120.0])
-def test_endpoint_rejects_undefined_heel(client, heel):
+@pytest.mark.parametrize(
+    "heel,expected",
+    [(90.0, 400), (-90.0, 422), (120.0, 422)],
+    ids=["90deg", "neg90deg", "120deg"],
+)
+def test_endpoint_rejects_undefined_heel(client, heel, expected):
+    """90 deg is the tan->inf singularity (HTTP 400); out-of-range heels are 422."""
     case = CASES[0]
-    assert _post(client, case, heel).status_code == 422
+    assert _post(client, case, heel).status_code == expected
 
 
 def test_endpoint_accepts_negative_gm(client):
@@ -190,6 +209,8 @@ def test_endpoint_accepts_negative_gm(client):
 
 
 def test_deck_edge_helper():
-    assert CALC.deck_edge_immersion_deg(20.0, 8.0, 12.0) == pytest.approx(21.8014, abs=1e-3)
-    assert CALC.deck_edge_immersion_deg(None, 8.0, 12.0) is None
-    assert CALC.deck_edge_immersion_deg(20.0, 8.0, 8.0) == 0.0  # no freeboard
+    """The wall-sided limit helper (canon name) matches the deck-edge immersion angle."""
+    assert CALC.wall_sided_limit_deg(20.0, 8.0, 12.0) == pytest.approx(21.8014, abs=1e-3)
+    # no freeboard -> the wall-sided identity has no valid domain (helper raises)
+    with pytest.raises(ValueError):
+        CALC.wall_sided_limit_deg(20.0, 8.0, 8.0)

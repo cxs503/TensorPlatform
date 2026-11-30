@@ -143,7 +143,7 @@ class StabilityRequest(BaseModel):
         default=1000.0, gt=0, description="Displacement (tonnes)",
         validation_alias=AliasChoices("displacement_t", "displacement"),
     )
-    gm_m: float = Field(default=1.0, gt=0, description="Metacentric height (m)")
+    gm_m: float = Field(default=1.0, description="Metacentric height (m); negative = unstable ship (allowed, arm goes negative at small heel)")
     kb_m: float = Field(default=2.0, gt=0, description="KB (m)")
     bm_m: float = Field(default=3.0, gt=0, description="BM (m)")
     heel_angle_deg: float = Field(

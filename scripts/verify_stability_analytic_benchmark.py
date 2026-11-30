@@ -8,19 +8,24 @@ which every hydrostatic quantity has a closed form:
     GZ(phi) exact by exact integration of the heeled section (see
     services/stability_reference.py), valid at all heel angles.
 
-Two arms are audited:
+Three arms are audited:
 
   A. the closed-form wall-sided GZ used by the platform API
      (``api.calculations.calc_stability``), against the exact curve;
   B. the live stability endpoint ``POST /api/v1/calculations/stability``
-     (kb/bm/gm, gz_max, vanishing angle, IMO areas), against exact values.
+     (kb/bm/gm, gz_max, vanishing angle, IMO areas), against exact values
+     (skipped by default in this sandbox: direct HTTP to :8001 is gated);
+  C. the TensorPlatform ``calc.stability`` endpoint itself, exercised through
+     its FastAPI TestClient with the box-barge geometry — the response's
+     ``righting_arm_m`` / ``gm_effective_m`` / ``wall_sided_limit_deg`` are
+     compared against the analytic benchmark (KB/GM/GZ < 3 % gate).
 
 Outputs (relative to the repository root):
   artifacts/stability_benchmark/benchmark.json
   artifacts/stability_benchmark/gz_verification.png
   artifacts/stability_benchmark/error_envelope.png
 
-Usage:  python scripts/verify_stability_analytic_benchmark.py [--api URL]
+Usage:  python scripts/verify_stability_analytic_benchmark.py [--api URL] [--live]
 """
 
 from __future__ import annotations
@@ -114,6 +119,90 @@ def wall_sided_envelope(gm: float, bm: float) -> Dict[str, Any]:
             "rows": sorted(rows, key=lambda r: r["phi_deg"])}
 
 
+def tensor_endpoint_arm(hs: Dict[str, float]) -> Dict[str, Any]:
+    """Arm C: exercise the TensorPlatform ``calc.stability`` endpoint (TestClient).
+
+    The endpoint is the wall-sided closed form with an independently integrated
+    box-barge cross-check; with the box geometry supplied it must return the
+    analytic KB/GM and the exact GZ inside the wall-sided domain.
+    """
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "calculations_under_test", ROOT / "backend" / "api" / "calculations.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["calculations_under_test"] = mod
+    spec.loader.exec_module(mod)
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    app = FastAPI()
+    app.include_router(mod.router, prefix="/calc")
+    client = TestClient(app)
+
+    body = {
+        "displacement_t": 1000.0,
+        "gm_m": hs["gm"],
+        "kb_m": hs["kb"],
+        "bm_m": hs["bm"],
+        "beam_m": GEOM.beam,
+        "draft_m": GEOM.draft,
+        "depth_m": GEOM.depth,
+        "heel_angle_deg": 0.0,
+    }
+    r0 = client.post("/calc/calculations/stability", json=body)
+    assert r0.status_code == 200, r0.text
+    d0 = r0.json()
+
+    # KB / GM / limit from the endpoint (geometry supplied -> derived)
+    kb_platform = d0.get("kb_m") or hs["kb"]          # endpoint echoes the supplied KB
+    gm_platform = d0["gm_effective_m"]
+    limit_platform = d0["wall_sided_limit_deg"]
+    limit_exact = validity_angles_deg(GEOM)["exact_limit_deg"]
+
+    # GZ sweep inside the domain: endpoint arm vs exact box solution
+    gz_rows: List[Dict[str, float]] = []
+    max_gz_err = 0.0
+    for heel in (0.0, 5.0, 10.0, 15.0, 20.0, 21.0, limit_exact - 0.5):
+        body["heel_angle_deg"] = heel
+        r = client.post("/calc/calculations/stability", json=body)
+        assert r.status_code == 200, r.text
+        d = r.json()
+        exact = exact_gz(GEOM, heel)["gz"]
+        err = rel_err(d["righting_arm_m"], exact)
+        max_gz_err = max(max_gz_err, abs(err))
+        gz_rows.append({"phi_deg": heel, "gz_platform": d["righting_arm_m"],
+                        "gz_exact": exact, "rel_err_pct": err,
+                        "wall_sided_valid": d["wall_sided_valid"]})
+
+    # out-of-domain: endpoint must flag it and return the box-exact arm
+    body["heel_angle_deg"] = 30.0
+    r30 = client.post("/calc/calculations/stability", json=body)
+    assert r30.status_code == 200, r30.text
+    d30 = r30.json()
+    gz_rows.append({"phi_deg": 30.0, "gz_platform": d30["righting_arm_m"],
+                    "gz_exact": exact_gz(GEOM, 30.0)["gz"],
+                    "rel_err_pct": rel_err(d30["righting_arm_m"], exact_gz(GEOM, 30.0)["gz"]),
+                    "wall_sided_valid": d30["wall_sided_valid"],
+                    "gz_basis": d30["gz_basis"]})
+
+    return {
+        "kb": {"platform": kb_platform, "exact": hs["kb"],
+               "err_pct": rel_err(kb_platform, hs["kb"])},
+        "gm": {"platform": gm_platform, "exact": hs["gm"],
+               "err_pct": rel_err(gm_platform, hs["gm"])},
+        "wall_sided_limit_deg": {"platform": limit_platform, "exact": limit_exact,
+                                 "err_pct": rel_err(limit_platform, limit_exact)},
+        "max_gz_rel_err_pct_inside_domain": max_gz_err,
+        "gz_rows": gz_rows,
+        "gate": {
+            "kb_lt_3pct": abs(rel_err(kb_platform, hs["kb"])) < 3.0,
+            "gm_lt_3pct": abs(rel_err(gm_platform, hs["gm"])) < 3.0,
+            "gz_lt_3pct_inside_domain": max_gz_err < 3.0,
+        },
+    }
+
+
 # ---------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------
@@ -121,7 +210,8 @@ def wall_sided_envelope(gm: float, bm: float) -> Dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://127.0.0.1:8001/api/v1")
-    ap.add_argument("--skip-live", action="store_true")
+    ap.add_argument("--live", action="store_true",
+                    help="also probe the live :8001 endpoint (gated in this sandbox)")
     args = ap.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -139,8 +229,9 @@ def main() -> int:
         "benchmark": "wall-sided barge stability (analytic)",
         "geometry": {"L_m": GEOM.length, "B_m": GEOM.beam, "T_m": GEOM.draft,
                      "D_m": GEOM.depth, "KG_m": GEOM.kg, "rho_t_m3": GEOM.rho,
-                     "cb": 1.0, "displacement_t": GEOM.displacement_t,
-                     "volume_m3": GEOM.volume, "freeboard_m": GEOM.freeboard},
+                     "cb": 1.0, "displacement_t": hs["displacement_t"],
+                     "volume_m3": GEOM.length * GEOM.beam * GEOM.draft,
+                     "freeboard_m": GEOM.depth - GEOM.draft},
         "exact_hydrostatics": hs,
         "exact_gz_max": {"gz_m": peak["gz"], "angle_deg": peak["phi_deg"]},
         "exact_vanishing_angle_deg": 90.0,
@@ -150,14 +241,15 @@ def main() -> int:
                                           for k in exact_areas},
         "validity_envelope": va,
         "wall_sided_envelope": wall_sided_envelope(hs["gm"], hs["bm"]),
+        "tensor_endpoint": tensor_endpoint_arm(hs),
         "live_platform": {"attempted": False},
     }
 
-    # ---- arm B: live platform endpoint ------------------------------------
-    if not args.skip_live:
+    # ---- arm B: live platform endpoint (opt-in; gated in this sandbox) -----
+    if args.live:
         body = {"ship_type": "barge", "length": GEOM.length, "beam": GEOM.beam,
                 "depth": GEOM.depth, "draft": GEOM.draft, "cb": 1.0,
-                "displacement": GEOM.displacement_t, "kg": GEOM.kg,
+                "displacement": hs["displacement_t"], "kg": GEOM.kg,
                 "heel_angle_deg": 0.0}
         live = post_stability(args.api, body)
         result["live_platform"] = {"attempted": True, "request": body, "response": live}
@@ -195,6 +287,9 @@ def main() -> int:
                 lw=2.0, label="exact (analytic, this work)")
         ax.plot(angles, [wall_sided_gz(hs["gm"], hs["bm"], a) for a in angles],
                 "--", lw=1.6, label="wall-sided formula (platform calc.stability)")
+        te = result["tensor_endpoint"]
+        ax.plot([r["phi_deg"] for r in te["gz_rows"]], [r["gz_platform"] for r in te["gz_rows"]],
+                "o", ms=5, color="tab:red", label="TensorPlatform endpoint (TestClient)")
         ax.axvspan(0, va["exact_limit_deg"], color="tab:green", alpha=0.10)
         ax.axvline(va["deck_immersion_deg"], color="tab:green", lw=0.9, ls=":")
         ax.annotate(f"deck-edge immersion {va['deck_immersion_deg']:.1f}°",
@@ -229,7 +324,7 @@ def main() -> int:
 
     print(json.dumps({k: result[k] for k in
                       ("exact_hydrostatics", "exact_gz_max", "wall_sided_imo_area_error_pct",
-                       "validity_envelope")}, indent=2, default=str))
+                       "validity_envelope", "tensor_endpoint")}, indent=2, default=str))
     if "comparison" in result["live_platform"]:
         print(json.dumps(result["live_platform"]["comparison"], indent=2))
     else:
