@@ -102,7 +102,7 @@ def main() -> int:
                 gz_api = payload["righting_arm_m"]
                 api_flags = {
                     "wall_sided_valid": payload.get("wall_sided_valid"),
-                    "deck_edge_immersion_deg": payload.get("deck_edge_immersion_deg"),
+                    "wall_sided_limit_deg": payload.get("wall_sided_limit_deg"),
                 }
             except Exception as exc:  # pragma: no cover - endpoint unavailable
                 api_flags = {"error": repr(exc)}
