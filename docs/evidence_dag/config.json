@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Evidence DAG 裁决映射配置（平台层机制）。本文件只登记「证据 stance -> 极性」的通用映射与冲突阈值；不含任何域词条/域判据/域算例。域数据经台账/语料注入。",
+  "verdict_config": {
+    "verdict_mapping": {
+      "contradicts": "FAIL",
+      "supports_real": "PASS",
+      "conditional": "PASS_CONDITIONAL"
+    },
+    "polarity": {
+      "PASS": 1.0,
+      "PASS_CONDITIONAL": 0.5,
+      "FAIL": -1.0
+    },
+    "conflict_threshold": 0.0
+  }
+}
