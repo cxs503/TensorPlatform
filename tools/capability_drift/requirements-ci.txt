@@ -1,0 +1,4 @@
+# Direct dependencies of the drift monitor and its complete offline test suite.
+# pytest: MIT; Matplotlib: PSF-based Matplotlib license. No backend stack needed.
+pytest==9.1.1
+matplotlib==3.10.8

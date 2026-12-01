@@ -11,9 +11,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   drift:
     runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,29 +26,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install pytest
-        run: python -m pip install --upgrade pip pytest
-      - name: Compute changed files
-        id: changed
-        run: |
-          BASE="${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}"
-          if [ -z "$BASE" ] || ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then BASE="HEAD~1"; fi
-          git diff --name-only "$BASE" "${{ github.sha }}" > changed.txt || true
-          echo "---- changed files ----"; cat changed.txt
+          cache: pip
+          cache-dependency-path: tools/capability_drift/requirements-ci.txt
+      - name: Install complete drift test dependencies
+        run: python -m pip install -r tools/capability_drift/requirements-ci.txt
       - name: Capability drift monitor
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          args=(--base "$BASE_SHA" --head "$HEAD_SHA")
+          # Initial pushes have no base; explicit dispatch must inspect all capabilities.
+          # Any other missing/unresolvable base is an error, never a last-commit fallback.
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            args=(--all)
+          fi
           python -m tools.capability_drift.ci \
             --registry-dir config/capability_drift/demo \
             --repo . \
-            --changed-files-file changed.txt \
+            "${args[@]}" \
             --events artifacts/capability_drift/events.jsonl \
             --history artifacts/capability_drift/history.jsonl \
             --json artifacts/capability_drift/ci_run.json
       - name: Unit tests
-        run: python -m pytest tools/capability_drift/tests -q
+        if: ${{ !cancelled() }}
+        run: python -m pytest tools/capability_drift/tests -q --junitxml=artifacts/capability_drift/tests.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: capability-drift-evidence
           path: artifacts/capability_drift/
-          if-no-files-found: ignore
+          if-no-files-found: error

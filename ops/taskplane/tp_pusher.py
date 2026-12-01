@@ -5,7 +5,7 @@
 #       同 eco 线 api_push.sh 的老结论）。分支 agent/m<id>，永不碰 main，合并=owner 点 PR。
 # 步骤：worktree 未提交改动收口 commit → diff merge-base..HEAD → blob/tree/commit → 建/更 ref。
 # 护栏：TP_PUSHER_OFF 停机；goal 含 NOPUSH 跳过；网络类长退避(48)其他(5)；单文件>4MB 或 >80 文件截除并如实记。
-import base64, json, os, pathlib, re, subprocess, time, urllib.error, urllib.request
+import base64, hashlib, json, os, pathlib, re, subprocess, time, urllib.error, urllib.request
 
 PG = ["psql", "-h", "127.0.0.1", "-U", "foundation", "-d", "tensorplatform", "-tAc"]
 # PR-9（AOG P1）净化：凭据不入库，运行时经 TP_PG_PASSWORD 注入（compose env_file）。
@@ -190,6 +190,118 @@ def _norm_terms(data: bytes) -> bytes:
     return t.encode("utf-8")
 
 
+EVIDENCE_ARCHIVE = "data/evidence_collection/snapshot/"
+LEGACY_EVIDENCE = "artifacts/evidence_collection/"
+MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
+
+
+def _evidence_preflight(wt, diffs, main_moved):
+    """Validate transport completeness before publishing any snapshot changes.
+
+    This is a transport gate, not an evidence-grade approval. The archive CLI
+    and CI independently replay the full evidence chain and unchanged C1-C7.
+    Keep this check stdlib-only: the deployed pusher can run outside the repo.
+    Ordinary generated artifacts and domain paths retain their existing gates.
+    """
+    changed = {line.split("\t")[-1] for line in diffs}
+    if any(p.startswith(LEGACY_EVIDENCE) for p in changed):
+        return {}, ("evidence_archive_required: archive the complete verified "
+                       "bundle under data/evidence_collection/snapshot/; "
+                       "refusing to silently filter required CI inputs")
+    required = {p for p in changed if p.startswith(EVIDENCE_ARCHIVE)}
+    runtime_dir = pathlib.Path(wt) / LEGACY_EVIDENCE
+    runtime_snapshot = ((runtime_dir / "summary.json").exists()
+                        or (runtime_dir / "ledger_view.json").exists())
+    if not required and not runtime_snapshot:
+        return {}, None
+    if runtime_snapshot and not (pathlib.Path(wt) / EVIDENCE_ARCHIVE / "manifest.json").is_file():
+        return {}, "evidence_archive_required: collected snapshot has not been archived; refusing to omit CI input"
+    if any(p.startswith(EVIDENCE_ARCHIVE) for p in main_moved):
+        return required, "evidence_overlap: remote archive changed; rebase before publishing"
+    try:
+        archive = pathlib.Path(wt) / EVIDENCE_ARCHIVE
+        # Reject symlinks in every archive ancestor, including a replaced data/.
+        relative = pathlib.Path(EVIDENCE_ARCHIVE)
+        for part in (relative, *relative.parents):
+            if (pathlib.Path(wt) / part).is_symlink():
+                raise ValueError("symlink archive path")
+        manifest_path = archive / "manifest.json"
+        if manifest_path.is_symlink():
+            raise ValueError("symlink manifest")
+        checked_bytes = {"manifest.json": manifest_path.read_bytes()}
+        manifest = json.loads(checked_bytes["manifest.json"].decode("utf-8"))
+        if manifest.get("schema") != "evidence_collection.archive.v1":
+            raise ValueError("unsupported archive schema")
+        if not re.fullmatch(r"[0-9a-f]{40}", manifest.get("source_commit", "")):
+            raise ValueError("missing source commit")
+        files = manifest.get("files")
+        if not isinstance(files, dict) or not {"summary.json", "ledger_view.json"} <= files.keys():
+            raise ValueError("missing summary or ledger inventory")
+        expected = {"manifest.json"}
+        for name, meta in files.items():
+            rel = pathlib.PurePosixPath(name)
+            if (not isinstance(name, str) or rel.is_absolute() or ".." in rel.parts
+                    or "\\" in name or str(rel) != name):
+                raise ValueError("invalid snapshot member path")
+            sha = meta.get("sha256", "")
+            size = meta.get("size")
+            obj = meta.get("object")
+            if (not re.fullmatch(r"[0-9a-f]{64}", sha)
+                    or obj != f"objects/{sha}.txt"
+                    or type(size) is not int or size < 0):
+                raise ValueError("invalid object metadata")
+            path = archive / obj
+            if path.is_symlink() or path.parent.is_symlink():
+                raise ValueError("symlink archive object")
+            raw = checked_bytes.get(obj)
+            if raw is None:
+                raw = path.read_bytes()
+            if len(raw) != size or hashlib.sha256(raw).hexdigest() != sha:
+                raise ValueError("archive object digest or size mismatch")
+            checked_bytes[obj] = raw
+            expected.add(obj)
+        actual = set()
+        for path in archive.rglob("*"):
+            if path.is_symlink():
+                raise ValueError("symlink archive member")
+            if path.is_dir():
+                continue
+            actual.add(path.relative_to(archive).as_posix())
+        if actual != expected:
+            raise ValueError("archive inventory is incomplete or contains undeclared files")
+        total = 0
+        for raw in checked_bytes.values():
+            if len(raw) > MAX_FILE:
+                raise ValueError("archive member exceeds file size limit")
+            if b"\x00" in raw:
+                raise ValueError("archive members must be UTF-8 text")
+            raw.decode("utf-8")
+            if _norm_terms(raw) != raw:
+                raise ValueError("archive needs redaction before sealing; refusing byte rewrite")
+            total += len(raw)
+        if total > MAX_EVIDENCE_BYTES:
+            raise ValueError("archive exceeds bundle size limit")
+        if runtime_snapshot:
+            # gitignored replay outputs may be filtered only when the durable
+            # archive contains their exact bytes. A new collection must be
+            # archived before its accompanying implementation is published.
+            for name, meta in files.items():
+                runtime_path = runtime_dir / name
+                for part in (runtime_path, *runtime_path.parents):
+                    if part == pathlib.Path(wt):
+                        break
+                    if part.is_symlink():
+                        raise ValueError("symlink runtime snapshot")
+                if runtime_path.read_bytes() != checked_bytes[meta["object"]]:
+                    raise ValueError("runtime snapshot differs from archive; archive the new collection")
+        # Freeze the checked bytes for publication, including deletion markers.
+        # A concurrent local writer cannot change a sealed member after preflight.
+        return {path: checked_bytes.get(path[len(EVIDENCE_ARCHIVE):]) for path in required}, None
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        # Do not echo evidence contents into an operational log.
+        return required, f"evidence_archive_invalid: {type(exc).__name__}: {exc}"
+
+
 def api_push(wt, mid, headline):
     """Git Data API 单分支推送。返回 (ok, msg)。"""
     url = git(wt, "remote", "get-url", "origin").stdout.strip()
@@ -238,11 +350,29 @@ def api_push(wt, mid, headline):
     _EXCLUDE2 = re.compile(r'\.(db|sqlite3?|png|log)$')
     # main 侧自本地基点后动过的文件（compare API，>300 文件截断——保守取并集跳过）
     main_moved = set()
+    complete_comparison = bool(main_tip)
     if main_tip and base and main_tip != base:
         s, cmp_d = gh("GET", f"/repos/{full}/compare/{base}...{main_tip}")
-        if s == 200:
-            main_moved = {x.get("filename") for x in (cmp_d or {}).get("files") or []}
-    diffs = git(wt, "diff", "--name-status", base, "HEAD").stdout.strip().splitlines()
+        files = (cmp_d or {}).get("files")
+        # GitHub caps compare file lists at 300. A saturated or failed result
+        # cannot establish that an archive is unchanged on the target branch.
+        complete_comparison = (s == 200 and isinstance(files, list) and len(files) < 300
+                               and all(isinstance(x.get("filename"), str) for x in files))
+        if s == 200 and isinstance(files, list):
+            main_moved = {x["filename"] for x in files if isinstance(x.get("filename"), str)}
+    # Explicit add/delete entries keep both sides of archive renames in scope.
+    diff = git(wt, "diff", "--no-renames", "--name-status", base, "HEAD")
+    if diff.returncode:
+        return False, "diff_failed: cannot establish the complete delivery inventory"
+    diffs = diff.stdout.strip().splitlines()
+    evidence_present = any(line.split("\t")[-1].startswith(EVIDENCE_ARCHIVE) for line in diffs)
+    evidence_present = evidence_present or any((wt / LEGACY_EVIDENCE / name).exists()
+                                               for name in ("summary.json", "ledger_view.json"))
+    if not complete_comparison and evidence_present:
+        return False, "evidence_base_unknown: remote archive overlap cannot be established; rebase and retry"
+    required_evidence, evidence_error = _evidence_preflight(wt, diffs, main_moved)
+    if evidence_error:
+        return False, evidence_error
     entries, skipped = [], []
     for ln in diffs:
         parts = ln.split("\t")
@@ -286,18 +416,31 @@ def api_push(wt, mid, headline):
         f = wt / src_path
         if not f.is_file() or f.stat().st_size > MAX_FILE:
             skipped.append(path); continue
-        b64 = base64.b64encode(_norm_terms(f.read_bytes())).decode()
-        s, d = gh("POST", f"/repos/{full}/git/blobs", {"content": b64, "encoding": "base64"})
-        if s != 201:
-            return False, f"blob 失败 {s} {str(d)[:80]} path={path}"
+        raw = required_evidence[path] if path in required_evidence else f.read_bytes()
+        b64 = base64.b64encode(_norm_terms(raw)).decode()
         lsm = git(wt, "ls-tree", "HEAD", "--", src_path).stdout.split()
         mode = lsm[0] if lsm and lsm[0].startswith("100") else "100644"
-        entries.append({"path": path, "mode": mode, "type": "blob", "sha": d.get("sha")})
+        entries.append({"path": path, "mode": mode, "type": "blob", "content": b64})
         if len(entries) >= MAX_FILES:
+            if required_evidence and diffs.index(ln) + 1 < len(diffs):
+                return False, "evidence_file_limit: split the delivery; refusing a partial archive publication"
             skipped += [l.split("\t")[-1] for l in diffs[diffs.index(ln) + 1:]]
             break
+    missing_evidence = set(required_evidence) - {entry["path"] for entry in entries}
+    if missing_evidence:
+        return False, "evidence_filtered: refusing partial archive publication: " + ", ".join(sorted(missing_evidence))
     if not entries:
         return True, "skipped_only_oversize"
+    # Finish selection before creating remote objects. An archive failure must
+    # never publish the remaining code while dropping its required input data.
+    for entry in entries:
+        if "content" not in entry:
+            continue
+        s, d = gh("POST", f"/repos/{full}/git/blobs",
+                  {"content": entry.pop("content"), "encoding": "base64"})
+        if s != 201:
+            return False, f"blob 失败 {s} {str(d)[:80]} path={entry['path']}"
+        entry["sha"] = d.get("sha")
     # 树基/父提交 = 当前 main tip（API 取树，无需本地对象；失败退回本地基点）
     parent = main_tip or base
     base_tree = None

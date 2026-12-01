@@ -61,7 +61,7 @@ def _executed_items(signals: dict) -> int:
     if ref.get("status") not in (None, "MISSING"):
         n += 1
     tests = signals.get("tests") or {}
-    if tests.get("status") not in (None, "MISSING"):
+    if tests.get("status") not in (None, "MISSING", "SKIPPED", "NOT_EXECUTED"):
         n += 1
     surface = signals.get("surface") or {}
     if surface.get("status") not in (None, "NOT_EXECUTED"):

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from . import attribution, model
+from . import attribution, model, trigger
 from .detector import DriftReport, evaluate
 from .runner import CaseRun, run_cases
 
@@ -57,14 +57,14 @@ def monitor(
     """跑一轮检测。``changed_files`` 给了就只查受影响能力；都与受影响能力为空则不跑。"""
     started = time.perf_counter()
     changed = tuple(changed_files or ())
+    repo = Path(repo_root) if repo_root is not None else bundle.repo_root
     if scope is not None:
         scope_ids = tuple(s for s in scope if bundle.capability(s) is not None)
     elif changed:
-        scope_ids = model.affected_capabilities(bundle.capabilities, changed)
+        scope_ids = trigger.bundle_scope(bundle, changed, repo)
     else:
         scope_ids = bundle.ids
 
-    repo = Path(repo_root) if repo_root is not None else bundle.repo_root
     cases = [
         c
         for cap in bundle.capabilities

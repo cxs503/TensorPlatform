@@ -77,6 +77,20 @@ def criteria_table(signals: dict) -> str:
     return header + "\n".join(rows) + "\n"
 
 
+def table_document(cap_id: str, verdict: dict, signals: dict, inputs: dict) -> str:
+    """Render the complete stored table so verification can compare every byte."""
+    return (
+        f"# {cap_id} — 证据判据表\n\n"
+        f"- 等级：**{verdict['level']}**（ruleset `{verdict['ruleset']}`）\n"
+        f"- 理由码：{', '.join(verdict['reason_codes'])}\n"
+        f"- 已执行证据项：{verdict['executed_evidence_items']}\n"
+        f"- spec sha256：`{inputs.get('spec_sha256')}`\n"
+        f"- 台账 sha256：`{inputs.get('ledger_sha256')}`\n"
+        f"- 在线 OpenAPI sha256：`{inputs.get('openapi_sha256')}`\n\n"
+        + criteria_table(signals)
+    )
+
+
 def write_acceptance(out_dir: str | Path, cap_id: str, signals: dict, inputs: dict) -> dict:
     out = Path(out_dir) / slug(cap_id)
     out.mkdir(parents=True, exist_ok=True)
@@ -117,14 +131,7 @@ def write_acceptance(out_dir: str | Path, cap_id: str, signals: dict, inputs: di
     (out / "acceptance.json").write_text(json.dumps(sealed, ensure_ascii=False, indent=2) + "\n",
                                          encoding="utf-8")
     (out / "criteria_table.md").write_text(
-        f"# {cap_id} — 证据判据表\n\n"
-        f"- 等级：**{verdict['level']}**（ruleset `{verdict['ruleset']}`）\n"
-        f"- 理由码：{', '.join(verdict['reason_codes'])}\n"
-        f"- 已执行证据项：{verdict['executed_evidence_items']}\n"
-        f"- spec sha256：`{inputs.get('spec_sha256')}`\n"
-        f"- 台账 sha256：`{inputs.get('ledger_sha256')}`\n"
-        f"- 在线 OpenAPI sha256：`{inputs.get('openapi_sha256')}`\n\n" + table,
-        encoding="utf-8")
+        table_document(cap_id, verdict, signals, inputs), encoding="utf-8")
     return {"acceptance_path": str((out / "acceptance.json").as_posix()),
             "criteria_table_path": str((out / "criteria_table.md").as_posix()),
             "acceptance_sha256": sealed["acceptance_sha256"],

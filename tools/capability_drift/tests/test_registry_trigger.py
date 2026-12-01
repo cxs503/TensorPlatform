@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.capability_drift import model, sandbox
+from tools.capability_drift import model, sandbox, trigger
 
 
 def test_load_bundle_resolves_gates_and_repo_root(sandbox2):
@@ -83,3 +83,53 @@ def test_waiver_parse_keeps_signature(sandbox2):
     assert len(bundle.whitelist) == 1
     assert bundle.whitelist[0].capability == sandbox2.capabilities[0].id
     assert bundle.whitelist[0].signature == "deadbeef"
+
+
+def test_changed_files_rejects_invalid_base_instead_of_last_commit(sandbox2):
+    # A successful git show(HEAD) would hide changes in earlier push commits.
+    with pytest.raises(RuntimeError, match="rev-parse"):
+        trigger.changed_files(sandbox2.repo, "missing-base", "HEAD")
+
+
+def test_changed_files_keeps_entire_range_and_both_rename_paths(sandbox2):
+    base = trigger.git(sandbox2.repo, "rev-parse", "HEAD").strip()
+    old = sandbox2.repo / "old path.py"
+    old.write_text("x = 1\n", encoding="utf-8")
+    sandbox.git_commit(sandbox2.repo, "add implementation")
+    before_move = trigger.git(sandbox2.repo, "rev-parse", "HEAD").strip()
+    old.rename(sandbox2.repo / "new path.py")
+    sandbox.git_commit(sandbox2.repo, "rename implementation")
+    (sandbox2.repo / "README.md").write_text("documentation\n", encoding="utf-8")
+    sandbox.git_commit(sandbox2.repo, "documentation after implementation")
+    assert set(trigger.changed_files(sandbox2.repo, base)) >= {"new path.py", "README.md"}
+    assert set(trigger.changed_files(sandbox2.repo, before_move)) >= {
+        "old path.py", "new path.py", "README.md"
+    }
+
+
+@pytest.mark.parametrize("path", [
+    "tools/capability_drift/detector.py",
+    "tools/capability_drift/requirements-ci.txt",
+    ".github/workflows/capability-drift.yml",
+    "registry.json", "gates.json", "baseline.json", "whitelist.json",
+])
+def test_shared_monitor_and_active_registry_changes_trigger_all(sandbox2, path):
+    bundle = model.load_bundle(sandbox2.registry_dir)
+    if "/" not in path:
+        path = (sandbox2.registry_dir / path).relative_to(sandbox2.repo).as_posix()
+    assert trigger.bundle_scope(bundle, [path], sandbox2.repo) == bundle.ids
+
+
+def test_unrelated_paths_do_not_expand_scope(sandbox2):
+    bundle = model.load_bundle(sandbox2.registry_dir)
+    assert trigger.bundle_scope(bundle, ["docs/README.md", "other/config.json"], sandbox2.repo) == ()
+
+
+def test_registry_at_repository_root_is_triggered_without_matching_unrelated_docs(sandbox2):
+    for name in model.REGISTRY_FILES:
+        source = sandbox2.registry_dir / name
+        if source.exists():
+            (sandbox2.repo / name).write_bytes(source.read_bytes())
+    bundle = model.load_bundle(sandbox2.repo, repo_root=sandbox2.repo)
+    assert trigger.bundle_scope(bundle, ["gates.json"], sandbox2.repo) == bundle.ids
+    assert trigger.bundle_scope(bundle, ["docs/README.md"], sandbox2.repo) == ()

@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import artifacts, collect as collector, gate, ledger
+from . import artifacts, collect as collector, gate, ledger, snapshot
 from .grade import grade
 from .spec import load_spec
 
@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _dump(path: Path, payload: dict) -> Path:
+    if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
+        raise snapshot.SnapshotError("refusing to write diagnostics through a symlink")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
@@ -82,7 +84,8 @@ def cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
-def _load(path: str | Path, root: Path = ROOT) -> dict:
+def _load(path: str | Path, root: Path | None = None) -> dict:
+    root = root or ROOT
     p = Path(path)
     if not p.is_absolute():
         p = root / p
@@ -91,6 +94,21 @@ def _load(path: str | Path, root: Path = ROOT) -> dict:
 
 def cmd_acceptance(args: argparse.Namespace) -> int:
     spec = load_spec(args.spec)
+    integrity = snapshot.verify_snapshot(spec, Path(args.summary), root=ROOT)
+    if (Path(args.summary).resolve() !=
+            (ROOT / spec["sources"]["out_dir"] / "summary.json").resolve()):
+        integrity["pass"] = False
+        integrity["failures"].append({"code": "NONCANONICAL_SUMMARY_PATH"})
+    if args.ledger_view and (Path(args.ledger_view).resolve() !=
+                            (Path(args.summary).parent / "ledger_view.json").resolve()):
+        integrity["pass"] = False
+        integrity["failures"].append({"code": "NONCANONICAL_LEDGER_VIEW"})
+    if not integrity["pass"]:
+        result = {"checks": {"C0_snapshot_integrity": {"pass": False,
+                  "detail": integrity}}, "all_pass": False}
+        _dump(Path(args.out or (Path(args.summary).parent / "acceptance_checks.json")), result)
+        print("C0_snapshot_integrity pass=False; evidence missing or inconsistent")
+        return 0 if args.no_fail else 1
     summary = _load(args.summary)
     view = _load(args.ledger_view or (Path(args.summary).parent / "ledger_view.json"))
     baseline = _load(args.baseline) if args.baseline else None
@@ -147,33 +165,43 @@ def cmd_freeze(args: argparse.Namespace) -> int:
 
 def cmd_verify(args: argparse.Namespace) -> int:
     spec = load_spec(args.spec)
-    summary = _load(args.summary)
     out_dir = Path(args.summary).parent
-    bad, ok = [], 0
-    for cap in summary["capabilities"]:
-        ap = out_dir / artifacts.slug(cap) / "acceptance.json"
-        if not ap.exists():
-            bad.append({"capability": cap, "reason": "acceptance.json missing"})
-            continue
-        ver = artifacts.verify_acceptance(ap)
-        if not ver["sha256_match"]:
-            bad.append({"capability": cap, "reason": "acceptance sha256 mismatch"})
-            continue
-        payload = json.loads(ap.read_text(encoding="utf-8"))
-        replay = grade(payload["signals"], spec["thresholds"])
-        if replay["level"] != payload["level"]:
-            bad.append({"capability": cap, "reason": "level not reproducible from stored signals",
-                        "stored": payload["level"], "replay": replay["level"]})
-            continue
-        ok += 1
-    result = {"schema": "evidence_collection.verify.v1", "verified": ok,
-              "total": len(summary["capabilities"]), "failures": bad,
-              "pass": not bad}
+    result = snapshot.verify_snapshot(spec, Path(args.summary), root=ROOT)
     _dump(out_dir / "verify.json", result)
-    print(f"verified={ok}/{result['total']} pass={result['pass']}")
-    for item in bad[:10]:
+    print(f"verified={result['verified']}/{result['total']} pass={result['pass']}")
+    for item in result["failures"][:10]:
         print("  FAIL", item)
     return 0 if result["pass"] or args.no_fail else 1
+
+
+def cmd_archive(args: argparse.Namespace) -> int:
+    spec = load_spec(args.spec)
+    try:
+        manifest = snapshot.archive_snapshot(Path(args.summary), spec, Path(args.out),
+            root=ROOT, source_commit=args.source_commit)
+    except (OSError, ValueError) as exc:
+        print(f"archive refused: {exc}", file=sys.stderr)
+        return 1
+    print(f"archived={len(manifest['files'])} source_commit={manifest['source_commit']} out={args.out}")
+    return 0
+
+
+def cmd_restore(args: argparse.Namespace) -> int:
+    spec = load_spec(args.spec)
+    try:
+        result = snapshot.restore_archive(Path(args.archive), spec, root=ROOT)
+    except (OSError, ValueError) as exc:
+        result = {"pass": False, "failures": [{"code": "RESTORE_FAILED", "detail": str(exc)}]}
+    # A rejected output path in an untrusted spec must never receive diagnostics.
+    try:
+        _dump(ROOT / "artifacts/evidence_collection/restore.json", result)
+    except (OSError, ValueError) as exc:
+        print(f"diagnostic write refused: {exc}", file=sys.stderr)
+        return 1
+    print(f"archive_restore pass={result['pass']}")
+    for item in result.get("failures", [])[:10]:
+        print("  FAIL", item)
+    return 0 if result["pass"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -215,6 +243,18 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--summary", default="artifacts/evidence_collection/summary.json")
     v.add_argument("--no-fail", action="store_true")
     v.set_defaults(func=cmd_verify)
+
+    archive = sub.add_parser("archive", help="Archive complete existing evidence without changing its bytes")
+    archive.add_argument("--spec", default="config/evidence_collection/spec.json")
+    archive.add_argument("--summary", default="artifacts/evidence_collection/summary.json")
+    archive.add_argument("--source-commit", required=True, help="Full source commit of the recorded collection")
+    archive.add_argument("--out", default=snapshot.DEFAULT_ARCHIVE)
+    archive.set_defaults(func=cmd_archive)
+
+    restore = sub.add_parser("restore", help="Restore a complete checksum-verified committed archive")
+    restore.add_argument("--spec", default="config/evidence_collection/spec.json")
+    restore.add_argument("--archive", default=snapshot.DEFAULT_ARCHIVE)
+    restore.set_defaults(func=cmd_restore)
     return p
 
 

@@ -22,7 +22,7 @@
 | `approvals.py` + `baseline.py` | owner HMAC 审批（key 只在环境变量），基线更新留 sha256 审计 |
 | `sandbox.py` | 验收用合成沙箱仓（退化注入口 = 每个能力一条参数行） |
 | `acceptance.py` / `run_acceptance.py` | A1–A8 验收跑批 → `artifacts/capability_drift/` + 报告 |
-| `ci.py` | PR/push 门：退化 → 退出码 1；无受影响能力 → 退出码 0 |
+| `ci.py` | PR/push 门：退化 → 退出码 1；不可验证/无效比较范围 → 2；验证通过或无受影响能力 → 0 |
 
 ## 工件格式（领域仓注入，本仓只给合成示例 `config/capability_drift/demo/`）
 
@@ -69,10 +69,15 @@ record("<metric>", value)   # 必须来自真实计算
 ## 用法
 
 ```bash
+# 安装 CI 与完整离线测试套件使用的依赖（包括绘图测试所需 matplotlib）
+python3 -m pip install -r tools/capability_drift/requirements-ci.txt
+
 # 1) CI / 本地：只查受影响能力（无命中则不重跑）
 python3 -m tools.capability_drift.ci --registry-dir capdrift --repo . --base origin/main
 python3 -m tools.capability_drift.ci --registry-dir config/capability_drift/demo --repo . \
         --changed-files-file /tmp/changed.txt --events art/events.jsonl --history art/history.jsonl
+# 手动全量复查；首次 push 没有 base 时也使用此显式模式
+python3 -m tools.capability_drift.ci --registry-dir config/capability_drift/demo --repo . --all
 
 # 2) 库调用
 python3 - <<'PY'
@@ -89,6 +94,11 @@ python3 -m pytest tools/capability_drift/tests -q
 ```
 
 ## 判定语义（不放行任何"没验证"的状态）
+
+PR/push 比较范围必须可解析；不能退回最后一个提交以免漏检多提交中的实现变更。
+活动注册表、监测器 Python 代码、依赖清单或 workflow 变更会重跑全部注册能力；
+普通文档仍使用路径过滤。案例失败、超时、缺指标或缺基线保持黄色结论，并使 CI
+退出码为 2；结果与 JUnit 均上传，缺少归档文件会使上传步骤失败。
 
 ```
 案例通过 + 数字在阈值内            → green

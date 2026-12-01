@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tools.capability_drift import alerts, ci, dashboard, model, pipeline, sandbox
 
 
@@ -77,3 +79,43 @@ def test_ci_writes_history_events_and_json(calibrated, key_env, tmp_path):
     assert json.loads(events.read_text().splitlines()[0])["severity"] == "red"
     payload = json.loads(out.read_text())
     assert payload["run"]["health"]["red"] >= 1
+
+
+def test_ci_unresolved_range_is_error_with_diagnostic_artifact(calibrated, tmp_path):
+    sb, _ = calibrated
+    out = tmp_path / "run.json"
+    rc = ci.main(["--registry-dir", str(sb.registry_dir), "--repo", str(sb.repo),
+                  "--base", "missing-base", "--json", str(out)])
+    assert rc == 2
+    assert json.loads(out.read_text())["exit_code"] == 2
+
+
+@pytest.mark.parametrize("missing", ["baseline", "case", "metrics"])
+def test_ci_unverifiable_is_not_success(calibrated, tmp_path, missing):
+    sb, _ = calibrated
+    if missing == "baseline":
+        sb.baseline_path().unlink()
+    else:
+        case_spec = model.load_bundle(sb.registry_dir).capabilities[0].cases[0]
+        case = sb.repo / case_spec.path
+        if missing == "case":
+            case.unlink()
+        else:
+            case.write_text("def test_no_metrics():\n    assert True\n", encoding="utf-8")
+            reg = json.loads((sb.registry_dir / "registry.json").read_text())
+            reg["capabilities"][0]["cases"][0]["node"] = f"{case_spec.path}::test_no_metrics"
+            (sb.registry_dir / "registry.json").write_text(json.dumps(reg), encoding="utf-8")
+    out = tmp_path / "run.json"
+    rc = ci.main(["--registry-dir", str(sb.registry_dir), "--repo", str(sb.repo),
+                  "--all", "--json", str(out)])
+    assert rc == 2
+    assert json.loads(out.read_text())["event"]["severity"] == "yellow"
+
+
+def test_ci_registry_change_cannot_skip_injected_drift(calibrated):
+    sb, _ = calibrated
+    cap = sb.capabilities[0]
+    sandbox.inject_degradation(sb.repo, cap, 0.68, "drift before registry edit")
+    config_path = (sb.registry_dir / "gates.json").relative_to(sb.repo).as_posix()
+    assert ci.main(["--registry-dir", str(sb.registry_dir), "--repo", str(sb.repo),
+                    "--changed-files", config_path]) == 1

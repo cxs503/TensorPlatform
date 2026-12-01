@@ -40,6 +40,9 @@ validation_report*.json
 ail_stage*_validation.json
 soul_phase*_validation.json
 issue*_validation_report.json
+# Runtime replay and diagnostics; the reviewed, immutable CI input is archived
+# under data/evidence_collection/snapshot/ with an explicit manifest.
+/artifacts/evidence_collection/
 
 # ===== 敏感配置(含密码,严禁提交) =====
 .env

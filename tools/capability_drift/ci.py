@@ -5,7 +5,7 @@
     python3 -m tools.capability_drift.ci --registry-dir capdrift --base HEAD~1 --head HEAD
     python3 -m tools.capability_drift.ci --registry-dir capdrift --changed-files-file changed.txt
 
-退出码：0 = 无退化（含"无受影响能力"）；1 = 检出退化；2 = 运行/配置错误。
+退出码：0 = 已验证无退化（含"无受影响能力"）；1 = 检出退化；2 = 不可验证/运行/配置错误。
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--head", default="HEAD")
     ap.add_argument("--changed-files", default="", help="逗号分隔的变更文件（覆盖 git 推断）")
     ap.add_argument("--changed-files-file", default="", help="每行一个变更文件")
+    ap.add_argument("--all", action="store_true", help="显式重跑所有能力（手动触发/首次 push）")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--threshold-scale", type=float, default=1.0, help="阈值缩放（>1 放宽，调试用）")
@@ -46,10 +47,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     try:
         bundle = model.load_bundle(args.registry_dir, repo_root=args.repo)
-    except model.RegistryError as exc:
-        print(f"[capdrift] registry error: {exc}", file=sys.stderr)
+        changed = [] if args.all else _changed(args)
+    except (model.RegistryError, OSError, RuntimeError) as exc:
+        print(f"[capdrift] configuration/change-range error: {exc}", file=sys.stderr)
+        if args.json:
+            path = Path(args.json)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"error": str(exc), "exit_code": 2}, indent=2) + "\n",
+                            encoding="utf-8")
         return 2
-    changed = _changed(args)
     run = pipeline.monitor(
         bundle,
         changed_files=changed,
@@ -70,7 +76,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         },
     )
     if run.skipped:
-        print("[capdrift] no affected capability (documentation-only change) — nothing to rerun")
+        print("[capdrift] no registered capability affected — nothing to rerun")
     else:
         print(f"[capdrift] scope={len(run.scope)} caps, elapsed={run.elapsed_s:.1f}s, "
               f"health={event['health']}")
@@ -97,7 +103,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             json.dumps({"event": event, "run": run.as_dict()}, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-    return 1 if event["severity"] == "red" else 0
+    if event["severity"] == "red":
+        return 1
+    if event["severity"] == "yellow":
+        print("[capdrift] unverifiable capability: missing baseline/metrics or failed case", file=sys.stderr)
+        return 2
+    return 0
 
 
 if __name__ == "__main__":  # pragma: no cover
