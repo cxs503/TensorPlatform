@@ -1,7 +1,7 @@
-# KPI-TOOLS-5 · 外部工具类接入（返修轮1：补齐 L2–L4 证据）
+# KPI-TOOLS-5 · 外部工具类接入（返修轮3（m29437）：补齐 L2–L4 证据）
 
 **锚点**：KPI-TOOLS-5 ——「≥5 类外部工具接入平台并可用」。
-**本轮结论（机器可复算）**：REAL **10/5** 类，不变式 **27/27** 通过，ref-vs-got 相对误差上限 **2.827159716856e-16**（11 个可比案例，全部 <3%）。台账 `runs/KPI-TOOLS-5/20261111T203628Z`。
+**本轮结论（机器可复算）**：REAL **10/5** 类，不变式 **27/27** 通过，ref-vs-got 相对误差上限 **2.827159716856e-16**（11 个可比案例，全部 <3%）。台账 `runs/KPI-TOOLS-5/20261202T183538Z`。
 
 > 上一轮 m15147 的缺口：L2/L3 的 `entry`/`run_artifacts` 缺失、L4 无 ref-vs-got 基准。本轮把「一条命令 → 台账 + 基准表 + 图 + 集成调用 + manifest」做成入口 `scripts/run_kpi_tools_5.py`，本页由 `scripts/render_kpi_tools_5_doc.py` 从工件程序化生成（零手抄）。
 
@@ -84,9 +84,9 @@
 | `relational_store.arithmetic_answer` | 42 | 42 | 0 | 0 | 0 | ✓ | integer identity 6*7 = 42 |
 | `relational_store.series_sum` | 3.338335000000e+08 | 3.338335000000e+08 | 0 | 0 | 0 | ✓ | Σi² for i=1..1000 = n(n+1)(2n+1)/6 = 333833500 (exact integer) |
 | `relational_store.server_version_len` | — | 119 | — | — | 20 | ✓ | — |
-| `relational_store.public_table_count` | — | 190 | — | — | 1 | ✓ | information_schema.tables: a reachable DB with an empty catalog is not the platform DB |
+| `relational_store.public_table_count` | — | 215 | — | — | 1 | ✓ | information_schema.tables: a reachable DB with an empty catalog is not the platform DB |
 | `version_control.head_sha_len` | 40 | 40 | 0 | 0 | 0 | ✓ | git object-id width for sha1 repositories |
-| `version_control.commit_count` | — | 2136 | — | — | 1 | ✓ | — |
+| `version_control.commit_count` | — | 2407 | — | — | 1 | ✓ | — |
 | `version_control.blob_id_reproduced` | 1 | 1 | 0 | 0 | 1 | ✓ | re-derived sha1('blob <n>' + worktree bytes) must equal git rev-parse HEAD:<path> |
 | `version_control.blob_catfile_roundtrip` | 1 | 1 | 0 | 0 | 1 | ✓ | git cat-file -p <oid> must return the exact worktree bytes (object store integrity) |
 | `native_build_toolchain.h10_abs_err_vs_python` | 0 | 0 | 0 | — | 1.000000000000e-12 | ✓ | H_10 = Σ1/i (i=1..10) evaluated in CPython float64 |
@@ -122,9 +122,9 @@
 
 | trials | best_objective | distance_to_optimum | 该类状态 | 来源 |
 |---|---|---|---|---|
-| 200 | 2.336827309380e-04 | 0.0152866847596 | REAL | `runs/KPI-TOOLS-5/20261111T203628Z` |
-| 80 | 0.00503341050447 | 0.0709465327163 | FAIL | `runs/KPI-TOOLS-5/sensitivity_trials80/20261111T203641Z` |
-| 40 | 0.00928929947852 | 0.0963810120227 | FAIL | `runs/KPI-TOOLS-5/sensitivity_trials40/20261111T203650Z` |
+| 200 | 2.336827309380e-04 | 0.0152866847596 | REAL | `runs/KPI-TOOLS-5/20261202T183538Z` |
+| 40 | 0.00928929947852 | 0.0963810120227 | FAIL | `runs/KPI-TOOLS-5/sensitivity_trials40/20261202T183948Z` |
+| 80 | 0.00503341050447 | 0.0709465327163 | FAIL | `runs/KPI-TOOLS-5/sensitivity_trials80/20261202T183936Z` |
 
 判读：容差 1e-3 是 **200-trial** 的 claim；80/40 trials 时目标值超限 → 该类诚实判 FAIL，KPI 覆盖仍 ≥5 类（不受影响）。这是把「预算不足」变成可观测事实，而不是调低阈值。
 
@@ -147,32 +147,32 @@
 
 | method | path | status | response digest |
 |---|---|---|---|
-| GET | `/api/v1/external-tools/classes` | 200 | `b106a72f9d6a6152` |
-| GET | `/api/v1/external-tools/coverage` | 200 | `3cac377c7c60c794` |
-| GET | `/api/v1/external-tools/benchmark` | 200 | `7bc1640e5b562976` |
-| POST | `/api/v1/external-tools/probe` | 200 | `394008c103625122` |
+| GET | `/api/v1/external-tools/classes` | 200 | `6e2c9648d89fbcbd` |
+| GET | `/api/v1/external-tools/coverage` | 200 | `66b8647246a1703f` |
+| GET | `/api/v1/external-tools/benchmark` | 200 | `bac3d85de3d1a45b` |
+| POST | `/api/v1/external-tools/probe` | 200 | `5de67bd9afdf8aad` |
 
 调用链：backend/api/external_tools.py -> services/external_tools_service.py；整体 ok=是。（`probe` 子集探测按设计 `partial=True` → verdict=FAIL，属预期语义。）
 
 **工件与复现**：
 
-- repro_cmd：`python3 scripts/run_kpi_tools_5.py --out-dir /srv/tensor/agent/work/m15199/runs/KPI-TOOLS-5`
-- run_dir：`runs/KPI-TOOLS-5/20261111T203628Z`；git HEAD `1649792e5475f16e4cd136f926cd2a0179688c74`
+- repro_cmd：`python3 scripts/run_kpi_tools_5.py --out-dir /root/tp-agent/work/m29437/runs/KPI-TOOLS-5`
+- run_dir：`runs/KPI-TOOLS-5/20261202T183538Z`；git HEAD `7e13f1ddcfaeb87c00604988c818ca4b4020d504`
 - 规格 sha256：`3eebbef6c723c3c469cdf07392474a7c8f6fa15f1fafab8f1111b270bee80706`
 - manifest（每个工件的 sha256/字节数）：
 
 | 工件 | bytes | sha256 |
 |---|---|---|
-| `benchmark.json` | 15759 | `1dddec763b4d35f3bfaf23d357f5da5e69e1e1f691ab9e272766fb8d6d7c18fe` |
-| `benchmark.md` | 4403 | `53116000b30cdf858f657d80b78f25804b9ff1e45b2568bc58c9de02081fca74` |
-| `env.json` | 686 | `92f7815d4e3734be0ef613360bba048e20df354f26468b12a6bf1026564581a2` |
+| `benchmark.json` | 15759 | `7b1801e5f89c23bc2aca9b36a5fc1992695a688940de7999df23f33d1ae79e27` |
+| `benchmark.md` | 4403 | `1b600cad355afe06bed79ecd3c5e8ac87d746785a207e6f36f896df26fce769a` |
+| `env.json` | 686 | `1b087e97dbfe48a862b4ee98f8b920ac237ef0e3938db727910113ee0b2919bd` |
 | `figures/benchmark_summary.png` | 169658 | `48adce0c81d982b465961298210a4c44b369199efb705cbf060942827a1ceaa7` |
-| `integration.json` | 1247 | `199ce4741bf82e2801a07f7be3f3d3972ba389caaf56ec63f8276a18eda51c50` |
-| `latest.json` | 15373 | `a04c5b6e2c54ef435af6c4c6e04b686d6f2776713cc5f7f1ed57b23a81ea289b` |
-| `ledger_20261111T203636.json` | 15373 | `a04c5b6e2c54ef435af6c4c6e04b686d6f2776713cc5f7f1ed57b23a81ea289b` |
-| `ledger_20261111T203636.md` | 4895 | `6a1494eff02cea9cefc018b5b7933a6a9c39146a27dff2074b1f6d9833d48f08` |
+| `integration.json` | 1250 | `8351b359fcacb5500bd92e197aba25de3a36a457057fd5897ecd425b90e62541` |
+| `latest.json` | 15664 | `07caaa188e7ffa0d78340d1e00fc77638a85e91a0a19ddde42f1993320aba24e` |
+| `ledger_20261202T183545.json` | 15664 | `07caaa188e7ffa0d78340d1e00fc77638a85e91a0a19ddde42f1993320aba24e` |
+| `ledger_20261202T183545.md` | 4893 | `9f45c0e001f1bafda919f3f090fba25b226a35b9f6eb820fc1f8b2cfcd759a0e` |
 | `plotting_engine_smoke.png` | 1176 | `4a7bd87ad926e8c25bf963d117cf968c215e75b2eede5fa2f6ac6ff557671c83` |
-| `repro.json` | 324 | `8e1c1a2504855b21680c8702d6259404033b83e0bccff4065d382e7c562191b0` |
+| `repro.json` | 324 | `de48deb7e8814eb1456a9f1c0088a8cb97f12bbcfce1f34d4cb232c70acc282d` |
 
 ## ⑦ 误差判定（关键量 vs 基准，逐项回答是否 <3%）
 
