@@ -56,23 +56,23 @@
     "axis": "h"
   },
   "probe": "euler_growth",
-  "review_date": "2026-11-10",
+  "review_date": "2026-12-02",
   "notes": "解析来源：先验误差界，可重推导 threshold(h)",
   "decidable": true
 }
 
 {
-  "criterion_id": "json/config/campaign_optimizer.v1.json#/rootcause/repeat_fail_threshold",
-  "quantity": "config/campaign_optimizer.v1.json/rootcause/repeat_fail_threshold",
+  "criterion_id": "json/config/capability_chain_spec.json#/max_pytest_failed",
+  "quantity": "config/capability_chain_spec.json/max_pytest_failed",
   "comparator": "<=",
-  "threshold": 2.0,
+  "threshold": 0.0,
   "source_type": "heuristic",
-  "source_ref": "config/campaign_optimizer.v1.json#sha256:be469f420bd6107468272b000a58236aa25c01b0263ca087a23da7a434e06ad7#/rootcause/repeat_fail_threshold",
+  "source_ref": "config/capability_chain_spec.json#sha256:7a18a8e05b3aa2853e6d55d59b76fe80343743661d868be0289b3f665f500773#/max_pytest_failed",
   "source_note": "配置值，源文件内无文献/规范/解析出处 → 保守判 heuristic（不可裁）",
   "depends_on": [],
   "derivation": null,
   "probe": null,
-  "review_date": "2026-11-10",
+  "review_date": "2026-12-02",
   "notes": "自动入册（json 抽源）；比较符由键名规则推断",
   "decidable": false
 }
@@ -85,12 +85,12 @@
 
 | 判据 | 判定 | 数字 |
 |---|---|---|
-| C1 | PASS | 59 条入册（≥30）；source_type 缺失率 0.0；heuristic 50 条全部标不可裁 |
+| C1 | PASS | 59 条入册（≥30）；source_type 缺失率 0.0；heuristic 52 条全部标不可裁 |
 | C2 | PASS | 7/7 条解析判据实测指数最大偏差 0.028095 ≤ 0.3；覆盖轴 ['N', 'eps', 'h']；不可实测判据 0 条 |
 | C3 | PASS | 20/20 注入判红（检出率 1.0） |
 | C4 | PASS | 20 次格式变更误报 0（假阳性率 0.0） |
 | C5 | PASS | 7 条判据的 threshold(x)=C·x^p 在更细一档上预测/实测比值 ∈[0.5, 2.0]，全部同向；覆盖轴 ['N', 'eps', 'h'] |
-| C6 | PASS | 有来源阈值占比 1.0；可派生阈值占比 0.118644；可裁占比 0.152542；来源腐烂控制 OK→SHA_DRIFT |
+| C6 | PASS | 有来源阈值占比 1.0；可派生阈值占比 0.118644；可裁占比 0.118644；来源腐烂控制 OK→SHA_DRIFT |
 | C7 | PASS | 同义反复判据被判 empirical 且剔除；标注说谎被抓到 = True |
 
 ### 3.1 来源类别分布（C1）
@@ -99,11 +99,11 @@
 |---|---|
 | analytic | 7 |
 | literature | 0 |
-| standard | 2 |
+| standard | 0 |
 | empirical | 0 |
-| heuristic | 50 |
+| heuristic | 52 |
 
-`heuristic`=50 与 `empirical`=0 全部显式标 `decidable=false`
+`heuristic`=52 与 `empirical`=0 全部显式标 `decidable=false`
 （漏标 0 条）；`source_type` 缺失率 0.0。
 
 ### 3.2 派生一致性（C2）
@@ -205,7 +205,7 @@ h0=1/64 后收敛到 0.99632（0.37%）：这是 **O(h) 前渐近修正项**的�
 
 1. **`source_type` 的保守性**：JSON 契约里的 `maximum`/`minimum` 判 `standard`（契约即出处），
    配置值与代码常量的出处无法自动认定时**一律判 `heuristic`**。方向上是安全的
-   （宁可低估可裁面），代价是 `decidable_ratio` 只有 0.152542——
+   （宁可低估可裁面），代价是 `decidable_ratio` 只有 0.118644——
    这是本次审计的**结论**而非缺陷：现网大部分阈值目前确实没有可追溯依据。
 2. **`depends_on` 为空 = 依赖量未登记**（不是"常数阈值"）。因此 `derivable_ratio`
    只有 0.118644。要把这个数抬上去，得逐条给出 C·h^p 的常数出处。
@@ -244,8 +244,8 @@ h0=1/64 后收敛到 0.99632（0.37%）：这是 **O(h) 前渐近修正项**的�
 
 | 产物 | bytes | sha256 |
 |---|---|---|
-| `data/criteria/threshold_registry.json` | 45778 | `66e7e9431bbc612dfc60f8e17c215a0984c101d1155aa3002cbca299ea3221ac` |
-| `data/criteria/threshold_registry.lock.json` | 29757 | `9db10ad672e1b9dfe64b8a10f1a7c0190b13445275182a7491ffcd9e0ce43201` |
+| `data/criteria/threshold_registry.json` | 46292 | `b81d2c9ff6d06f19871074821ca83f95950415e1c464271ad15abf5eaae7cf00` |
+| `data/criteria/threshold_registry.lock.json` | 30006 | `aa2b0ab5258a5bbf0d6ad74af338fc23189384f332f10af5fddb7f7456b6eb84` |
 | `schemas/threshold_registry.schema.json` | 7028 | `12db4484afc8276667712886dc39e5ebd005891b54850d2823702d6cc09b9248` |
 | `tools/criteria/threshold_registry.py` | 46937 | `78354ffb6d5ff7dc4d3fb63c26d0080e0b2e0c8ea534b14acb6513b9f432f2d1` |
 | `tools/criteria/probes.py` | 5565 | `8ef2f60464d624bd4591d513b2116999220955778ca7a41577144d4f283a618e` |
@@ -257,7 +257,7 @@ h0=1/64 后收敛到 0.99632（0.37%）：这是 **O(h) 前渐近修正项**的�
 | `artifacts/criteria/figures/c2_derivation_consistency.png` | 212928 | `c516fea4220709fe04c098fa6c52ac6ffc18754f2694d8a92e0ed588334d904a` |
 | `artifacts/criteria/figures/c5_rederivation_closure.png` | 91679 | `d6a4865a737710fc6c4c8b0fba1b7485ed0f1a6bb8c973d84c845ed867e3624b` |
 | `artifacts/criteria/figures/c2b_axis_coverage.png` | 51540 | `3c5696c347469b715d002237df4d4b56122c74e49f6e7fd768b8279a0c17fbb3` |
-| `artifacts/criteria/figures/controls_and_coverage.png` | 68978 | `3953d061652a4ef2bc6207ae8f8877b677409e5616e390058746855a8930bb14` |
+| `artifacts/criteria/figures/controls_and_coverage.png` | 67446 | `1122abe006ea9f2dd9b441df7fb08f4cf080a83b8c33a37e51f4044a727a85a1` |
 
 ## 6. 复算
 

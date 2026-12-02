@@ -158,6 +158,65 @@
           "backend/api/domain/tools.py"
         ]
       }
+    },
+    {
+      "id": "generate-76f86d53abec",
+      "kind": "generate",
+      "by": "owner",
+      "issued": "2026-12-02",
+      "ref": "m28999",
+      "reason": "main CI 修复(m28999)：重签 misc.py 内容漂移；登记 m28341 等后续合入新增的 4 条路由层直连域依赖（calculations.py→holtrop_mennen、factory_objectives/objective_coordination/tensor_capabilities→tensor_common），沿用既有带到期豁免口径",
+      "modules_after": 40,
+      "content_sha256_after": "76f86d53abec3badc1f83f951dfe23109a9a2c9218f965c48ec28fa6d0d2dc45",
+      "detail": {
+        "added": [],
+        "removed": [],
+        "content_drift": [
+          "backend/api/domain/misc.py"
+        ],
+        "module_paths_after": [
+          "backend/api/domain/__init__.py",
+          "backend/api/domain/benchmark_audit.py",
+          "backend/api/domain/coupling_clock_sync.py",
+          "backend/api/domain/data.py",
+          "backend/api/domain/delivery_state.py",
+          "backend/api/domain/deployment.py",
+          "backend/api/domain/holtrop_mennen.py",
+          "backend/api/domain/hull_geometry.py",
+          "backend/api/domain/iam.py",
+          "backend/api/domain/ice_uq.py",
+          "backend/api/domain/iot_edge.py",
+          "backend/api/domain/manoeuvring.py",
+          "backend/api/domain/misc.py",
+          "backend/api/domain/mission_state_machine.py",
+          "backend/api/domain/model.py",
+          "backend/api/domain/mvd_checkpoint.py",
+          "backend/api/domain/observability.py",
+          "backend/api/domain/ops.py",
+          "backend/api/domain/physics_providers.py",
+          "backend/api/domain/platform.py",
+          "backend/api/domain/polar.py",
+          "backend/api/domain/propeller_open_water.py",
+          "backend/api/domain/resistance_core.py",
+          "backend/api/domain/resistance_core_service.py",
+          "backend/api/domain/resistance_holtrop.py",
+          "backend/api/domain/resistance_model.py",
+          "backend/api/domain/scale_effect.py",
+          "backend/api/domain/ship_batch.py",
+          "backend/api/domain/ship_benchmark.py",
+          "backend/api/domain/ship_green.py",
+          "backend/api/domain/ship_icing.py",
+          "backend/api/domain/ship_resistance.py",
+          "backend/api/domain/ship_samples.py",
+          "backend/api/domain/ship_seakeeping.py",
+          "backend/api/domain/ship_vibration.py",
+          "backend/api/domain/status_contracts.py",
+          "backend/api/domain/tensor.py",
+          "backend/api/domain/tensor_common.py",
+          "backend/api/domain/terminal_state.py",
+          "backend/api/domain/tools.py"
+        ]
+      }
     }
   ]
 }
