@@ -1,0 +1,593 @@
+{
+  "classes": [
+    {
+      "adapter": "symbolic_cas",
+      "call": {
+        "entry": "sympy.diff/integrate/lambdify",
+        "how": "symbolic round-trip + central FD at x0=1.7"
+      },
+      "category": "symbolic_math",
+      "detail": "d/dx(x^3 sin x) integrated back; exact residual=0",
+      "duration_s": 0.677899,
+      "invariants": [
+        {
+          "limit": 0.0,
+          "metric": "antiderivative_identity_residual",
+          "observed": 0.0,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 0.0001,
+          "metric": "fd_vs_symbolic_abs_err",
+          "observed": 1.119678572081284e-09,
+          "ok": true,
+          "op": "le",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "antiderivative_identity_residual": 0.0,
+        "fd_vs_symbolic_abs_err": 1.119678572081284e-09
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "sympy",
+        "version": "1.14.0"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "symbolic_cas"
+    },
+    {
+      "adapter": "numerical_quadrature",
+      "call": {
+        "entry": "scipy.integrate.quad",
+        "how": "finite-interval adaptive"
+      },
+      "category": "numerical_integration",
+      "detail": "∫0^1 4/(1+t²)dt = 3.141592653589794 vs π = 3.141592653589793",
+      "duration_s": 0.534481,
+      "invariants": [
+        {
+          "limit": 1e-10,
+          "metric": "quad_vs_pi_abs_err",
+          "observed": 4.440892098500626e-16,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 1e-06,
+          "metric": "simpson_vs_pi_abs_err",
+          "observed": 2.6645352591003757e-15,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 1e-10,
+          "metric": "quad_value",
+          "observed": 3.1415926535897936,
+          "ok": true,
+          "op": "abs",
+          "target": 3.141592653589793
+        }
+      ],
+      "metrics": {
+        "quad_reported_err": 3.487868498008633e-14,
+        "quad_value": 3.141592653589794,
+        "quad_vs_pi_abs_err": 4.440892098500626e-16,
+        "simpson_vs_pi_abs_err": 2.664535259100376e-15
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "scipy",
+        "version": "1.16.0"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "numerical_quadrature"
+    },
+    {
+      "adapter": "blackbox_optimization",
+      "call": {
+        "entry": "optuna 5.0.0 study.optimize",
+        "how": "TPESampler(seed=7)"
+      },
+      "category": "optimization",
+      "detail": "TPE 200 trials -> best f=2.337e-04 at {'x': 0.2949043053764498, 'y': -0.6855876224292624}",
+      "duration_s": 0.67235,
+      "invariants": [
+        {
+          "limit": 0.001,
+          "metric": "best_objective",
+          "observed": 0.000233682730937977,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 0.05,
+          "metric": "distance_to_optimum",
+          "observed": 0.015286684759553885,
+          "ok": true,
+          "op": "le",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "best_objective": 0.000233682730937977,
+        "distance_to_optimum": 0.01528668475955389,
+        "n_trials": 200
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "optuna",
+        "version": "5.0.0"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "blackbox_optimization"
+    },
+    {
+      "adapter": "automatic_differentiation",
+      "call": {
+        "entry": "torch 2.7.1 autograd",
+        "how": "float64, 257 points"
+      },
+      "category": "autodiff",
+      "detail": "d/dx Σx³ autograd vs 3x²: max|Δ|=0.000e+00",
+      "duration_s": 3.901834,
+      "invariants": [
+        {
+          "limit": 1e-10,
+          "metric": "grad_vs_analytic_max_abs_err",
+          "observed": 0.0,
+          "ok": true,
+          "op": "le",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "grad_vs_analytic_max_abs_err": 0.0,
+        "n_points": 257
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "torch",
+        "version": "2.7.1"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "automatic_differentiation"
+    },
+    {
+      "adapter": "relational_store",
+      "call": {
+        "entry": "psycopg.connect + cursor.execute",
+        "how": "SELECT 6*7 AS answer, length(version()) AS vlen, (SELECT sum(i::bigint*i) FROM generate_series(1,1000) i) AS ssum"
+      },
+      "category": "database",
+      "detail": "psycopg round-trip via env:TP_PG_*; server=PostgreSQL 15.5 on loongarch64-loongnix-",
+      "duration_s": 0.086071,
+      "invariants": [
+        {
+          "limit": 0.0,
+          "metric": "arithmetic_answer",
+          "observed": 42.0,
+          "ok": true,
+          "op": "abs",
+          "target": 42.0
+        },
+        {
+          "limit": 0.0,
+          "metric": "series_sum",
+          "observed": 333833500.0,
+          "ok": true,
+          "op": "abs",
+          "target": 333833500.0
+        },
+        {
+          "limit": 20.0,
+          "metric": "server_version_len",
+          "observed": 119.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 1.0,
+          "metric": "public_table_count",
+          "observed": 215.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "arithmetic_answer": 42.0,
+        "public_table_count": 215.0,
+        "series_sum": 333833500.0,
+        "server_version_len": 119.0
+      },
+      "probe": {
+        "available": true,
+        "detail": "adapter self-probes",
+        "kind": "none",
+        "target": "",
+        "version": ""
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "relational_store"
+    },
+    {
+      "adapter": "version_control",
+      "call": {
+        "entry": "git rev-parse / rev-list / ls-files / cat-file",
+        "how": "repo=/root/tp-agent/work/m29561; sha1('blob <n>\\0'+bytes) vs HEAD:<path>"
+      },
+      "category": "vcs",
+      "detail": "HEAD=960db7cf510d commits=2412 tracked=8109 blob_reproduced=1 (.devcontainer/devcontainer.json)",
+      "duration_s": 0.087633,
+      "invariants": [
+        {
+          "limit": 0.0,
+          "metric": "head_sha_len",
+          "observed": 40.0,
+          "ok": true,
+          "op": "abs",
+          "target": 40.0
+        },
+        {
+          "limit": 1.0,
+          "metric": "commit_count",
+          "observed": 2412.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 1.0,
+          "metric": "blob_id_reproduced",
+          "observed": 1.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 1.0,
+          "metric": "blob_catfile_roundtrip",
+          "observed": 1.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "blob_catfile_roundtrip": 1.0,
+        "blob_id_reproduced": 1.0,
+        "commit_count": 2412.0,
+        "head_sha_len": 40.0,
+        "tracked_file_count": 8109.0
+      },
+      "probe": {
+        "available": true,
+        "detail": "path=/usr/bin/git",
+        "kind": "executable",
+        "target": "git",
+        "version": "git version 2.41.0"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "version_control"
+    },
+    {
+      "adapter": "native_build_toolchain",
+      "call": {
+        "entry": "gcc -O2 + execute",
+        "how": "single-file C, stdout parsed"
+      },
+      "category": "compiler",
+      "detail": "gcc -O2 compiled+executed; H10=2.9289682539682538 vs python 2.9289682539682538",
+      "duration_s": 0.049586,
+      "invariants": [
+        {
+          "limit": 1e-12,
+          "metric": "h10_abs_err_vs_python",
+          "observed": 0.0,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 1e-15,
+          "metric": "h10_value",
+          "observed": 2.9289682539682538,
+          "ok": true,
+          "op": "abs",
+          "target": 2.9289682539682538
+        }
+      ],
+      "metrics": {
+        "h10_abs_err_vs_python": 0.0,
+        "h10_value": 2.928968253968254
+      },
+      "probe": {
+        "available": true,
+        "detail": "path=/usr/bin/gcc",
+        "kind": "executable",
+        "target": "gcc",
+        "version": "gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-9)"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "native_build_toolchain"
+    },
+    {
+      "adapter": "hdf5_store",
+      "call": {
+        "entry": "h5py.File create_dataset/attrs",
+        "how": "write→read 1024 float64 with gzip"
+      },
+      "category": "scientific_io",
+      "detail": "h5py 3.15.1 gzip round-trip sha256=977218f19eca7012",
+      "duration_s": 0.035876,
+      "invariants": [
+        {
+          "limit": 0.0,
+          "metric": "roundtrip_max_abs_diff",
+          "observed": 0.0,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 1.0,
+          "metric": "gzip_attr_preserved",
+          "observed": 1.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 1.0,
+          "metric": "gzip_filter_active",
+          "observed": 1.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "gzip_attr_preserved": 1.0,
+        "gzip_filter_active": 1.0,
+        "n_values": 1024.0,
+        "roundtrip_max_abs_diff": 0.0
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "h5py",
+        "version": "3.15.1"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "hdf5_store"
+    },
+    {
+      "adapter": "plotting_engine",
+      "call": {
+        "entry": "matplotlib.figure.savefig (Agg) + imread",
+        "how": "full-bleed axhline(0.25); pixel row -> data ordinate"
+      },
+      "category": "visualization",
+      "detail": "matplotlib 3.10.8 Agg PNG 1176B sha256=4a7bd87ad926e8c2 y=0.25 rendered at data_y=0.2483",
+      "duration_s": 0.744751,
+      "invariants": [
+        {
+          "limit": 1.0,
+          "metric": "png_magic_ok",
+          "observed": 1.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 1000.0,
+          "metric": "png_bytes",
+          "observed": 1176.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 0.01,
+          "metric": "line_ordinate_abs_err",
+          "observed": 0.0016666666666667052,
+          "ok": true,
+          "op": "le",
+          "target": null
+        },
+        {
+          "limit": 0.002,
+          "metric": "ink_pixel_fraction",
+          "observed": 0.0033333333333333335,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "ink_pixel_fraction": 0.003333333333333334,
+        "line_ordinate_abs_err": 0.001666666666666705,
+        "png_bytes": 1176.0,
+        "png_magic_ok": 1.0
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "matplotlib",
+        "version": "3.10.8"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "plotting_engine"
+    },
+    {
+      "adapter": "json_contract_validation",
+      "call": {
+        "entry": "pydantic.BaseModel validate + model_dump_json",
+        "how": "3 invalid payloads must raise, 1 valid must round-trip"
+      },
+      "category": "schema_validation",
+      "detail": "pydantic 2.13.3: rejected 3/3 invalid payloads, roundtrip=True",
+      "duration_s": 0.090955,
+      "invariants": [
+        {
+          "limit": 3.0,
+          "metric": "invalid_inputs_rejected",
+          "observed": 3.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        },
+        {
+          "limit": 1.0,
+          "metric": "valid_roundtrip_ok",
+          "observed": 1.0,
+          "ok": true,
+          "op": "ge",
+          "target": null
+        }
+      ],
+      "metrics": {
+        "invalid_inputs_rejected": 3.0,
+        "valid_roundtrip_ok": 1.0
+      },
+      "probe": {
+        "available": true,
+        "detail": "import ok",
+        "kind": "module",
+        "target": "pydantic",
+        "version": "2.13.3"
+      },
+      "required": true,
+      "status": "REAL",
+      "tool_id": "json_contract_validation"
+    }
+  ],
+  "coverage": {
+    "ok": true,
+    "real_classes": 10,
+    "shortfall": 0,
+    "target_classes": 5
+  },
+  "digest": "796a47bd3a898b3b36162015553f811a07163209e42151e63a78f7cb06639acc",
+  "duration_s": 6.882,
+  "environment": {
+    "executable": "/usr/bin/python3",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "python": "3.11.6"
+  },
+  "generated_at": "2026-12-02T21:18:16+00:00",
+  "measured": {
+    "classes_by_category": {
+      "autodiff": [
+        "automatic_differentiation"
+      ],
+      "compiler": [
+        "native_build_toolchain"
+      ],
+      "database": [
+        "relational_store"
+      ],
+      "numerical_integration": [
+        "numerical_quadrature"
+      ],
+      "optimization": [
+        "blackbox_optimization"
+      ],
+      "schema_validation": [
+        "json_contract_validation"
+      ],
+      "scientific_io": [
+        "hdf5_store"
+      ],
+      "symbolic_math": [
+        "symbolic_cas"
+      ],
+      "vcs": [
+        "version_control"
+      ],
+      "visualization": [
+        "plotting_engine"
+      ]
+    },
+    "counts_by_status": {
+      "FAIL": 0,
+      "MOCK": 0,
+      "REAL": 10,
+      "WITHHELD": 0
+    },
+    "real_categories": [
+      "autodiff",
+      "compiler",
+      "database",
+      "numerical_integration",
+      "optimization",
+      "schema_validation",
+      "scientific_io",
+      "symbolic_math",
+      "vcs",
+      "visualization"
+    ],
+    "real_classes": 10,
+    "real_tool_ids": [
+      "symbolic_cas",
+      "numerical_quadrature",
+      "blackbox_optimization",
+      "automatic_differentiation",
+      "relational_store",
+      "version_control",
+      "native_build_toolchain",
+      "hdf5_store",
+      "plotting_engine",
+      "json_contract_validation"
+    ]
+  },
+  "partial": false,
+  "rollup_level": "REAL",
+  "selected_tool_ids": [
+    "symbolic_cas",
+    "numerical_quadrature",
+    "blackbox_optimization",
+    "automatic_differentiation",
+    "relational_store",
+    "version_control",
+    "native_build_toolchain",
+    "hdf5_store",
+    "plotting_engine",
+    "json_contract_validation"
+  ],
+  "spec_digest": "144ff94db6af71055258042c1dc0c9fb55d87b5af6102c99dd6a7aec99a940ea",
+  "spec_path": "/root/tp-agent/work/m29561/data/external_tools/classes.json",
+  "spec_sha256": "3eebbef6c723c3c469cdf07392474a7c8f6fa15f1fafab8f1111b270bee80706",
+  "spec_version": "external-tools/1",
+  "suite_id": "external-tools/KPI-TOOLS-5",
+  "target_classes": 5,
+  "value_digest": "4ea53a416911d94cb46501d133ccbc99c4c2fc4259817952a3824747026a932a",
+  "verdict": "PASS"
+}

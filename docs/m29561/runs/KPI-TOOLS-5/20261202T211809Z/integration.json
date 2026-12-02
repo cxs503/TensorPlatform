@@ -1,0 +1,45 @@
+{
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/external-tools/classes",
+      "status_code": 200,
+      "response_digest": "9ab6c1fa4e4ed96e3af936cad80a173f2fe2eeda6b2006ccd4a255efd603861e",
+      "summary": {
+        "target_classes": 5
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/external-tools/coverage",
+      "status_code": 200,
+      "response_digest": "62af5d48979770ce70eebc11d43e1afe6d43abc19aaa5c9d273a50aa806c60ab",
+      "summary": {
+        "real_classes": 10,
+        "target_classes": 5,
+        "ok": true,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/external-tools/benchmark",
+      "status_code": 200,
+      "response_digest": "38ad64d69bf750e5da4408e832f093596975e17b75dbe23d552d073ae7df84ae",
+      "summary": {}
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/external-tools/probe",
+      "status_code": 200,
+      "response_digest": "b8a77ae0aeb75a4486674f89aa612932bd9638d4cebed7a0bc3d04b10d1f1b05",
+      "summary": {
+        "target_classes": 5,
+        "verdict": "PARTIAL",
+        "partial": true
+      }
+    }
+  ],
+  "ok": true,
+  "caller": "backend/api/external_tools.py -> services/external_tools_service.py"
+}

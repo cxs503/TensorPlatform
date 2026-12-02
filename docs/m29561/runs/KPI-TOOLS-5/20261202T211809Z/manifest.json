@@ -1,0 +1,78 @@
+{
+  "anchor_slug": "KPI-TOOLS-5",
+  "generated_at": "2026-12-02T21:18:19+00:00",
+  "run_dir": "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z",
+  "spec": {
+    "path": "/root/tp-agent/work/m29561/data/external_tools/classes.json",
+    "sha256": "3eebbef6c723c3c469cdf07392474a7c8f6fa15f1fafab8f1111b270bee80706"
+  },
+  "git_head": "960db7cf510d983b9fdec4ad05e471f4070bc4dd",
+  "duration_s": 9.11,
+  "artifacts": [
+    {
+      "path": "benchmark.json",
+      "bytes": 15759,
+      "sha256": "03169e5e20ed50b7b5c4de4e576a63087936c7dcadbd97993b8a1873a6630f52"
+    },
+    {
+      "path": "benchmark.md",
+      "bytes": 4403,
+      "sha256": "7f53ae37bc5fe13417495e7e27188b319b2b9965fbc3dbff4b11a07ef32525fc"
+    },
+    {
+      "path": "env.json",
+      "bytes": 686,
+      "sha256": "5881a4b355c09731b9cb39309ccbc94388ecc71dad05e17eba9cc54efe15faa6"
+    },
+    {
+      "path": "figures/benchmark_summary.png",
+      "bytes": 169658,
+      "sha256": "48adce0c81d982b465961298210a4c44b369199efb705cbf060942827a1ceaa7"
+    },
+    {
+      "path": "integration.json",
+      "bytes": 1250,
+      "sha256": "0716aa804e024743391bc92fc0a8701c0b0b03ddd262cd726e89440245b8483f"
+    },
+    {
+      "path": "latest.json",
+      "bytes": 15665,
+      "sha256": "4c06de35b89ebafe8d4216f6929db969adee5a0585bce1ef869f2219675195e7"
+    },
+    {
+      "path": "ledger_20261202T211816.json",
+      "bytes": 15665,
+      "sha256": "4c06de35b89ebafe8d4216f6929db969adee5a0585bce1ef869f2219675195e7"
+    },
+    {
+      "path": "ledger_20261202T211816.md",
+      "bytes": 4894,
+      "sha256": "a56fdc724e17e29038e35e6ad35b47cce404365ffd077a068fe3add050e8342d"
+    },
+    {
+      "path": "plotting_engine_smoke.png",
+      "bytes": 1176,
+      "sha256": "4a7bd87ad926e8c25bf963d117cf968c215e75b2eede5fa2f6ac6ff557671c83"
+    },
+    {
+      "path": "repro.json",
+      "bytes": 309,
+      "sha256": "eab897c5de68bd43156b6c37b6611ae12890999ac78e6409a4871d4ec20310d7"
+    }
+  ],
+  "verdict": "PASS",
+  "benchmark_summary": {
+    "n_cases": 27,
+    "n_value_cases": 21,
+    "n_scored_rel": 11,
+    "n_scored_abs_only": 10,
+    "n_unscored": 6,
+    "n_passed": 27,
+    "n_failed": 0,
+    "n_within_3pct": 11,
+    "n_within_15pct": 11,
+    "max_rel_err": 2.8271597168564594e-16,
+    "all_invariants_ok": true
+  },
+  "repro_cmd": "python3 scripts/run_kpi_tools_5.py --out-dir docs/m29561/runs/KPI-TOOLS-5"
+}
