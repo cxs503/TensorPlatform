@@ -150,7 +150,7 @@
     },
     {
       "path": "backend/api/domain/misc.py",
-      "sha256": "10691610efc41a5f9b17bdf44dca8f9caf2c3462c88840ea738a6376c5e9503d",
+      "sha256": "c86627ded7815a11f25f5fdc27ff5585a6fe0b9688b4673e63ee26e903e9422e",
       "owner_repo": "TensorPlatform",
       "target_layer": "backend/api/core",
       "status": "DECLARED-exempt",
@@ -456,6 +456,18 @@
     },
     {
       "path": "backend/api/calculations.py",
+      "module": "api.domain.holtrop_mennen",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        40
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
+      "path": "backend/api/calculations.py",
       "module": "api.domain.ship_resistance",
       "kind": "from",
       "sites": 1,
@@ -497,6 +509,18 @@
       "sites": 1,
       "lines": [
         34
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
+      "path": "backend/api/factory_objectives.py",
+      "module": "api.domain.tensor_common",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        12
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -545,6 +569,18 @@
       "sites": 1,
       "lines": [
         57
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
+      "path": "backend/api/objective_coordination.py",
+      "module": "api.domain.tensor_common",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        13
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -605,7 +641,7 @@
       "sites": 2,
       "lines": [
         18,
-        253
+        258
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -630,6 +666,18 @@
       "sites": 1,
       "lines": [
         62
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
+      "path": "backend/api/tensor_capabilities.py",
+      "module": "api.domain.tensor_common",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        26
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -713,8 +761,8 @@
       "kind": "from",
       "sites": 2,
       "lines": [
-        673,
-        1103
+        733,
+        1168
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -726,7 +774,7 @@
       "kind": "from",
       "sites": 1,
       "lines": [
-        67
+        83
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -738,7 +786,7 @@
       "kind": "from",
       "sites": 1,
       "lines": [
-        38
+        39
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -1025,7 +1073,7 @@
     }
   ],
   "integrity": {
-    "content_sha256": "3cee4b841bff69d663eefb0a89b42eeec464a4bfd17714323dfb2610b45a2f06",
+    "content_sha256": "76f86d53abec3badc1f83f951dfe23109a9a2c9218f965c48ec28fa6d0d2dc45",
     "algorithm": "sha256/canonical-json"
   }
 }

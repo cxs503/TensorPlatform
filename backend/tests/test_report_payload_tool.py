@@ -20,9 +20,28 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from services import report_ownership as shared
-from tools import report_payload as rp
-from tools.audit import report_path_convention_lint as lint
 from tests.report_gate_support import JPEG_BYTES, TRUNCATED_PNG, WEBP_BYTES, b64, make_png
+
+# report_payload / report_path_convention_lint 是仓根 tools/ 下的工装（被仓根脚本
+# 复用，不能搬进 backend/tools/）。本测试跑在 cwd=backend 的 backend 套件里，
+# ``from tools import ...`` 会解析到 backend/tools/（无此模块）→ 收集期 ImportError。
+# 按文件路径直接加载仓根工装，不改动全局 sys.path（避免把 backend/tools/ 顶掉）。
+import importlib.util as _ilu  # noqa: E402
+import os as _os  # noqa: E402
+
+_REPO_ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "..", ".."))
+
+
+def _load_repo_root_tool(mod_name: str, rel_path: str):
+    full = _os.path.join(_REPO_ROOT, rel_path)
+    spec = _ilu.spec_from_file_location(mod_name, full)
+    mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+rp = _load_repo_root_tool("_tp_report_payload", "tools/report_payload.py")
+lint = _load_repo_root_tool("_tp_report_path_convention_lint", "tools/audit/report_path_convention_lint.py")
 
 MISSION = 5617
 

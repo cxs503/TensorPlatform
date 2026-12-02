@@ -1,14 +1,14 @@
 {
   "schema_version": "threshold-registry-lock/1.0",
-  "registry_sha": "80460c7629c971f6761a9430034981d71d920dbbf4a76d409a41dd95de5a720d",
+  "registry_sha": "aca1a14db7871104dc0e672ebcf8fedd9fe9238701e97ced0cef8699e015faba",
   "n_criteria": 59,
   "criteria": {
     "analytic/euler_growth/bound": {
-      "semantic_sha": "220ec0c380cbc2cc57a324f30dcef40291dccf4699a917b25ac56b63b13948a5",
+      "semantic_sha": "502cb51d50d19882430da3ae3acf314170d964003ab1e8224c9fa1d31d78b9f0",
       "threshold": "0.169892614279",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes.py#sha256:8ef2f60464d624bd4591d513b2116999220955778ca7a41577144d4f283a618e#probe:euler_growth",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "1",
@@ -24,11 +24,11 @@
       "decidable": true
     },
     "analytic/midpoint_exp/bound": {
-      "semantic_sha": "1cfcc7c4343380f0604301e90fc21b6050eda069ab476ba79d78f2ac3a3da9c6",
+      "semantic_sha": "ef4fd2be0ea9be2e0fe91218202cb55dac8e7c6812562160425616d645f4aa17",
       "threshold": "0.00176971473207",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes.py#sha256:8ef2f60464d624bd4591d513b2116999220955778ca7a41577144d4f283a618e#probe:midpoint_exp",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "2",
@@ -44,11 +44,11 @@
       "decidable": true
     },
     "analytic/simpson_exp/bound": {
-      "semantic_sha": "d8ee14411a4f56d67011852226fed145cbea5bec24e95853b6b48efda416e9d3",
+      "semantic_sha": "a55533ae5ba068f90fda77b58672a77152fcde2868d9f2bad16a1c38330276d6",
       "threshold": "3.68690569181e-06",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes.py#sha256:8ef2f60464d624bd4591d513b2116999220955778ca7a41577144d4f283a618e#probe:simpson_exp",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "4",
@@ -64,11 +64,11 @@
       "decidable": true
     },
     "analytic/trapezoid_exp/bound": {
-      "semantic_sha": "048daf06b2c4e8906a1ae213fbcd39770bb5bbee9e4f7e315ce679215a0db019",
+      "semantic_sha": "c3b38fc11d26c899a5060e8f11dab9390fd6ce98c0c2d383638ccead4635ce08",
       "threshold": "0.00353942946414",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes.py#sha256:8ef2f60464d624bd4591d513b2116999220955778ca7a41577144d4f283a618e#probe:trapezoid_exp",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "2",
@@ -84,11 +84,11 @@
       "decidable": true
     },
     "analytic/monte_carlo_mean/bound": {
-      "semantic_sha": "046d3f3a57b66886f00a9b0e5eef668a472add6c398de6ab7d68a488e9b476e1",
+      "semantic_sha": "0d7cc68d35b22d8798dda0acc47d334cf5de66942db1031a03e1a82fad7ea124",
       "threshold": "0.00902109795609",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes_axes.py#sha256:6cfd2dae4eab77d28c889a46a09b6b2f5a7ecb0f4a370b47f364cc361b89a51a#probe:monte_carlo_mean",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "-0.5",
@@ -104,11 +104,11 @@
       "decidable": true
     },
     "analytic/tol_central_difference/bound": {
-      "semantic_sha": "5187bb7c040987ee0291db29f1b68cda11492d266055011f1bf068457a48fcbc",
+      "semantic_sha": "c6b85952c60bfe686f8751f1a3e24de0658b4b81df7cda807700058ee2dbf701",
       "threshold": "1.66666666667e-05",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes_axes.py#sha256:6cfd2dae4eab77d28c889a46a09b6b2f5a7ecb0f4a370b47f364cc361b89a51a#probe:tol_central_difference",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "2",
@@ -124,11 +124,11 @@
       "decidable": true
     },
     "analytic/tol_forward_difference/bound": {
-      "semantic_sha": "06ef6fbe3f792b2c6d2c7ad72b3291eb6b860b9fe04b9340896f7b7c0e46353a",
+      "semantic_sha": "0da19d35461a3ad2c8adc0853993cb9d1bb5887476fefc242e78528420d195db",
       "threshold": "0.005",
       "source_type": "analytic",
       "source_ref": "tools/criteria/probes_axes.py#sha256:6cfd2dae4eab77d28c889a46a09b6b2f5a7ecb0f4a370b47f364cc361b89a51a#probe:tol_forward_difference",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [
         {
           "exponent": "1",
@@ -143,522 +143,522 @@
       },
       "decidable": true
     },
-    "json/config/campaign_optimizer.v1.json#/rootcause/repeat_fail_threshold": {
-      "semantic_sha": "970338968ecd633ee0aed8f70d0a9e634b4f1e0b9c3d3a6cfb722e444bc9faa4",
-      "threshold": "2",
-      "source_type": "heuristic",
-      "source_ref": "config/campaign_optimizer.v1.json#sha256:be469f420bd6107468272b000a58236aa25c01b0263ca087a23da7a434e06ad7#/rootcause/repeat_fail_threshold",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "json/config/campaign_optimizer.v1.json#/schedule/default_duration_s": {
-      "semantic_sha": "e08f10a405649375fa2cf8b402b69b28194001cc5b44d48a8fa339d5e5ab8590",
-      "threshold": "10800",
-      "source_type": "heuristic",
-      "source_ref": "config/campaign_optimizer.v1.json#sha256:be469f420bd6107468272b000a58236aa25c01b0263ca087a23da7a434e06ad7#/schedule/default_duration_s",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "json/config/dedup_evidence.json#/keyword_match_ratio": {
-      "semantic_sha": "8ef818314bd80b8e236788bcf4568e9639677223fb5fd52955afae3fcd8c1c99",
-      "threshold": "0.5",
-      "source_type": "heuristic",
-      "source_ref": "config/dedup_evidence.json#sha256:d9bef5b0237efe3e818dfa370cc2220ca59f52c8fb37a66a4d0e0698e3677e4a#/keyword_match_ratio",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "json/config/dedup_evidence.json#/near_neighbor_threshold": {
-      "semantic_sha": "4e5f6880da47e23f3c2da64a2cbdf3cd604a30611702cda0e8472414a518f2e7",
-      "threshold": "0.8",
-      "source_type": "heuristic",
-      "source_ref": "config/dedup_evidence.json#sha256:d9bef5b0237efe3e818dfa370cc2220ca59f52c8fb37a66a4d0e0698e3677e4a#/near_neighbor_threshold",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "json/config/dispatch_contract.v1.json#/corpus/max_goal_chars": {
-      "semantic_sha": "34866a7768b65f57c623bf92315d779d69fee568874a257c3a989ee53a9875bd",
-      "threshold": "200000",
-      "source_type": "heuristic",
-      "source_ref": "config/dispatch_contract.v1.json#sha256:f3ba346c79085e7b18d5123fa4daca29a9d617664341363fe27751aa9592d8a7#/corpus/max_goal_chars",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "json/config/dispatch_contract.v1.json#/gate/score_threshold": {
-      "semantic_sha": "396306b106b6ff2028d6ecf654959a9cfd5e1fad3c3cc9fb8b303f1644fe5fd3",
+    "json/config/capability_chain_spec.json#/max_pytest_failed": {
+      "semantic_sha": "a0cc873db4013f53102bd364dfa21614285bc6c98361fc9d56995cef1fcc51f1",
       "threshold": "0",
       "source_type": "heuristic",
-      "source_ref": "config/dispatch_contract.v1.json#sha256:f3ba346c79085e7b18d5123fa4daca29a9d617664341363fe27751aa9592d8a7#/gate/score_threshold",
-      "review_date": "2026-11-10",
+      "source_ref": "config/capability_chain_spec.json#sha256:7a18a8e05b3aa2853e6d55d59b76fe80343743661d868be0289b3f665f500773#/max_pytest_failed",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "json/config/domain_surface_policy.json#/min_required_modules": {
-      "semantic_sha": "72e39277f883ca05dba107fa9b639cf26395fde552760f083da15e0ad9ebc685",
-      "threshold": "36",
+    "json/config/capability_evidence_map.json#/capabilities/ai.predict/acceptance/min_pass_rate": {
+      "semantic_sha": "9af56ed370b4f23162d30a86d9b5e3e661b04a839987c34f6d6481583cfc76aa",
+      "threshold": "0.9",
       "source_type": "heuristic",
-      "source_ref": "config/domain_surface_policy.json#sha256:dc7e72f67674e165dc104d9c0b7d8b7f43c45c3ea05a3b5ce050d6a4b24d177d#/min_required_modules",
-      "review_date": "2026-11-10",
+      "source_ref": "config/capability_evidence_map.json#sha256:de0999f6c8fac067186cf06b00f132ab780b71d50ddffc6cfff31bfc2cc92336#/capabilities/ai.predict/acceptance/min_pass_rate",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "json/config/proposal_chain.json#/coverage/max_topics": {
-      "semantic_sha": "69f24116aa64c45b7ebb9a00dd031f684a3d35b732c6c04bf67c4f81b6a8a20d",
-      "threshold": "40",
+    "json/config/capability_evidence_map.json#/capabilities/shiphull.generate/acceptance/min_pass_rate": {
+      "semantic_sha": "08e0af583efb511e717f3601a29f09261f84e7097024218ab0b53d3cdd5af780",
+      "threshold": "1",
       "source_type": "heuristic",
-      "source_ref": "config/proposal_chain.json#sha256:7935187364b7d884b12a815fafbfcf01389eacf8e792706d828ce445185fb44a#/coverage/max_topics",
-      "review_date": "2026-11-10",
+      "source_ref": "config/capability_evidence_map.json#sha256:de0999f6c8fac067186cf06b00f132ab780b71d50ddffc6cfff31bfc2cc92336#/capabilities/shiphull.generate/acceptance/min_pass_rate",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "json/config/proposal_chain.json#/coverage/min_topic_df": {
-      "semantic_sha": "89cf3a03f05948c49350028e5d5be0c200ff8c7a35968fcf6036f3344683e91c",
-      "threshold": "5",
+    "json/config/capability_graph.json#/acceptance/min_tests": {
+      "semantic_sha": "39280bd3059ad9f27cba7bcbba149e62a7639f7323634f0d7d25f012aca88940",
+      "threshold": "10",
       "source_type": "heuristic",
-      "source_ref": "config/proposal_chain.json#sha256:7935187364b7d884b12a815fafbfcf01389eacf8e792706d828ce445185fb44a#/coverage/min_topic_df",
-      "review_date": "2026-11-10",
+      "source_ref": "config/capability_graph.json#sha256:bc7aff98f6bcd78759431da45023a8b0d2fab48639faae94c7afa25aed8fe809#/acceptance/min_tests",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "json/config/proposal_seeding.json#/repro/match_threshold": {
-      "semantic_sha": "bdc142544c248419070b71263a0a31fa323cd9ff35ea61b4d24ac8b7bad45d23",
+    "json/config/capability_ledger.v1.json#/thresholds/min_strong_matches_for_grade": {
+      "semantic_sha": "ef4b86bfa3f68426566c6c2c704535866d9585adcf6a07525189b8b775a3c844",
+      "threshold": "1",
+      "source_type": "heuristic",
+      "source_ref": "config/capability_ledger.v1.json#sha256:53073ce57b5827c61d5952c052cb105cbf6c8778494f4ab405e074ec2d6a6b80#/thresholds/min_strong_matches_for_grade",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "json/config/capability_semantics.json#/thresholds/min_graded_entries": {
+      "semantic_sha": "ddd509281383c11e8f187cb7a4e8e2d999b28f868929ba01b028a58c936cdb6a",
+      "threshold": "20",
+      "source_type": "heuristic",
+      "source_ref": "config/capability_semantics.json#sha256:755a7af0623e65844600bb6b467383b7a65e1c89baaac743c3d61259b53f16ca#/thresholds/min_graded_entries",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "json/config/capability_semantics.json#/thresholds/min_numeric_assert_tests_mock": {
+      "semantic_sha": "87b8daf2d038fbda7a569f057a288cb1c781f1cc515a0b3f15030d30aa99447e",
+      "threshold": "1",
+      "source_type": "heuristic",
+      "source_ref": "config/capability_semantics.json#sha256:755a7af0623e65844600bb6b467383b7a65e1c89baaac743c3d61259b53f16ca#/thresholds/min_numeric_assert_tests_mock",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "json/config/criterion_auditor.json#/adjudication/novelty_threshold": {
+      "semantic_sha": "945c8bd8015b962d7d370ea2c387f80f7c97a71956c156a8cc8a8918ba303b28",
       "threshold": "0.3",
       "source_type": "heuristic",
-      "source_ref": "config/proposal_seeding.json#sha256:612fdeec2ca2ef4c0fee87f3244140a396a512dc3250cac319c3b73bba5a4796#/repro/match_threshold",
-      "review_date": "2026-11-10",
+      "source_ref": "config/criterion_auditor.json#sha256:25c80ed02ede47e83c6e708bdb87565baa0528ea470c77dcc50d45f5d0404c82#/adjudication/novelty_threshold",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "json/schemas/experimental-reference.schema.json#/properties/tolerance/properties/gate/maximum": {
-      "semantic_sha": "bed320b6cf35a112c26f614cec2dd131007310a8cd7f955f7e17f73165f5b4f8",
-      "threshold": "0.5",
-      "source_type": "standard",
-      "source_ref": "schemas/experimental-reference.schema.json#sha256:3746d61b0561a331613a2c1e4b2660819ba5a6f6c32a8e24a96cff057f45839a#/properties/tolerance/properties/gate/maximum",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": true
-    },
-    "json/schemas/solver_protocol_v1.json#/properties/mesh/properties/dim/maximum": {
-      "semantic_sha": "3276915d257bea7fde94518e1b507041004ad67707beaedb383a3ae3da504fea",
-      "threshold": "3",
-      "source_type": "standard",
-      "source_ref": "schemas/solver_protocol_v1.json#sha256:d855ff6e071e69d573d192df860e2a8b5ceafc60b9dd4a65690cc1fef3e1fb88#/properties/mesh/properties/dim/maximum",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": true
-    },
-    "py/tools/audit/falsification/knives.py#invariance_tol": {
-      "semantic_sha": "8f30b1b41f23f4220a2692972a7137696610e5d522317d945948488137c728a0",
-      "threshold": "1e-12",
+    "json/config/criterion_auditor.json#/adjudication/reject_threshold": {
+      "semantic_sha": "3e2e53deaf45ccea49d9679e170d04197857a2a39591d440400e1f22a42bd139",
+      "threshold": "0.15",
       "source_type": "heuristic",
-      "source_ref": "tools/audit/falsification/knives.py#sha256:9c967593b287842250e62996faefa37fe8640aaa78324d7734635ac7f4827a03#INVARIANCE_TOL:34",
-      "review_date": "2026-11-10",
+      "source_ref": "config/criterion_auditor.json#sha256:25c80ed02ede47e83c6e708bdb87565baa0528ea470c77dcc50d45f5d0404c82#/adjudication/reject_threshold",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/audit/hydrostatics_identity_audit.py#dead_drift_tol": {
-      "semantic_sha": "c5fc796112c9bcf3cbd046c5099439965cae8211c2ed55d2fb20ddc4650a3d2e",
-      "threshold": "0.005",
+    "json/config/proposal_chain.json#/dedup/review_threshold": {
+      "semantic_sha": "a0a2dfecd24a0b0ba2602beef0ae676de12a8a4d1b065e63b0777d0584c146c8",
+      "threshold": "0.65",
       "source_type": "heuristic",
-      "source_ref": "tools/audit/hydrostatics_identity_audit.py#sha256:72e192d53ab7c91e4729f3eb21352015057082c18dc7b604e4999d8faad15a53#DEAD_DRIFT_TOL:51",
-      "review_date": "2026-11-10",
+      "source_ref": "config/proposal_chain.json#sha256:69ddf70ddc0c326f89e936ccc287f2d2cb359ae2d2a0e1fd744a2417be8a2fcc#/dedup/review_threshold",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/audit_benchmark_reference.py#surface_ratio_tol": {
-      "semantic_sha": "e1908f3f40626074937786d573a2490fa457204396f01ca16445f16660204158",
-      "threshold": "0.3",
+    "json/config/proposal_seeding.json#/plan/min_maturity_nodes": {
+      "semantic_sha": "a1b8025c90c775fe2ab397c5d88178f7b948687c2d400b7f2cae527fcf005b74",
+      "threshold": "2",
       "source_type": "heuristic",
-      "source_ref": "tools/audit_benchmark_reference.py#sha256:804c88f7cfb12a43421e602b804f5cb269d9de8979e893f3e0b127b07ba0ebe8#SURFACE_RATIO_TOL:75",
-      "review_date": "2026-11-10",
+      "source_ref": "config/proposal_seeding.json#sha256:612fdeec2ca2ef4c0fee87f3244140a396a512dc3250cac319c3b73bba5a4796#/plan/min_maturity_nodes",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/benchmark_settlement.py#guide_tol": {
-      "semantic_sha": "ab4c2de3b3ec02aea4f57ba67c2fb9dec684fd46bfc24eaa48a6517d1c49d751",
-      "threshold": "5",
+    "json/config/redundancy_audit.json#/labels/hard_negative_ratio": {
+      "semantic_sha": "f1aeb3c8bae6c01293b297283da8376162663f9f1eae05a9e4fbd553f4ab1868",
+      "threshold": "0.4",
       "source_type": "heuristic",
-      "source_ref": "tools/benchmark_settlement.py#sha256:40d6e001b3185353e028abcbd244332e5f239bed19135789555c90f3100cd18f#GUIDE_TOL:53",
-      "review_date": "2026-11-10",
+      "source_ref": "config/redundancy_audit.json#sha256:961acbf41518aab6fa82b0d7dc0b711ec8fd17c4273deeb74a6504863e1af297#/labels/hard_negative_ratio",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/benchmark_settlement.py#stale_ref_tol": {
-      "semantic_sha": "3124319f0b77b4e8c817a6ab4031dbc418764899f3914cb4563fe43fa4aff3ee",
-      "threshold": "0.5",
+    "py/tools/audit/mock_fingerprint.py#invariant_tol": {
+      "semantic_sha": "300f884d0433983b90444ef0a6645ea4cf8eca96579b3c0e26c861e00d9ab719",
+      "threshold": "1e-09",
       "source_type": "heuristic",
-      "source_ref": "tools/benchmark_settlement.py#sha256:40d6e001b3185353e028abcbd244332e5f239bed19135789555c90f3100cd18f#STALE_REF_TOL:60",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/audit/mock_fingerprint.py#sha256:998d7f4fdcd86bb4bd505788568d0c25af0f9ecf4ebc84f47ee4efd4f83e4278#INVARIANT_TOL:68",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/benchmark_settlement.py#typed_err_tol_pp": {
-      "semantic_sha": "9f325bcd541e7f0cd60208ae4d15fd3562d60157508b5ec30ba6198d7d240125",
+    "py/tools/audit_benchmark_reference.py#ct_rel_tol": {
+      "semantic_sha": "bb4f2c4e53c6f8ae978f6102ee7c2fa41c32037809e2527062aeaf2748a0e4fc",
       "threshold": "0.05",
       "source_type": "heuristic",
-      "source_ref": "tools/benchmark_settlement.py#sha256:40d6e001b3185353e028abcbd244332e5f239bed19135789555c90f3100cd18f#TYPED_ERR_TOL_PP:56",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/audit_benchmark_reference.py#sha256:804c88f7cfb12a43421e602b804f5cb269d9de8979e893f3e0b127b07ba0ebe8#CT_REL_TOL:76",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/benchmarks/platform_propulsion_judge.py#tol_identity": {
-      "semantic_sha": "7a8994ca11f5e5842c497900c67c6e829e2b43193f67808d4b12467cab101166",
-      "threshold": "0.03",
+    "py/tools/benchmark_audit/audit_resistance_benchmark.py#ct_over_cf_max": {
+      "semantic_sha": "2a2c5733cbdc3e3031e0ee5c50da98e6c7e0c340e678f2777c362ac6e20e8382",
+      "threshold": "3",
       "source_type": "heuristic",
-      "source_ref": "tools/benchmarks/platform_propulsion_judge.py#sha256:c28d5f42556c1b22ed25e38692605ac3dc42bf8e763646a1bc33225136553b35#TOL_IDENTITY:34",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/benchmark_audit/audit_resistance_benchmark.py#sha256:e9256e22239745b19bf29d349d25efe1a6abf105f8fe4ac9817009e3eaad949b#CT_OVER_CF_MAX:55",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/boundary/adversarial_measure.py#recall_floor": {
-      "semantic_sha": "f2ea0b30ca8533ae27d016b0c944950370c103c33f12f96072ba182f00be5415",
-      "threshold": "0.7",
+    "py/tools/benchmark_audit/audit_resistance_benchmark.py#tol_volume": {
+      "semantic_sha": "f49e918c1a963bf9afcb1f9f9a39dce2a1b57cb176752fbe67806699f7b3bf8c",
+      "threshold": "0.01",
       "source_type": "heuristic",
-      "source_ref": "tools/boundary/adversarial_measure.py#sha256:7642da2e3c4654115fede109ec761fc7e43fa7656a2aa3f520fad78f57a2de51#RECALL_FLOOR:61",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/benchmark_audit/audit_resistance_benchmark.py#sha256:e9256e22239745b19bf29d349d25efe1a6abf105f8fe4ac9817009e3eaad949b#TOL_VOLUME:52",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/campaign_nodes.py#merge_threshold": {
-      "semantic_sha": "29af0b0cb95c452e125320d23cef8af1e86c55bfe8a270b613ca1ed7bb948b93",
-      "threshold": "6",
+    "py/tools/capability_evidence_chain/scanner.py#max_list_items": {
+      "semantic_sha": "9c00db11843096ec4ba7645b0bb1959c3219ecaf3de48a51091d11df743dd50b",
+      "threshold": "500",
       "source_type": "heuristic",
-      "source_ref": "tools/campaign_nodes.py#sha256:ddfd60e2f187920b4aa376dbcd2ae1c4193d4dc4fcdd1415aa415986d719499d#MERGE_THRESHOLD:140",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/capability_evidence_chain/scanner.py#sha256:2826e3fc3a68a90bd97a77c28548a45776baee6e5a6a2dab2f77f31242f90d9a#MAX_LIST_ITEMS:42",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/capacity_planner.py#max_backtest_mean_wait_rel_err": {
-      "semantic_sha": "ed251a2ca4d8f0d0f5857f3183aa8855ea8f64acf0a56f26bd914d254ee86ccb",
+      "semantic_sha": "b2f5b185c72da79455dd99fecc977a788690becbbf1ecd6bd8057d3e3ffc6dea",
       "threshold": "0.3",
       "source_type": "heuristic",
       "source_ref": "tools/capacity_planner.py#sha256:d002b483dbc211172f2c992053fca1ce6adbfd16b68e4254f330847ac400b405#MAX_BACKTEST_MEAN_WAIT_REL_ERR:77",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/chain_gate/chain_gate.py#pe_tol": {
-      "semantic_sha": "53a6cf09ff89be00e898c4edc99682098b05db1a3fdd4cc28fdea8a321f9c274",
-      "threshold": "0.005",
+    "py/tools/criteria_drift/campaign_integration.py#max_block_reason": {
+      "semantic_sha": "d6d41eefa20b8e1451fd9b9bd6094f260747cd2583d0800cc33af5dd9690a3b4",
+      "threshold": "512",
       "source_type": "heuristic",
-      "source_ref": "tools/chain_gate/chain_gate.py#sha256:f196131ebfec145f1f16622accd766bf07d0de4872f98395f1c6f89b7d8ed827#PE_TOL:58",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/criteria_drift/campaign_integration.py#sha256:ec4b94d3d952b662953f6736b300954742fe2cbb13faf004448b849df2d47cdc#MAX_BLOCK_REASON:38",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/coordinator_shadow/pulse.py#default_max_pulse_age_min": {
-      "semantic_sha": "67fd6a053c87463de3b6a21aaa6792d710fd80e3b49b88e266d88f8e2802fb95",
-      "threshold": "90",
+    "py/tools/criteria_metrology/harvest.py#consistency_tol": {
+      "semantic_sha": "d008a68123765a02bb22d3652d9827917f9f690baae7f35db4ddc34b987cfbd9",
+      "threshold": "0.02",
       "source_type": "heuristic",
-      "source_ref": "tools/coordinator_shadow/pulse.py#sha256:17461a2da53e3c7ea44167cdf8fa3a32ef3259e8edc0abfb75815a5798afc795#DEFAULT_MAX_PULSE_AGE_MIN:60",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/criteria_metrology/harvest.py#sha256:45f4011ba1d74e765f5423829315d71802ad623bde72eb27324ae12c001e5479#CONSISTENCY_TOL:75",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/coupling/exchange_gate.py#torque_tol": {
-      "semantic_sha": "5e0f8f65bed597e958ad9826ef5170f0d9f69af69a726d28f2babaf3e64d4640",
+    "py/tools/cross_solver_regression/regressor.py#zero_floor": {
+      "semantic_sha": "fc6cc6538e2b3a7ce7e1227d66f9b8027d1f4f63083a85b4d2992f462ba155da",
       "threshold": "1e-12",
       "source_type": "heuristic",
-      "source_ref": "tools/coupling/exchange_gate.py#sha256:2973a4f84475dcb8b0154ad0700afe018e6632c73bd6a30f59f7150564e707a1#TORQUE_TOL:58",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/cross_solver_regression/regressor.py#sha256:1ead4f9cc9735bbcb0b6a011ea5ff1a378c0f29faf5241954972cef1f7a13287#ZERO_FLOOR:26",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/coupling/exchange_gate.py#total_tol": {
-      "semantic_sha": "a502cc29947d9afd85d55f2246324299b0838844f079de6a2e1764fc6f2743a2",
-      "threshold": "1e-12",
+    "py/tools/demand_intake/gate.py#title_dup_threshold": {
+      "semantic_sha": "9bf27648e0bc68fc15d8b7d9fdf5993d9ef9e050c0e719c8896e9333d5e7e460",
+      "threshold": "0.85",
       "source_type": "heuristic",
-      "source_ref": "tools/coupling/exchange_gate.py#sha256:2973a4f84475dcb8b0154ad0700afe018e6632c73bd6a30f59f7150564e707a1#TOTAL_TOL:56",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "py/tools/cross_solver_regression/regressor.py#default_drift_threshold": {
-      "semantic_sha": "befa780e94bf1f67d7c6aee4776d9fd7b64f7749338ef60dc6f6a22e525d72e2",
-      "threshold": "0.05",
-      "source_type": "heuristic",
-      "source_ref": "tools/cross_solver_regression/regressor.py#sha256:1ead4f9cc9735bbcb0b6a011ea5ff1a378c0f29faf5241954972cef1f7a13287#DEFAULT_DRIFT_THRESHOLD:24",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "py/tools/diversity/prereg.py#min_claim_chars": {
-      "semantic_sha": "942015c3af1670ba1fca1260cf33e6375a097881efb26ea4272c704b1777079d",
-      "threshold": "12",
-      "source_type": "heuristic",
-      "source_ref": "tools/diversity/prereg.py#sha256:be99141ecf1f23544858cea7c6e01e85947c58402dcf50405ef7ae8ba4a3a2fd#MIN_CLAIM_CHARS:29",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/demand_intake/gate.py#sha256:6484cb51abfd6358269a3e9a1c89cbc56a82733fd8c5f68ebb87b4a03ac36ebf#TITLE_DUP_THRESHOLD:41",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/diversity/roster.py#min_families": {
-      "semantic_sha": "f48640aa9026d7122b5d14e68ac02095ee58399bf21e292d21b770e21d7fc193",
+      "semantic_sha": "31e6afe6e32105a609025808a7b69367a0ca1fa1dc8fd3b0cfea80950b042081",
       "threshold": "3",
       "source_type": "heuristic",
       "source_ref": "tools/diversity/roster.py#sha256:f7b9fd788264139bc11bf655b5246f92f83192f87adb151ebf1aee71112907e3#MIN_FAMILIES:38",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/diversity/roster.py#min_framings": {
-      "semantic_sha": "d32ad28319f372fec8a6e5b562dd1910e4ca49321bbbe9f4a05f1d5c40e530db",
+      "semantic_sha": "41244168064b3f9c47316a90f09333ac0ae270dd6a79477c7ee0de6146dbf1e8",
       "threshold": "4",
       "source_type": "heuristic",
       "source_ref": "tools/diversity/roster.py#sha256:f7b9fd788264139bc11bf655b5246f92f83192f87adb151ebf1aee71112907e3#MIN_FRAMINGS:39",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/drift_classifier/classifier.py#ulp_threshold": {
+      "semantic_sha": "b5b2fe4f33bc1566a0a68032037ee79b89ea8e4171af44bd50f4c79e35a92619",
+      "threshold": "1e-15",
+      "source_type": "heuristic",
+      "source_ref": "tools/drift_classifier/classifier.py#sha256:ad90ac82afa17708516733c80fa6605f8fdcb491147558a3f1c7a5c178b3c872#ULP_THRESHOLD:35",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/eval_discriminability/cohort.py#min_stratum_neg": {
-      "semantic_sha": "744142253be35fa148125b4ec33e240c62cbcdb82c87aa12fd0886c42ca6ffee",
+      "semantic_sha": "f75cf0d2cd37d8168dfefec5e4e210e6734b3b1b8a972959f3a79a19c7d37dc3",
       "threshold": "10",
       "source_type": "heuristic",
       "source_ref": "tools/eval_discriminability/cohort.py#sha256:f6c518dfdde0ba5fde40466b7dcf927332bddae329d8e44abafd83828b61bf70#MIN_STRATUM_NEG:34",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/evaluation_ops/intervention_trials.py#negative_control_min": {
-      "semantic_sha": "cb74b5ae9111453b5c60d2259de47f17192e530a61389c6cfb1e658c33bdac14",
-      "threshold": "0.8",
+    "py/tools/eval_discriminability/cohort.py#min_stratum_pos": {
+      "semantic_sha": "c5e152783949e4dfced81f9180cad92a520408e4b55725134c79d3e733a52d3d",
+      "threshold": "10",
       "source_type": "heuristic",
-      "source_ref": "tools/evaluation_ops/intervention_trials.py#sha256:fa5f0c8a8a0672721591322d77abfe0dd6978caef1f2172e02e0bbeb1b0b7dd4#NEGATIVE_CONTROL_MIN:90",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/eval_discriminability/cohort.py#sha256:f6c518dfdde0ba5fde40466b7dcf927332bddae329d8e44abafd83828b61bf70#MIN_STRATUM_POS:33",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/evidence/backlog_extraction/dedup.py#sem_threshold": {
-      "semantic_sha": "f4d4a5c9cecf196cbd9c247c2f784750b4f5ae54120af5e250f1240fc13625a1",
-      "threshold": "0.85",
+    "py/tools/evaluation_ops/triggers.py#default_backlog_threshold": {
+      "semantic_sha": "3ef72309f11dc997153973efb0b662239e0d8a8d5b5e75093800387ea92f575a",
+      "threshold": "50",
       "source_type": "heuristic",
-      "source_ref": "tools/evidence/backlog_extraction/dedup.py#sha256:518c4467651cf4631c035f9c6173b53a2e0ec6a23e21f9b6caa00c34de48d5ea#SEM_THRESHOLD:33",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/evaluation_ops/triggers.py#sha256:ca61132b555e1ab557508b4869abf480d106e1c4e37f2d39d5ab9b0653f068f2#DEFAULT_BACKLOG_THRESHOLD:65",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/evidence_grade.py#_recompute_rtol": {
+      "semantic_sha": "aa2987e756af4dcc1b23f899442c1bd7d1b2531b42361428024ea5bc4616994a",
+      "threshold": "1e-09",
+      "source_type": "heuristic",
+      "source_ref": "tools/evidence_grade.py#sha256:a7891617f7d4c16d47697b0e70314f6b358d2abf1eee33bf17c48b7409f3972b#_RECOMPUTE_RTOL:117",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/evidence_pipeline/regression.py#default_floor": {
-      "semantic_sha": "8607a043075cce3eb9f21dc01aae0e075c2ce37b569215fdf0255944eca1f1f5",
+      "semantic_sha": "f0d6a35141805e0ea8654b7144edde46b8811aea8d94e135e8a93ab3bfe6d8d4",
       "threshold": "1e-12",
       "source_type": "heuristic",
       "source_ref": "tools/evidence_pipeline/regression.py#sha256:96d8509b12deec8563b3db318577a46f0642a1dc065f1d357c027aa035773086#DEFAULT_FLOOR:37",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/gci/core.py#p_limit_default": {
-      "semantic_sha": "a27e084f6c06524541e1c08f43c036e27139b690ee1574ad84af5c175da7d289",
-      "threshold": "0.5",
+    "py/tools/evidence_second_impl/runner.py#max_ledger_seconds": {
+      "semantic_sha": "47a7a00582520c9e3bcc97630c1580f9958df4278a4a5a13c206cdcf33b60fb4",
+      "threshold": "5",
       "source_type": "heuristic",
-      "source_ref": "tools/gci/core.py#sha256:076e519c1196cae9a14fcc0784c3e6f9fd88e6a5a92b5ca631ef9502a7f024a6#P_LIMIT_DEFAULT:56",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/evidence_second_impl/runner.py#sha256:6bc09087084787722195ba4f44eb908f3013d8cf3c9f9d6ba14385bdcad104f6#MAX_LEDGER_SECONDS:43",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/gen_ref_anchors.py#tol_geom_s": {
-      "semantic_sha": "9eab1ca3274bb85fb1f14ba0b9f86999ddd69efef6fd98caf9c2609594017a1a",
-      "threshold": "0.02",
+    "py/tools/gci/anchors.py#_rel_tol_analytic": {
+      "semantic_sha": "6886ae7545061fc5c5062e1ff0d37ee896e35af9c6e0e8886f7b30d33a0292c5",
+      "threshold": "1e-12",
       "source_type": "heuristic",
-      "source_ref": "tools/gen_ref_anchors.py#sha256:4ab234f32f4d0532ff453db2d81ec7d2235d0594dd4ed21386077a94c3b71e88#TOL_GEOM_S:33",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/gci/anchors.py#sha256:e88ba84a855693c46efea78c37ef31f4dba7a4197a15a02b75103dfcaef52a69#_REL_TOL_ANALYTIC:54",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/gen_ref_anchors.py#tol_spectrum_moment": {
-      "semantic_sha": "06e9a0195dcf9b914a073e0fa73eee5fd40a3721a579f010c5f6c0ec467de166",
-      "threshold": "0.02",
+    "py/tools/gen_ref_anchors.py#tol_eta0": {
+      "semantic_sha": "11ed50de21185053aa9b00088191195090f1debbd179f0f6bd09b6858b40eb43",
+      "threshold": "0.05",
       "source_type": "heuristic",
-      "source_ref": "tools/gen_ref_anchors.py#sha256:4ab234f32f4d0532ff453db2d81ec7d2235d0594dd4ed21386077a94c3b71e88#TOL_SPECTRUM_MOMENT:27",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/gen_ref_anchors.py#sha256:4ab234f32f4d0532ff453db2d81ec7d2235d0594dd4ed21386077a94c3b71e88#TOL_ETA0:31",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/hygiene/coupling_restart.py#e_drift_max": {
-      "semantic_sha": "71eaabe2e930b2f6d0630a3a4f9636bed05b0f843420cc87d3187eaad6d4f33f",
-      "threshold": "0.001",
-      "source_type": "heuristic",
-      "source_ref": "tools/hygiene/coupling_restart.py#sha256:917c5a9b6c9fe1a8d1a7379a8d14704611d1dc36cc44d87568c10162788bab14#E_DRIFT_MAX:66",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "py/tools/ops/benchmark/gates_check.py#tol": {
-      "semantic_sha": "c1158921abdbd6dc8bc8eafdce020996a2459f9427fb17bd00276a0356a0f00f",
+    "py/tools/gen_ref_anchors.py#tol_spectrum_param": {
+      "semantic_sha": "7835551e4d1eedcf341037b2b07bc18b89c882c4b11ef06b7c1043bd54af2a5c",
       "threshold": "1e-09",
       "source_type": "heuristic",
-      "source_ref": "tools/ops/benchmark/gates_check.py#sha256:19875330d4d19488e095dbe59811325e6538cc85b2c948445d0f0c214afb9f61#TOL:58",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/gen_ref_anchors.py#sha256:4ab234f32f4d0532ff453db2d81ec7d2235d0594dd4ed21386077a94c3b71e88#TOL_SPECTRUM_PARAM:28",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/memory_distill/cli.py#min_candidates": {
+      "semantic_sha": "14cacce842d0b3fc16f9619529b7cdbae46294e60b96e682749082aff490c8cd",
+      "threshold": "10",
+      "source_type": "heuristic",
+      "source_ref": "tools/memory_distill/cli.py#sha256:0e4e1da397170eec321e676817d2a6de8a4898b919df5ec6c6c98fd2ac2f6349#MIN_CANDIDATES:37",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/metrics_verify/portrait_consistency.py#default_tolerance": {
+      "semantic_sha": "76cd27fddefdf5a0c04634c044eb0a7b0065e94a472507c1a6cfa6fb88b11e51",
+      "threshold": "0.05",
+      "source_type": "heuristic",
+      "source_ref": "tools/metrics_verify/portrait_consistency.py#sha256:7d4de37294a7d97514bc6c5141e8f27bb059010e37ca9db7ccd6904e917f2038#DEFAULT_TOLERANCE:32",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/ops/outcome_evidence_gate.py#min_novelty_chars": {
+      "semantic_sha": "7d14e000e6b527295e975452b8abc9b1c206475a4d22d9387f3acf08e4b929c5",
+      "threshold": "8",
+      "source_type": "heuristic",
+      "source_ref": "tools/ops/outcome_evidence_gate.py#sha256:3378685a9456b611a8059850f186edd7d1d5c2fe518b646f5716ccb5b24a4736#MIN_NOVELTY_CHARS:43",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/ops/review_ticket_ledger.py#min_rationale_chars": {
+      "semantic_sha": "468c4d082c2d8f75b361f7c1f110a20bf3b2d758f75a4325c4dcbb3fc6210b51",
+      "threshold": "12",
+      "source_type": "heuristic",
+      "source_ref": "tools/ops/review_ticket_ledger.py#sha256:840159f6ab257bd9faf64e631d45405b6ba4161ad2391f89e52a3bc3bed4207f#MIN_RATIONALE_CHARS:57",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/ops/stability_gz_benchmark.py#tol_pct": {
+      "semantic_sha": "abeedf1913fdacda77ba933feac46c5436b51efc5f0cf3e9dbf6c5abf1e31de5",
+      "threshold": "3",
+      "source_type": "heuristic",
+      "source_ref": "tools/ops/stability_gz_benchmark.py#sha256:c6523ecbf1f56278f4b66f9ad298cf464af11857e578cd0608fca9d91939b3fb#TOL_PCT:47",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/pce_verify/verify_pce.py#exact_tol": {
+      "semantic_sha": "dd7769d99695763d6d6bb837668925e776f4f1b1e8bf7dc2759b10972aa91281",
+      "threshold": "1e-10",
+      "source_type": "heuristic",
+      "source_ref": "tools/pce_verify/verify_pce.py#sha256:28f4382580127a24f43965822bace6c7b0be6728e97c08412d74dc602b55e278#EXACT_TOL:47",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/probe_open_water_debt.py#plateau_tol": {
-      "semantic_sha": "714e45e85db37e192d2bc552a9b9562590c0aa5b023932a8bca096113ee4b591",
+      "semantic_sha": "10fbd7dbcf59789d4f87c199250bcd4a829bc5b692b3e397732b9bfcd0238029",
       "threshold": "1e-09",
       "source_type": "heuristic",
       "source_ref": "tools/probe_open_water_debt.py#sha256:6f0a5e4fb3e2164710e5c5eb1bc5dc610c5989055e99c775cdd0f06cac3a4e1a#PLATEAU_TOL:49",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/proposal_chain/node_schema.py#_typo_hint_limit": {
-      "semantic_sha": "c81ab43b829247cbe1da67fd00da9d9e76fd6884447a1baf8abfe3ab36d08aab",
-      "threshold": "5",
-      "source_type": "heuristic",
-      "source_ref": "tools/proposal_chain/node_schema.py#sha256:c0bfd3508e70fd72c5fb28fa7f602da1ea67c97414c08b43b64238e94318fdd1#_TYPO_HINT_LIMIT:39",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "py/tools/scorer_guard/score.py#regime_tol": {
-      "semantic_sha": "b83e4455a8d114adddb8d9accbef2e058949cee579dbee0a6887ff022c489fee",
-      "threshold": "0.01",
-      "source_type": "heuristic",
-      "source_ref": "tools/scorer_guard/score.py#sha256:b54eb33478ad63829f32c539e690f70dc10cd63a42eaab56eeb37501f6494803#REGIME_TOL:49",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "py/tools/structure_audit/criteria.py#physical_util_max": {
-      "semantic_sha": "c65dadec5e2ea67702ce5eae951b10d72ee859baaa415262a7c0ded84c421280",
+    "py/tools/pulse/saturation_pulse.py#window_seconds_min": {
+      "semantic_sha": "d9fbdd59cca3937a9feaff9a09eaa53637f2101f59909ca3e0a48cc5a83d241e",
       "threshold": "1",
       "source_type": "heuristic",
-      "source_ref": "tools/structure_audit/criteria.py#sha256:6d5c654e2cdd2f27be4ce321112c95a871f014d2f51993cb7f3309442b523b8c#PHYSICAL_UTIL_MAX:36",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/pulse/saturation_pulse.py#sha256:2d30ede68e6b49017e58c5cbca4824d67c822d69ff4105c3edfe51d38eb90e51#WINDOW_SECONDS_MIN:90",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/survival/honest.py#retention_floor": {
-      "semantic_sha": "2756b514d9218b23333f885079d6756cfef809ee87cfb78639c5bb61480651b5",
-      "threshold": "0.5",
+    "py/tools/qa_factory/consistency.py#min_n": {
+      "semantic_sha": "991ebe3219707f982e4ca0313f0e5e8265a2a150c455f808162c7d27312c73f9",
+      "threshold": "30",
       "source_type": "heuristic",
-      "source_ref": "tools/survival/honest.py#sha256:dae412c91ac9e6941fbc9c2fda1577ac80c59c84310d156b388b656d9afd67e1#RETENTION_FLOOR:36",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/qa_factory/consistency.py#sha256:60d0fa18120a8d708500b6f64fc50f9696c647606c9c6632d70917b5bb172a2a#MIN_N:23",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/validation/validate_wall_sided_gz.py#domain_tol_abs": {
-      "semantic_sha": "a160db75c2c9d951e73252ea15540998f2e92e2960dc5171644dce06c37e8e36",
-      "threshold": "1e-09",
+    "py/tools/repro_audit/core.py#diag_abs_tol": {
+      "semantic_sha": "a2809a94a1f890712996f54eac4677046c5bc66c1dce297fc6646b71d3e6612e",
+      "threshold": "1e-12",
       "source_type": "heuristic",
-      "source_ref": "tools/validation/validate_wall_sided_gz.py#sha256:f94d71c751f99cb0967feb998b15da3116538fbb57159edd9ed00ae7e805b0ef#DOMAIN_TOL_ABS:44",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/repro_audit/core.py#sha256:31ef779ad8787e6e416d03b3c72170480f0d05b5c589a2839366f3121932079d#DIAG_ABS_TOL:31",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/validation_debt_ledger.py#min_item_chars": {
-      "semantic_sha": "f77386dc0eca6c0611ec8d06cb66ce00bf30fb1975ccccc755984cec5535ae75",
-      "threshold": "10",
+    "py/tools/scorer_guard/physics.py#invariance_tol": {
+      "semantic_sha": "7fbca7964a48ac494afb0b549ca8b0d75dea10fbb7934ad47cdbbc7030bebfdf",
+      "threshold": "0.001",
       "source_type": "heuristic",
-      "source_ref": "tools/validation_debt_ledger.py#sha256:2f6678ad12bb0a2841228867338910d5a139564e1e08887ea06c57f8b1416607#MIN_ITEM_CHARS:147",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/scorer_guard/physics.py#sha256:6c00c8ac65243807f47de3cbf512c48aa77dbe02485abd136b25c36e78f78973#INVARIANCE_TOL:19",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/validation/references_stdmodels.py#tol_pass": {
+      "semantic_sha": "a1fd53a67d319a6689f93b4df88fef30e8f882ff15eeb26bdb972e0f001ae8b2",
+      "threshold": "0.03",
+      "source_type": "heuristic",
+      "source_ref": "tools/validation/references_stdmodels.py#sha256:c467a9fece69f369c9fee57e0409e7c45d460f326ab046a0360ec88b58fdbbfa#TOL_PASS:37",
+      "review_date": "2026-12-02",
+      "depends_on": [],
+      "derivation": null,
+      "decidable": false
+    },
+    "py/tools/validation/references_stdmodels.py#tol_reject": {
+      "semantic_sha": "7dd607077e47580f7bc04d28839e6442a42367849c2e8a231e3106f7bffb6357",
+      "threshold": "0.15",
+      "source_type": "heuristic",
+      "source_ref": "tools/validation/references_stdmodels.py#sha256:c467a9fece69f369c9fee57e0409e7c45d460f326ab046a0360ec88b58fdbbfa#TOL_REJECT:39",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
     "py/tools/verifier/audit_resistance_contract.py#geom_tol_pct": {
-      "semantic_sha": "590f88f72b9a6d122ca9d93b53d5d0ad1f3b069bd980f57e3432d528a4d1a1fb",
+      "semantic_sha": "4d25cd7e4829f021c0f3f0719db7b23043be0c31006691145f33eb0f3114f238",
       "threshold": "5",
       "source_type": "heuristic",
       "source_ref": "tools/verifier/audit_resistance_contract.py#sha256:225dfc53b2edbf3ada940501304e6d1bfd36e18dde378abff851015aa8523cd9#GEOM_TOL_PCT:58",
-      "review_date": "2026-11-10",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/verifier/geometry_audit.py#tol_hard": {
-      "semantic_sha": "11d39a39b3c335b5a58be5ea74f26f882dd4c7ab2599afbbe3344e55d4520edd",
+    "py/tools/verifier/geometry/audit_hydro_curves.py#tol_base": {
+      "semantic_sha": "40b0d3719132a32df116cc717a797233159e6e6bdb362afb82a0fece31a60859",
       "threshold": "0.15",
       "source_type": "heuristic",
-      "source_ref": "tools/verifier/geometry_audit.py#sha256:5df7c2b9c8aafca2ffe5ce690677ec1a1771e9338e1bf2c023eccdaae4b466f8#TOL_HARD:43",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/verifier/geometry/audit_hydro_curves.py#sha256:355c3f4d5847cc1fe3626bbeeea3204b754685b719cd49025bd08352a9b4dc4c#TOL_BASE:49",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/verifier/mmg_reference.py#tau_max": {
-      "semantic_sha": "677b28b6274874b177ae1743b4929832d35f620bbb1d34c76620777369bb816e",
-      "threshold": "400",
+    "py/tools/verify/inline_resistance_audit.py#tol_pct": {
+      "semantic_sha": "cac44ff626b903997c675637268ad460e67663dd27e1942b51ee00e55f65c90b",
+      "threshold": "15",
       "source_type": "heuristic",
-      "source_ref": "tools/verifier/mmg_reference.py#sha256:23c4a3126b6353059388465866fa69904bacc48dd85aa682babb91516fd41569#TAU_MAX:178",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/verify/inline_resistance_audit.py#sha256:a3ba860e5cd76de0745d162036c69d8e44ef185ca3fb859f2249727930306cf9#TOL_PCT:51",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/verifier/propeller_bseries_benchmark.py#secondary_tol": {
-      "semantic_sha": "d7ffdf8993f591755e746da24eb2eb9889cd9906228d565d67f193bea34ed56a",
-      "threshold": "0.15",
+    "py/tools/verify/resistance_benchmark_audit.py#ct_tol": {
+      "semantic_sha": "927d24e41871ad6adbb7f9d82f56ef9a52bb3554dc3a168ddb51d47d2aa53806",
+      "threshold": "0.02",
       "source_type": "heuristic",
-      "source_ref": "tools/verifier/propeller_bseries_benchmark.py#sha256:f47abf488ef98db41200b3be9e4d3067322753a7dd841298a0413924a9bc1f6b#SECONDARY_TOL:58",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/verify/resistance_benchmark_audit.py#sha256:7fbc31a3ab0b761d638602f3e9f709dd8974a81d5ee828e579d6ad698d104564#CT_TOL:52",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
     },
-    "py/tools/verify/resistance_benchmark_audit.py#disp_tol": {
-      "semantic_sha": "93334c78abe19e9bd6b886a8ddeac122855e73f3e78d742c06a36c485da2aa37",
-      "threshold": "0.05",
+    "py/tools/write_gate/crossrepo.py#max_link_hops": {
+      "semantic_sha": "426f0b6fb650c998fffbfdcc25ca58927d37f365119476f25ec146f1a829f3a6",
+      "threshold": "40",
       "source_type": "heuristic",
-      "source_ref": "tools/verify/resistance_benchmark_audit.py#sha256:7fbc31a3ab0b761d638602f3e9f709dd8974a81d5ee828e579d6ad698d104564#DISP_TOL:53",
-      "review_date": "2026-11-10",
-      "depends_on": [],
-      "derivation": null,
-      "decidable": false
-    },
-    "py/tools/worker_truth/states.py#min_span_fraction": {
-      "semantic_sha": "369184b68b9014dc815a949128a6836d92955069d0f86e975ab31606b53f18ca",
-      "threshold": "0.5",
-      "source_type": "heuristic",
-      "source_ref": "tools/worker_truth/states.py#sha256:74bcde42a454f7d48fa5aa5d228d6b3d2ef69866953b840d18280f17e66e4f5d#MIN_SPAN_FRACTION:33",
-      "review_date": "2026-11-10",
+      "source_ref": "tools/write_gate/crossrepo.py#sha256:edc53e8ed25ea67574f0af9dc208e56b03f3a6327e1888c5fd7b71a0af895a94#MAX_LINK_HOPS:28",
+      "review_date": "2026-12-02",
       "depends_on": [],
       "derivation": null,
       "decidable": false
