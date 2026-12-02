@@ -66,7 +66,8 @@ def _rel_row(r: Mapping[str, Any]) -> str:
             f"{r.get('ref_source') or '—'} |")
 
 
-def render(run_dir: Path, sensitivity: List[Path], out: Path) -> str:
+def render(run_dir: Path, sensitivity: List[Path], out: Path,
+         round_label: str = "返修轮1") -> str:
     ledger = _latest_ledger(run_dir) or {}
     bench = _load(run_dir / "benchmark.json") or {}
     manifest = _load(run_dir / "manifest.json") or {}
@@ -80,7 +81,7 @@ def render(run_dir: Path, sensitivity: List[Path], out: Path) -> str:
 
     L: List[str] = []
     add = L.append
-    add("# KPI-TOOLS-5 · 外部工具类接入（返修轮1：补齐 L2–L4 证据）")
+    add(f"# KPI-TOOLS-5 · 外部工具类接入（{round_label}：补齐 L2–L4 证据）")
     add("")
     add("**锚点**：KPI-TOOLS-5 ——「≥5 类外部工具接入平台并可用」。")
     add(f"**本轮结论（机器可复算）**：REAL **{cov.get('real_classes')}/"
@@ -257,8 +258,11 @@ def main() -> int:
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--sensitivity", nargs="*", default=[])
     ap.add_argument("--out", default=str(ROOT / "docs" / "KPI_TOOLS_5_repair_round.md"))
+    ap.add_argument("--round-label", default="返修轮1",
+                    help="文档标题里的轮次标签（如 返修轮3）")
     a = ap.parse_args()
-    text = render(Path(a.run_dir), [Path(s) for s in a.sensitivity], Path(a.out))
+    text = render(Path(a.run_dir), [Path(s) for s in a.sensitivity], Path(a.out),
+                 round_label=a.round_label)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(text, encoding="utf-8")
     print(f"wrote {a.out} ({len(text.splitlines())} lines)")
