@@ -1,0 +1,369 @@
+{
+ "anchor": "KPI-TOOLS-5",
+ "mission": "m29561",
+ "claimed_level": 4,
+ "impl_files": [
+  "tools/external_tools/spec.py",
+  "tools/external_tools/probe.py",
+  "tools/external_tools/adapters.py",
+  "tools/external_tools/harness.py",
+  "tools/external_tools/benchmark.py",
+  "tools/external_tools/report.py",
+  "tools/external_tools/sensitivity.py",
+  "tools/external_tools/cli.py",
+  "backend/api/external_tools.py",
+  "backend/services/external_tools_service.py"
+ ],
+ "entry": "scripts/run_kpi_tools_5.py",
+ "run_artifacts": [
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/benchmark.json",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/benchmark.md",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/env.json",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/figures/benchmark_summary.png",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/integration.json",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/latest.json",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/ledger_20261202T211816.json",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/ledger_20261202T211816.md",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/plotting_engine_smoke.png",
+  "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z/repro.json",
+  "docs/m29561/runs/KPI-TOOLS-5/LATEST"
+ ],
+ "integration_callers": [
+  "backend/main.py:578 (app.include_router(external_tools.router, prefix=/api/v1))",
+  "backend/api/external_tools.py:28 (router -> services.external_tools_service)",
+  "backend/services/external_tools_service.py:30 (service -> tools.external_tools harness)"
+ ],
+ "benchmark": {
+  "run_dir": "docs/m29561/runs/KPI-TOOLS-5/20261202T211809Z",
+  "verdict": "PASS",
+  "coverage": {
+   "ok": true,
+   "real_classes": 10,
+   "shortfall": 0,
+   "target_classes": 5
+  },
+  "summary": {
+   "n_cases": 27,
+   "n_value_cases": 21,
+   "n_scored_rel": 11,
+   "n_scored_abs_only": 10,
+   "n_unscored": 6,
+   "n_passed": 27,
+   "n_failed": 0,
+   "n_within_3pct": 11,
+   "n_within_15pct": 11,
+   "max_rel_err": 2.8271597168564594e-16,
+   "all_invariants_ok": true
+  },
+  "rows": [
+   {
+    "case_id": "symbolic_cas.antiderivative_identity_residual",
+    "tool_id": "symbolic_cas",
+    "ref": 0.0,
+    "got": 0.0,
+    "abs_err": 0.0,
+    "rel_err": null,
+    "tolerance": 0.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "symbolic_cas.fd_vs_symbolic_abs_err",
+    "tool_id": "symbolic_cas",
+    "ref": 0.0,
+    "got": 1.119678572081284e-09,
+    "abs_err": 1.119678572081284e-09,
+    "rel_err": null,
+    "tolerance": 0.0001,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "numerical_quadrature.quad_vs_pi_abs_err",
+    "tool_id": "numerical_quadrature",
+    "ref": 0.0,
+    "got": 4.440892098500626e-16,
+    "abs_err": 4.440892098500626e-16,
+    "rel_err": null,
+    "tolerance": 1e-10,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "numerical_quadrature.simpson_vs_pi_abs_err",
+    "tool_id": "numerical_quadrature",
+    "ref": 0.0,
+    "got": 2.664535259100376e-15,
+    "abs_err": 2.664535259100376e-15,
+    "rel_err": null,
+    "tolerance": 1e-06,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "numerical_quadrature.quad_value",
+    "tool_id": "numerical_quadrature",
+    "ref": 3.141592653589793,
+    "got": 3.141592653589794,
+    "abs_err": 8.881784197001252e-16,
+    "rel_err": 2.8271597168564594e-16,
+    "tolerance": 1e-10,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "blackbox_optimization.best_objective",
+    "tool_id": "blackbox_optimization",
+    "ref": 0.0,
+    "got": 0.000233682730937977,
+    "abs_err": 0.000233682730937977,
+    "rel_err": null,
+    "tolerance": 0.001,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "blackbox_optimization.distance_to_optimum",
+    "tool_id": "blackbox_optimization",
+    "ref": 0.0,
+    "got": 0.01528668475955389,
+    "abs_err": 0.01528668475955389,
+    "rel_err": null,
+    "tolerance": 0.05,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "automatic_differentiation.grad_vs_analytic_max_abs_err",
+    "tool_id": "automatic_differentiation",
+    "ref": 0.0,
+    "got": 0.0,
+    "abs_err": 0.0,
+    "rel_err": null,
+    "tolerance": 1e-10,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "relational_store.arithmetic_answer",
+    "tool_id": "relational_store",
+    "ref": 42.0,
+    "got": 42.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 0.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "relational_store.series_sum",
+    "tool_id": "relational_store",
+    "ref": 333833500.0,
+    "got": 333833500.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 0.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "relational_store.server_version_len",
+    "tool_id": "relational_store",
+    "ref": null,
+    "got": 119.0,
+    "abs_err": null,
+    "rel_err": null,
+    "tolerance": 20.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "relational_store.public_table_count",
+    "tool_id": "relational_store",
+    "ref": null,
+    "got": 215.0,
+    "abs_err": null,
+    "rel_err": null,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "version_control.head_sha_len",
+    "tool_id": "version_control",
+    "ref": 40.0,
+    "got": 40.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 0.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "version_control.commit_count",
+    "tool_id": "version_control",
+    "ref": null,
+    "got": 2412.0,
+    "abs_err": null,
+    "rel_err": null,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "version_control.blob_id_reproduced",
+    "tool_id": "version_control",
+    "ref": 1.0,
+    "got": 1.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "version_control.blob_catfile_roundtrip",
+    "tool_id": "version_control",
+    "ref": 1.0,
+    "got": 1.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "native_build_toolchain.h10_abs_err_vs_python",
+    "tool_id": "native_build_toolchain",
+    "ref": 0.0,
+    "got": 0.0,
+    "abs_err": 0.0,
+    "rel_err": null,
+    "tolerance": 1e-12,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "native_build_toolchain.h10_value",
+    "tool_id": "native_build_toolchain",
+    "ref": 2.9289682539682538,
+    "got": 2.928968253968254,
+    "abs_err": 4.440892098500626e-16,
+    "rel_err": 1.5161967332639993e-16,
+    "tolerance": 1e-15,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "hdf5_store.roundtrip_max_abs_diff",
+    "tool_id": "hdf5_store",
+    "ref": 0.0,
+    "got": 0.0,
+    "abs_err": 0.0,
+    "rel_err": null,
+    "tolerance": 0.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "hdf5_store.gzip_attr_preserved",
+    "tool_id": "hdf5_store",
+    "ref": 1.0,
+    "got": 1.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "hdf5_store.gzip_filter_active",
+    "tool_id": "hdf5_store",
+    "ref": 1.0,
+    "got": 1.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "plotting_engine.png_magic_ok",
+    "tool_id": "plotting_engine",
+    "ref": null,
+    "got": 1.0,
+    "abs_err": null,
+    "rel_err": null,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "plotting_engine.png_bytes",
+    "tool_id": "plotting_engine",
+    "ref": null,
+    "got": 1176.0,
+    "abs_err": null,
+    "rel_err": null,
+    "tolerance": 1000.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "plotting_engine.line_ordinate_abs_err",
+    "tool_id": "plotting_engine",
+    "ref": 0.0,
+    "got": 0.001666666666666705,
+    "abs_err": 0.001666666666666705,
+    "rel_err": null,
+    "tolerance": 0.01,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "plotting_engine.ink_pixel_fraction",
+    "tool_id": "plotting_engine",
+    "ref": null,
+    "got": 0.003333333333333334,
+    "abs_err": null,
+    "rel_err": null,
+    "tolerance": 0.002,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "json_contract_validation.invalid_inputs_rejected",
+    "tool_id": "json_contract_validation",
+    "ref": 3.0,
+    "got": 3.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 3.0,
+    "invariant_ok": true
+   },
+   {
+    "case_id": "json_contract_validation.valid_roundtrip_ok",
+    "tool_id": "json_contract_validation",
+    "ref": 1.0,
+    "got": 1.0,
+    "abs_err": 0.0,
+    "rel_err": 0.0,
+    "tolerance": 1.0,
+    "invariant_ok": true
+   }
+  ]
+ },
+ "repro_cmd": "python3 scripts/run_kpi_tools_5.py --out-dir docs/m29561/runs/KPI-TOOLS-5",
+ "tests": [
+  "tests/test_external_tools.py",
+  "tests/test_external_tools_benchmark.py",
+  "tests/test_external_tools_partial.py",
+  "tests/test_external_validity.py"
+ ],
+ "integration": {
+  "ok": true,
+  "caller": "backend/api/external_tools.py -> services/external_tools_service.py",
+  "endpoints": [
+   {
+    "method": "GET",
+    "path": "/api/v1/external-tools/classes",
+    "status_code": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/external-tools/coverage",
+    "status_code": 200
+   },
+   {
+    "method": "GET",
+    "path": "/api/v1/external-tools/benchmark",
+    "status_code": 200
+   },
+   {
+    "method": "POST",
+    "path": "/api/v1/external-tools/probe",
+    "status_code": 200
+   }
+  ]
+ },
+ "manifest": {
+  "git_head": "960db7cf510d983b9fdec4ad05e471f4070bc4dd",
+  "spec_sha256": "3eebbef6c723c3c469cdf07392474a7c8f6fa15f1fafab8f1111b270bee80706",
+  "duration_s": 9.11
+ }
+}
