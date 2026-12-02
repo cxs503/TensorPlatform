@@ -1,0 +1,67 @@
+=== 环① 写入：来源失败单（tensor_dev_missions 行 28940）===
+  id   | status | fail_stage |          created_at           |          finished_at          
+-------+--------+------------+-------------------------------+-------------------------------
+ 28940 | failed |            | 2026-12-02 04:15:45.854519+00 | 2026-12-02 05:23:04.134226+00
+(1 row)
+
+=== 环① 写入：negative_knowledge_ledger 行（entry_id=negk:loop:28940）===
+  id  |    entry_id     |                                       title                                       | failure_kind |         registered_at         | status 
+------+-----------------+-----------------------------------------------------------------------------------+--------------+-------------------------------+--------
+ 3516 | negk:loop:28940 | m28940 failed｜【任务规划师·第 76 班】（owner 2026-11-01「可以冗余」：常驻规划线… | failed       | 2026-12-02 05:23:04.277546+00 | active
+(1 row)
+
+=== 环① 写入：knowledge_base 行（kb_key=lesson:m28940）===
+  id  |    kb_key     | ktype  |          created_at           | injected_count | cited_count |        last_hit_at        |       last_cited_at       
+------+---------------+--------+-------------------------------+----------------+-------------+---------------------------+---------------------------
+ 3362 | lesson:m28940 | lesson | 2026-12-02 05:23:04.277546+00 |              2 |          17 | 2026-12-02T15:40:57+00:00 | 2026-12-02T15:40:57+00:00
+(1 row)
+
+=== 环② 注入：knowledge_injections 全部行（按 injected_at 升序）===
+                 injection_id                 | mission_id | kb_id |     kb_key      |        source        |        injected_at        |         cited_at          | citation_count |             citation_ref             
+----------------------------------------------+------------+-------+-----------------+----------------------+---------------------------+---------------------------+----------------+--------------------------------------
+ ctxpkg:ctxp_f85c20eb6356b7af:negk:loop:28940 |      28999 |       | negk:loop:28940 | context_package/loop | 2026-12-02T06:32:00+00:00 | 2026-12-02T15:40:57+00:00 |              3 | tensor_dev_missions#28999/pre-deploy
+ ctxpkg:ctxp_c9261ea1c3699b93:negk:loop:28940 |      29069 |       | negk:loop:28940 | context_package/loop | 2026-12-02T09:49:47+00:00 | 2026-12-02T10:29:33+00:00 |              1 | tensor_dev_missions#29069
+ ctxpkg:ctxp_4b828fe6b0892580:negk:loop:28940 |      29078 |       | negk:loop:28940 | context_package/loop | 2026-12-02T09:50:03+00:00 | 2026-12-02T13:00:26+00:00 |              1 | tensor_dev_missions#29078
+ ctxpkg:ctxp_8bbff52d99065bda:negk:loop:28940 |      29090 |       | negk:loop:28940 | context_package/loop | 2026-12-02T09:52:16+00:00 | 2026-12-02T12:30:23+00:00 |              1 | tensor_dev_missions#29090
+ ctxpkg:ctxp_7845d92554d74277:negk:loop:28940 |      29092 |       | negk:loop:28940 | context_package/loop | 2026-12-02T09:52:25+00:00 |                           |              0 | 
+ ctxpkg:ctxp_ec396f88f1a7075a:negk:loop:28940 |      29158 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:49:11+00:00 |                           |              0 | 
+ ctxpkg:ctxp_ab1d790f716ef8e9:negk:loop:28940 |      29159 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:52:09+00:00 | 2026-12-02T12:52:02+00:00 |              1 | tensor_dev_missions#29159
+ ctxpkg:ctxp_8e5574db78f80f10:negk:loop:28940 |      29160 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:54:57+00:00 |                           |              0 | 
+ ctxpkg:ctxp_a177a4fcb9d1c4b7:negk:loop:28940 |      29161 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:55:08+00:00 |                           |              0 | 
+ ctxpkg:ctxp_137a419395309ded:negk:loop:28940 |      29162 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:55:52+00:00 |                           |              0 | 
+ ctxpkg:ctxp_ca6b3a84c52b579e:negk:loop:28940 |      29163 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:58:34+00:00 |                           |              0 | 
+ ctxpkg:ctxp_cce92ad9a9a357d6:negk:loop:28940 |      29164 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:58:40+00:00 | 2026-12-02T12:54:01+00:00 |              1 | tensor_dev_missions#29164
+ ctxpkg:ctxp_bac84558c3b0c123:negk:loop:28940 |      29152 |       | negk:loop:28940 | context_package/loop | 2026-12-02T11:59:36+00:00 |                           |              0 | 
+ ctxpkg:ctxp_94e2776885154db0:negk:loop:28940 |      29165 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:07:10+00:00 |                           |              0 | 
+ ctxpkg:ctxp_68bea165c3a8923a:negk:loop:28940 |      29166 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:08:48+00:00 |                           |              0 | 
+ ctxpkg:ctxp_727aa0de899b84f3:negk:loop:28940 |      29171 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:11:49+00:00 |                           |              0 | 
+ ctxpkg:ctxp_2318c1ce237d2842:negk:loop:28940 |      29172 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:12:24+00:00 | 2026-12-02T14:33:41+00:00 |              1 | tensor_dev_missions#29172
+ ctxpkg:ctxp_0005fac67850f457:negk:loop:28940 |      29173 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:16:02+00:00 |                           |              0 | 
+ ctxpkg:ctxp_b34de14101172094:negk:loop:28940 |      29174 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:19:08+00:00 |                           |              0 | 
+ ctxpkg:ctxp_422e89b4b867c842:negk:loop:28940 |      29175 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:19:15+00:00 |                           |              0 | 
+ ctxpkg:ctxp_23a9aa2c2a9982c6:negk:loop:28940 |      29176 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:22:47+00:00 | 2026-12-02T14:19:33+00:00 |              1 | tensor_dev_missions#29176
+ ctxpkg:ctxp_ad9b21a627cb251b:negk:loop:28940 |      29177 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:24:06+00:00 |                           |              0 | 
+ ctxpkg:ctxp_b4d53b5acad1bca4:negk:loop:28940 |      29179 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:27:53+00:00 |                           |              0 | 
+ ctxpkg:ctxp_4bdca414d9aaeb01:negk:loop:28940 |      29186 |       | negk:loop:28940 | context_package/loop | 2026-12-02T12:28:15+00:00 | 2026-12-02T15:04:15+00:00 |              1 | tensor_dev_missions#29186
+ ctxpkg:ctxp_895953e6670c4ec3:negk:loop:28940 |      28999 |       | negk:loop:28940 | context_package/loop | 2026-12-02T15:32:25+00:00 | 2026-12-02T15:40:57+00:00 |              2 | tensor_dev_missions#28999/pre-deploy
+ ctxpkg:ctxp_f415b4ffff4b68e4:negk:loop:28940 |      28999 |       | negk:loop:28940 | context_package/loop | 2026-12-02T15:40:57+00:00 | 2026-12-02T15:40:57+00:00 |              1 | tensor_dev_missions#28999/pre-deploy
+(26 rows)
+
+=== 环③ 命中：引用计数（kb 行 cited_count/last_cited_at + 注入行 citation_count）===
+ cited_count |       last_cited_at       | cited_injection_rows 
+-------------+---------------------------+----------------------
+          17 | 2026-12-02T15:40:57+00:00 |                   11
+(1 row)
+
+=== 回路时延：教训产生 → 首次注入 → 首次引用（真实时刻相减）===
+       lesson_created_at       |   first_injected_at    |     first_cited_at     | write_to_inject_s | inject_to_cite_s 
+-------------------------------+------------------------+------------------------+-------------------+------------------
+ 2026-12-02 05:23:04.277546+00 | 2026-12-02 06:32:00+00 | 2026-12-02 10:29:33+00 |       4135.722454 |     14253.000000
+(1 row)
+
+=== 覆盖率口径（当日）：注入单/总单 ===
+ injected_missions | total_missions | coverage 
+-------------------+----------------+----------
+               323 |            370 |   0.8730
+(1 row)
+

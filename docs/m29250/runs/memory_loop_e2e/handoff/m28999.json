@@ -1,0 +1,71 @@
+{
+ "package_id": "ctxp_f415b4ffff4b68e4",
+ "task_class": "dev",
+ "package_sha256": "5e78f28861b59f01a296f9f7970679476d21079c953684da809e8ecdb2df20d8",
+ "items": [
+  {
+   "id": "kb:3362",
+   "slot": "ko_index",
+   "decision": "avoid",
+   "tokens": 63,
+   "relevance": 1.0,
+   "pointer": "knowledge_base#3362"
+  },
+  {
+   "id": "kb:3123",
+   "slot": "ko_index",
+   "decision": "avoid",
+   "tokens": 44,
+   "relevance": 0.85,
+   "pointer": "negative_knowledge_ledger#negk:loop:27046"
+  },
+  {
+   "id": "kb:3238",
+   "slot": "ko_index",
+   "decision": "avoid",
+   "tokens": 44,
+   "relevance": 0.5,
+   "pointer": "negative_knowledge_ledger#negk:loop:27516"
+  },
+  {
+   "id": "negk:loop:28940",
+   "slot": "negative_knowledge",
+   "decision": "avoid",
+   "tokens": 46,
+   "relevance": 1.0,
+   "pointer": "negative_knowledge_ledger#negk:loop:28940 (mission=28940)"
+  },
+  {
+   "id": "negk:loop:27046",
+   "slot": "negative_knowledge",
+   "decision": "avoid",
+   "tokens": 58,
+   "relevance": 0.8462,
+   "pointer": "negative_knowledge_ledger#negk:loop:27046 (mission=27046)"
+  },
+  {
+   "id": "verdict:41",
+   "slot": "domain_verdict",
+   "decision": "gate",
+   "tokens": 26,
+   "relevance": 0.5833,
+   "pointer": "tensor_maturity_verdicts#41 (mission=14484)"
+  },
+  {
+   "id": "verdict:42",
+   "slot": "domain_verdict",
+   "decision": "gate",
+   "tokens": 28,
+   "relevance": 0.5833,
+   "pointer": "tensor_maturity_verdicts#42 (mission=14484)"
+  },
+  {
+   "id": "thr:analytic/euler_growth/bound",
+   "slot": "tolerance_criteria",
+   "decision": "tolerance",
+   "tokens": 38,
+   "relevance": 0.2,
+   "pointer": "data/criteria/threshold_registry.json#analytic/euler_growth/bound src=tools/criteria/probes.py#sha256:8ef2f60464d624bd4591d513b211…"
+  }
+ ]
+}

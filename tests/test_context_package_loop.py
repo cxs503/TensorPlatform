@@ -286,3 +286,41 @@ def test_coverage_fail_open():
         assert "degraded" in loop.coverage("2026-11-12")
     finally:
         os.environ.pop("CONTEXT_LOOP_DSN", None)
+
+# --------------------------------------------------------------------------- #
+# _failure_signals：两代 result 形态兼容（2026-12-02 m29250 修复的回归锁）
+# --------------------------------------------------------------------------- #
+def test_failure_signals_new_nested_evidence_checks():
+    """新流量形态：fail_stage/reason 嵌套在 evidence.checks，summary=null。
+    旧读法把全部新流量误判 failed_no_signal + 空 reason（m28940 真实实例）。"""
+    row = {
+        "fail_stage": None, "status": "failed",
+        "result": {"model": "x",
+                   "headline": "未完成：模型未调用 finish（终局: llm_error）",
+                   "evidence": {"branch": None,
+                                "checks": {"gate": "no-evidence",
+                                           "reason": "模型未调用 finish（终局: llm_error）",
+                                           "fail_stage": "llm_error"}},
+                   "summary": None},
+    }
+    sig = loop._failure_signals(row)
+    assert sig["failure_kind"] == "llm_error"
+    assert sig["failure_reason"] == "模型未调用 finish（终局: llm_error）"
+
+
+def test_failure_signals_old_top_level_checks_unchanged():
+    """旧形态（顶层 checks）行为不变：向后兼容。"""
+    row = {"fail_stage": None, "status": "failed",
+           "result": {"checks": {"fail_stage": "no_progress", "reason": "无进展"},
+                      "summary": {"headline": "h"}}}
+    sig = loop._failure_signals(row)
+    assert sig["failure_kind"] == "no_progress"
+    assert sig["failure_reason"] == "无进展"
+
+
+def test_failure_signals_no_signal_falls_back_to_status():
+    """无任何信号时回落 status（不得留空），reason 落非空默认文案。"""
+    row = {"fail_stage": None, "status": "failed", "result": {"model": "x"}}
+    sig = loop._failure_signals(row)
+    assert sig["failure_kind"] == "failed"
+    assert sig["failure_reason"]

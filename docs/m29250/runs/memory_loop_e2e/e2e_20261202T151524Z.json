@@ -1,0 +1,68 @@
+{
+  "phase": "pre-deploy",
+  "started_at": "2026-12-02T15:15:24+00:00",
+  "source": {
+    "mission_id": 29152,
+    "repo": "TensorPlatform",
+    "fail_stage": "failed_no_signal",
+    "failure_reason": "result 未提供 checks.reason（见来源单 result 原文）",
+    "finished_at": "2026-12-02T13:51:42+00:00",
+    "goal_head": "【任务规划师·第 77 班】（owner 2026-11-01「可以冗余」：常驻规划线，与提案波/议事会三重冗余）\n你是战役任务规划师（本班模型 DeepSeek-V4-Flash-0731）。职责=让舰队下一步永远有正确的活干，不是自己全"
+  },
+  "ring1_write": {
+    "mission_id": 29152,
+    "written": false,
+    "kb_key": "lesson:m29152",
+    "entry_id": "negk:loop:29152",
+    "task_class": "dev",
+    "class_evidence": {
+      "matched_triggers": [
+        "新增"
+      ],
+      "reason": "TRIGGER_HIT",
+      "candidates": [
+        {
+          "class": "dev",
+          "n": 1
+        }
+      ]
+    },
+    "keywords": [
+      "master_plan_r77",
+      "campaign_nodes",
+      "edit_whitelist",
+      "tensorplatform",
+      "submit_report",
+      "tensorphysics",
+      "master_plan",
+      "artifacts",
+      "proposals",
+      "tensorbem",
+      "tensordem",
+      "tensorlbm",
+      "tensorsph",
+      "deepseek",
+      "missions",
+      "task_key",
+      "tensordg",
+      "worktree",
+      "minimax",
+      "plan_id",
+      "python3",
+      "reports",
+      "running",
+      "14400s"
+    ],
+    "lesson": "同类单（dev·TensorPlatform）先避开 failed：result 未提供 checks.reason（见来源单 result 原文）；来源 mission#29152",
+    "title": "m29152 failed｜【任务规划师·第 77 班】（owner 2026-11-01「可以冗余」：常驻规划线…",
+    "kb_created_at": "2026-12-02T13:51:42+00:00",
+    "nkl_registered_at": "2026-12-02T13:51:42+00:00",
+    "skipped": "IDEMPOTENT",
+    "kb_id": 3432,
+    "nkl_id": 3622
+  },
+  "ring2_inject": {
+    "degraded": "NO_SAME_CLASS_MISSION_AFTER_LESSON"
+  },
+  "finished_at": "2026-12-02T15:15:24+00:00"
+}

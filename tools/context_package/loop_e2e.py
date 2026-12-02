@@ -42,14 +42,25 @@ def _rows(conn, sql, params=None):
 
 def pick_failure(conn, repo_like: str = "%"):
     rows = _rows(conn, """
-        SELECT id, repo, goal, fail_stage, finished_at, result
+        SELECT id, repo, goal, fail_stage, finished_at, result, status
         FROM tensor_dev_missions
         WHERE status = 'failed' AND finished_at IS NOT NULL AND repo LIKE %(r)s
         ORDER BY finished_at DESC LIMIT 40""", {"r": repo_like})
+    cfg = loop.load_config()
+    fallback = None
     for r in rows:
         sig = loop._failure_signals(r)
-        if sig["failure_kind"] != "failed_no_signal" and len(str(r.get("goal") or "")) > 40:
+        if sig["failure_kind"] == "failed_no_signal" or len(str(r.get("goal") or "")) <= 40:
+            continue
+        if fallback is None:
+            fallback = (r, sig)
+        cls, _ = detect_class(r.get("goal"), cfg)
+        # 2026-12-02 修复：只挑「教训入账后确有真实同类后继单」的失败单，
+        # 否则四环在环②结构性死锁（最近的失败单太新、尚无后继）。
+        if pick_next_same_class(conn, cls, loop._iso(r["finished_at"]), cfg) is not None:
             return r, sig
+    if fallback is not None:
+        return fallback
     return (rows[0], loop._failure_signals(rows[0])) if rows else (None, {})
 
 
