@@ -127,7 +127,12 @@ def mission_row(mission_id: Any, conn) -> dict:
 
 
 def _failure_signals(row: Mapping[str, Any]) -> dict:
-    """从单结果里抽失败画像（不判读域语义，只搬字段）。"""
+    """从单结果里抽失败画像（不判读域语义，只搬字段）。
+
+    兼容两代 result 形态：旧=顶层 checks；新=嵌套 evidence.checks
+    （2026-12 真实流量实测：fail_stage/reason/gate 全在 evidence.checks 里，
+    旧读法把全部新流量误判 failed_no_signal，四环在环①即断）。
+    """
     res = row.get("result")
     if isinstance(res, str):
         try:
@@ -137,11 +142,15 @@ def _failure_signals(row: Mapping[str, Any]) -> dict:
     res = res if isinstance(res, Mapping) else {}
     checks = res.get("checks") if isinstance(res.get("checks"), Mapping) else {}
     ev = res.get("evidence") if isinstance(res.get("evidence"), Mapping) else {}
-    kind = (row.get("fail_stage") or checks.get("fail_stage") or ev.get("fail_stage")
-            or checks.get("gate") or row.get("status") or "")
-    reason = (checks.get("reason") or res.get("headline")
-              or (res.get("summary") or {}).get("headline") if isinstance(res.get("summary"), dict) else None
-              or "")
+    nchecks = ev.get("checks") if isinstance(ev.get("checks"), Mapping) else {}
+    kind = (row.get("fail_stage") or checks.get("fail_stage") or nchecks.get("fail_stage")
+            or ev.get("fail_stage") or checks.get("gate") or nchecks.get("gate")
+            or row.get("status") or "")
+    # 2026-12-02 修复：原写法因条件表达式优先级，summary 非 dict 时整条 or 链塌缩为 None
+    # （m28940 实测：evidence.checks.reason 明明有值，教训却落默认弱文案）。
+    summary = res.get("summary") if isinstance(res.get("summary"), Mapping) else {}
+    reason = (checks.get("reason") or nchecks.get("reason") or res.get("headline")
+              or summary.get("headline") or "")
     if not str(kind).strip():
         kind = "failed_no_signal"      # 结果里没有 fail_stage/checks 时也不能留空
     if not str(reason).strip():
