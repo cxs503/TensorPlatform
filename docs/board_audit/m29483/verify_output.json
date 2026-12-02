@@ -1,0 +1,42 @@
+{
+ "c1_timeline": {
+  "m28940": "failed|2026-12-02 05:23:04.134226+00",
+  "nkl_3516": "negk:loop:28940|28940|2026-12-02 05:23:04.277546+00",
+  "kb_3362": "lesson:m28940|2026-12-02 05:23:04.277546+00",
+  "inj_rows": 26,
+  "first_injected_at": "2026-12-02T06:32:00+00:00",
+  "cited_count_now": 19,
+  "cited_rows_now": 13
+ },
+ "c2_latency_s": {
+  "write_to_inject": 4135.722454,
+  "inject_to_first_cite": 14253.0
+ },
+ "c3_benchmark_judge": {
+  "registered_rows": 0,
+  "table_total_rows": 215
+ },
+ "c4_report_six_sections": {
+  "report_id": 26612,
+  "sections_found": [
+   "①",
+   "②",
+   "③",
+   "④",
+   "⑤",
+   "⑥"
+  ],
+  "all_six": true
+ },
+ "c5_live_after_snapshot": {
+  "citations_after_154057": [
+   "2026-12-02T16:22:15+00:00",
+   "2026-12-02T16:49:06+00:00"
+  ]
+ },
+ "c6_repro": {
+  "write_stmts": 0,
+  "select_stmts": 7,
+  "snapshot_write_to_inject_s": 4135.722454
+ }
+}
