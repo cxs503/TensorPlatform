@@ -9,6 +9,8 @@ Domain-free optimization kernels + solver/gradient protocols:
                 polish), for smooth constrained problems
 ``interfaces``  the standard "solver -> gradient function -> optimizer" adjoint
                 protocol plus finite-difference / Taylor consistency audits
+``multiobjective``  generic multi-objective interface (problem / result /
+                optimizer contracts) with NSGA-II as the first implementation
 ``benchmarks``  reference problems with closed-form optima
 
 Concrete physics is *injected*: see ``optimizer/gopt/cases/`` for a worked
@@ -25,6 +27,17 @@ from .interfaces import (
     PrimalResult,
     adjoint_consistency_check,
     finite_difference_gradient,
+)
+from .multiobjective import (
+    MULTI_OBJECTIVE_ALGORITHMS,
+    MultiObjectiveOptimizer,
+    MultiObjectiveProblem,
+    MultiObjectiveResult,
+    NSGA2Optimizer,
+    ZDT1,
+    ZDT2,
+    ZDT3,
+    get_multiobjective_optimizer,
 )
 from .neldermead import NelderMeadOptimizer, NelderMeadResult, minimize_neldermead
 from .slsqp import SLSQPOptimizer, SLSQPResult, minimize_slsqp, solve_qp
@@ -48,6 +61,16 @@ __all__ = [
     "InjectedAdjointObjective",
     "finite_difference_gradient",
     "adjoint_consistency_check",
+    # multi-objective
+    "MultiObjectiveProblem",
+    "MultiObjectiveResult",
+    "MultiObjectiveOptimizer",
+    "NSGA2Optimizer",
+    "get_multiobjective_optimizer",
+    "MULTI_OBJECTIVE_ALGORITHMS",
+    "ZDT1",
+    "ZDT2",
+    "ZDT3",
 ]
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

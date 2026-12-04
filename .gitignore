@@ -81,3 +81,6 @@ artifacts/sediment/__pycache__/
 # gate_contract：可由 plan258_audit.py 复算的瞬态目录（不入库）
 artifacts/gate_contract/negcontrol/
 artifacts/gate_contract/foreign/
+
+# m30161: G-OPT NSGA-II benchmark run artifacts (reproducible, not committed)
+artifacts/m30161/
