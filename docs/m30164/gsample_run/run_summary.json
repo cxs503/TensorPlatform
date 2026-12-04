@@ -1,0 +1,61 @@
+{
+  "backfill": {
+    "by_domain": {
+      "syn_domain_a": 104,
+      "syn_domain_b": 136
+    },
+    "by_evidence_level": {
+      "MOCK": 85,
+      "REAL": 75,
+      "WITHHELD": 80
+    },
+    "by_validation_status": {
+      "NOT_VALIDATED": 26,
+      "PASS": 214
+    },
+    "inputs": [
+      {
+        "path": "docs/m30164/gsample_run/corpus_synthetic.jsonl",
+        "records": 245,
+        "sha256": "cae0c7557a74cde824a47ce494be3ac4ef0c9f6ea05ad8c1cc03ac1f498680cf"
+      }
+    ],
+    "totals": {
+      "accepted": 240,
+      "duplicates": 2,
+      "invalid_schema": 3,
+      "read": 245,
+      "rejected": 5
+    }
+  },
+  "corpus_file": "docs/m30164/gsample_run/corpus_synthetic.jsonl",
+  "corpus_records": 245,
+  "generated_at": "2026-12-04T18:18:14.761945+00:00",
+  "mission_id": 30164,
+  "run_id": "m30164-r1-seed30164",
+  "store": {
+    "audit": {
+      "by_domain": {
+        "syn_domain_a": 104,
+        "syn_domain_b": 136
+      },
+      "by_evidence_level": {
+        "MOCK": 85,
+        "REAL": 75,
+        "WITHHELD": 80
+      },
+      "by_validation_status": {
+        "NOT_VALIDATED": 26,
+        "PASS": 214
+      },
+      "duplicate_free_rate": 1.0,
+      "total": 240,
+      "unique_digests": 240
+    },
+    "load": {
+      "inserted": 240,
+      "skipped_existing": 0,
+      "total_after": 240
+    }
+  }
+}
