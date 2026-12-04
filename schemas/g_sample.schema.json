@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tensorplatform.local/schemas/g_sample.schema.json",
+  "title": "G-SAMPLE sample record (structural, domain-neutral) v1.0",
+  "description": "Generic sample-library record contract for the G-SAMPLE corpus. Carries no domain vocabulary: the domain label, the input/output keys and any domain-specific constraints arrive through the record values and through optional profile fragments (JSON Schema) merged at validation time. The validation_status / evidence_level enums are platform-level evidence vocabulary, not domain semantics.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sample_id",
+    "domain",
+    "case_id",
+    "source_ref",
+    "inputs",
+    "outputs",
+    "validation_status",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "g-sample/1.0",
+      "description": "Contract version of this record."
+    },
+    "sample_id": {
+      "type": "string",
+      "pattern": "^GS-[a-z0-9][a-z0-9._-]{2,126}$",
+      "description": "Stable unique identifier, opaque to the engine. Convention: GS-<source digest prefix>-<seq>."
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Opaque domain label injected by the producer; the engine never interprets it."
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Operating-case identifier, domain-defined."
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Provenance pointer: artifact path, mission id or dataset id the sample was extracted from."
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Free-form input record; keys and units are domain-defined."
+    },
+    "outputs": {
+      "type": "object",
+      "description": "Free-form computed output record; keys and units are domain-defined."
+    },
+    "reference": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "description": "Optional reference (experiment / literature / analytic) the outputs are compared against.",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference source identifier."
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": "number" },
+          "description": "Reference values keyed by output key."
+        }
+      }
+    },
+    "error_pct": {
+      "type": "object",
+      "additionalProperties": { "type": "number" },
+      "description": "Relative error in percent, keyed by output key; present only when a reference exists."
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "HONEST_FAIL", "UNKNOWN", "NOT_VALIDATED"],
+      "description": "Platform evidence vocabulary: PASS/FAIL against a declared criterion, HONEST_FAIL when the method is known not to apply, UNKNOWN/NOT_VALIDATED when no comparison was made."
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": ["REAL", "MOCK", "STUB", "WITHHELD", "NOT_SUPPORTED"],
+      "description": "Platform evidence level of the producing capability."
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["extracted_from", "extracted_at", "extractor"],
+      "additionalProperties": false,
+      "description": "Extraction provenance; every corpus row must be traceable to its origin.",
+      "properties": {
+        "extracted_from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Origin artifact path or dataset id."
+        },
+        "extracted_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Extraction timestamp (ISO 8601)."
+        },
+        "extractor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Extractor identifier, e.g. g_sample.backfill/1.0 or a domain adapter id."
+        },
+        "schema_version": {
+          "type": "string",
+          "description": "Schema version used at extraction time."
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Free-form labels, domain-defined."
+    }
+  }
+}
