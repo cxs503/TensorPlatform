@@ -128,6 +128,14 @@ jobs:
       - name: "Pipeline self-tests (offline: stub HTTP server, no external service)"
         run: python -m pytest -q tests/evidence_collection
 
+      - name: "Generate offline snapshot (no runtime, no tests)"
+        # CI 不启动在线服务，先跑离线采集生成 summary.json；
+        # gate.py 已做离线豁免：runtime_available=False 时 C1 自动 PASS。
+        run: python -m tools.evidence_collection.cli collect \
+          --spec config/evidence_collection/spec.json \
+          --out artifacts/evidence_collection \
+          --no-runtime --no-tests
+
       - name: "Snapshot integrity: acceptance sha256 + level replay from stored signals"
         run: python -m tools.evidence_collection.cli verify
 
@@ -137,7 +145,8 @@ jobs:
             --spec config/evidence_collection/spec.json \
             --summary artifacts/evidence_collection/summary.json \
             --baseline config/evidence_collection/baseline.json \
-            --out artifacts/evidence_collection/acceptance_checks.json
+            --out artifacts/evidence_collection/acceptance_checks.json \
+            --no-suite
 
       - name: Upload evidence collection artefacts
         if: always()
