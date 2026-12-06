@@ -1,0 +1,222 @@
+[
+  {
+    "name": "tensorfem_simp_compliance_density",
+    "meta": {
+      "repo": "TensorFEM",
+      "module": "tensorfem.simp_topology",
+      "nx": 8,
+      "ny": 4,
+      "n_dofs": 90,
+      "n_fixed_dofs": 10,
+      "filter": "linear",
+      "solver": "dense",
+      "setup": "left edge fully clamped (well-posed, trap 1 avoided)"
+    },
+    "gradcheck": {
+      "name": "tensorfem_simp_compliance_density",
+      "n_params": 32,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 4.4502033213828184e-08,
+      "abs_err": 5.701761125465055e-07,
+      "rel_err_nonzero": 4.4502035194259236e-08,
+      "abs_err_nonzero": 5.701761125465055e-07,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 6.037691167450502e-06,
+        "abs_err": 0.000901391583994382,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 6.095947460292694e-08,
+        "abs_err": 8.99350794725251e-06,
+        "order": 1.9958296795046686
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 4.4502033213828184e-08,
+        "abs_err": 5.701761125465055e-07,
+        "order": 0.13666136172490964
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 5.325691525832213e-07,
+        "abs_err": 8.8582194450737e-06,
+        "order": -1.0779961541415366
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 3.4807257524446065e-06,
+        "abs_err": 6.68478487568791e-05,
+        "order": -0.815293798753416
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "no operator supplied; check skipped",
+        "evidence": {}
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": false,
+        "detail": "strict rel err 4.450e-08 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error within tolerance of the best FD error -> FD-limited, not a gradient failure",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 32,
+          "rel_err_nonzero": 4.4502035194259236e-08,
+          "abs_err": 5.701761125465055e-07,
+          "abs_floor": 5.701761125465055e-07
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 4.4502033213828184e-08,
+          "optimal_h": 1e-05,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 3.4807257524446065e-06,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  },
+  {
+    "name": "tensorlbm_shear_tau_fp64",
+    "meta": {
+      "repo": "TensorLBM",
+      "module": "tensorlbm.solver (eager differentiable path)",
+      "n": 32,
+      "steps": 12,
+      "tau0": 0.8,
+      "u0": 0.05,
+      "setup": "12-step BGK d2q9 shear-wave rollout, CPU fp64"
+    },
+    "gradcheck": {
+      "name": "tensorlbm_shear_tau_fp64",
+      "n_params": 1,
+      "dtype": "float64",
+      "h": 0.0001,
+      "threshold": 1e-06,
+      "rel_err": 8.386089589543016e-14,
+      "abs_err": 8.386089589543016e-14,
+      "rel_err_nonzero": 1.1710586447373598e-07,
+      "abs_err_nonzero": 8.386089589543016e-14,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 8.382823362947526e-12,
+        "abs_err": 8.382823362947526e-12,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 8.386089589543016e-14,
+        "abs_err": 8.386089589543016e-14,
+        "order": 1.9998308173929906
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 1.6840349068307416e-16,
+        "abs_err": 1.6840349068307416e-16,
+        "order": 2.6972084083563996
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 3.7393421421349354e-15,
+        "abs_err": 3.7393421421349354e-15,
+        "order": -1.3464441146734474
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "no operator supplied; check skipped",
+        "evidence": {}
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": true,
+        "detail": "strict rel err 1.171e-07 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error more than an order of magnitude above the best FD error -> investigate: real AD/FD mismatch or a badly chosen h (the step table disambiguates)",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 1,
+          "rel_err_nonzero": 1.1710586447373598e-07,
+          "abs_err": 8.386089589543016e-14,
+          "abs_floor": 1.6840349068307416e-16
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 1.6840349068307416e-16,
+          "optimal_h": 1e-05,
+          "smallest_h": 1e-06,
+          "smallest_h_rel_err": 3.7393421421349354e-15,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  }
+]

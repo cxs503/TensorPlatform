@@ -1,0 +1,22 @@
+{
+  "mission": "m30481",
+  "criterion": "gradcheck 测试包落地（tools/gradcheck，main 已含） + >=2 仓接入 robust 相对误差 < 1e-6（fp64）",
+  "integration_repos": [
+    {
+      "repo": "TensorFEM",
+      "name": "tensorfem_simp_compliance_density",
+      "rel_err": 4.4502033213828184e-08,
+      "threshold": 1e-06,
+      "passed": true
+    },
+    {
+      "repo": "TensorLBM",
+      "name": "tensorlbm_shear_tau_fp64",
+      "rel_err": 8.386089589543016e-14,
+      "threshold": 1e-06,
+      "passed": true
+    }
+  ],
+  "n_integration_repos_passed": 2,
+  "verdict": "PASS"
+}

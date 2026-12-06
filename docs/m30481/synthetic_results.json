@@ -1,0 +1,1016 @@
+[
+  {
+    "name": "synthetic_chain_mechanism",
+    "meta": {
+      "n": 12,
+      "k": 1.0,
+      "fixed_ends": false,
+      "eps": 1e-12,
+      "kind": "chain_operator",
+      "operator": [
+        [
+          1.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.000000000001,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          1.000000000001
+        ]
+      ]
+    },
+    "gradcheck": {
+      "name": "synthetic_chain_mechanism",
+      "n_params": 12,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 3.2733350058267163e-10,
+      "abs_err": 3.2733350058267163e-10,
+      "rel_err_nonzero": 6.240942934675088e-09,
+      "abs_err_nonzero": 3.2733350058267163e-10,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 2.4878217462345042e-12,
+        "abs_err": 2.816191724264172e-12,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 1.6980195027826994e-11,
+        "abs_err": 3.4081182320733205e-11,
+        "order": -0.8341234143713866
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 3.2733350058267163e-10,
+        "abs_err": 3.2733350058267163e-10,
+        "order": -1.2850477808960226
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 1.4490233457564727e-09,
+        "abs_err": 1.6475438791019315e-09,
+        "order": -0.6460849276403544
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 3.2301756602848286e-08,
+        "abs_err": 3.2301756602848286e-08,
+        "order": -1.3481507577470722
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": true,
+        "detail": "under-constrained (mechanism): perturbation amplification ~ cond; use well-posed constraints for the gradient check",
+        "evidence": {
+          "cond": 3930981688593.2866,
+          "s_max": 3.931851652579138,
+          "s_min": 1.0002213096001886e-12,
+          "threshold": 1000000.0
+        }
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": true,
+        "detail": "strict rel err 6.241e-09 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error more than an order of magnitude above the best FD error -> investigate: real AD/FD mismatch or a badly chosen h (the step table disambiguates)",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 12,
+          "rel_err_nonzero": 6.240942934675088e-09,
+          "abs_err": 3.2733350058267163e-10,
+          "abs_floor": 2.816191724264172e-12
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 2.4878217462345042e-12,
+          "optimal_h": 0.001,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 3.2301756602848286e-08,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  },
+  {
+    "name": "synthetic_chain_wellposed",
+    "meta": {
+      "n": 12,
+      "k": 1.0,
+      "fixed_ends": true,
+      "eps": 1e-12,
+      "kind": "chain_operator",
+      "operator": [
+        [
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0,
+          -1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          2.0
+        ]
+      ]
+    },
+    "gradcheck": {
+      "name": "synthetic_chain_wellposed",
+      "n_params": 12,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 2.9720603755833963e-10,
+      "abs_err": 2.9720603755833963e-10,
+      "rel_err_nonzero": 2.8487313739963685e-09,
+      "abs_err_nonzero": 2.9720603755833963e-10,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 1.8241896010401686e-12,
+        "abs_err": 2.296829393344524e-12,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 1.2988943254299556e-11,
+        "abs_err": 1.4106049661677389e-11,
+        "order": -0.8525038438097577
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 2.9720603755833963e-10,
+        "abs_err": 2.9720603755833963e-10,
+        "order": -1.3594838081319611
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 1.4493070077392645e-09,
+        "abs_err": 1.6472647690335407e-09,
+        "order": -0.6881027645227837
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 1.3737165314279876e-08,
+        "abs_err": 2.163937473653732e-08,
+        "order": -0.9767367324906397
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "well-posed: condition number below threshold",
+        "evidence": {
+          "cond": 67.82742906960421,
+          "s_max": 3.9418836348521036,
+          "s_min": 0.058116365147895546,
+          "threshold": 1000000.0
+        }
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": true,
+        "detail": "strict rel err 2.849e-09 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error more than an order of magnitude above the best FD error -> investigate: real AD/FD mismatch or a badly chosen h (the step table disambiguates)",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 12,
+          "rel_err_nonzero": 2.8487313739963685e-09,
+          "abs_err": 2.9720603755833963e-10,
+          "abs_floor": 2.296829393344524e-12
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 1.8241896010401686e-12,
+          "optimal_h": 0.001,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 1.3737165314279876e-08,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  },
+  {
+    "name": "synthetic_linear_solve",
+    "meta": {
+      "n": 6,
+      "seed": 11,
+      "kind": "linear_solve"
+    },
+    "gradcheck": {
+      "name": "synthetic_linear_solve",
+      "n_params": 6,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 2.8712865418611955e-12,
+      "abs_err": 2.8712865418611955e-12,
+      "rel_err_nonzero": 1.2692204757807583e-10,
+      "abs_err_nonzero": 2.8712865418611955e-12,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 4.304542833288849e-14,
+        "abs_err": 4.304542833288849e-14,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 4.3936035365454984e-13,
+        "abs_err": 4.3936035365454984e-13,
+        "order": -1.008893831416683
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 2.8712865418611955e-12,
+        "abs_err": 2.8712865418611955e-12,
+        "order": -0.8152556702187967
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 3.876207341213522e-11,
+        "abs_err": 3.876207341213522e-11,
+        "order": -1.1303304643824241
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 4.4595738213359937e-10,
+        "abs_err": 4.4595738213359937e-10,
+        "order": -1.060886357657577
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "no operator supplied; check skipped",
+        "evidence": {}
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": true,
+        "detail": "strict rel err 1.269e-10 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error more than an order of magnitude above the best FD error -> investigate: real AD/FD mismatch or a badly chosen h (the step table disambiguates)",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 6,
+          "rel_err_nonzero": 1.2692204757807583e-10,
+          "abs_err": 2.8712865418611955e-12,
+          "abs_floor": 4.304542833288849e-14
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 4.304542833288849e-14,
+          "optimal_h": 0.001,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 4.4595738213359937e-10,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  },
+  {
+    "name": "synthetic_nonlinear_response",
+    "meta": {
+      "n": 8,
+      "seed": 23,
+      "kind": "nonlinear_response"
+    },
+    "gradcheck": {
+      "name": "synthetic_nonlinear_response",
+      "n_params": 8,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 3.7355285531504023e-11,
+      "abs_err": 3.7355285531504023e-11,
+      "rel_err_nonzero": 2.0546124192952673e-10,
+      "abs_err_nonzero": 3.7355285531504023e-11,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 1.593069827166005e-07,
+        "abs_err": 1.593069827166005e-07,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 1.5926966412393995e-09,
+        "abs_err": 1.5926966412393995e-09,
+        "order": 2.0001017479410352
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 3.7355285531504023e-11,
+        "abs_err": 3.7355285531504023e-11,
+        "order": 1.6297810038373601
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 2.9061317045780223e-10,
+        "abs_err": 3.9040681798496735e-10,
+        "order": -0.8909632320761524
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 3.3157627754576424e-09,
+        "abs_err": 3.3157627754576424e-09,
+        "order": -1.0572681591763056
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "no operator supplied; check skipped",
+        "evidence": {}
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": false,
+        "detail": "strict rel err 2.055e-10 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error within tolerance of the best FD error -> FD-limited, not a gradient failure",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 8,
+          "rel_err_nonzero": 2.0546124192952673e-10,
+          "abs_err": 3.7355285531504023e-11,
+          "abs_floor": 3.7355285531504023e-11
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 3.7355285531504023e-11,
+          "optimal_h": 1e-05,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 3.3157627754576424e-09,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  },
+  {
+    "name": "synthetic_quadratic_form",
+    "meta": {
+      "n": 8,
+      "seed": 7,
+      "kind": "quadratic_form"
+    },
+    "gradcheck": {
+      "name": "synthetic_quadratic_form",
+      "n_params": 8,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 2.0935649170832423e-10,
+      "abs_err": 5.388898216551752e-10,
+      "rel_err_nonzero": 2.1823638961989012e-10,
+      "abs_err_nonzero": 5.388898216551752e-10,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 3.234079670733081e-12,
+        "abs_err": 3.234079670733081e-12,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 3.520850277993759e-11,
+        "abs_err": 3.520850277993759e-11,
+        "order": -1.0368968429187655
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 2.0935649170832423e-10,
+        "abs_err": 5.388898216551752e-10,
+        "order": -0.7742388746470401
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 1.811565342180188e-09,
+        "abs_err": 4.975674983143108e-09,
+        "order": -0.9371675714172164
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 2.4697759247212362e-08,
+        "abs_err": 6.554602549613264e-08,
+        "order": -1.134603549406175
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "no operator supplied; check skipped",
+        "evidence": {}
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": true,
+        "detail": "strict rel err 2.182e-10 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error more than an order of magnitude above the best FD error -> investigate: real AD/FD mismatch or a badly chosen h (the step table disambiguates)",
+        "evidence": {
+          "n_near_zero": 0,
+          "n_total": 8,
+          "rel_err_nonzero": 2.1823638961989012e-10,
+          "abs_err": 5.388898216551752e-10,
+          "abs_floor": 3.234079670733081e-12
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "no invariance declared; check not applicable",
+        "evidence": {}
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 3.234079670733081e-12,
+          "optimal_h": 0.001,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 2.4697759247212362e-08,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true
+  },
+  {
+    "name": "synthetic_saturated_response",
+    "meta": {
+      "n": 8,
+      "seed": 13,
+      "kind": "saturated_response",
+      "saturated_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "gradcheck": {
+      "name": "synthetic_saturated_response",
+      "n_params": 8,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 3.78578279836006e-11,
+      "abs_err": 3.78578279836006e-11,
+      "rel_err_nonzero": 3.78578279836006e-11,
+      "abs_err_nonzero": 3.78578279836006e-11,
+      "n_near_zero": 7,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    "step_table": [
+      {
+        "h": 0.001,
+        "rel_err": 1.1013412404281553e-13,
+        "abs_err": 1.1013412404281553e-13,
+        "order": null
+      },
+      {
+        "h": 0.0001,
+        "rel_err": 2.3305801732931286e-12,
+        "abs_err": 2.3305801732931286e-12,
+        "order": -1.3255421455413874
+      },
+      {
+        "h": 1e-05,
+        "rel_err": 3.78578279836006e-11,
+        "abs_err": 3.78578279836006e-11,
+        "order": -1.2106916460694337
+      },
+      {
+        "h": 1e-06,
+        "rel_err": 3.043112428713357e-10,
+        "abs_err": 3.043112428713357e-10,
+        "order": -0.9051623042221724
+      },
+      {
+        "h": 1e-07,
+        "rel_err": 1.6365788724215236e-09,
+        "abs_err": 1.6365788724215236e-09,
+        "order": -0.7306189425120901
+      }
+    ],
+    "traps": [
+      {
+        "trap": 1,
+        "name": "mechanism",
+        "flagged": false,
+        "detail": "no operator supplied; check skipped",
+        "evidence": {}
+      },
+      {
+        "trap": 2,
+        "name": "near_zero_grad",
+        "flagged": true,
+        "detail": "strict rel err 3.786e-11 is ill-conditioned whenever the gradient magnitude approaches the FD floor; absolute error more than an order of magnitude above the best FD error -> investigate: real AD/FD mismatch or a badly chosen h (the step table disambiguates)",
+        "evidence": {
+          "n_near_zero": 7,
+          "n_total": 8,
+          "rel_err_nonzero": 3.78578279836006e-11,
+          "abs_err": 3.78578279836006e-11,
+          "abs_floor": 1.1013412404281553e-13
+        }
+      },
+      {
+        "trap": 3,
+        "name": "true_zero_grad",
+        "flagged": false,
+        "detail": "declared zero-gradient region is exactly zero: correct, do not declare failure",
+        "evidence": {
+          "ad_max": 0.0,
+          "fd_max": 0.0,
+          "atol": 1e-10,
+          "n_zero_components": 4
+        }
+      },
+      {
+        "trap": 4,
+        "name": "fd_floor",
+        "flagged": true,
+        "detail": "rounding floor reached: smallest-h error above the minimum; optimal h located",
+        "evidence": {
+          "min_rel_err": 1.1013412404281553e-13,
+          "optimal_h": 0.001,
+          "smallest_h": 1e-07,
+          "smallest_h_rel_err": 1.6365788724215236e-09,
+          "ratio": 2.0
+        }
+      },
+      {
+        "trap": 5,
+        "name": "fp32_geometry",
+        "flagged": false,
+        "detail": "fp64: acceptable for geometric/learned parameters",
+        "evidence": {
+          "dtype": "torch.float64",
+          "is_fp64": true
+        }
+      }
+    ],
+    "expected_zero": false,
+    "passed": true,
+    "zero_grad_ok": true
+  }
+]
