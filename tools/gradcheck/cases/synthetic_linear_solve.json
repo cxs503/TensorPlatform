@@ -1,0 +1,8 @@
+{
+  "name": "synthetic_linear_solve",
+  "dtype": "float64",
+  "builder": {"module": "gradcheck.synthetic", "fn": "linear_solve", "args": [6, 11]},
+  "h": 1e-5,
+  "h_list": [1e-3, 1e-4, 1e-5, 1e-6, 1e-7],
+  "threshold": 1e-6
+}

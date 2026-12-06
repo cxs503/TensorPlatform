@@ -1,0 +1,30 @@
+{
+  "name": "synthetic_saturated_response",
+  "dtype": "float64",
+  "builder": {
+    "module": "gradcheck.synthetic",
+    "fn": "saturated_response",
+    "args": [
+      8,
+      13
+    ]
+  },
+  "h": 1e-05,
+  "h_list": [
+    0.001,
+    0.0001,
+    1e-05,
+    1e-06,
+    1e-07
+  ],
+  "threshold": 1e-06,
+  "expected_zero": false,
+  "zero_mask": {
+    "module": "gradcheck.synthetic",
+    "fn": "_saturated_mask",
+    "args": [
+      8,
+      13
+    ]
+  }
+}
