@@ -1,0 +1,61 @@
+{
+  "selftest": [
+    {
+      "name": "synthetic:quadratic_form",
+      "n_params": 8,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 2.0935649170832423e-10,
+      "abs_err": 5.388898216551752e-10,
+      "rel_err_nonzero": 2.1823638961989012e-10,
+      "abs_err_nonzero": 5.388898216551752e-10,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    {
+      "name": "synthetic:linear_solve",
+      "n_params": 6,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 2.8712865418611955e-12,
+      "abs_err": 2.8712865418611955e-12,
+      "rel_err_nonzero": 1.2692204757807583e-10,
+      "abs_err_nonzero": 2.8712865418611955e-12,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    {
+      "name": "synthetic:nonlinear_response",
+      "n_params": 8,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 3.7355285531504023e-11,
+      "abs_err": 3.7355285531504023e-11,
+      "rel_err_nonzero": 2.0546124192952673e-10,
+      "abs_err_nonzero": 3.7355285531504023e-11,
+      "n_near_zero": 0,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    },
+    {
+      "name": "synthetic:saturated_response",
+      "n_params": 8,
+      "dtype": "float64",
+      "h": 1e-05,
+      "threshold": 1e-06,
+      "rel_err": 3.78578279836006e-11,
+      "abs_err": 3.78578279836006e-11,
+      "rel_err_nonzero": 3.78578279836006e-11,
+      "abs_err_nonzero": 3.78578279836006e-11,
+      "n_near_zero": 7,
+      "passed": true,
+      "detail": "robust rel err < threshold"
+    }
+  ],
+  "all_passed": true
+}

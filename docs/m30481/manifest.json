@@ -1,0 +1,37 @@
+{
+  "mission": "m30481",
+  "anchor": "NEW:autodiff 波3·S1 跨仓共用梯度对照测试包",
+  "generated_utc": "2026-12-06T17:18:49Z",
+  "wall_seconds": 18.8,
+  "python": "3.11.6",
+  "torch": "2.7.1",
+  "threshold": 1e-06,
+  "repos": {
+    "TensorPlatform": "137edf0bf",
+    "TensorFEM": "deaea30b",
+    "TensorLBM": "a471bed83"
+  },
+  "repo_paths": {
+    "TensorPlatform": "/root/tp-agent/work/m30481",
+    "TensorFEM": "/root/tensor-ecosystem/TensorFEM/src/tensorfem",
+    "TensorLBM": "/root/tensor-ecosystem/TensorLBM/src"
+  },
+  "steps": [
+    {
+      "suite": "selftest",
+      "exit": 0,
+      "all_passed": true
+    },
+    {
+      "suite": "synthetic",
+      "exit": 0,
+      "all_passed": true
+    },
+    {
+      "suite": "integration",
+      "exit": 0,
+      "all_passed": true
+    }
+  ],
+  "all_passed": true
+}
