@@ -1,0 +1,10 @@
+{
+  "name": "tensorfem_simp_compliance_density",
+  "repo": "TensorFEM",
+  "dtype": "float64",
+  "repo_path": null,
+  "builder": {"module": "gradcheck.integrations.builders.tensorfem_simp_cantilever", "fn": "build"},
+  "h": 1e-5,
+  "h_list": [1e-3, 1e-4, 1e-5, 1e-6, 1e-7],
+  "threshold": 1e-6
+}

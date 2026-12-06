@@ -1,0 +1,10 @@
+{
+  "name": "tensorlbm_shear_tau_fp64",
+  "repo": "TensorLBM",
+  "dtype": "float64",
+  "repo_path": null,
+  "builder": {"module": "gradcheck.integrations.builders.tensorlbm_shear_tau", "fn": "build"},
+  "h": 1e-4,
+  "h_list": [1e-3, 1e-4, 1e-5, 1e-6],
+  "threshold": 1e-6
+}
