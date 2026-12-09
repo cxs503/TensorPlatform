@@ -1,0 +1,460 @@
+{
+ "mission": "m31042",
+ "repo": "TensorPlatform",
+ "base_commit": "ba5502abe",
+ "method": "local chunked pytest (loongarch64 worker, 10 chunks x <10min, 1 core) + baseline diff",
+ "caveats": [
+  "worker is loongarch64, CI is x86_64 ubuntu-latest: native-lib behavior may differ",
+  "worker pydantic 2.13 / fastapi 0.136 vs CI pydantic 2.5 / fastapi 0.104: pydantic-model_rebuild artifacts possible",
+  "worker lacks mlflow/celery/plotly/shap/onnx* (loongson mirror gaps): those tests classified env_missing, likely green in CI",
+  "cluster (loongarch64) cannot run the suite: segfault at ~9% (cj9452), pandas wheel build fails"
+ ],
+ "baseline_total_red": 374,
+ "local_current_red": 367,
+ "new_reds_total": 103,
+ "new_reds_env_missing": [],
+ "new_reds_real_or_filelevel": {
+  "backend/tests/feat/test_benchmark_chain_m1388.py": [
+   "backend/tests/feat/test_benchmark_chain_m1388.py::TestResistanceCore::test_endpoint_matches_core"
+  ],
+  "backend/tests/feat/test_benchmark_integrity_audit.py": [
+   "backend/tests/feat/test_benchmark_integrity_audit.py::TestPhysicsCoreRefactor::test_api_endpoint_exposes_ct_and_surface"
+  ],
+  "backend/tests/feat/test_resistance_kernel_unification.py": [
+   "backend/tests/feat/test_resistance_kernel_unification.py::test_public_endpoint_delegates_physics_to_shared_kernel"
+  ],
+  "backend/tests/test_benchmark_audit_endpoint.py": [
+   "backend/tests/test_benchmark_audit_endpoint.py::test_resistance_endpoint_publishes_ct_and_method"
+  ],
+  "backend/tests/test_benchmark_reference_integrity.py": [
+   "backend/tests/test_benchmark_reference_integrity.py::TestConsumerGate::test_honest_fail_semantics_preserved",
+   "backend/tests/test_benchmark_reference_integrity.py::TestConsumerGate::test_perfect_hit_on_withheld_reference_never_passes"
+  ],
+  "backend/tests/test_campaign_plans.py": [
+   "backend/tests/test_campaign_plans.py::TestCampaignPlanCRUD::test_create_plan_requires_auth"
+  ],
+  "backend/tests/test_campaign_routing_migration.py": [
+   "backend/tests/test_campaign_routing_migration.py::test_downgrade_restores_legacy_shape",
+   "backend/tests/test_campaign_routing_migration.py::test_unique_key_enforces_idempotency",
+   "backend/tests/test_campaign_routing_migration.py::test_upgrade_adds_routing_columns_and_edge_table"
+  ],
+  "backend/tests/test_capability_delta.py": [
+   "backend/tests/test_capability_delta.py::TestReadEndpoint::test_get_404_when_not_booked",
+   "backend/tests/test_capability_delta.py::TestReadEndpoint::test_get_returns_booked_delta"
+  ],
+  "backend/tests/test_capability_semantics_api.py": [
+   "backend/tests/test_capability_semantics_api.py::test_committed_artifacts_serve_all_endpoints"
+  ],
+  "backend/tests/test_coupling_contracts.py": [
+   "backend/tests/test_coupling_contracts.py::test_breaking_changes_with_migration_pass",
+   "backend/tests/test_coupling_contracts.py::test_registry_v1_is_clean",
+   "backend/tests/test_coupling_contracts.py::test_seakeeping_migration_converts_angle_units",
+   "backend/tests/test_coupling_contracts.py::test_v2_merged_registry_is_clean"
+  ],
+  "backend/tests/test_delivery_semantics_eval.py": [
+   "backend/tests/test_delivery_semantics_eval.py::TestEvidenceIsCommitted::test_metrics_pins_match_committed_artifacts"
+  ],
+  "backend/tests/test_dtmb5415_benchmark.py": [
+   "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_c7_in_linear_branch",
+   "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_design_point_resistance_within_5pct",
+   "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_resistance_monotonic_in_speed"
+  ],
+  "backend/tests/test_inline_resistance_audit.py": [
+   "backend/tests/test_inline_resistance_audit.py::test_inline_friction_component_equals_ittc57"
+  ],
+  "backend/tests/test_issue27_register_422.py": [
+   "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_invalid_email_format",
+   "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_password_missing_special_char",
+   "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_password_missing_uppercase",
+   "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_password_too_short",
+   "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_username_too_short",
+   "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_valid_register_not_500"
+  ],
+  "backend/tests/test_knowledge_sediment.py": [
+   "backend/tests/test_knowledge_sediment.py::test_pipeline_reference_labels_file_is_loadable"
+  ],
+  "backend/tests/test_missions_api_boundaries.py": [
+   "backend/tests/test_missions_api_boundaries.py::test_b1_goal_shorter_than_10_chars_rejected_422",
+   "backend/tests/test_missions_api_boundaries.py::test_b1b_goal_padding_only_rejected_422",
+   "backend/tests/test_missions_api_boundaries.py::test_b1c_goal_exactly_10_chars_accepted",
+   "backend/tests/test_missions_api_boundaries.py::test_b2_repo_outside_whitelist_rejected_422",
+   "backend/tests/test_missions_api_boundaries.py::test_b3_task_key_duplicate_create_is_idempotent",
+   "backend/tests/test_missions_api_boundaries.py::test_b3b_task_key_conflicting_fields_rejected_409",
+   "backend/tests/test_missions_api_boundaries.py::test_b4b_claim_cross_org_never_hands_over_mission",
+   "backend/tests/test_missions_api_boundaries.py::test_b4c_claim_same_org_positive_control",
+   "backend/tests/test_missions_api_boundaries.py::test_dump_observed_response_codes"
+  ],
+  "backend/tests/test_new_modules.py": [
+   "backend/tests/test_new_modules.py"
+  ],
+  "backend/tests/test_p92w3_n10_layering.py": [
+   "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_corpus_sha_is_pinned",
+   "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_criterion_a_adjudicated_macro_f1",
+   "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_criterion_b_weak_label_numbers_are_recorded_honestly",
+   "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_shadow_golden_regression"
+  ],
+  "backend/tests/test_pipeline_orchestrator.py": [
+   "backend/tests/test_pipeline_orchestrator.py"
+  ],
+  "backend/tests/test_property_registry.py": [
+   "backend/tests/test_property_registry.py::TestIntegration::test_ship_properties_register",
+   "backend/tests/test_property_registry.py::TestIntegration::test_ship_properties_with_state",
+   "backend/tests/test_property_registry.py::TestIntegration::test_sweep_with_ship_properties",
+   "backend/tests/test_property_registry.py::TestZeroDomainSemantics::test_domain_data_in_packet"
+  ],
+  "backend/tests/test_report_visibility_api.py": [
+   "backend/tests/test_report_visibility_api.py::test_figures_and_mission_id_round_trip",
+   "backend/tests/test_report_visibility_api.py::test_get_returns_markdown_byte_identical_to_the_post",
+   "backend/tests/test_report_visibility_api.py::test_heal_escalates_when_payload_snapshot_is_gone",
+   "backend/tests/test_report_visibility_api.py::test_heal_resends_lost_reports_and_verifies_readback",
+   "backend/tests/test_report_visibility_api.py::test_ledger_endpoint_exposes_chain_and_event_kinds",
+   "backend/tests/test_report_visibility_api.py::test_post_report_returns_verified_readback",
+   "backend/tests/test_report_visibility_api.py::test_readback_endpoint_confirms_a_visible_write",
+   "backend/tests/test_report_visibility_api.py::test_readback_endpoint_detects_mutated_body",
+   "backend/tests/test_report_visibility_api.py::test_readback_endpoint_reports_record_missing_after_row_loss",
+   "backend/tests/test_report_visibility_api.py::test_readback_payload_snapshot_reproduces_the_write_exactly",
+   "backend/tests/test_report_visibility_api.py::test_scan_detects_every_injected_loss_without_false_positives",
+   "backend/tests/test_report_visibility_api.py::test_scan_is_clean_when_nothing_is_lost"
+  ],
+  "backend/tests/test_resistance_benchmark_contract.py": [
+   "backend/tests/test_resistance_benchmark_contract.py::test_body_of_revolution_path_uses_surrogate",
+   "backend/tests/test_resistance_benchmark_contract.py::test_end_to_end_cf_path_is_exact",
+   "backend/tests/test_resistance_benchmark_contract.py::test_merchant_hull_defaults_disclose_surrogate_applicability"
+  ],
+  "backend/tests/test_soul_wiring.py": [
+   "backend/tests/test_soul_wiring.py::TestSoulWiredIntoMainApp::test_soul_routes_mounted_on_main_app"
+  ],
+  "backend/tests/test_status_contracts.py": [
+   "backend/tests/test_status_contracts.py::TestGA_MissionVocab::test_runtime_vocab_derived_not_hand_written",
+   "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_append_event_literals_are_contract_members",
+   "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_event_kinds_derived_not_hand_written",
+   "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_only_one_event_row_writer",
+   "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_pattern_membership_equals_contract_exactly",
+   "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_runtime_constants_derived_not_hand_written"
+  ],
+  "backend/tests/test_taskplane_infra.py": [
+   "backend/tests/test_taskplane_infra.py::TestComposeStructure::test_single_taskplane_service_with_supervisor",
+   "backend/tests/test_taskplane_infra.py::TestEnvCoverage::test_script_env_refs_covered_by_example",
+   "backend/tests/test_taskplane_infra.py::TestSanitized::test_env_example_has_no_values"
+  ],
+  "backend/tests/test_worktree_governor.py": [
+   "backend/tests/test_worktree_governor.py"
+  ]
+ },
+ "baseline_reds_absent_locally": [
+  "backend/tests/feat/test_benchmark_chain_m1388.py::TestChainLive::test_benchmark_validate_no_mocks",
+  "backend/tests/feat/test_benchmark_chain_m1388.py::TestChainLive::test_no_bogus_cfd_recommendation_without_verified_rows",
+  "backend/tests/feat/test_benchmark_chain_m1388.py::TestDatasetAudit::test_ct_rt_mismatch_is_still_rejected",
+  "backend/tests/feat/test_benchmark_chain_m1388.py::TestDatasetAudit::test_friction_floor_rejects_sub_friction_ct",
+  "backend/tests/feat/test_benchmark_chain_m1388.py::TestDatasetAudit::test_synthetic_consistent_row_passes",
+  "backend/tests/feat/test_benchmark_chain_m1388.py::TestWithheldGate::test_perfect_error_still_withheld_on_bad_row",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestConsistencyBetweenPaths::test_endpoint_and_direct_physics_agree",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestHonestFailSemantics::test_full_form_hull_withheld",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestHonestFailSemantics::test_partial_rows_withheld_not_passed",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestHonestFailSemantics::test_suboff_04_reported_not_hidden",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestHonestFailSemantics::test_suboff_verified_passes",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestInProcessEvaluation::test_calc_ct_never_silently_zero",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestInProcessEvaluation::test_no_network_needed",
+  "backend/tests/feat/test_benchmark_integrity_audit.py::TestInProcessEvaluation::test_remote_dimension_only_reply_derives_ct",
+  "backend/tests/feat/test_ship_seakeeping.py::test_endpoints_contract",
+  "backend/tests/feat/test_verification_reference_invariants.py::test_inner_integrals_closed_form_vs_quadrature",
+  "backend/tests/test_auth_guard_figures_regression.py::test_root_path_stripping_restores_whitelist[/tp/-/tp-GET-True]",
+  "backend/tests/test_auth_guard_figures_regression.py::test_root_path_stripping_restores_whitelist[/tp/api/v1/auth/auto-login-/tp-GET-True]",
+  "backend/tests/test_auth_guard_figures_regression.py::test_root_path_stripping_restores_whitelist[/tp/api/v1/health-/tp-GET-True]",
+  "backend/tests/test_auth_guard_figures_regression.py::test_root_path_stripping_restores_whitelist[/tp/api/v1/tensor/reports/971/figures/fig1.png-/tp-GET-True]",
+  "backend/tests/test_core.py::TestAgent::test_chat_basic",
+  "backend/tests/test_core.py::TestAgent::test_chat_dataset_query",
+  "backend/tests/test_core.py::TestAgent::test_tools",
+  "backend/tests/test_core.py::TestAudio::test_audio_status",
+  "backend/tests/test_core.py::TestAuth::test_login_fail",
+  "backend/tests/test_core.py::TestAuth::test_login_success",
+  "backend/tests/test_core.py::TestAutoML::test_automl_status",
+  "backend/tests/test_core.py::TestCV::test_cv_status",
+  "backend/tests/test_core.py::TestData::test_data_quality",
+  "backend/tests/test_core.py::TestData::test_datasets",
+  "backend/tests/test_core.py::TestExperiments::test_experiments_list",
+  "backend/tests/test_core.py::TestFeatureStore::test_feature_groups",
+  "backend/tests/test_core.py::TestFeatureStore::test_status",
+  "backend/tests/test_core.py::TestNLP::test_nlp_status",
+  "backend/tests/test_core.py::TestRAG::test_search",
+  "backend/tests/test_core.py::TestRL::test_rl_status",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_api_error_codes",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_api_predict_estimate_forecast",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_api_version_and_health",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_ekf_converges_within_50_steps",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_ekf_rejects_sensor_spike",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_ekf_requires_supported_channel",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_forecast_1h_mare_below_10pct",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_forecast_flags_stability_hazard",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_forecast_horizons_are_consistent",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_orchestrator_ingest_and_forecast",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_orchestrator_marks_stale_sensor_degraded",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_orchestrator_rejects_bad_frame",
+  "backend/tests/test_digital_twin_estimator_predictor.py::test_orchestrator_survives_surrogate_failure",
+  "backend/tests/test_digital_twin_physics.py::test_fatigue_spectral_vs_rainflow",
+  "backend/tests/test_digital_twin_physics.py::test_geometry_cb_closure",
+  "backend/tests/test_digital_twin_physics.py::test_seakeeping_seastate_plausible",
+  "backend/tests/test_digital_twin_physics.py::test_stability_gm_crosscheck",
+  "backend/tests/test_digital_twin_physics.py::test_stability_wall_sided_barge",
+  "backend/tests/test_digital_twin_surrogates.py::test_contract_fingerprint_and_health",
+  "backend/tests/test_digital_twin_surrogates.py::test_fallback_on_injected_surrogate_failure",
+  "backend/tests/test_digital_twin_surrogates.py::test_fit_quality_reported",
+  "backend/tests/test_digital_twin_surrogates.py::test_five_surrogates_registered",
+  "backend/tests/test_digital_twin_surrogates.py::test_invalid_inputs_rejected",
+  "backend/tests/test_digital_twin_surrogates.py::test_predict_all_bundles_results",
+  "backend/tests/test_digital_twin_surrogates.py::test_predict_latency_p95_below_budget",
+  "backend/tests/test_digital_twin_surrogates.py::test_registry_reuse_is_cached",
+  "backend/tests/test_digital_twin_surrogates.py::test_surrogate_matches_reference",
+  "backend/tests/test_digital_twin_surrogates.py::test_uniform_interface",
+  "backend/tests/test_fatigue_astm_e1049.py::test_narrowband_inside_platform_15pct_bar[bimodal_close]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_narrowband_inside_platform_15pct_bar[bimodal_sep3_50_50]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_narrowband_inside_platform_15pct_bar[bimodal_sep3_90_10]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_narrowband_inside_platform_15pct_bar[broad_mono]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_narrowband_inside_platform_15pct_bar[narrow_mono]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_narrowband_vs_rainflow_on_platform_reference_record",
+  "backend/tests/test_fatigue_astm_e1049.py::test_rayleigh_bilinear_moment_vs_numeric_integral[12.0]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_rayleigh_bilinear_moment_vs_numeric_integral[3.0]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_rayleigh_bilinear_moment_vs_numeric_integral[30.0]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_rayleigh_bilinear_moment_vs_numeric_integral[5.0]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_rayleigh_bilinear_moment_vs_numeric_integral[60.0]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_wirsching_light_overshoots_narrowband[bimodal_close]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_wirsching_light_overshoots_narrowband[bimodal_sep3_50_50]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_wirsching_light_overshoots_narrowband[bimodal_sep3_90_10]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_wirsching_light_overshoots_narrowband[broad_mono]",
+  "backend/tests/test_fatigue_astm_e1049.py::test_wirsching_light_overshoots_narrowband[narrow_mono]",
+  "backend/tests/test_ice_integration_gate.py::test_chain_order_is_physically_consistent",
+  "backend/tests/test_ice_integration_gate.py::test_conservation_residuals_below_one_percent",
+  "backend/tests/test_ice_integration_gate.py::test_end_to_end_payloads_match_contract",
+  "backend/tests/test_ice_integration_gate.py::test_gate_criteria_pass",
+  "backend/tests/test_ice_integration_gate.py::test_gz_curve_matches_wall_sided_analytic_and_imo",
+  "backend/tests/test_ice_integration_gate.py::test_payload_validator_catches_unit_scale_error",
+  "backend/tests/test_ice_integration_gate.py::test_sea_energy_relation_matches_random_vibration",
+  "backend/tests/test_ice_integration_gate.py::test_staggered_cosimulation_agrees_with_monolithic",
+  "backend/tests/test_ice_integration_gate.py::test_stefan_film_thickness_matches_analytic",
+  "backend/tests/test_inline_resistance_audit.py::test_implied_form_factor_below_physical_lower_bound",
+  "backend/tests/test_new_modules.py::TestDataAssets::test_create",
+  "backend/tests/test_new_modules.py::TestDataAssets::test_list",
+  "backend/tests/test_new_modules.py::TestDataAssets::test_publish",
+  "backend/tests/test_new_modules.py::TestEvaluationCenter::test_baselines",
+  "backend/tests/test_new_modules.py::TestKnowledgeGraph::test_domains",
+  "backend/tests/test_new_modules.py::TestKnowledgeGraph::test_match",
+  "backend/tests/test_new_modules.py::TestKnowledgeGraph::test_search",
+  "backend/tests/test_new_modules.py::TestMetering::test_log_call",
+  "backend/tests/test_new_modules.py::TestMetering::test_stats",
+  "backend/tests/test_new_modules.py::TestOrganizations::test_create_org",
+  "backend/tests/test_new_modules.py::TestOrganizations::test_get_org",
+  "backend/tests/test_new_modules.py::TestOrganizations::test_list_orgs",
+  "backend/tests/test_new_modules.py::TestOrganizations::test_stats",
+  "backend/tests/test_pipeline_orchestrator.py::PipelineOrchestratorContractTest::test_durable_adapter_rechecks_run_organization_and_passes_capability",
+  "backend/tests/test_pipeline_orchestrator.py::PipelineOrchestratorContractTest::test_training_dispatch_does_not_leak_orchestrator_metadata",
+  "backend/tests/test_report_gate_validation.py::test_api_module_does_not_refork_gate",
+  "backend/tests/test_tenant_isolation.py::test_rbac_write_permissions_match_legacy_roles_case_insensitively",
+  "backend/tests/test_tensor_capability_center.py::TestDeltas::test_bad_category_422",
+  "backend/tests/test_vibration_noise_kernel.py::test_modal_truncation_is_converged",
+  "backend/tests/test_vibration_noise_kernel.py::test_summary_is_drop_in_and_unit_bearing"
+ ],
+ "new_reds_real_count": 103,
+ "classification": {
+  "env_artifact_files": {
+   "backend/tests/test_smoke.py": {
+    "reason": "mlflow (client fixture -> main.app -> api.mlflow)",
+    "tests": [
+     "backend/tests/test_smoke.py::test_auth_required",
+     "backend/tests/test_smoke.py::test_dashboard_endpoint",
+     "backend/tests/test_smoke.py::test_health",
+     "backend/tests/test_smoke.py::test_metrics_endpoint",
+     "backend/tests/test_smoke.py::test_mlflow_experiments",
+     "backend/tests/test_smoke.py::test_onnx_health",
+     "backend/tests/test_smoke.py::test_real_training_health",
+     "backend/tests/test_smoke.py::test_root"
+    ]
+   },
+   "backend/tests/test_template.py": {
+    "reason": "mlflow (client fixture)",
+    "tests": [
+     "backend/tests/test_template.py::test_MODULE_NAME_create_endpoint",
+     "backend/tests/test_template.py::test_MODULE_NAME_delete_endpoint",
+     "backend/tests/test_template.py::test_MODULE_NAME_get_endpoint",
+     "backend/tests/test_template.py::test_MODULE_NAME_list_endpoint",
+     "backend/tests/test_template.py::test_MODULE_NAME_update_endpoint"
+    ]
+   },
+   "backend/tests/test_abtest.py": {
+    "reason": "mlflow (client fixture)",
+    "tests": [
+     "backend/tests/test_abtest.py::test_abtest_create_endpoint",
+     "backend/tests/test_abtest.py::test_abtest_list_endpoint"
+    ]
+   },
+   "backend/tests/test_api.py": {
+    "reason": "mlflow (client fixture)",
+    "tests": [
+     "backend/tests/test_api.py::test_health_endpoint",
+     "backend/tests/test_api.py::test_openapi_endpoint"
+    ]
+   },
+   "backend/tests/test_auth_api.py": {
+    "reason": "mlflow (client fixture)",
+    "tests": [
+     "backend/tests/test_auth_api.py::TestAuthAPI::test_change_password_unauthorized",
+     "backend/tests/test_auth_api.py::TestAuthAPI::test_get_current_user_info_unauthorized",
+     "backend/tests/test_auth_api.py::TestAuthAPI::test_logout_unauthorized",
+     "backend/tests/test_auth_api.py::TestAuthAPI::test_sanitize_for_log_function",
+     "backend/tests/test_auth_api.py::TestAuthAPI::test_token_blacklist_functions",
+     "backend/tests/test_auth_api.py::TestAuthAPI::test_verify_token_unauthorized"
+    ]
+   },
+   "backend/tests/test_research_factory.py": {
+    "reason": "pydantic 2.13 model_rebuild (CI pins 2.5.0)",
+    "tests": [
+     "backend/tests/test_research_factory.py::test_create_execute_persist_and_download_artifacts",
+     "backend/tests/test_research_factory.py::test_parameter_bounds_are_rejected"
+    ]
+   },
+   "backend/tests/test_model_explain_shap.py": {
+    "reason": "shap not on loongson mirror",
+    "tests": [
+     "backend/tests/test_model_explain_shap.py::ModelExplainShapTest::test_bare_tree_model_keeps_tree_explainer",
+     "backend/tests/test_model_explain_shap.py::ModelExplainShapTest::test_non_tree_wrapper_uses_model_agnostic_shap"
+    ]
+   },
+   "backend/tests/test_experiment_observability.py": {
+    "reason": "celery (installed late; recheck)",
+    "tests": [
+     "backend/tests/test_experiment_observability.py::ExperimentObservabilityTest::test_celery_failure_logs_type_but_not_exception_text",
+     "backend/tests/test_experiment_observability.py::ExperimentObservabilityTest::test_celery_success_path_emits_bounded_structured_event"
+    ]
+   }
+  },
+  "real_new_red_files": {
+   "backend/tests/feat/test_benchmark_chain_m1388.py": [
+    "backend/tests/feat/test_benchmark_chain_m1388.py::TestResistanceCore::test_endpoint_matches_core"
+   ],
+   "backend/tests/feat/test_benchmark_integrity_audit.py": [
+    "backend/tests/feat/test_benchmark_integrity_audit.py::TestPhysicsCoreRefactor::test_api_endpoint_exposes_ct_and_surface"
+   ],
+   "backend/tests/feat/test_resistance_kernel_unification.py": [
+    "backend/tests/feat/test_resistance_kernel_unification.py::test_public_endpoint_delegates_physics_to_shared_kernel"
+   ],
+   "backend/tests/test_benchmark_audit_endpoint.py": [
+    "backend/tests/test_benchmark_audit_endpoint.py::test_resistance_endpoint_publishes_ct_and_method"
+   ],
+   "backend/tests/test_benchmark_reference_integrity.py": [
+    "backend/tests/test_benchmark_reference_integrity.py::TestConsumerGate::test_honest_fail_semantics_preserved",
+    "backend/tests/test_benchmark_reference_integrity.py::TestConsumerGate::test_perfect_hit_on_withheld_reference_never_passes"
+   ],
+   "backend/tests/test_campaign_plans.py": [
+    "backend/tests/test_campaign_plans.py::TestCampaignPlanCRUD::test_create_plan_requires_auth"
+   ],
+   "backend/tests/test_campaign_routing_migration.py": [
+    "backend/tests/test_campaign_routing_migration.py::test_downgrade_restores_legacy_shape",
+    "backend/tests/test_campaign_routing_migration.py::test_unique_key_enforces_idempotency",
+    "backend/tests/test_campaign_routing_migration.py::test_upgrade_adds_routing_columns_and_edge_table"
+   ],
+   "backend/tests/test_capability_delta.py": [
+    "backend/tests/test_capability_delta.py::TestReadEndpoint::test_get_404_when_not_booked",
+    "backend/tests/test_capability_delta.py::TestReadEndpoint::test_get_returns_booked_delta"
+   ],
+   "backend/tests/test_capability_semantics_api.py": [
+    "backend/tests/test_capability_semantics_api.py::test_committed_artifacts_serve_all_endpoints"
+   ],
+   "backend/tests/test_coupling_contracts.py": [
+    "backend/tests/test_coupling_contracts.py::test_breaking_changes_with_migration_pass",
+    "backend/tests/test_coupling_contracts.py::test_registry_v1_is_clean",
+    "backend/tests/test_coupling_contracts.py::test_seakeeping_migration_converts_angle_units",
+    "backend/tests/test_coupling_contracts.py::test_v2_merged_registry_is_clean"
+   ],
+   "backend/tests/test_delivery_semantics_eval.py": [
+    "backend/tests/test_delivery_semantics_eval.py::TestEvidenceIsCommitted::test_metrics_pins_match_committed_artifacts"
+   ],
+   "backend/tests/test_dtmb5415_benchmark.py": [
+    "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_c7_in_linear_branch",
+    "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_design_point_resistance_within_5pct",
+    "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_resistance_monotonic_in_speed"
+   ],
+   "backend/tests/test_inline_resistance_audit.py": [
+    "backend/tests/test_inline_resistance_audit.py::test_inline_friction_component_equals_ittc57"
+   ],
+   "backend/tests/test_issue27_register_422.py": [
+    "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_invalid_email_format",
+    "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_password_missing_special_char",
+    "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_password_missing_uppercase",
+    "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_password_too_short",
+    "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_username_too_short",
+    "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_valid_register_not_500"
+   ],
+   "backend/tests/test_knowledge_sediment.py": [
+    "backend/tests/test_knowledge_sediment.py::test_pipeline_reference_labels_file_is_loadable"
+   ],
+   "backend/tests/test_missions_api_boundaries.py": [
+    "backend/tests/test_missions_api_boundaries.py::test_b1_goal_shorter_than_10_chars_rejected_422",
+    "backend/tests/test_missions_api_boundaries.py::test_b1b_goal_padding_only_rejected_422",
+    "backend/tests/test_missions_api_boundaries.py::test_b1c_goal_exactly_10_chars_accepted",
+    "backend/tests/test_missions_api_boundaries.py::test_b2_repo_outside_whitelist_rejected_422",
+    "backend/tests/test_missions_api_boundaries.py::test_b3_task_key_duplicate_create_is_idempotent",
+    "backend/tests/test_missions_api_boundaries.py::test_b3b_task_key_conflicting_fields_rejected_409",
+    "backend/tests/test_missions_api_boundaries.py::test_b4b_claim_cross_org_never_hands_over_mission",
+    "backend/tests/test_missions_api_boundaries.py::test_b4c_claim_same_org_positive_control",
+    "backend/tests/test_missions_api_boundaries.py::test_dump_observed_response_codes"
+   ],
+   "backend/tests/test_new_modules.py": [
+    "backend/tests/test_new_modules.py"
+   ],
+   "backend/tests/test_p92w3_n10_layering.py": [
+    "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_corpus_sha_is_pinned",
+    "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_criterion_a_adjudicated_macro_f1",
+    "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_criterion_b_weak_label_numbers_are_recorded_honestly",
+    "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_shadow_golden_regression"
+   ],
+   "backend/tests/test_pipeline_orchestrator.py": [
+    "backend/tests/test_pipeline_orchestrator.py"
+   ],
+   "backend/tests/test_property_registry.py": [
+    "backend/tests/test_property_registry.py::TestIntegration::test_ship_properties_register",
+    "backend/tests/test_property_registry.py::TestIntegration::test_ship_properties_with_state",
+    "backend/tests/test_property_registry.py::TestIntegration::test_sweep_with_ship_properties",
+    "backend/tests/test_property_registry.py::TestZeroDomainSemantics::test_domain_data_in_packet"
+   ],
+   "backend/tests/test_report_visibility_api.py": [
+    "backend/tests/test_report_visibility_api.py::test_figures_and_mission_id_round_trip",
+    "backend/tests/test_report_visibility_api.py::test_get_returns_markdown_byte_identical_to_the_post",
+    "backend/tests/test_report_visibility_api.py::test_heal_escalates_when_payload_snapshot_is_gone",
+    "backend/tests/test_report_visibility_api.py::test_heal_resends_lost_reports_and_verifies_readback",
+    "backend/tests/test_report_visibility_api.py::test_ledger_endpoint_exposes_chain_and_event_kinds",
+    "backend/tests/test_report_visibility_api.py::test_post_report_returns_verified_readback",
+    "backend/tests/test_report_visibility_api.py::test_readback_endpoint_confirms_a_visible_write",
+    "backend/tests/test_report_visibility_api.py::test_readback_endpoint_detects_mutated_body",
+    "backend/tests/test_report_visibility_api.py::test_readback_endpoint_reports_record_missing_after_row_loss",
+    "backend/tests/test_report_visibility_api.py::test_readback_payload_snapshot_reproduces_the_write_exactly",
+    "backend/tests/test_report_visibility_api.py::test_scan_detects_every_injected_loss_without_false_positives",
+    "backend/tests/test_report_visibility_api.py::test_scan_is_clean_when_nothing_is_lost"
+   ],
+   "backend/tests/test_resistance_benchmark_contract.py": [
+    "backend/tests/test_resistance_benchmark_contract.py::test_body_of_revolution_path_uses_surrogate",
+    "backend/tests/test_resistance_benchmark_contract.py::test_end_to_end_cf_path_is_exact",
+    "backend/tests/test_resistance_benchmark_contract.py::test_merchant_hull_defaults_disclose_surrogate_applicability"
+   ],
+   "backend/tests/test_soul_wiring.py": [
+    "backend/tests/test_soul_wiring.py::TestSoulWiredIntoMainApp::test_soul_routes_mounted_on_main_app"
+   ],
+   "backend/tests/test_status_contracts.py": [
+    "backend/tests/test_status_contracts.py::TestGA_MissionVocab::test_runtime_vocab_derived_not_hand_written",
+    "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_append_event_literals_are_contract_members",
+    "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_event_kinds_derived_not_hand_written",
+    "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_only_one_event_row_writer",
+    "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_pattern_membership_equals_contract_exactly",
+    "backend/tests/test_status_contracts.py::TestGB_SingleWriter::test_runtime_constants_derived_not_hand_written"
+   ],
+   "backend/tests/test_taskplane_infra.py": [
+    "backend/tests/test_taskplane_infra.py::TestComposeStructure::test_single_taskplane_service_with_supervisor",
+    "backend/tests/test_taskplane_infra.py::TestEnvCoverage::test_script_env_refs_covered_by_example",
+    "backend/tests/test_taskplane_infra.py::TestSanitized::test_env_example_has_no_values"
+   ],
+   "backend/tests/test_worktree_governor.py": [
+    "backend/tests/test_worktree_governor.py"
+   ]
+  },
+  "real_new_red_count": 74,
+  "note": "real_new_red = fails in any environment (code/test mismatch, missing repo-internal module, missing repo file); these are the ratchet's 'fresh' set on CI (modulo CI-specific env effects)"
+ }
+}
