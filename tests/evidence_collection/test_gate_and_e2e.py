@@ -278,3 +278,35 @@ def test_committed_ledger_block_matches_snapshot():
     assert block["levels"] == {cap: v["level"] for cap, v in summary["capabilities"].items()}
     assert block["coverage"]["covered"] == summary["coverage"]["covered"]
     assert ledger._block_sha(block) == block["block_sha256"]
+
+
+def test_gate_c7_skipped_suite_is_exempt(tmp_path: Path):
+    """--no-suite（SKIPPED）→ C7 离线豁免 PASS 且留痕 skipped_exempt。"""
+    wf = tmp_path / "wf.yml"
+    wf.write_text("run: python -m tools.evidence_collection.cli collect\n", encoding="utf-8")
+    spec = _spec_min()
+    spec["acceptance"]["ci_workflow"] = "wf.yml"
+    spec["acceptance"]["ci_markers"] = ["tools.evidence_collection.cli"]
+    records, summary = _records_and_summary({"syn.alpha": "REAL"})
+    res = gate.evaluate(summary, records, spec, None, _calibration(), root=tmp_path,
+                        suite_runner=lambda p: {"status": "SKIPPED", "passed": 0, "failed": 0,
+                                                "output": "--no-suite"})
+    c7 = res["checks"]["C7_pytest"]
+    assert c7["pass"] is True
+    assert c7["detail"]["skipped_exempt"] is True
+
+
+def test_gate_c7_failed_suite_still_red(tmp_path: Path):
+    """非 SKIPPED 的 FAIL 状态不得被豁免：C7 必须红。"""
+    wf = tmp_path / "wf.yml"
+    wf.write_text("run: python -m tools.evidence_collection.cli collect\n", encoding="utf-8")
+    spec = _spec_min()
+    spec["acceptance"]["ci_workflow"] = "wf.yml"
+    spec["acceptance"]["ci_markers"] = ["tools.evidence_collection.cli"]
+    records, summary = _records_and_summary({"syn.alpha": "REAL"})
+    res = gate.evaluate(summary, records, spec, None, _calibration(), root=tmp_path,
+                        suite_runner=lambda p: {"status": "FAIL", "passed": 3, "failed": 2,
+                                                "output": "2 failed"})
+    c7 = res["checks"]["C7_pytest"]
+    assert c7["pass"] is False
+    assert c7["detail"]["skipped_exempt"] is False

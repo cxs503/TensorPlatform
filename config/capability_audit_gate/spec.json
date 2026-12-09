@@ -406,6 +406,25 @@
           "test_stub"
         ]
       }
+    },
+    {
+      "benchmark": null,
+      "bindings": {},
+      "expected_level": null,
+      "id": "optimizer.gopt.nsga2",
+      "patterns": {
+        "code": [
+          "nsga2",
+          "multiobjective",
+          "pareto",
+          "NSGA2Optimizer",
+          "MultiObjectiveProblem"
+        ],
+        "tests": [
+          "test_gopt_multiobjective",
+          "test_nsga2"
+        ]
+      }
     }
   ],
   "schema_version": "1.0",

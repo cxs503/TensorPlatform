@@ -18,7 +18,10 @@ C4 回归门          冻结基线逐能力比对：证据不丢；等级下降�
                    否则记 violation；``legacy_real`` 列出的能力必须仍为 REAL
 C5 零领域语义      扫描器/测试代码对域词表零命中（词表以数据形式从 config 读取）
 C6 成熟化          标准 CI 工作流里存在采集/验收步骤（可注入路径）
-C7 pytest          ``tests/evidence_collection`` 全绿且用例数 ≥ ``min_tests``
+C7 pytest          ``tests/evidence_collection`` 全绿且用例数 ≥ ``min_tests``。
+                   **离线豁免**：suite 状态为 ``SKIPPED``（CLI ``--no-suite``，CI 中
+                   套件已由独立阻塞步骤 "Pipeline self-tests" 跑过）→ C7 记 PASS 并在
+                   detail.skipped_exempt 留痕，与 C1 的 runtime_available=False 豁免同源。
 ================  ============================================================
 """
 from __future__ import annotations
@@ -326,11 +329,15 @@ def evaluate(summary: dict, records: dict, spec: dict, baseline: dict | None,
     runner = suite_runner or (lambda p: _run_suite(p))
     suite_path = (spec.get("acceptance") or {}).get("test_dir", "tests/evidence_collection")
     suite = runner(suite_path)
+    # 离线豁免：--no-suite 时 runner 返回 SKIPPED（CI 里套件已由独立阻塞步骤
+    # "Pipeline self-tests" 跑过，本步只复核离线快照）→ 记 PASS 并留痕。
+    skipped = suite.get("status") == "SKIPPED"
     checks["C7_pytest"] = {
         "value": suite.get("passed", 0), "failed": suite.get("failed", 0),
         "threshold": min_tests,
-        "pass": suite.get("status") == "PASS" and suite.get("passed", 0) >= min_tests,
+        "pass": skipped or (suite.get("status") == "PASS" and suite.get("passed", 0) >= min_tests),
         "detail": {"path": suite_path, "status": suite.get("status"),
+                   "skipped_exempt": skipped,
                    "output_tail": suite.get("output", "")},
     }
 
