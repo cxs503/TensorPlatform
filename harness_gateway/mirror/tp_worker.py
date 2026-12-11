@@ -30,8 +30,8 @@ import urllib.error
 import urllib.request
 import uuid
 
-ENV = pathlib.Path("/srv/tensor/agent/agent.env")
-HARNESS_VER = "20261113.1"   # FP15 在飞作业进展信号：集群作业等待期不再误判 no_progress   # LLM 退避重试 7 次 + 任务终局进程组收割（36 单泄漏 64 核实证）
+ENV = pathlib.Path("/root/tp-agent/agent.env")
+HARNESS_VER = "20261103.2"   # LLM 退避重试 7 次 + 任务终局进程组收割（36 单泄漏 64 核实证）
 
 
 def load_env(p: pathlib.Path) -> dict:
@@ -56,17 +56,41 @@ for _k, _v in CFG.items():
         os.environ[_k] = _v
 
 API = CFG["TENSOR_API_BASE"].rstrip("/")
+PROVIDER_ROUTES = {}
+def _init_provider_routes():
+    """免费多源路由表：agent.env <P>_BASE/<P>_API_KEY 激活（or/groq/cerebras/cf）"""
+    for p, base in [("openrouter", CFG.get("OPENROUTER_BASE", "https://openrouter.ai/api/v1")),
+                    ("groq", CFG.get("GROQ_BASE", "https://api.groq.com/openai/v1")),
+                    ("cerebras", CFG.get("CEREBRAS_BASE", "https://api.cerebras.ai/v1")),
+                    ("cf", CFG.get("CF_BASE", "")),
+                    ("minimax", CFG.get("MINIMAX_BASE", "https://api.minimaxi.com/v1"))]:
+        key = CFG.get(f"{p.upper() if p != 'cf' else 'CF'}_API_KEY", "") if p != "openrouter" else CFG.get("OPENROUTER_API_KEY", "")
+        if key:
+            PROVIDER_ROUTES[p] = (base.rstrip("/"), key)
+_init_provider_routes()
+
 LLM = CFG["LLM_BASE_URL"].rstrip("/")
 LLM_KEY = CFG["LLM_API_KEY"]
 # 多实例：环境变量优先（供 fleet_supervisor 为每个 agent 注入不同身份）
 MODEL = os.environ.get("LLM_MODEL") or CFG.get("LLM_MODEL", "glm-5.2")
 ROLE = os.environ.get("TP_ROLE") or CFG.get("TP_ROLE", "verifier")   # 平台允许的角色
+CLAIM_ROLES = {"platform", "data", "models", "applications", "infrastructure", "verifier", "strategy"}  # 后端 claim 接口的 worker_role 白名单；词表外角色（worker/generalist）不带该字段，否则每次轮询 422
 AGENT_ID = os.environ.get("TP_AGENT_ID") or CFG.get("TP_AGENT_ID", "tp-native-1")
-WORK_ROOT = pathlib.Path(os.environ.get("TP_WORK_ROOT") or CFG.get("TP_WORK_ROOT", "/srv/tensor/agent/work"))
-MAX_CALLS = int(CFG.get("TP_MAX_TOOL_CALLS", "100"))
-MAX_WALL = int(CFG.get("TP_MAX_WALL_SECONDS", "3600"))
-REPO_ROOT = pathlib.Path("/srv/tensor/workspace")
-STATE = pathlib.Path(f"/srv/tensor/agent/state-{AGENT_ID}.json")
+WORK_ROOT = pathlib.Path(os.environ.get("TP_WORK_ROOT") or CFG.get("TP_WORK_ROOT", "/root/tp-agent/work"))
+MAX_CALLS = int(CFG.get("TP_MAX_TOOL_CALLS", "150"))   # 11-09 owner 5h 令：兜底与表默认对齐
+MAX_WALL = int(CFG.get("TP_MAX_WALL_SECONDS", "18000"))   # 11-09 owner 5h 令（mission budget 优先）
+REPO_ROOT = pathlib.Path("/root/tensor-ecosystem")
+
+# soul 接线（owner 2026-11-15「开soul测试」令）：开工 recall 注入（处理臂）+ 收工
+# observe 记账（双臂对称，payload.arm 对账）；A/B=mission_id 偶数处理臂。
+# 缺文件/任何异常静默降级，绝不阻断主流程。
+try:
+    import soul_bridge as _soul
+    print(f"[soul-bridge] loaded r2 selfauth={getattr(_soul, '_self_token', None) is not None}", flush=True)
+except Exception as _e:
+    _soul = None
+    print(f"[soul-bridge] IMPORT FAIL {type(_e).__name__}: {_e}", flush=True)
+STATE = pathlib.Path(f"/root/tp-agent/state-{AGENT_ID}.json")
 
 
 def log(msg: str) -> None:
@@ -191,9 +215,9 @@ def _resolve_trunk(src: pathlib.Path) -> str:
 def prepare_worktree(mission: dict) -> pathlib.Path:
     repo = mission.get("repo") or ""
     # 非默认仓库走别名映射（如船舶平台不在 tensor-ecosystem 下）
-    _ALIASES = {"ship-platform": pathlib.Path("/srv/tensor/ship-workspace/ship-performance-platform"),
+    _ALIASES = {"ship-platform": pathlib.Path("/root/ship-performance-platform-incoming/ship-performance-platform"),
                 # factory profile 正式名与短名都解析到同一仓（2026-11-01 12 连败根因：注册表脱节）
-                "ship-performance-platform": pathlib.Path("/srv/tensor/ship-workspace/ship-performance-platform")}
+                "ship-performance-platform": pathlib.Path("/root/ship-performance-platform-incoming/ship-performance-platform")}
     src = _ALIASES.get(repo, REPO_ROOT / repo)
     dst = WORK_ROOT / f"m{mission['id']}"
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -232,6 +256,18 @@ def prepare_worktree(mission: dict) -> pathlib.Path:
         if p.returncode == 0:
             return dst
         _err = (p.stderr or "")[-400:]
+        if _att < 3 and "already checked out" in _err:
+            if str(dst) not in _err:
+                raise RuntimeError(f"worktree 分支被别处占用: {_err}")
+            # 2026-12-04：worktree_pruner 用 rm -rf 清树不注销注册 → 同 id 续班/回队时 'already checked out'
+            # （历史 518 次，每次把任务记成永久 failed）。prune 掉陈旧注册再试；目录其实在就是他轮成果，复用。
+            subprocess.run(["git", "-C", str(src), "worktree", "prune"],
+                           capture_output=True, timeout=60)
+            if dst.exists():
+                log(f"m{mission['id']} 工作树已存在（他轮所建），复用")
+                return dst
+            time.sleep(1.5 * (_att + 1) + _rd.uniform(0, 1))
+            continue
         if _att < 3 and _lockerr.search(_err):
             if dst.exists():
                 _sh.rmtree(dst, ignore_errors=True)
@@ -269,74 +305,199 @@ def tool_write_file(root, path, content):
     return f"written {path} ({len(content)} bytes)"
 
 
-_MISSION_PGIDS: set = set()  # 本任务经 shell 工具派生的进程组（任务终局统一收割）
+# ─────────────────────────── worker 沙箱加固（OPS-2 / m31471，12-11 事故定谳）───────────────────────────
+# 12-11 平台 API :8010 停机 7h09m 定谳：在跑任务的 agent 在工具 shell 里对平台自身服务做运维
+# （m31323 的 agent 05:50 自拉 API，05:55 任务终局收割连带杀掉，complete 上报随之失败）。
+# 三层防线（误杀面最小化：kill 自起子进程 / pytest / pkill -f 具体模式+自排除 一律放行）：
+#   ① 杀进程类命令目标匹配平台服务特征 → 拒绝+审计
+#   ② 无差别杀（pkill -f 过宽模式 / killall 宽模式 / 空目标）→ 拒绝+审计
+#   ③ 启动平台服务（uvicorn --port 8010 / launch8010.py / boot_stack_*.sh）→ 拒绝+审计
+# 终局收割只收本任务自起且非平台服务的进程组（平台服务进程永不收割）。
+# 被拒命令记完整命令行+任务号（≥32 长令牌样式串打码）。
 
-# ── 在飞集群作业跟踪（FP15 进展信号） ─────────────────────────────
-_IN_FLIGHT_JOBS: set = set()  # 本任务递交的集群作业 ID 集合（submit/run/shard → fetch/kill 移除）
+#: 平台服务进程特征（杀/启动 均禁）。用于 kill 目标匹配与 /proc/<pid>/cmdline 匹配。
+PLATFORM_SERVICE_PATTERNS = (
+    r"\buvicorn\b",
+    r"launch8010",
+    r"main:app",
+    r"\btp_worker\b",
+    r"\btp_autoheal\b",
+    r"\bacademy_campaign\b",
+    r"\bsupervisor\b",
+    r"\bpostgres\b",
+    r"\bnginx\b",
+)
 
-#: 集群作业号正则：cj 后跟数字（如 cj123）
-_JOB_ID_RE = re.compile(r"\b(cj\d+)\b")
+#: 无差别杀的目标模式（过宽：会误伤平台/无关进程）。
+_BROAD_KILL_TARGETS = (
+    r"python3?", r"pythonw", r"\bsh\b", r"\bbash\b", r"\bnode\b", r"\bjava\b",
+    r"\bperl\b", r"\bruby\b", r"\bgit\b", r"\bdocker\b",
+)
+
+#: 旧禁令（2026-11-03 起）：保留原语义，零行为变化。
+_LEGACY_BAN_RE = re.compile(
+    r"\b(rm\s+-rf\s+/|git\s+push|git\s+reset\s+--hard|shutdown|reboot|curl\s+.*\|"
+    r"|pkill\s+(-\S+\s+)*python3?\b|killall\s+python3?\b)")
+
+#: 目标区域分词（双引号串 / 单引号串 / 非空白 token）。
+_TOKEN_RE = re.compile(r""""[^"]*"|'[^']*'|\S+""")
+
+#: 当前任务号（审计用；_run_mission_core 入口设置，工具 shell 拒绝时随审计行落盘）。
+_CURRENT_MISSION_ID = ""
 
 
-def _extract_job_ids(text: str) -> list:
-    """从集群工具返回文本中提取作业号（cjN 格式）。"""
-    return _JOB_ID_RE.findall(text or "")
+def _kill_target_region(command: str) -> str:
+    """提取首个 kill/pkill/killall 动词之后的目标区域（到管道/分号/换行/&&/|| 截断）。"""
+    m = re.search(r"\b(pkill|killall|kill)\b(.*)", command)
+    if not m:
+        return ""
+    return re.split(r"[|;&\n]", m.group(2), 1)[0]
 
 
-def _track_cluster_job(action: str, result_text: str) -> None:
-    """根据集群工具动作与返回结果更新在飞作业集合。
+def _first_non_option_arg(region: str) -> str:
+    """取目标区域里第一个非选项参数（去引号）。无则空串。"""
+    for tok in _TOKEN_RE.findall(region):
+        t = tok.strip().strip("\"'")
+        if t.startswith("-"):
+            continue
+        return t
+    return ""
 
-    - submit/run/shard：从返回文本提取 cjN 加入集合
-    - fetch/kill：从参数或返回文本提取 cjN 从集合移除
+
+def check_command_safety(command: str) -> tuple:
+    """worker 沙箱命令门。返回 (is_safe, reason)：is_safe=True 放行；False 拒绝（reason 供审计）。
+
+    判定序：旧禁令 → 启动平台服务 → 杀平台服务 → 无差别杀。任一命中即拒。
+    放行面：kill <pid>（自起子进程）/ pytest / pkill -f 具体模式（含自排除写法）/ 普通命令。
     """
-    global _IN_FLIGHT_JOBS
-    jids = _extract_job_ids(result_text)
-    if action in ("submit", "run", "shard"):
-        for jid in jids:
-            _IN_FLIGHT_JOBS.add(jid)
-    elif action in ("fetch", "kill"):
-        for jid in jids:
-            _IN_FLIGHT_JOBS.discard(jid)
+    cmd = command or ""
+    low = cmd.lower()
+    if _LEGACY_BAN_RE.search(cmd):
+        return False, "legacy_ban"
+    # ③ 启动平台服务
+    if re.search(r"\buvicorn\b", low) and re.search(r"(--port[=\s]+8010\b|:8010\b|port[=\s]+8010\b)", low):
+        return False, "launch_platform_service:uvicorn:8010"
+    if re.search(r"launch8010", low):
+        return False, "launch_platform_service:launch8010"
+    if re.search(r"boot_stack_\S*\.sh", low):
+        return False, "launch_platform_service:boot_stack"
+    # ①② 杀进程类
+    if re.search(r"\b(pkill|killall|kill)\b", low):
+        region = _kill_target_region(cmd)
+        target = _first_non_option_arg(region)
+        # ① 目标匹配平台服务特征
+        for pat in PLATFORM_SERVICE_PATTERNS:
+            if re.search(pat, target, re.IGNORECASE):
+                return False, f"kill_platform_service:{pat}"
+        # ② 无差别杀：空目标 / 过宽模式
+        if target == "":
+            return False, "indiscriminate_kill:no_target"
+        if re.fullmatch(r"\d+", target):
+            return True, ""   # kill <pid>：静态不可判目标身份，放行（agent 自起子进程）
+        for pat in _BROAD_KILL_TARGETS:
+            if re.search(pat, target, re.IGNORECASE):
+                return False, f"indiscriminate_kill:broad:{pat}"
+    return True, ""
 
 
-def _has_in_flight_jobs() -> bool:
-    """返回是否有在飞集群作业（进展信号：等待期不算停滞）。"""
-    return bool(_IN_FLIGHT_JOBS)
+def _mask_tokens(command: str) -> str:
+    """审计打码：≥32 长的令牌样式串（字母数字及令牌常见符号）保留首尾各 4 位，中间打码。"""
+    def _repl(m):
+        s = m.group(0)
+        if len(s) <= 8:
+            return "*" * len(s)
+        return s[:4] + "*" * (len(s) - 8) + s[-4:]
+    return re.sub(r"[A-Za-z0-9_\-+/=]{32,}", _repl, command or "")
 
 
-def _in_flight_jobs_snapshot() -> list:
-    """返回在飞作业 ID 列表（用于心跳/取证）。"""
-    return sorted(_IN_FLIGHT_JOBS)
+def _audit_rejected(command: str, reason: str) -> None:
+    """被拒命令留痕：完整命令行（令牌打码）+ 任务号 + 拒绝原因。"""
+    log(f"[AUDIT-REJECT] mission={_CURRENT_MISSION_ID or '-'} reason={reason} cmd={_mask_tokens(command)}")
 
+
+def _pids_in_pgid(pgid: int) -> list:
+    """列出进程组 pgid 内的全部 pid（/proc 扫描；stat 的 comm 可含空格/括号，rsplit 末括号）。"""
+    pids = []
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return pids
+    for e in entries:
+        if not e.isdigit():
+            continue
+        try:
+            with open(f"/proc/{e}/stat", "rb") as f:
+                data = f.read().decode("ascii", "replace")
+            pgrp = int(data.rsplit(")", 1)[1].split()[2])
+        except (OSError, ValueError, IndexError):
+            continue
+        if pgrp == pgid:
+            pids.append(int(e))
+    return pids
+
+
+def _read_cmdline(pid: int) -> str:
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return f.read().replace(b"\0", b" ").decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+
+def _pgid_is_platform_service(pgid: int) -> bool:
+    """进程组内任一进程 cmdline 命中平台服务特征 → 视为平台服务（终局收割永不触碰）。"""
+    for pid in _pids_in_pgid(pgid):
+        cl = _read_cmdline(pid)
+        if not cl:
+            continue
+        for pat in PLATFORM_SERVICE_PATTERNS:
+            if re.search(pat, cl, re.IGNORECASE):
+                return True
+    return False
+
+
+_MISSION_PGIDS: set = set()  # 本任务经 shell 工具派生的进程组（任务终局统一收割）
 
 
 def _reap_mission_processes() -> None:
-    """任务终局收割（2026-11-03 owner 批）：agent 后台起的计算进程不再泄漏。
+    """任务终局收割（2026-11-03 owner 批；OPS-2/m31471 加固）：agent 后台起的计算进程不再泄漏。
     05:46-06:00 中继断连窗 36 单 llm_error，其 nohup 后台脚本无人收割，
-    ~64 核孤儿把 load15 顶在 326 → selfstarter 连续 CAPACITY-HOLD 全舰队空转。"""
+    ~64 核孤儿把 load15 顶在 326 → selfstarter 连续 CAPACITY-HOLD 全舰队空转。
+    加固（12-11 定谳）：只收本任务自起且非平台服务的进程组——平台服务进程永不收割
+    （m31323 的 agent 自拉 API 被终局收割连带杀，complete 上报随之失败）。"""
     global _MISSION_PGIDS
     if not _MISSION_PGIDS:
         return
+    spared = set()
     for pgid in list(_MISSION_PGIDS):
+        if _pgid_is_platform_service(pgid):
+            spared.add(pgid)   # 平台服务进程：永不收割（防御纵深；正常路径 ③ 已禁启动）
+    for pgid in list(_MISSION_PGIDS):
+        if pgid in spared:
+            continue
         try:
             os.killpg(pgid, signal.SIGTERM)
         except (ProcessLookupError, PermissionError):
             pass
     time.sleep(1.5)
     for pgid in list(_MISSION_PGIDS):
+        if pgid in spared:
+            continue
         try:
             os.killpg(pgid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
             pass
     _MISSION_PGIDS = set()
+    if spared:
+        log(f"任务终局收割：平台服务进程组已豁免 {sorted(spared)}（永不收割）")
     log("任务终局收割：本任务派生的后台进程组已清理")
 
 
 def tool_run_shell(root, command, timeout=120):
-    banned = re.search(r"\b(rm\s+-rf\s+/|git\s+push|git\s+reset\s+--hard|shutdown|reboot|curl\s+.*\|)",
-                       command)
-    if banned:
-        return "REJECTED: 命令被安全策略拦截"
+    safe, reason = check_command_safety(command)
+    if not safe:
+        _audit_rejected(command, reason)
+        return f"REJECTED: 命令被安全策略拦截（{reason}）"
     # 2026-11-03 owner 批：命令独立会话组——sh 退出后 nohup 后台儿孙留在同组可追踪；
     # 跨工具调用存活（agent 起 服务/长算 后续轮询的合法模式不受影响），任务终局统一收割。
     p = subprocess.Popen(command, shell=True, cwd=str(root),
@@ -356,71 +517,105 @@ def tool_run_shell(root, command, timeout=120):
     return f"exit={p.returncode}\n{out}"
 
 
-def tool_cluster(action, repo=None, cmd=None, ref="main", node="auto",
-                 shards=None, cmd_tpl=None, job_id=None, timeout=3600, stage_dir=None):
-    """计算集群工具（owner 2026-11-03「计算的时候调用」「当集群用」）：
-    外协方双节点 loong64 128核×2。重计算/大规模扫描一律走集群，别压 99。"""
-    if action not in ("nodes", "run", "shard", "ps", "kill", "fetch"):
-        return "REJECTED: action 只允许 nodes/run/shard/ps/kill/fetch"
+def tool_cluster(action, repo=None, cmd=None, ref="main", node=None,
+                 shards=None, cmd_tpl=None, job_id=None, timeout=7200,
+                 stage_dir=None, cores=None):
+    """计算集群工具 v2（owner 2026-11-09 HPC 常态令）：递交/调度/排队语义。
+    用户只递交计算需求（repo+cmd 或 cmd_tpl+shards + cores/timeout 资源请求），
+    调度器派节点，无资源排队等待——**不指定节点**（node 参数已废弃，忽略）。
+    递交立即返回 cjN 作业号；ps --jid 轮询；fetch 取工件。
+    run/shard 旧 action 自动映射 submit（兼容存量提示词），语义同（异步）。"""
+    if action not in ("nodes", "submit", "run", "shard", "ps", "kill", "fetch"):
+        return "REJECTED: action 只允许 nodes/submit/run/shard/ps/kill/fetch"
     if shards is not None and (not isinstance(shards, int) or shards < 1 or shards > 64):
         return "REJECTED: shards 须 1-64"
-    timeout = min(int(timeout or 3600), 7200)
-    argv = ["python3", "/srv/tensor/agent/cluster/cluster_exec.py", action]
-    if action == "run":
-        if not (repo and cmd):
-            return "REJECTED: run 需要 repo+cmd"
-        argv += ["--repo", repo, "--cmd", cmd, "--ref", ref, "--node", node,
-                 "--timeout", str(timeout)]
+    timeout = min(int(timeout or 7200), 7200)
+    if action == "nodes":
+        argv = ["python3", "/root/tp-agent/cluster/cluster_exec.py", "nodes"]
+        tmo = 150
+    elif action in ("submit", "run", "shard"):
+        if not repo:
+            return "REJECTED: submit 需要 repo"
+        if not (cmd or (cmd_tpl and shards)):
+            return "REJECTED: submit 需要 cmd，或 cmd_tpl+shards（扫描型）"
+        argv = ["python3", "/root/tp-agent/cluster/cluster_queue.py", "submit",
+                "--repo", repo, "--ref", ref, "--timeout", str(timeout)]
+        if cmd:
+            argv += ["--cmd", cmd]
+        else:
+            argv += ["--cmd-tpl", cmd_tpl, "--shards", str(shards)]
+        if cores:
+            argv += ["--cores", str(int(cores))]
         if stage_dir:
             argv += ["--stage-dir", stage_dir]
+        tmo = 120
+    elif action == "ps":
+        argv = ["python3", "/root/tp-agent/cluster/cluster_queue.py", "ps"]
         if job_id:
-            argv += ["--job-id", job_id]
-    elif action == "shard":
-        if not (repo and cmd_tpl and shards):
-            return "REJECTED: shard 需要 repo+cmd_tpl+shards"
-        argv += ["--repo", repo, "--cmd-tpl", cmd_tpl, "--shards", str(shards),
-                 "--ref", ref]
-        if stage_dir:
-            argv += ["--stage-dir", stage_dir]
-        if job_id:
-            argv += ["--job-id", job_id]
+            argv += ["--jid", job_id]
+        tmo = 150
     elif action in ("kill", "fetch"):
         if not job_id:
-            return "REJECTED: %s 需要 job_id" % action
-        argv += ["--job-id", job_id]
-    elif action == "ps":
-        if job_id:
-            argv += ["--job-id", job_id]
+            return "REJECTED: %s 需要 job_id（cjN 作业号）" % action
+        argv = ["python3", "/root/tp-agent/cluster/cluster_queue.py", action,
+                "--jid", job_id]
+        tmo = 700 if action == "fetch" else 150
+    else:  # pragma: no cover
+        return "REJECTED: action 非法"
+    dep = ("（注：节点由调度器指派，node 参数已废弃被忽略——递交/调度/排队语义）"
+           if action in ("run", "shard") and node not in (None, "auto") else "")
     try:
-        out = subprocess.run(argv, capture_output=True, text=True,
-                             timeout=timeout + 120).stdout
-        # FP15：跟踪在飞作业
-        _track_cluster_job(action, out)
-        return out[-8000:]
+        out = subprocess.run(argv, capture_output=True, text=True, timeout=tmo)
+        return ((out.stdout or "") + (out.stderr or ""))[-8000:] + dep
     except subprocess.TimeoutExpired:
-        return "TIMEOUT: 集群作业超 %ss（长作业建议 shard 后台跑 + ps 轮询）" % (timeout + 120)
+        return "TIMEOUT after %ss（递交即返回；ps 轮询 cjN 作业号跟踪）" % tmo
 
 
-# m16622 修：白名单前缀的尾部标点/空白清洗字符集。
-# 真实任务单几乎都写成「EDIT_WHITELIST: docs/, artifacts/。」——中文句号、全角逗号、
-# 顿号等会让最后一个前缀变成 `artifacts/。`（normpath 后仍合法但永不匹配），
-# 于是**最后一个白名单路径静默失效**（门禁自伤：静默收紧，非安全漏洞）。
-# 只做「尾部」标点清洗 + 句子终止符截断；不引入任何通配/越界放宽。
-_WL_TAIL_PUNCT = "。．.，,；;：:、！!？?…\"'“”‘’（）()[]【】〔〕<>《》「」/\\ \t\u3000"
-_WL_SENTENCE_STOP = "。．！？…\u3000"   # 出现在 token 中部=句子断了，其后是人类叙述
+# ── 计算递交门（compute_gate，owner 2026-11-13 计算调度令）──────────────────
+# 摘除/回滚：删掉本块 + run_compute 工具项与 handler 分支（或 install.py --rollback）。
+def _cg_module():
+    """装载部署位 compute_gate；不可用返回 None（降级=老行为，不阻断 worker）。"""
+    try:
+        import importlib.util, sys as _s
+        key = "_tp_compute_gate"
+        if key in _s.modules:
+            return _s.modules[key]
+        pkg_dir = os.path.join("/root/tp-agent/cluster/compute_gate", "__init__.py")
+        if not os.path.exists(pkg_dir):
+            return None
+        spec = importlib.util.spec_from_file_location(
+            "compute_gate", pkg_dir, submodule_search_locations=[os.path.dirname(pkg_dir)])
+        mod = importlib.util.module_from_spec(spec)
+        _s.modules["compute_gate"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
 
 
-def _clean_wl_prefix(raw):
-    """把一个白名单 token 清洗成仓库相对前缀（不改匹配语义）。"""
-    p = str(raw or "").strip()
-    for ch in _WL_SENTENCE_STOP:          # 「artifacts/。因此…」→「artifacts/」
-        if ch in p:
-            p = p.split(ch, 1)[0]
-    p = p.strip().strip("\u3000").strip()
-    p = p.rstrip(_WL_TAIL_PUNCT)          # 「artifacts/。」→「artifacts/」
-    p = p.strip().lstrip("./").strip()    # 沿用旧行为：去前导 ./ 与 /
-    p = p.rstrip("/")
-    return p
+def tool_run_compute(mission, **kw):
+    """run_compute 工具实现：递交语义 + local vs queued 用量回执。"""
+    cg = _cg_module()
+    if cg is None:
+        return "REJECTED: 计算递交门未部署（/root/tp-agent/cluster/compute_gate 缺失）——先跑 install --apply"
+    cfg = cg.load_config()
+    kw["mission_id"] = kw.get("mission_id") or (mission or {}).get("id")
+    r = cg.run_compute(cfg, **kw)
+    return json.dumps(r, ensure_ascii=False)[:12000]
+
+
+def tool_run_shell_gated(root, command):
+    """run_shell 前置硬拦：静态可判的本机重计算/后台逃逸 → 工具级拒绝并指向 run_compute。"""
+    cg = _cg_module()
+    if cg is not None:
+        try:
+            from compute_gate import preflight as _pf
+            res = _pf.check_local_command(command)
+            if res.get("verdict") == "redirect":
+                return _pf.format_redirect(res, tool_hint="run_compute")
+        except Exception:
+            pass
+    return tool_run_shell(root, command)
 
 
 def _parse_edit_whitelist(goal):
@@ -432,20 +627,15 @@ def _parse_edit_whitelist(goal):
         return None
     prefs = []
     for p in re.split(r"[,，、;；]", m.group(1)):
-        p = _clean_wl_prefix(p)
+        p = p.strip().lstrip("./").strip()
         if p:
             prefs.append(os.path.normpath(p))
     return prefs or None
 
 
 def _wl_ok(path, prefs):
-    raw = str(path or "").strip()
-    if not raw or os.path.isabs(raw):      # 绝对路径一律不放行（越界面收紧，不放宽）
-        return False
-    p = os.path.normpath(_clean_wl_prefix(raw))
-    if p == ".." or p.startswith(".." + os.sep) or os.path.isabs(p):
-        return False
-    return any(p == q or p.startswith(q.rstrip("/") + "/") for q in (prefs or []))
+    p = os.path.normpath(str(path).strip().lstrip("./"))
+    return any(p == q or p.startswith(q.rstrip("/") + "/") for q in prefs)
 
 
 TOOLS = [
@@ -477,21 +667,43 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {
         "name": "run_cluster", "description":
-            "调用计算集群（外协方双节点 loong64 128核×2，repo 从 GitHub 缓存秒级就绪）。"
-            "action=nodes 查负载；run 在单节点 repo 检出内执行命令；shard 把 {i}/{n} 分片"
-            "并行撒两节点（每分片日志 shard_<i>.log）；ps/kill/fetch 按 job_id 跟踪/杀/取回。"
-            "重计算（全量测试/参数扫描/收敛研究）一律走这里，不要压 99 控制面。",
+            "递交计算需求到集群作业队列（外协方双节点 loong64 128核×2；HPC 递交/调度/排队语义，"
+            "owner 11-09 常态令：不指定节点——调度器派发，无资源自动排队等待）。"
+            "action=submit 递交（cmd 单命令，或 cmd_tpl+shards 扫描型）立即返回 cjN 作业号；"
+            "nodes 查节点健康；ps 按 job_id 查队列/在跑/终态；kill 取消；fetch 取回工件。"
+            "重计算（全量测试/参数扫描/收敛研究）一律递交这里，不要压 99 控制面。",
         "parameters": {"type": "object", "properties": {
-            "action": {"type": "string", "enum": ["nodes", "run", "shard", "ps", "kill", "fetch"]},
+            "action": {"type": "string", "enum": ["nodes", "submit", "run", "shard", "ps", "kill", "fetch"],
+                       "description": "submit=递交；run/shard=旧名自动映射 submit（兼容）"},
             "repo": {"type": "string", "description": "仓库名（如 TensorBEM）"},
-            "cmd": {"type": "string", "description": "run 的命令（在 repo 检出内执行）"},
-            "cmd_tpl": {"type": "string", "description": "shard 命令模板，{i}/{n} 会替换"},
+            "cmd": {"type": "string", "description": "单命令（在 repo 检出内执行）"},
+            "cmd_tpl": {"type": "string", "description": "扫描命令模板，{i}/{n} 会替换"},
             "shards": {"type": "integer", "description": "分片总数 1-64"},
             "ref": {"type": "string", "description": "git ref，默认 main"},
-            "node": {"type": "string", "enum": ["auto", "n315", "n330"]},
-            "job_id": {"type": "string"},
+            "cores": {"type": "integer", "description": "资源请求核数（准入记账；不填=1）"},
+            "node": {"type": "string", "description": "已废弃：节点由调度器指派，填了也被忽略"},
+            "job_id": {"type": "string", "description": "cjN 作业号（ps/kill/fetch 用）"},
             "stage_dir": {"type": "string", "description": "本地目录 tar 直达节点（测自己的工作树用这个；缺省=GitHub main）"},
             "timeout": {"type": "integer", "description": "秒，上限 7200"}},
+            "required": ["action"]}}},
+    {"type": "function", "function": {
+        "name": "run_compute", "description":
+        "计算递交门（owner 2026-11-13 计算调度令，取代 run_cluster v2）：agent 的一切计算**递交**给调度系统，"
+        "跑在哪里是调度系统的事。submit 立即返回 job_id+排队位次；status/fetch 轮询取工件；每份回执附 "
+        "local vs queued 用量。本机只准 <8 核、<10min 的短测试——重计算会被硬拦并自动迁移。",
+        "parameters": {"type": "object", "properties": {
+            "action": {"type": "string", "enum": ["submit", "status", "fetch", "nodes", "usage", "kill"],
+                        "description": "submit=递交(默认)；status=查状态；fetch=取工件(--wait 可等)；usage=用量回执"},
+            "repo": {"type": "string", "description": "仓库名（如 TensorBEM）"},
+            "cmd": {"type": "string", "description": "单命令（在 repo 检出内执行）"},
+            "cmd_tpl": {"type": "string", "description": "扫描命令模板，{i}/{n} 会替换"},
+            "shards": {"type": "integer", "description": "分片总数 1-64"},
+            "cores": {"type": "integer", "description": "资源请求核数（准入记账；不指定节点）"},
+            "ref": {"type": "string", "description": "git ref，默认 main"},
+            "timeout": {"type": "integer", "description": "秒，上限 7200"},
+            "stage_dir": {"type": "string", "description": "本地目录 tar 直达节点（测自己的工作树用这个）"},
+            "job_id": {"type": "string", "description": "cjN 作业号（status/fetch/kill 用）"},
+            "wait_seconds": {"type": "integer", "description": "fetch 时最多等多少秒到终态"}},
             "required": ["action"]}}},
     {"type": "function", "function": {
         "name": "finish", "description": "任务完成，提交总结",
@@ -524,10 +736,10 @@ def _bootstrap_tail(head=2400, tail=700):  # head 2400: 含 ECOSYSTEM-MAP 全貌
     入场一次注入 身份/核心循环/自检（头部）+ 陷阱账本/强脑打法（尾部），
     免去新会话多轮探索。文件缺失/损坏静默降级为空，不影响主流程。"""
     try:
-        t = pathlib.Path("/srv/tensor/agent/AGENT_BOOTSTRAP.md").read_text(encoding="utf-8")
+        t = pathlib.Path("/root/tp-agent/AGENT_BOOTSTRAP.md").read_text(encoding="utf-8")
         if len(t) <= head + tail:
             return t
-        return t[:head] + "\n……（中间节略；全文可读 /srv/tensor/agent/AGENT_BOOTSTRAP.md）……\n" + t[-tail:]
+        return t[:head] + "\n……（中间节略；全文可读 /root/tp-agent/AGENT_BOOTSTRAP.md）……\n" + t[-tail:]
     except Exception:
         return ""
 
@@ -569,7 +781,7 @@ def _tool_ship_api(args: dict) -> str:
 
 def _tool_audit_caps() -> str:
     """审计船舶平台能力清单。"""
-    cap_path = "/srv/tensor/ship-workspace/ship-performance-platform/backend/platform_harness/capabilities.json"
+    cap_path = "/root/ship-performance-platform-incoming/ship-performance-platform/backend/platform_harness/capabilities.json"
     try:
         d = json.load(open(cap_path))
         caps = d.get("capabilities", {})
@@ -583,37 +795,121 @@ def _tool_audit_caps() -> str:
         return f"读取能力清单失败: {e}"
 
 
-_LLM_BACKOFF = (5, 15, 45, 90, 120, 120)  # 2026-11-03 owner 批：7 次累计 ~6.6 分钟
+_LLM_BACKOFF = (10, 20, 40, 60, 90, 120, 150, 180)  # 2026-12-04 owner 批（处方 C）：阶梯封顶 180s，重试窗见下
+_LLM_RETRY_WINDOW = float(CFG.get("TP_LLM_RETRY_WINDOW", "1800"))  # 瞬时错重试窗 30 分钟（原 7 次/≈6.6 分钟）；env 可调
+# 处方 D：直连车道（模型名带 "/"，如 minimax/…）节流——两次调用至少隔 _PROVIDER_MIN_GAP 秒；遇限流间隔翻倍
+# （封顶 60s），连续 5 次成功减半回落。仅直连车道生效，中继车道零改动。
+_PROVIDER_MIN_GAP = float(CFG.get("TP_PROVIDER_MIN_GAP", "4"))
+_PROV_PACE = {"gap": _PROVIDER_MIN_GAP, "at": 0.0, "ok": 0}
 
 
-def call_llm(messages, tools, attempts=7):
+def _provider_pace():
+    wait = _PROV_PACE["at"] + _PROV_PACE["gap"] - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    _PROV_PACE["at"] = time.time()
+
+
+def _provider_throttled():
+    _PROV_PACE["gap"] = min(60.0, _PROV_PACE["gap"] * 2)
+    _PROV_PACE["ok"] = 0
+
+
+def _provider_ok():
+    _PROV_PACE["ok"] += 1
+    if _PROV_PACE["ok"] >= 5:
+        _PROV_PACE["gap"] = max(_PROVIDER_MIN_GAP, _PROV_PACE["gap"] / 2)
+        _PROV_PACE["ok"] = 0
+
+
+def call_llm(messages, tools, attempts=24, model=None):
     # 2026-10-30：原版零重试，一次网络抖动=整单裸死（「模型未调用 finish」主因之一）。
     # 2026-11-03 owner 批：3 次×15s 撑不过中继分钟级断连窗（05:46-06:00 窗 36 单 llm_error
     # 实证）→ 7 次指数退避；心跳线程兜底，长退避不触发平台 agent_lost。
     # 瞬态类（超时/连接重置/429/5xx）退避重试；4xx 客户端类（401/400 等）立即上抛。
-    body = {"model": MODEL, "messages": messages, "tools": tools,
-            "tool_choice": "auto", "max_tokens": 12000, "temperature": 0.2}
+    body = {"model": model or MODEL, "messages": messages,
+            "max_tokens": 12000, "temperature": 0.2}
+    if tools:  # 11-18 修：空 tools 数组中继 400（T1 换模咨询降级根因）
+        body["tools"] = tools
+        body["tool_choice"] = "auto"
+    # 2026-11-17：GLM-5.3-Flash 默认思考模式经中继烧尽 completion 也不吐 tool_calls
+    # 2026-11-19 定谳：vLLM 重部署后 "thinking":{"type":"disabled"} 毒化响应（200 但 content=None 烧光 token）
+    # 正解=chat_template_kwargs enable_thinking:false（6.8s 完整输出，实测 B 毒/C 正）
+    # （旧注：探针默认 finish=repetition/tool_calls=null/空 content；带 thinking:disabled
+    # 后 3.4s 出干净 bash 调用）。中继透传该参数。仅 GLM 车道关思考，他模型零改动。
+    if "GLM" in body["model"]:
+        body["chat_template_kwargs"] = {"enable_thinking": False}
+    # 2026-11-19 owner 混合架构令：免费多源路由——"<provider>/<model>" 约定
+    # provider ∈ PROVIDER_ROUTES（agent.env 配 key 即激活）；裸 "/" 兼容旧 OR 席
+    _prov = None
+    if "/" in body["model"]:
+        _pfx = body["model"].split("/", 1)[0]
+        if _pfx in PROVIDER_ROUTES:
+            _prov = _pfx
+            body["model"] = body["model"].split("/", 1)[1]
+        elif CFG.get("OPENROUTER_API_KEY"):
+            _prov = "openrouter"
+    if _prov:
+        _base, _key = PROVIDER_ROUTES[_prov]
+    else:
+        _base, _key = LLM, LLM_KEY
     data = json.dumps(body).encode()
-    for i in range(attempts):
-        r = urllib.request.Request(LLM + "/chat/completions", data=data, method="POST")
-        r.add_header("Authorization", "Bearer " + LLM_KEY)
+    # 2026-12-04 owner 批（处方 C）：deadline 制重试窗——席位持单等待=对中继的反压（失败快=白丢已做的
+    # 工作并再领单再撞）；4xx 客户端错仍立即上抛；下一次等待会越过窗线就不再等。重试行不写裸
+    # 429/超限/access_denied（quota_fallback 按这些词计数换模；终局行仍是原始 HTTPError）。
+    deadline = time.time() + _LLM_RETRY_WINDOW
+    i = 0
+    while True:
+        if _base != LLM:
+            _provider_pace()
+        r = urllib.request.Request(_base + "/chat/completions", data=data, method="POST")
+        r.add_header("Authorization", "Bearer " + _key)
+        if _base != LLM:
+            r.add_header("X-Title", "TensorPlatform-agent")
         r.add_header("Content-Type", "application/json")
         try:
             with urllib.request.urlopen(r, timeout=300) as resp:
-                return json.loads(resp.read().decode())
+                resp_data = json.loads(resp.read().decode())
+            if _base != LLM:
+                _provider_ok()
+            return resp_data
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503, 504) and i < attempts - 1:
-                time.sleep(_LLM_BACKOFF[min(i, len(_LLM_BACKOFF) - 1)]); continue
-            raise
-        except Exception:
-            if i < attempts - 1:
-                time.sleep(_LLM_BACKOFF[min(i, len(_LLM_BACKOFF) - 1)]); continue
-            raise
-    raise RuntimeError("call_llm 重试耗尽")
+            if e.code < 500 and e.code != 429:
+                raise
+            last = e
+            try:
+                detail = " " + e.read().decode(errors="replace").replace("\n", " ")[:160]
+            except Exception:
+                detail = ""
+            detail = re.sub(r"(?<!\d)429(?!\d)", "4-2-9", detail).replace("access_denied", "access-denied").replace("超限", "超-限")
+            try:
+                retry_after = float((e.headers or {}).get("Retry-After"))
+            except Exception:
+                retry_after = 0.0
+            if e.code == 429 and _base != LLM:
+                _provider_throttled()
+            err = ("限流" if e.code == 429 else f"服务端 {e.code}") + detail
+        except Exception as e:
+            last = e
+            retry_after = 0.0
+            err = f"{type(e).__name__}: {str(e)[:60]}"
+        wait = _LLM_BACKOFF[min(i, len(_LLM_BACKOFF) - 1)]
+        if retry_after > 0:
+            wait = max(wait, min(retry_after, 300))
+        if i >= attempts - 1 or time.time() + wait > deadline:
+            raise last
+        wait *= random.uniform(0.8, 1.2)
+        log(f"LLM 瞬时错 #{i + 1}（{err}）→ 等 {int(wait)}s 重试（重试窗剩 {int(deadline - time.time())}s）")
+        time.sleep(wait)
+        i += 1
 
 
 # ── 上下文压缩（2026-10-30）：messages 无界增长→上下文溢出→LLM 报错→裸死，长任务主因）
-COMPACT_CHARS = int(CFG.get("TP_COMPACT_CHARS", "280000"))
+# 2026-11-09 模型感知阈值（owner 令：0731 上下文冗余调查）：flash 档无前缀缓存，
+# 实测 0731 prefill ~0.5s/1k tok，280k 字符全量重发=每步 30-60s 纯预填+每单百万级冗余
+# prompt tokens（客服实证）。0731/Qwen3.8 A/B 两臂同用 120k 保公平；env 覆盖优先。
+_COMPACT_DEFAULT = "120000" if any(k in MODEL for k in ("0731", "Qwen3.8")) else "280000"
+COMPACT_CHARS = int(CFG.get("TP_COMPACT_CHARS", _COMPACT_DEFAULT))
 
 def _msg_chars(messages):
     return sum(len(str(m.get("content") or "")) for m in messages)
@@ -678,9 +974,34 @@ def _seat_memory():
     except Exception:
         return ""
 
-def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pathlib.Path) -> dict:
+_SKILL_CAP = 2  # 每单至多注入技能数（README：不给每个 agent 全量技能，量上下文成本）
+
+def _skill_block(goal):
+    """技能库触发匹配注入（GPT Agent Skills v1 运行时接入，owner 2026-11-08 落实令）。
+    每单现读 registry.json（部署/更新即时生效）；[SKILL_OFF]=训练对照组关断防污染。"""
+    if "[SKILL_OFF]" in goal:
+        return ""
+    try:
+        reg = json.load(open("/root/tp-agent/agent_skills/registry.json", encoding="utf-8"))
+    except Exception:
+        return ""
+    hits = [s for s in reg if any(t in goal for t in s.get("triggers", []))]
+    if not hits:
+        return ""
+    hits = hits[:_SKILL_CAP]
+    parts = ["★技能库（按任务触发词自动匹配；以下技能的流程与必交产物要求适用于本单；全文: cat <path>）:"]
+    for s in hits:
+        parts.append("▸ {n}——{d}\n  适用: {w}\n  流程: {p}\n  必交产物: {a}\n  全文: {f}".format(
+            n=s["name"], d=s["desc"], w=s["when"], p=s["procedure"], a=s["artifact"], f=s["path"]))
+    log("技能注入: " + ",".join(s["name"] for s in hits))
+    return "\n".join(parts) + "\n\n"
+
+
+def _run_mission_core(token: str, mission: dict, sid: str, claim_token: str, root: pathlib.Path) -> dict:
+    global _CURRENT_MISSION_ID
+    _CURRENT_MISSION_ID = str(mission.get("id", ""))
     messages = [{"role": "system", "content": _system_now()},
-                {"role": "user", "content": _seat_memory() + f"任务目标:\n{mission['goal']}\n\n仓库: {mission.get('repo')}\n"
+                {"role": "user", "content": _seat_memory() + _skill_block(mission.get("goal", "") or "") + (_soul.recall_block(token, mission, AGENT_ID) if _soul else "") + f"任务目标:\n{mission['goal']}\n\n仓库: {mission.get('repo')}\n"
                                             f"工作目录: {root}\n分支: agent/m{mission['id']}\n\n"
                                             f"★纪律：读文件不要超过 8 次就要开始动手；"
                                             f"完成后必须调用 finish 工具；没有产物就不算完成（产物计入 docs/、artifacts/、runs/ 等 worktree 内路径）。\n"
@@ -693,6 +1014,24 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
                                             f"/tmp/report.json 内容: title/summary/scenario_key/mission_id:{mission['id']}/tags/markdown/figures）。"
                                             f"报告要求（可发表论文质量，owner 2026-10-29 升级）：六要素=①案例介绍（物理背景/几何/参数表）；②怎么做的（方法/流程/关键设置/工具链）；③计算结果（数字表，程序化注入零手抄）；④结果图=场量云图+与解析解/文献/基线的比较曲线（matplotlib 生成 png 后 figures:[{{name,caption,png_base64}}] 内嵌；纯文档/后端任务无图必须写明理由）；⑤注意点（踩过的坑/局限/适用范围）；⑥误差判定：关键量 vs 基准误差逐项列出并显式回答「是否<3%」（无基准须声明原因，不许含糊）；honest-FAIL 如实写不得粉饰。"
                                             f"报告未发=本单未完成（守望线会自动派补报单并记欠账）。"}]
+    # 回队续跑（2026-12-04 处方 C）：refill 回队的单复用 work/m{id}，上一轮产物还在工作树里，
+    # 新上下文并不知情——把现状并入首条任务消息（不新增消息，保持角色交替），接续而非从零重做。
+    try:
+        _rs, _rd = api(f"/tensor/missions/{mission['id']}", None, token)
+        _rf = ((_rd or {}).get("result") or {}).get("refill") or {}
+        if _rf:
+            _st = subprocess.run(["git", "-C", str(root), "status", "--porcelain"], capture_output=True, text=True, timeout=60).stdout.strip()
+            _lg = subprocess.run(["git", "-C", str(root), "log", "--oneline", "-5"], capture_output=True, text=True, timeout=60).stdout.strip()
+            messages[-1]["content"] += (
+                "\n\n续跑提示：本单是回队续跑（上一轮因基础设施中断而非任务结论，原因见末尾）。工作树里可能留有上一轮的未提交改动"
+                "或已提交内容，先看下面的现状，已有成果直接接续、不要从零重做；完成后调用 finish。"
+                f"\ngit status（前 30 行）：\n{chr(10).join(_st.splitlines()[:30]) or '（干净）'}"
+                f"\n分支最近提交：\n{_lg}"
+                f"\n上一轮中断原因：{_rf.get('note')}")
+            log(f"回队续跑：工作树现状 {len(_st.splitlines())} 行未提交改动")
+    except Exception as _e:
+        log(f"续跑提示降级: {type(_e).__name__}")
+
     budget = mission.get("budget")
     if isinstance(budget, str):
         try:
@@ -701,6 +1040,11 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
             budget = {}
     max_calls = int((budget or {}).get("max_tool_calls", MAX_CALLS))
     max_wall = int((budget or {}).get("max_wall_seconds", MAX_WALL))
+    # 2026-11-17 owner 令「预算给调高充分保障」：GLM 吞 40-60% 空响应重试、墙钟效率约半
+    # → 本地下限兜底 6h/300 调（仅 GLM，与任务预算取大）。在飞单由 DB 侧同步抬高。
+    if "GLM" in MODEL:
+        max_calls = max(max_calls, 300)
+        max_wall = max(max_wall, 21600)
     t0 = time.time()
     calls, changed, final = 0, [], None
     fail_stage, compactions = "", 0
@@ -719,6 +1063,61 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
         base_sha = ""
     hb_at = 0.0
     nudges = 0
+    # 2026-11-17 owner 令「慢不要紧，不失败就行」：GLM 空响应重试+慢首响，耐心加倍
+    nudge_cap = 5 if "GLM" in MODEL else 2
+
+    # ── 失控守护（owner 2026-12-06 批）。8 天实测：打转单跑到 900–1300 次调用、30–45 小时后以
+    # llm_error 裸死且零落盘（m29902/29903/29959/29962），默认预算 10 万次调用拦不住。
+    # 两个独立信号，任一触发即进入收尾窗（不硬杀）：① 上下文压缩次数达帽；② 连续 N 次调用
+    # 工作树（不含 .git 与缓存目录）没有任何文件更新。进窗后只剩 grace 次调用并明示只做收尾。
+    _rg_comp_cap = int(CFG.get("TP_RUNAWAY_COMPACTIONS", "40"))
+    _st_nudge = int(CFG.get("TP_STALL_NUDGE_CALLS", "120"))
+    _st_wrap = int(CFG.get("TP_STALL_WRAP_CALLS", "300"))
+    _rg_grace = int(CFG.get("TP_RUNAWAY_GRACE_CALLS", "25"))
+    _rg_every = 20
+    runaway = ""                      # "" | compaction | stall
+    last_progress_call = 0
+    _stall_nudged = False
+    _pending_note = ""
+    _stamp = pathlib.Path("/tmp") / f"tp-progress-{AGENT_ID}-{mission['id']}"
+
+    def _mark_progress():
+        nonlocal last_progress_call
+        last_progress_call = calls
+        try:
+            os.utime(_stamp, None)
+        except Exception:
+            pass
+
+    def _touched_since_stamp():
+        cmd = ["find", str(root)]
+        for d in (".git", "node_modules", "__pycache__", ".pytest_cache", ".venv", ".mypy_cache", ".ruff_cache"):
+            cmd += ["-name", d, "-prune", "-o"]
+        cmd += ["-type", "f", "-newer", str(_stamp), "-print", "-quit"]
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            return True if p.returncode != 0 else bool(p.stdout.strip())
+        except Exception:
+            return True    # 探测自身故障按「有进展」处理，绝不误伤在飞单
+
+    def _enter_wrapup(kind):
+        nonlocal runaway, max_calls
+        runaway = kind
+        max_calls = min(max_calls, calls + _rg_grace)
+        log(f"失控守护触发({kind})：calls={calls} compactions={compactions} → 只剩 {_rg_grace} 次调用收尾")
+
+    def _wrapup_note(kind):
+        why = (f"上下文已压缩 {compactions} 次" if kind == "compaction"
+               else f"已连续 {calls - last_progress_call} 次调用没有在工作树写入或修改任何文件")
+        return (f"【失控守护】本单 {why}，判定为原地打转。从现在起只剩约 {_rg_grace} 次调用："
+                "立即停止探索与排查，把已有结果写成文件落盘（docs/ 或任务指定的交付路径），"
+                "然后调用 finish 如实总结——没做完就写明 HONEST-FAIL 与卡点。继续打转会被强制收尾并记 failed。")
+
+    try:
+        _stamp.touch()
+    except Exception:
+        pass
+    _mark_progress()
 
     # 心跳线程：单次长工具调用（>240s）期间不断供，防平台 agent_lost 误收割（m9 教训）
     _hb_stop = threading.Event()
@@ -746,30 +1145,63 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
         if _did:
             compactions += 1
             log(f"上下文压缩 #{compactions} → {len(messages)} 条 / {_msg_chars(messages)} 字符")
+            if runaway == "" and compactions >= _rg_comp_cap:
+                _enter_wrapup("compaction")
+                messages.append({"role": "user", "content": _wrapup_note("compaction")})
         try:
             resp = call_llm(messages, TOOLS)
         except Exception as e:
-            log(f"LLM 调用失败(已重试7次·累计退避~6.6min): {e}")
+            log(f"LLM 调用失败(重试窗 {int(_LLM_RETRY_WINDOW // 60)} 分钟已尽): {e}")
             fail_stage = "llm_error"
             break
         msg = resp["choices"][0]["message"]
-        messages.append(msg)
         tcs = msg.get("tool_calls") or []
+        # 2026-11-17：GLM-5.3-Flash 经中继 50% 概率吐全空退化响应（finish=repetition，
+        # 无 tool_calls 无 content；10 连发实测 5 空，tool_choice=required 也压不住）。
+        # 空响应≠模型表态，是退化响应，隔次重试即命中工具调用。重试不耗催办、不进上下文。
+        empty_cap = 10 if "GLM" in MODEL else 1
+        empties = 0
+        while not tcs and not (msg.get("content") or "").strip() and empties < empty_cap:
+            empties += 1
+            log(f"空响应(退化 finish={resp['choices'][0].get('finish_reason')})，重试 {empties}/{empty_cap}")
+            try:
+                resp = call_llm(messages, TOOLS)
+            except Exception as e:
+                log(f"LLM 调用失败(空响应重试段): {e}")
+                break
+            msg = resp["choices"][0]["message"]
+            tcs = msg.get("tool_calls") or []
+        messages.append(msg)
         if not tcs:
-            # FP15 修复：在飞集群作业 = 进展信号。
-            # 模型空转但仍有作业在跑 → 不算无进展，催办查作业状态。
-            if _has_in_flight_jobs():
-                job_list = ", ".join(_in_flight_jobs_snapshot())
-                log(f"模型未调用工具，但有在飞作业 [{job_list}] -> 催办查状态（不算 no_progress）")
-                messages.append({"role": "user", "content":
-                                 f"你有在飞集群作业：{job_list}。请用 run_cluster ps 或 run_cluster fetch "
-                                 f"检查作业状态，不要干等。"})
-                nudges = 0  # 重置催办计数，给模型机会查作业
-                continue
             # 模型空转：明确催办（最多 2 次），而不是默默算它完成
-            if final is None and nudges < 2:
+            if final is None and nudges < nudge_cap:
                 nudges += 1
                 log(f"模型未调用 finish（第 {nudges} 次催办）")
+                # 2026-11-18 T1 换模咨询（owner 多模试点令）：首催办先问异族模型一句——
+                # 旁观者无沉没成本视角，转圈常被一句「先落盘收尾」解开。降级不影响主流程。
+                if nudges == 1 and calls > 15:
+                    try:
+                        # 2026-12-04：GLM 席已按 owner 批下线（本中继 0/116），咨询改问在役异族健康模型
+                        friend = "Qwen3.8-27B" if not MODEL.startswith("Qwen3.8") else "DeepSeek-V4-Flash-0731"
+                        _names = []
+                        for _m in messages:
+                            if _m.get("role") == "assistant":
+                                for _tc in (_m.get("tool_calls") or []):
+                                    _n = (_tc.get("function") or {}).get("name")
+                                    if _n: _names.append(_n)
+                        _recent = "、".join(_names[-6:]) or "(无工具调用)"
+                        _g = str(mission.get("goal") or "")[:500]
+                        _p = (f"你是不参与本任务的旁观顾问。任务目标：{_g}\n"
+                              f"执行模型 {MODEL} 已做 {calls} 次工具调用仍未声明完成，疑似转圈。"
+                              f"最近工具序列：{_recent}\n"
+                              "给三条卡点判断与具体下一步（若该收尾就明说「立刻落盘+finish」）。每条≤40字。")
+                        _r = call_llm([{"role": "user", "content": _p}], [], attempts=2, model=friend)
+                        _adv = ((_r["choices"][0]["message"].get("content") or "").strip())[:600]
+                        if _adv:
+                            messages.append({"role": "user", "content": f"【旁观者建议·{friend}】{_adv}"})
+                            log(f"换模咨询({friend}): {_adv[:90]}")
+                    except Exception as e:
+                        log(f"换模咨询降级: {str(e)[:80]}")
                 messages.append({"role": "user", "content":
                                  "你还没有调用 finish。请立刻：若已完成就调用 finish 提交总结；"
                                  "若还没动手，现在就开始写文件（不要再读文件）。"})
@@ -798,17 +1230,22 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
                     else:
                         result = tool_write_file(root, args["path"], args.get("content", ""))
                         changed.append(args["path"])
+                        _mark_progress()
                 elif name == "run_shell":
-                    result = tool_run_shell(root, args["command"])
+                    result = tool_run_shell_gated(root, args["command"])
+                elif name == "run_compute":
+                    result = tool_run_compute(mission, **args)
+
                 elif name == "run_cluster":
                     result = tool_cluster(args.get("action"), repo=args.get("repo"),
                                           cmd=args.get("cmd"), ref=args.get("ref", "main"),
-                                          node=args.get("node", "auto"),
+                                          node=args.get("node"),
                                           shards=args.get("shards"),
                                           cmd_tpl=args.get("cmd_tpl"),
                                           job_id=args.get("job_id"),
-                                          timeout=args.get("timeout", 3600),
-                                          stage_dir=args.get("stage_dir"))
+                                          timeout=args.get("timeout", 7200),
+                                          stage_dir=args.get("stage_dir"),
+                                          cores=args.get("cores"))
                 elif name == "call_ship_api":
                     result = _tool_ship_api(args)
                 elif name == "audit_capabilities":
@@ -837,6 +1274,22 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
                 _tail = ("不足时立即收尾：把交付物写进 worktree（docs/文件）后调用 finish，不要继续探索。"
                         if _remain > 3 else "已临界：立即调用 finish 收尾，再拖会被判 failed。")
                 _content += f"\n\n[预算提示] 还剩 {_remain} 次调用。{_tail}"
+            if (runaway == "" and name != "finish"
+                    and calls - last_progress_call >= _rg_every and calls % _rg_every == 0):
+                _stalled = calls - last_progress_call
+                if _touched_since_stamp():
+                    _mark_progress()
+                elif _stalled >= _st_wrap:
+                    _enter_wrapup("stall")
+                    _pending_note = _wrapup_note("stall")
+                elif _stalled >= _st_nudge and not _stall_nudged:
+                    _stall_nudged = True
+                    _pending_note = (f"【进展自检】已连续 {_stalled} 次调用没有在工作树写入或修改任何文件。"
+                                     "若在等待长任务：改用后台运行并先把已有结果落盘；"
+                                     "若在反复读同一批文件：现在就动手写。再连续无落盘将进入强制收尾。")
+            if runaway:
+                _content += (f"\n\n[失控守护·收尾中] 只剩约 {max(0, max_calls - calls)} 次调用："
+                             "只做收尾——写交付物、调用 finish。")
             messages.append({"role": "tool", "tool_call_id": tc["id"], "content": _content})
             if name == "finish":
                 break
@@ -844,16 +1297,21 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
             if time.time() - hb_at > 15:
                 api(f"/tensor/missions/{mission['id']}/heartbeat",
                     {"claim_token": claim_token, "head": f"{name} @ call {calls}",
-                     "tool_calls": calls, "elapsed_seconds": int(time.time() - t0),
-                     "in_flight_jobs": _in_flight_jobs_snapshot()}, token)
+                     "tool_calls": calls, "elapsed_seconds": int(time.time() - t0)}, token)
                 hb_at = time.time()
+        if _pending_note and final is None:
+            messages.append({"role": "user", "content": _pending_note})
+            _pending_note = ""
         if final:
             break
 
     if final is None and calls >= max_calls:
-        fail_stage = fail_stage or "budget_exhausted"
+        fail_stage = fail_stage or ("runaway_guard" if runaway else "budget_exhausted")
     elif final is None and time.time() - t0 >= max_wall:
         fail_stage = fail_stage or "wall_exhausted"
+    # 守护进窗后的 finish 属「压力下收尾」：带 forced_finish 标记，平台交付态按 forced 记账
+    if runaway and final is not None and "forced_finish" not in fail_stage:
+        fail_stage = "runaway_guard+forced_finish"
 
     # 强制收尾轮（2026-10-30）：预算耗尽≠裸死——给一次明确要求 finish 的收尾机会，
     # 把近成功单（产物已落盘只是没喊完成）转成诚实 finish，而不是自动判 failed。
@@ -897,17 +1355,88 @@ def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pat
             pass
     on_disk = sorted(set(tracked) | set(new_ignored) | set(committed))
     _hb_stop.set()
+    try:
+        _stamp.unlink()
+    except Exception:
+        pass
     return {"summary": (final or {}).get("summary") or f"完成 {calls} 次工具调用（未调用 finish）",
             "checks": (final or {}).get("checks") or "",
             "capability_delta": (final or {}).get("capability_delta"),
             "changed_files": sorted(set(changed)),
             "on_disk_changes": on_disk,
             "evidence_ignored": new_ignored,
-            "fail_stage": fail_stage, "compactions": compactions,
+            "fail_stage": fail_stage, "compactions": compactions, "runaway_guard": runaway,
             "finished": final is not None,
             "tool_calls": calls, "elapsed": int(time.time() - t0),
-            "git_status": diff, "model": MODEL,
-            "in_flight_jobs": _in_flight_jobs_snapshot()}
+            "git_status": diff, "model": MODEL}
+
+
+def run_mission(token: str, mission: dict, sid: str, claim_token: str, root: pathlib.Path) -> dict:
+    """薄包装：core 跑完后写 soul 记账（finally 铁闸：core 收尾段抛异常也不丢记账）。"""
+    result = _run_mission_core(token, mission, sid, claim_token, root)
+    try:
+        if _soul:
+            _soul.observe_result(token, mission, result, AGENT_ID)
+    except Exception as e:
+        log(f"soul observe 降级: {type(e).__name__}: {str(e)[:80]}")
+    return result
+
+
+_PREP_RETRY_WINDOW = float(CFG.get("TP_PREP_RETRY_WINDOW", "1800"))
+
+
+def _prep_transient(e: BaseException) -> bool:
+    return isinstance(e, subprocess.TimeoutExpired) or str(e).startswith("worktree 失败")
+
+
+def _prepare_with_retry(mission: dict) -> pathlib.Path:
+    """工作树准备重试窗（owner 2026-12-04 批，处方 C 同类缺口）：GitHub 间歇不通（SNI 开窗）时 promisor
+    取不到对象、注册残留、git 卡死等都是基础设施抖动，以前一次失败就记成永久 failed。持单等待（prepare
+    心跳线程在跳）= 反压；窗尽才上抛，由调用方按 agent_crash 终局+回队。永久错（仓库不存在/分支被别处占用）不重试。"""
+    deadline = time.time() + _PREP_RETRY_WINDOW
+    i = 0
+    while True:
+        try:
+            return prepare_worktree(mission)
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            if not _prep_transient(e):
+                raise
+            wait = _LLM_BACKOFF[min(i, len(_LLM_BACKOFF) - 1)]
+            if time.time() + wait > deadline:
+                raise
+            wait *= random.uniform(0.8, 1.2)
+            _d = re.sub(r"(?<!\d)429(?!\d)", "4-2-9", str(e)[-160:])
+            log(f"工作树准备失败 #{i + 1}（{_d}）→ 等 {int(wait)}s 重试（窗剩 {int(deadline - time.time())}s）")
+            time.sleep(wait)
+            i += 1
+
+
+_REQUEUE_MAX = int(CFG.get("TP_REQUEUE_MAX", "2"))
+_REQUEUE_FALLBACK = CFG.get("TP_REQUEUE_FALLBACK", "Qwen3.8-27B")
+
+
+def _auto_requeue(token: str, mission: dict, calls: int, why: str = "网关终局 llm_error") -> bool:
+    """网关终局回队（owner 2026-12-04 批，处方 C）：已做工具调用的单不因中继抖动作废。走平台 /refill
+    重排队，work/m{id} 原样保留、重领后续跑；每单上限 _REQUEUE_MAX 次（次数从 result.refill.note 读——
+    complete 是合并写 result，refill 审计留存）；直连车道限流则换回中继健康模型。"""
+    n = 0
+    try:
+        _s, _d = api(f"/tensor/missions/{mission['id']}", None, token)
+        note = str((((_d or {}).get("result") or {}).get("refill") or {}).get("note") or "")
+        _m = re.search(r"auto-requeue#(\d+)", note)
+        n = int(_m.group(1)) if _m else 0
+    except Exception as _e:
+        log(f"回队前读 refill 审计失败: {type(_e).__name__}")
+    if n >= _REQUEUE_MAX:
+        log(f"回队次数已用尽（{_REQUEUE_MAX}），保持 failed")
+        return False
+    body = {"add_wall_seconds": int(_LLM_RETRY_WINDOW),
+            "note": f"auto-requeue#{n + 1} {why}，已做 {calls} 次工具调用，工作树保留续跑（worker 自动）"}
+    if "/" in MODEL:
+        body["model"] = _REQUEUE_FALLBACK
+    _s, _d = api(f"/tensor/missions/{mission['id']}/refill", body, token)
+    log(f"回队 refill#{n + 1} → {_s} {str(_d)[:120]}")
+    return _s == 200
 
 
 def main() -> None:
@@ -924,7 +1453,7 @@ def main() -> None:
     global AGENT_ID, ROLE, MODEL, STATE, MAX_CALLS, MAX_WALL
     if args.agent_id:
         AGENT_ID = args.agent_id
-        STATE = pathlib.Path(f"/srv/tensor/agent/state-{AGENT_ID}.json")
+        STATE = pathlib.Path(f"/root/tp-agent/state-{AGENT_ID}.json")
     if args.role:
         ROLE = args.role
     if args.model:
@@ -942,12 +1471,12 @@ def main() -> None:
         #  ③ 未指派 + 我的角色        ④ 未指派 + 任务无角色（公共池）
         attempts = [
             {"agent_id": AGENT_ID, "runner": "native", "model": MODEL,
-             "worker_role": ROLE, "agent_session_id": sid, "claim_null_model": True,
+             **({"worker_role": ROLE} if ROLE in CLAIM_ROLES else {}), "agent_session_id": sid, "claim_null_model": True,
              "claim_unassigned": True},
             {"agent_id": AGENT_ID, "runner": "native", "model": MODEL,
              "agent_session_id": sid, "claim_null_model": True, "claim_unassigned": True},
             {"agent_id": AGENT_ID, "runner": "native", "model": MODEL,
-             "worker_role": ROLE, "agent_session_id": sid, "claim_null_model": True,
+             **({"worker_role": ROLE} if ROLE in CLAIM_ROLES else {}), "agent_session_id": sid, "claim_null_model": True,
              "claim_unassigned": True},
             {"agent_id": AGENT_ID, "runner": "native", "model": MODEL,
              "claim_null_model": True},
@@ -965,7 +1494,7 @@ def main() -> None:
             time.sleep(20)
             continue
         if not d.get("claimed"):
-            log("队列空，等待")
+            log(f"并发帽已满（在跑 {d.get('running')}≥帽 {d.get('cap')}），等待" if d.get("cap") else "队列空，等待")
             if time.time() - _last_beat[0] > 45:
                 resident_beat(token, sid, "idle")
                 _last_beat[0] = time.time()
@@ -984,6 +1513,7 @@ def main() -> None:
             return
 
         api(f"/tensor/missions/{mission['id']}/start", {"claim_token": ct}, token)
+        _stage = "prepare_worktree"
         try:
             # 2026-11-06 bug4 修（m4831/4832 实锤）：prepare_worktree fetch 重试期
             # 间无心跳，平台 240s agent_lost 在 claim+240s 整点抢毙在制品（worker
@@ -1000,7 +1530,8 @@ def main() -> None:
                         pass
 
             threading.Thread(target=_prep_hb_loop, daemon=True).start()
-            root = prepare_worktree(mission)
+            root = _prepare_with_retry(mission)
+            _stage = "worker-crash"
             _prep_hb.set()
             log(f"工作树 {root}")
             result = run_mission(token, mission, sid, ct, root)
@@ -1010,12 +1541,18 @@ def main() -> None:
             # 护栏：worker 内部异常不再裸崩（裸崩=mission 孤儿→平台判 agent_lost）
             log(f"⚠ run_mission 异常 {type(e).__name__}: {str(e)[:200]}")
             traceback.print_exc()
+            # 2026-12-04（处方 C 同类缺口）：worker 自身异常=infra 类死因，按 agent_crash 终局（refill 门收）；
+            # 以前不写 stop_condition → 永久死单（m30014 GitHub 不通实锤）。工作树准备窗尽则自动回队（共用次数上限）。
             api(f"/tensor/missions/{mission['id']}/complete",
                 {"claim_token": ct, "status": "failed", "acceptance": False,
                  "summary": {"headline": f"worker 异常: {type(e).__name__}: {str(e)[:150]}",
                              "model": MODEL, "agent_session_id": sid,
+                             "stop_condition": "agent_crash",
                              "traceback_tail": traceback.format_exc()[-800:]},
-                 "checks": {"gate": "worker-crash", "reason": str(e)[:300]}}, token)
+                 "fail_stage": _stage,
+                 "checks": {"gate": "worker-crash", "reason": str(e)[:300], "fail_stage": _stage}}, token)
+            if _stage == "prepare_worktree" and _prep_transient(e):
+                _auto_requeue(token, mission, 0, why="工作树准备窗尽（GitHub 不通/注册残留）")
             resident_beat(token, sid, "idle", error=f"crash: {str(e)[:200]}")
             if args.once:
                 return
@@ -1027,6 +1564,14 @@ def main() -> None:
             f"声明改动 {len(result['changed_files'])} 个 / 实际落盘 {len(result['on_disk_changes'])} 个 / "
             f"finish={'是' if result['finished'] else '否'}")
 
+        # capability_delta 契约校验（先于反吹牛闸门：no-evidence 失败路径也要带 _cd）
+        _cd = result.get("capability_delta")
+        if not (isinstance(_cd, dict) and _cd.get("category") in ["new_capability","capability_extension","defect_fix","reusable_knowledge","falsified_hypothesis","no_substantive_delta"]
+                and isinstance(_cd.get("summary"), str) and _cd["summary"].strip()):
+            if _cd is not None:
+                log("⚠ capability_delta 声明不合后端契约，降级为未声明（防 422 阻断 complete）")
+            _cd = None
+
         # ★ 反吹牛闸门：必须有 finish 且工作树真有改动，才允许提请"成功验收"
         has_evidence = result["finished"] and len(result["on_disk_changes"]) > 0
         if not has_evidence:
@@ -1035,30 +1580,30 @@ def main() -> None:
             if not result["finished"] and result.get("fail_stage"):
                 reason = f"模型未调用 finish（终局: {result['fail_stage']}）"
             log(f"⚠ 证据不足 → 不提请验收：{reason}")
+            _sc = {"llm_error": "gateway_unavailable", "wall_exhausted": "budget_exceeded",
+                   "budget_exhausted": "budget_exceeded"}.get(result.get("fail_stage") or "")
             s, d = api(f"/tensor/missions/{mission['id']}/complete",
                        {"claim_token": ct, "status": "failed", "acceptance": False,
                         "summary": {"headline": f"未完成：{reason}", "model": MODEL,
                                     "agent_session_id": sid, "tool_calls": result["tool_calls"],
                                     "changed_files": result["changed_files"],
                                     "capability_delta": _cd,
-                                    "declared_summary": result["summary"][:300]},
+                                    "declared_summary": result["summary"][:300],
+                                    **({"stop_condition": _sc} if _sc else {})},
                         "checks": {"gate": "no-evidence", "reason": reason,
                                    "fail_stage": result.get("fail_stage", ""),
                                    "evidence_ignored": (result.get("evidence_ignored") or [])[:20],
-                                   "compactions": result.get("compactions", 0)}}, token)
+                                   "compactions": result.get("compactions", 0),
+                                   "runaway_guard": result.get("runaway_guard", "")}}, token)
             log(f"  记为 failed → {s} {str(d)[:100]}")
+            if _sc == "gateway_unavailable" and result["tool_calls"] > 0:
+                _auto_requeue(token, mission, result["tool_calls"])   # 处方 C：网关终局不判死，回队续跑
             if args.once:
                 return
             time.sleep(10)
             continue
 
         # 尝试正常提请验收
-        _cd = result.get("capability_delta")
-        if not (isinstance(_cd, dict) and _cd.get("category") in ["new_capability","capability_extension","defect_fix","reusable_knowledge","falsified_hypothesis","no_substantive_delta"]
-                and isinstance(_cd.get("summary"), str) and _cd["summary"].strip()):
-            if _cd is not None:
-                log("⚠ capability_delta 声明不合后端契约，降级为未声明（防 422 阻断 complete）")
-            _cd = None
         s, d = api(f"/tensor/missions/{mission['id']}/complete",
                    {"claim_token": ct, "status": "succeeded", "acceptance": True,
                     "summary": {"headline": result["summary"][:180], "model": MODEL,
