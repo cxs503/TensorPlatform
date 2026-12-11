@@ -1,0 +1,415 @@
+{
+  "checks": {
+    "C1_reproduce_claimed": {
+      "rho_got": 0.5000250015478147,
+      "rho_got_claimed": 0.5000250015478147,
+      "rho_bit_equal": true,
+      "rho_rel_err_vs_ref": 5.000309562941396e-05,
+      "rho_rel_err_claimed": 5.000309562941396e-05,
+      "mu_c_got": 0.9999749997714666,
+      "mu_c_got_claimed": 0.9999749997714666,
+      "mu_c_rel_err_vs_ref": 2.500022853335615e-05,
+      "mu_c_rel_err_claimed": 2.500022853335615e-05,
+      "find_critical_mu_diag": 0.9033203125,
+      "find_critical_mu_diag_claimed": 0.9033203125,
+      "omega05_rho_measured": 1.2500875409754705e-05,
+      "omega05_rho_claimed": 1.2500875409754705e-05,
+      "omega05_iterations": 2,
+      "omega05_iterations_claimed": 2,
+      "iterations_at_ref": 15,
+      "converged_at_ref": true,
+      "pass": true
+    },
+    "C2_grid": {
+      "n_points": 28,
+      "max_rel_err_valid_points": 17.00016077677517,
+      "pass": false
+    },
+    "C3_reference_functions": {
+      "rho_fn(mu=0.5,omega=1.0)": {
+        "fn": 0.5,
+        "closed": 0.5,
+        "match": true
+      },
+      "rho_fn(mu=0.3,omega=0.8)": {
+        "fn": 0.040000000000000036,
+        "closed": 0.040000000000000036,
+        "match": true
+      },
+      "rho_fn(mu=1.2,omega=1.2)": {
+        "fn": 1.6400000000000001,
+        "closed": 1.6400000000000001,
+        "match": true
+      },
+      "rho_fn(mu=0.7,omega=0.5)": {
+        "fn": 0.15000000000000002,
+        "closed": 0.15000000000000002,
+        "match": true
+      },
+      "muc_fn(omega=0.8)": {
+        "fn": 1.4999999999999998,
+        "closed": 1.4999999999999998,
+        "match": true
+      },
+      "muc_fn(omega=1.0)": {
+        "fn": 1.0,
+        "closed": 1.0,
+        "match": true
+      },
+      "muc_fn(omega=1.2)": {
+        "fn": 0.6666666666666667,
+        "closed": 0.6666666666666667,
+        "match": true
+      },
+      "pass": true
+    },
+    "C4_estimator": {
+      "stability_result_attrs": [
+        "converged",
+        "iterations",
+        "mu",
+        "omega",
+        "spectral_radius",
+        "stable",
+        "to_dict"
+      ],
+      "rho_t_end_0.1": 0.5000250015478147,
+      "rho_t_end_0.05": 0.5000250004742479,
+      "t_end_invariance_rel_diff": 2.1470262240846136e-09,
+      "pass": true
+    },
+    "C5_dt_bias": {
+      "bias_dt_1e-3": 2.500154781470698e-05,
+      "bias_dt_5e-4": 6.256965361051137e-06,
+      "shrink_factor": 3.9957945061257067,
+      "expected_shrink_if_Odt2": 4.0,
+      "pass": true
+    },
+    "C6_mu_c_extra_omega": {
+      "pass": false
+    },
+    "C7_degenerate_point": {
+      "omega05_iterations": 2,
+      "degenerate_as_claimed": true,
+      "pass": true
+    }
+  },
+  "grid": [
+    {
+      "mu": 0.1,
+      "omega": 0.5,
+      "rho_measured": 0.4999895715912632,
+      "rho_closed": 0.44999999999999996,
+      "iterations": 12,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.11108793686947395
+    },
+    {
+      "mu": 0.1,
+      "omega": 0.8,
+      "rho_measured": 0.200000009671796,
+      "rho_closed": 0.11999999999999988,
+      "iterations": 6,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.6666667472649681
+    },
+    {
+      "mu": 0.1,
+      "omega": 1.0,
+      "rho_measured": 0.10002500492325044,
+      "rho_closed": 0.10000000000000009,
+      "iterations": 5,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.0002500492325034629
+    },
+    {
+      "mu": 0.1,
+      "omega": 1.2,
+      "rho_measured": 0.2667000011564821,
+      "rho_closed": 0.32000000000000006,
+      "iterations": 6,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.16656249638599352
+    },
+    {
+      "mu": 0.3,
+      "omega": 0.5,
+      "rho_measured": 0.4994186950018569,
+      "rho_closed": 0.35,
+      "iterations": 13,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.42691055714816273
+    },
+    {
+      "mu": 0.3,
+      "omega": 0.8,
+      "rho_measured": 0.3043936880724879,
+      "rho_closed": 0.040000000000000036,
+      "iterations": 8,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 6.6098422018121905
+    },
+    {
+      "mu": 0.3,
+      "omega": 1.0,
+      "rho_measured": 0.3000250021347399,
+      "rho_closed": 0.30000000000000004,
+      "iterations": 9,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 8.334044913294035e-05
+    },
+    {
+      "mu": 0.3,
+      "omega": 1.2,
+      "rho_measured": 0.3800371991475889,
+      "rho_closed": 0.56,
+      "iterations": 9,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.32136214437930566
+    },
+    {
+      "mu": 0.5,
+      "omega": 0.5,
+      "rho_measured": 1.2500875409754705e-05,
+      "rho_closed": 0.25,
+      "iterations": 2,
+      "converged": true,
+      "estimator_valid": false,
+      "rel_err": 0.999949996498361
+    },
+    {
+      "mu": 0.5,
+      "omega": 0.8,
+      "rho_measured": 0.500009583194751,
+      "rho_closed": 0.20000000000000018,
+      "iterations": 14,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 1.5000479159737525
+    },
+    {
+      "mu": 0.5,
+      "omega": 1.0,
+      "rho_measured": 0.5000250015478147,
+      "rho_closed": 0.5,
+      "iterations": 15,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 5.000309562941396e-05
+    },
+    {
+      "mu": 0.5,
+      "omega": 1.2,
+      "rho_measured": 0.5205544582313018,
+      "rho_closed": 0.7999999999999998,
+      "iterations": 16,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.34930692721087264
+    },
+    {
+      "mu": 0.7,
+      "omega": 0.5,
+      "rho_measured": 0.6999692610547132,
+      "rho_closed": 0.15000000000000002,
+      "iterations": 27,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 3.6664617403647544
+    },
+    {
+      "mu": 0.7,
+      "omega": 0.8,
+      "rho_measured": 0.70001556400266,
+      "rho_closed": 0.3600000000000001,
+      "iterations": 28,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.9444876777851661
+    },
+    {
+      "mu": 0.7,
+      "omega": 1.0,
+      "rho_measured": 0.7000250005377842,
+      "rho_closed": 0.7,
+      "iterations": 28,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 3.5715053977433294e-05
+    },
+    {
+      "mu": 0.7,
+      "omega": 1.2,
+      "rho_measured": 0.7009953297937035,
+      "rho_closed": 1.04,
+      "iterations": 29,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.3259660290445159
+    },
+    {
+      "mu": 0.9,
+      "omega": 0.5,
+      "rho_measured": 0.9000080388387593,
+      "rho_closed": 0.050000000000000044,
+      "iterations": 91,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 17.00016077677517
+    },
+    {
+      "mu": 0.9,
+      "omega": 0.8,
+      "rho_measured": 0.9000163648559669,
+      "rho_closed": 0.52,
+      "iterations": 94,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.7308007016460901
+    },
+    {
+      "mu": 0.9,
+      "omega": 1.0,
+      "rho_measured": 0.9000250004266315,
+      "rho_closed": 0.8999999999999999,
+      "iterations": 96,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 2.7778251812845177e-05
+    },
+    {
+      "mu": 0.9,
+      "omega": 1.2,
+      "rho_measured": 0.9000385758537357,
+      "rho_closed": 1.2799999999999998,
+      "iterations": 98,
+      "converged": true,
+      "estimator_valid": true,
+      "rel_err": 0.2968448626142689
+    },
+    {
+      "mu": 1.2,
+      "omega": 0.5,
+      "rho_measured": 1.2000088235484936,
+      "rho_closed": 0.10000000000000009,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 11.000088235484926
+    },
+    {
+      "mu": 1.2,
+      "omega": 0.8,
+      "rho_measured": 1.200017142892128,
+      "rho_closed": 0.7600000000000002,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 0.5789699248580628
+    },
+    {
+      "mu": 1.2,
+      "omega": 1.0,
+      "rho_measured": 1.200025,
+      "rho_closed": 1.2000000000000002,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 2.0833333333099738e-05
+    },
+    {
+      "mu": 1.2,
+      "omega": 1.2,
+      "rho_measured": 1.200035999784009,
+      "rho_closed": 1.6400000000000001,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 0.2682707318390189
+    },
+    {
+      "mu": 1.5,
+      "omega": 0.5,
+      "rho_measured": 1.5000093750146484,
+      "rho_closed": 0.25,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 5.0000375000585935
+    },
+    {
+      "mu": 1.5,
+      "omega": 0.8,
+      "rho_measured": 1.5000176470832483,
+      "rho_closed": 1.0,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 0.5000176470832483
+    },
+    {
+      "mu": 1.5,
+      "omega": 1.0,
+      "rho_measured": 1.500025,
+      "rho_closed": 1.5,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 1.6666666666627823e-05
+    },
+    {
+      "mu": 1.5,
+      "omega": 1.2,
+      "rho_measured": 1.5000346152617243,
+      "rho_closed": 2.0,
+      "iterations": 100,
+      "converged": false,
+      "estimator_valid": true,
+      "rel_err": 0.24998269236913784
+    }
+  ],
+  "mu_c": [
+    {
+      "omega": 0.8,
+      "mu_c_measured": 0.999983333061045,
+      "mu_c_closed": 1.4999999999999998,
+      "rel_err": 0.3333444446259699,
+      "bracket": [
+        0.19973992324914158,
+        2.000018181833208
+      ]
+    },
+    {
+      "omega": 1.0,
+      "mu_c_measured": 0.9999749997714666,
+      "mu_c_closed": 1.0,
+      "rel_err": 2.500022853335615e-05,
+      "bracket": [
+        0.05002500710196196,
+        2.000025
+      ]
+    },
+    {
+      "omega": 1.2,
+      "mu_c_measured": 0.9999624997551015,
+      "mu_c_closed": 0.6666666666666667,
+      "rel_err": 0.49994374963265215,
+      "bracket": [
+        0.23003240195989175,
+        2.000033333271606
+      ]
+    }
+  ],
+  "dt_bias": [],
+  "estimator": {},
+  "wall_time_s": 3.36,
+  "overall_pass": false
+}

@@ -1,0 +1,40 @@
+{
+  "code": "TP-COUPLING-STABILITY",
+  "title": "Partitioned ice-structure coupling stability: measured fixed-point spectral radius vs exact closed form rho = |1 - omega (1 + mu)|",
+  "physics": "A partitioned ice-structure coupling with relaxation factor omega and mass ratio mu converges iff the spectral radius of the fixed-point iteration rho = |1 - omega (1 + mu)| is below 1; the measured iteration must reproduce the closed form and the critical mass ratio mu_c = (2 - omega)/omega.",
+  "params": {
+    "dt": 0.001,
+    "mu": 0.5,
+    "tol": 1e-08,
+    "omega": 1.0,
+    "t_end": 0.1,
+    "omega_scan": [0.5, 1.0],
+    "m_s": 1.0,
+    "k_s": 100.0,
+    "c_s": 1.0,
+    "max_iter": 100,
+    "scheme": "tight_fixed"
+  },
+  "ref": [
+    {
+      "unit": "-",
+      "value": 0.5,
+      "source": "Exact closed form for partitioned fixed-point coupling (see ice_structure/stability.py)",
+      "locator": "compute_analytical_spectral_radius(); rho = |1 - omega (1 + mu)|",
+      "quantity": "spectral radius rho = |1 - omega (1 + mu)| at omega = 1, mu = 0.5"
+    },
+    {
+      "unit": "-",
+      "value": 1.0,
+      "source": "Exact closed form (stability boundary rho = 1)",
+      "locator": "compute_critical_mu(); mu_c = (2 - omega)/omega",
+      "quantity": "critical mass ratio mu_c = (2 - omega)/omega at omega = 1"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "measured vs analytical spectral radius"
+  },
+  "suggested_command": "python benchmarks/TP-COUPLING-STABILITY/run.py --mu 0.5 --omega 1 --dt 0.001 --t_end 0.1",
+  "compute_estimate": "~0.2 min CPU"
+}

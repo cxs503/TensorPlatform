@@ -1,0 +1,180 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.ice.coupling_stability",
+    "name": "Partitioned ice-structure coupling stability: measured fixed-point spectral radius vs exact closed form",
+    "domain": "ice_structure_coupling",
+    "version": "1.0.0",
+    "owner": "TensorPhysics",
+    "status": "validated",
+    "case_code": "TP-COUPLING-STABILITY",
+    "description": "A partitioned ice-structure coupling with relaxation factor omega and added mass ratio mu = m_a/m_s converges iff the spectral radius of the fixed-point iteration rho = |1 - omega (1 + mu)| is below 1. The benchmark measures rho from the shipped solver (residual-ratio estimator on the tight_fixed partitioned iteration) and checks it against the exact closed form, and measures the critical mass ratio mu_c = (2 - omega)/omega by bisecting on the measured rho = 1 crossing.",
+    "physics": "A partitioned ice-structure coupling with relaxation factor omega and mass ratio mu converges iff the spectral radius of the fixed-point iteration rho = |1 - omega (1 + mu)| is below 1; the measured iteration must reproduce the closed form and the critical mass ratio mu_c = (2 - omega)/omega.",
+    "parameters_of_record": "benchmarks/TP-COUPLING-STABILITY/case.json",
+    "lineage": {
+      "measured_by_mission": 31447,
+      "independently_reviewed_by_mission": 31450,
+      "released_as_benchmark_case_by_mission": 31454
+    }
+  },
+  "workload": {
+    "workload_id": "coupling_stability_fixed_point",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "run.py",
+      "--mu",
+      "0.5",
+      "--omega",
+      "1.0",
+      "--dt",
+      "0.001",
+      "--t_end",
+      "0.1"
+    ],
+    "cwd": "benchmarks/TP-COUPLING-STABILITY",
+    "output": {
+      "metrics_file": "result.json",
+      "secondary_files": [
+        "results.json",
+        "verdict.json"
+      ]
+    },
+    "configuration": {
+      "mu": 0.5,
+      "omega": 1.0,
+      "dt": 0.001,
+      "t_end": 0.1,
+      "tol": 1e-08,
+      "max_iter": 100,
+      "m_s": 1.0,
+      "k_s": 100.0,
+      "c_s": 1.0,
+      "scheme": "tight_fixed",
+      "omega_scan": [
+        0.5,
+        1.0
+      ]
+    },
+    "primary_metric": "spectral_radius_rho"
+  },
+  "metrics": [
+    {
+      "name": "spectral_radius_rho",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Fixed-point spectral radius of the partitioned ice-structure coupling, measured by the residual-ratio estimator of the tight_fixed partitioned iteration (target: exact closed form rho = |1 - omega (1 + mu)|)."
+    },
+    {
+      "name": "critical_mass_ratio_mu_c",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Critical added mass ratio m_a/m_s at which the measured spectral radius crosses 1 (target: exact closed form mu_c = (2 - omega)/omega)."
+    },
+    {
+      "name": "spectral_radius_rho_rel_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative error between measured and analytical spectral radius; the acceptance quantity for criterion rho_rel_error."
+    },
+    {
+      "name": "critical_mass_ratio_mu_c_rel_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative error between measured and analytical critical mass ratio; the acceptance quantity for criterion mu_c_rel_error."
+    },
+    {
+      "name": "spectral_radius_rho_reference",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "Exact closed form rho = |1 - omega (1 + mu)| (src/tensorphysics/ice_structure/stability.py::compute_analytical_spectral_radius)."
+    },
+    {
+      "name": "critical_mass_ratio_mu_c_reference",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "Exact closed form mu_c = (2 - omega)/omega (src/tensorphysics/ice_structure/stability.py::compute_critical_mu)."
+    },
+    {
+      "name": "find_critical_mu_convergence_based",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "Diagnostic only: StabilityAnalyzer.find_critical_mu bisects on 'converged within max_iter', which is stricter than rho < 1 (finite-iteration artifact); NOT a verdict quantity."
+    },
+    {
+      "name": "rho_measured_omega_scan",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "Sensitivity sweep of the measured spectral radius over omega_scan = [0.5, 1.0] at fixed mu = 0.5. The omega = 0.5 point is flagged estimator_valid = false (iteration converges in < 3 sub-iterations, residual-ratio estimator degenerate) and is excluded from the verdict."
+    },
+    {
+      "name": "rho_analytical_omega_scan",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "Closed form rho = |1 - omega (1 + mu)| evaluated on the same omega_scan grid, for the sensitivity comparison."
+    },
+    {
+      "name": "iterations_to_converge",
+      "unit": "count",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "Coupling sub-iterations consumed at the reference point (max_iter cap = 100)."
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "rho_rel_error",
+        "metric": "spectral_radius_rho_rel_error",
+        "comparator": "<=",
+        "threshold": 0.01,
+        "unit": "dimensionless",
+        "rationale": "Measured fixed-point spectral radius of the partitioned ice-structure coupling must reproduce the exact closed form rho = |1 - omega (1 + mu)| to within rel_tol = 0.01 (1 %). Reference value rho = 0.5 at omega = 1.0, mu = 0.5, from the closed-form implementation compute_analytical_spectral_radius() in src/tensorphysics/ice_structure/stability.py (locator: ice_structure/stability.py). Tolerance rel_tol = 0.01 is the value declared in benchmarks/TP-COUPLING-STABILITY/case.json::tolerance."
+      },
+      {
+        "criterion_id": "mu_c_rel_error",
+        "metric": "critical_mass_ratio_mu_c_rel_error",
+        "comparator": "<=",
+        "threshold": 0.01,
+        "unit": "dimensionless",
+        "rationale": "Measured critical added mass ratio (bisection on the measured rho = 1 crossing, i.e. the direct measurement of 'converges iff rho < 1') must reproduce the exact closed form mu_c = (2 - omega)/omega to within rel_tol = 0.01 (1 %). Reference value mu_c = 1.0 at omega = 1.0, from the closed-form implementation compute_critical_mu() in src/tensorphysics/ice_structure/stability.py (locator: ice_structure/stability.py). Tolerance rel_tol = 0.01 is the value declared in benchmarks/TP-COUPLING-STABILITY/case.json::tolerance."
+      }
+    ],
+    "reference": {
+      "source": "Exact closed form for partitioned fixed-point coupling (see ice_structure/stability.py)",
+      "locator": "src/tensorphysics/ice_structure/stability.py::compute_analytical_spectral_radius(); rho = |1 - omega (1 + mu)|",
+      "spectral_radius_rho": 0.5,
+      "critical_mass_ratio_mu_c": 1.0,
+      "tolerance_rel_tol": 0.01,
+      "independent_recheck": "mission 31450: closed form re-derived independently from the 2-D iteration map of src/tensorphysics/ice_structure/coupling.py; bit-for-bit reimplementation of the iteration reproduces the measured values, so no reference correction was needed."
+    },
+    "method": "Relative error |measured - reference| / |reference| evaluated on the two predeclared quantities of the reference point (omega = 1.0, mu = 0.5); a criterion passes iff its relative error is <= rel_tol."
+  },
+  "execution": {
+    "timeout_seconds": 300,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0,
+    "notes": "Single deterministic run (no stochastic element in the tight_fixed partitioned iteration). Reproducibility is checked in-run by repeating the primary measurement and comparing bit-for-bit."
+  }
+}
