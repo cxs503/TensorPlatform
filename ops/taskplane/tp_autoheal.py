@@ -3,19 +3,28 @@
 冷启动 + 死亡免疫：一条进程看住全部常设守护，死了自动拉活，冷机一键全栈自起。
 人不再当「继续」按钮：沉默=对可逆内部动作放行（审计+回滚兜底），人只处理残差
 （对外/真金白银/赦免/署名——见 AUTONOMY_CHARTER.md）。
-60s 循环：PG/API 前置健康 → 逐守护 pgrep → 缺则 setsid 拉起（冷却+翻动熔断）。
+60s 循环：API 保活前置 → PG/API 前置健康 → 逐守护 pgrep → 缺则 setsid 拉起（冷却+翻动熔断）。
 owner 否决面 = /srv/tensor/agent/autoheal_config.json 的 enabled 开关（指令面配置化已批）。
 """
-import json, os, subprocess, time, datetime
+import json, os, subprocess, time, datetime, re, socket
 
 LOG = "/var/log/tp-fleet/autoheal.log"
 STATE = "/srv/tensor/agent/autoheal_state.json"
 CONFIG = "/srv/tensor/agent/autoheal_config.json"
+API_LAUNCHER = "/root/tp-agent/launch8010.py"
 API_HEALTH = "http://127.0.0.1:8010/health"
 CYCLE = 60
 COOLDOWN = 120        # 同一守护两次拉起最小间隔
 FLAP_WINDOW = 1800    # 翻动熔断窗口
 FLAP_MAX = 5          # 窗口内重启超过此数 → 自动停用待 owner
+
+# API 保活参数
+API_COOLDOWN = 120
+API_FLAP_WINDOW = 1800
+API_FLAP_MAX = 5
+API_RESTART_MAX = 3  # 连续拉起失败次数上限
+API_HEALTH_TIMEOUT = 5
+API_STARTUP_TIMEOUT = 30  # 启动后等待健康检查的最大时间
 
 # name: (pgrep 模式, 拉起命令, 默认启用, 说明)
 REGISTRY = {
@@ -68,6 +77,134 @@ def alive(pattern):
     return bool(r.stdout.strip())
 
 
+def check_port_listening():
+    """Check if port 8010 is listening and return the PID if so."""
+    try:
+        # Use ss to find the PID listening on port 8010
+        r = subprocess.run(["ss", "-tlnp", "|", "grep", ":8010"], capture_output=True, text=True, shell=True)
+        if r.returncode != 0:
+            return None
+        # Parse the output to get the PID
+        # Example output: LISTEN 0  128  0.0.0.0:8010  0.0.0.0:*  users:(("python3",pid=12345,fd=3))
+        match = re.search(r'pid=(\d+)', r.stdout)
+        if match:
+            return int(match.group(1))
+    except Exception:
+        pass
+    return None
+
+
+def check_api_health():
+    """Check if API is healthy. Returns (is_healthy, is_listening)."""
+    # Check if port is listening
+    pid = check_port_listening()
+    is_listening = pid is not None
+    
+    if not is_listening:
+        return False, False
+    
+    # Check health endpoint
+    try:
+        r = subprocess.run(["curl", "-s", "-m", str(API_HEALTH_TIMEOUT), "-o", "/dev/null", "-w", "%{http_code}",
+                            API_HEALTH], capture_output=True, text=True)
+        is_healthy = r.stdout.strip() in ("200", "401", "403", "404")
+        return is_healthy, True
+    except Exception:
+        return False, True
+
+
+def restart_api():
+    """Restart the API using the canonical launcher."""
+    log(f"INFO Attempting to restart API :8010...")
+    start_time = time.time()
+    try:
+        # Use setsid and nohup to background the process
+        subprocess.Popen(["setsid", "nohup", "python3", API_LAUNCHER],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+        
+        # Wait for the API to become healthy
+        for i in range(API_STARTUP_TIMEOUT):
+            time.sleep(1)
+            is_healthy, is_listening = check_api_health()
+            if is_healthy:
+                elapsed = time.time() - start_time
+                log(f"INFO API :8010 restarted successfully in {elapsed:.1f}s")
+                return True
+            # Check if the process is still running
+            pid = check_port_listening()
+            if pid is None:
+                # Process died immediately
+                elapsed = time.time() - start_time
+                log(f"ERROR API :8010 process died immediately after restart ({elapsed:.1f}s)")
+                return False
+        
+        # Timeout reached
+        elapsed = time.time() - start_time
+        log(f"ERROR API :8010 did not become healthy within {API_STARTUP_TIMEOUT}s")
+        return False
+    except Exception as e:
+        log(f"ERROR Failed to restart API :8010: {e}")
+        return False
+
+
+def handle_api_keepalive(state):
+    """Handle API keepalive logic."""
+    now = time.time()
+    
+    # Check API status
+    is_healthy, is_listening = check_api_health()
+    
+    if is_healthy:
+        # Reset failure counters
+        state["api_failures"] = 0
+        state["api_restart_failures"] = 0
+        state["api_last_restart_time"] = 0
+        state["api_disabled"] = False
+        return state
+    
+    # API is not healthy
+    state["api_failures"] = state.get("api_failures", 0) + 1
+    
+    # Check for zombie (port listening but not healthy)
+    if is_listening:
+        pid = check_port_listening()
+        log(f"WARN API :8010 is listening (PID {pid}) but not healthy. Not restarting.")
+        # Don't restart zombie
+        return state
+    
+    # Port is not listening, try to restart
+    # Check cooldown
+    last_restart = state.get("api_last_restart_time", 0)
+    if now - last_restart < API_COOLDOWN:
+        log(f"INFO API :8010 cooldown active. Next restart in {API_COOLDOWN - (now - last_restart):.0f}s")
+        return state
+    
+    # Check circuit breaker
+    if state.get("api_disabled"):
+        log(f"WARN API :8010 is disabled due to circuit breaker. Not restarting.")
+        return state
+    
+    # Check restart failure limit
+    restart_failures = state.get("api_restart_failures", 0)
+    if restart_failures >= API_RESTART_MAX:
+        state["api_disabled"] = True
+        log(f"ERROR API :8010 restart limit reached ({restart_failures}/{API_RESTART_MAX}). Disabling.")
+        return state
+    
+    # Attempt restart
+    log(f"INFO API :8010 is down. Attempting restart ({restart_failures + 1}/{API_RESTART_MAX})...")
+    success = restart_api()
+    
+    if success:
+        state["api_restart_failures"] = 0
+    else:
+        state["api_restart_failures"] = restart_failures + 1
+    
+    state["api_last_restart_time"] = now
+    return state
+
+
 def api_up():
     r = subprocess.run(["curl", "-s", "-m", "5", "-o", "/dev/null", "-w", "%{http_code}",
                         API_HEALTH], capture_output=True, text=True)
@@ -84,8 +221,12 @@ def main():
     log("=== tp_autoheal 启动（元守护：冷启动+死亡免疫；owner 残差治理面=autoheal_config.json）===")
     while True:
         try:
-            state = load_json(STATE, {"restarts": {}, "disabled": {}})
-            cfg = load_json(CONFIG, {})
+            state = load_json(STATE, {"restarts": {}, "disabled": {}, "api_failures": 0, "api_restart_failures": 0, "api_last_restart_time": 0, "api_disabled": False})
+            
+            # Handle API keepalive first
+            state = handle_api_keepalive(state)
+            save_json(STATE, state)
+            
             if not api_up():
                 log("WARN API :8010 无响应——守护依赖它，本轮跳过（API 由容器编排保活）")
                 time.sleep(CYCLE)
