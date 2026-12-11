@@ -2,7 +2,8 @@
   "schema": "harness-gateway/mirror-manifest/1",
   "created_at": "2026-11-07T10:08:41Z",
   "staged_patch_units": [
-    "saturation_regulator"
+    "saturation_regulator",
+    "tp_worker"
   ],
   "src_root": "/srv/tensor/agent",
   "mirror_root": "harness_gateway/mirror",
@@ -24,17 +25,17 @@
       "role": "worker",
       "relpath": "tp_worker.py",
       "canary": "symbol_probe",
-      "source_sha256": "0d5676247809ac192a488c295fedd8f888bb7dd05e93f84713eeec792f78cd0a",
-      "mirror_sha256": "84dba6af8c8f464ae21d242bf85157a407ba9645435e49707e9a1b72dcc261cb",
-      "source_bytes": 54037,
-      "mirror_bytes": 55533,
+      "source_sha256": "8de0822251a241bad80c4d65d000400477a46b7e1bf414442e2c50e922d19a22",
+      "mirror_sha256": "0fee480f4bb2b08ccb8a67621fa2c16bcd4e2f05dbb248a180e806050c370dc1",
+      "source_bytes": 81849,
+      "mirror_bytes": 88972,
       "redactions": [],
-      "staged_patch": false,
+      "staged_patch": true,
       "divergence": {
         "kind": "pending_deploy",
-        "mission": "m16622",
-        "note": "EDIT_WHITELIST 前缀标点清洗修复已入镜像；src_root 侧 /srv/tensor/agent/tp_worker.py 仍为旧逻辑，须由部署动作同步（本单不做部署，不碰线上 harness 进程）。",
-        "since": "2026-11-12T17:09:37Z"
+        "mission": "m31471",
+        "note": "OPS-2 沙箱加固（12-11 事故定谳）：先重镜像追平线上源（/root/tp-agent/tp_worker.py，旧镜像已 source_drift），再叠加三层禁令+终局收割豁免+被拒命令留痕。镜像领先源一个待部署补丁；部署=协调官热装（非本单）。注：manifest src_root 仍指 /srv/tensor/agent（agent 目录已迁 /root/tp-agent），属既有漂移，本单不改全局 src_root。",
+        "since": "2026-12-11T13:25:15Z"
       }
     },
     {
@@ -133,5 +134,5 @@
   ],
   "unit_count": 8,
   "redaction_total": 3,
-  "updated_at": "2026-11-12T17:09:37Z"
+  "updated_at": "2026-12-11T13:25:15Z"
 }

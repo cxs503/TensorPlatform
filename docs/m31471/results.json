@@ -1,0 +1,29 @@
+{
+  "mission": "m31471",
+  "task": "OPS-2 worker 沙箱加固",
+  "generated_at": "2026-12-11T13:29:49Z",
+  "mirror": {
+    "path": "harness_gateway/mirror/tp_worker.py",
+    "sha256": "0fee480f4bb2b08ccb8a67621fa2c16bcd4e2f05dbb248a180e806050c370dc1",
+    "bytes": 88972
+  },
+  "online_source": {
+    "path": "/root/tp-agent/tp_worker.py",
+    "sha256": "8de0822251a241bad80c4d65d000400477a46b7e1bf414442e2c50e922d19a22",
+    "bytes": 81849
+  },
+  "tests": {
+    "worker_guard": {
+      "exit": 0,
+      "summary": "49 passed, 1 warning in 8.41s"
+    },
+    "harness_and_secret_scan": {
+      "exit": 0,
+      "summary": "151 passed, 1 warning in 18.48s"
+    }
+  },
+  "gates": {
+    "compile": "PASS",
+    "canary": "PASS"
+  }
+}
