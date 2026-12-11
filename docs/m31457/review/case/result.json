@@ -1,0 +1,309 @@
+{
+  "schema_version": "1.1.0",
+  "run_id": "tp-coupling-stability-20261211T114258Z-75dba6e1",
+  "benchmark": {
+    "benchmark_id": "tensorbench.ice.coupling_stability",
+    "version": "1.0.0"
+  },
+  "implementation": {
+    "project": "TensorPhysics",
+    "revision": "46fe3a3d9db3",
+    "dirty": false,
+    "version": "1.0.0"
+  },
+  "workload": {
+    "workload_id": "coupling_stability_fixed_point",
+    "version": "1.0.0",
+    "configuration": {
+      "mu": 0.5,
+      "omega": 1.0,
+      "dt": 0.001,
+      "t_end": 0.1,
+      "tol": 1e-08,
+      "max_iter": 100,
+      "m_s": 1.0,
+      "k_s": 100.0,
+      "c_s": 1.0,
+      "scheme": "tight_fixed",
+      "omega_scan": [
+        0.5,
+        1.0
+      ]
+    },
+    "repetitions": 1
+  },
+  "environment": {
+    "os": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "architecture": "loongarch64",
+    "cpu": "Loongson-3C6000/D",
+    "cpu_cores": 128,
+    "runtime": {
+      "python": "3.11.6",
+      "numpy": "2.4.6"
+    },
+    "dependencies": {
+      "numpy": "2.4.6"
+    },
+    "precision": "float64"
+  },
+  "execution": {
+    "status": "success",
+    "started_at": "2026-12-11T11:42:58Z",
+    "ended_at": "2026-12-11T11:42:58Z",
+    "duration_seconds": 3.605,
+    "exit_code": 0,
+    "command": "python benchmarks/TP-COUPLING-STABILITY/run.py --mu 0.5 --omega 1.0 --dt 0.001 --t_end 0.1",
+    "timeout_seconds": 300,
+    "notes": "Deterministic single run; the acceptance verdict is the pass/fail of the two predeclared relative-error criteria."
+  },
+  "metrics": [
+    {
+      "name": "spectral_radius_rho",
+      "value": 0.5000250015478147,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "residual-ratio estimator of the tight_fixed partitioned iteration (tensorphysics.ice_structure.coupling.PartitionedCoupling.spectral_radius); max over coupling steps",
+      "samples": [
+        0.5000250015478147,
+        0.5000250015478147
+      ]
+    },
+    {
+      "name": "critical_mass_ratio_mu_c",
+      "value": 0.9999749997714666,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "bisection (45 iterations) on the measured rho = 1 crossing, i.e. the direct measurement of 'converges iff rho < 1'",
+      "samples": [
+        0.9999749997714666
+      ]
+    },
+    {
+      "name": "spectral_radius_rho_rel_error",
+      "value": 5.000309562941396e-05,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "|measured - analytical| / |analytical|",
+      "samples": [
+        5.000309562941396e-05
+      ]
+    },
+    {
+      "name": "critical_mass_ratio_mu_c_rel_error",
+      "value": 2.500022853335615e-05,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "|measured - analytical| / |analytical|",
+      "samples": [
+        2.500022853335615e-05
+      ]
+    },
+    {
+      "name": "spectral_radius_rho_reference",
+      "value": 0.5,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "informational",
+      "method": "exact closed form rho = |1 - omega (1 + mu)| (ice_structure/stability.py::compute_analytical_spectral_radius)",
+      "samples": [
+        0.5
+      ]
+    },
+    {
+      "name": "critical_mass_ratio_mu_c_reference",
+      "value": 1.0,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "informational",
+      "method": "exact closed form mu_c = (2 - omega)/omega (ice_structure/stability.py::compute_critical_mu)",
+      "samples": [
+        1.0
+      ]
+    },
+    {
+      "name": "find_critical_mu_convergence_based",
+      "value": 0.9033203125,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "method": "DIAGNOSTIC ONLY (not a verdict quantity): StabilityAnalyzer.find_critical_mu bisects on 'converged within max_iter', which is stricter than rho < 1; the gap is a finite-iteration artifact",
+      "samples": [
+        0.9033203125
+      ]
+    },
+    {
+      "name": "rho_measured_omega_scan",
+      "value": 0.5000250015478147,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "method": "sensitivity sweep over omega_scan at fixed mu; `value` is the sample at the reference point omega=1.0, `samples` lists the whole sweep in scan order; the omega=0.5 point is estimator_valid=false (<3 sub-iterations) and is excluded from the verdict",
+      "samples": [
+        1.2500875409754705e-05,
+        0.5000250015478147
+      ]
+    },
+    {
+      "name": "rho_analytical_omega_scan",
+      "value": 0.5,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "informational",
+      "method": "closed form rho = |1 - omega (1 + mu)| on the same scan grid; `value` is the sample at omega=1.0",
+      "samples": [
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "name": "iterations_to_converge",
+      "value": 15,
+      "unit": "count",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "method": "coupling sub-iterations consumed at the reference point (max_iter cap 100)",
+      "samples": [
+        15
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "spec.json",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/spec.json",
+      "media_type": "application/json",
+      "sha256": "16c2872810e9579e26b567030a17431ca239da12f72cf72e3d552d2d686c5876",
+      "size_bytes": 8400
+    },
+    {
+      "name": "case.json",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/case.json",
+      "media_type": "application/json",
+      "sha256": "9aebfd08dac406abc9bbe46a6925ea17787294b9b23fb62b2f1188c6141ee933",
+      "size_bytes": 1589
+    },
+    {
+      "name": "verdict.json",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/verdict.json",
+      "media_type": "application/json",
+      "sha256": "b32d549f76dd84f40e658e0e42ae69f35415d1a2aefc38cb6ece37354c88748d",
+      "size_bytes": 2005
+    },
+    {
+      "name": "results.json",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/results.json",
+      "media_type": "application/json",
+      "sha256": "05ada9c865277a6bc410228c8325adb39805336dffb36c4b48dab669e45d8983",
+      "size_bytes": 1893
+    },
+    {
+      "name": "figures/rho_vs_mu.png",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/figures/rho_vs_mu.png",
+      "media_type": "image/png",
+      "sha256": "d444bddd3889df41156632d24c5d90f1af1887bdd04a97b87cf064ac54cf962c",
+      "size_bytes": 55433
+    },
+    {
+      "name": "figures/stability_domain.png",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/figures/stability_domain.png",
+      "media_type": "image/png",
+      "sha256": "a0963f87cea0e142bafe587a31634acba5b89d2beac1440e7b05bcf973493506",
+      "size_bytes": 38332
+    },
+    {
+      "name": "figures/convergence_history.png",
+      "uri": "/root/tp-agent/work/m31454/benchmarks/TP-COUPLING-STABILITY/figures/convergence_history.png",
+      "media_type": "image/png",
+      "sha256": "1a5b01c211cbfceaf341cb725581cc7a7919887c151018dc37f62c48b639e84d",
+      "size_bytes": 40024
+    }
+  ],
+  "validation": {
+    "schema": "passed",
+    "execution": "passed",
+    "correctness": "passed",
+    "reproducibility": "passed",
+    "comparability": "not_checked",
+    "details": "jsonschema validation against /root/tensor-ecosystem/TensorBench/schemas/benchmark-result.schema.json passed (schema_version=1.1.0); correctness: the two predeclared relative-error criteria were evaluated against the exact closed form; reproducibility: the primary measurement was repeated and compared bit-for-bit (equal=True); comparability: not_checked - this case has a single implementation and a closed-form reference, no cross-repo baseline was run in this round."
+  },
+  "acceptance": {
+    "status": "passed",
+    "criteria": [
+      {
+        "criterion_id": "rho_rel_error",
+        "metric": "spectral_radius_rho_rel_error",
+        "comparator": "<=",
+        "threshold": 0.01,
+        "unit": "dimensionless",
+        "rationale": "Measured fixed-point spectral radius vs the exact closed form rho = |1 - omega (1 + mu)| (ref 0.5 at omega=1, mu=0.5; source src/tensorphysics/ice_structure/stability.py::compute_analytical_spectral_radius). Tolerance rel_tol=0.01 from case.json::tolerance.",
+        "value": 5.000309562941396e-05,
+        "passed": true,
+        "state": "passed"
+      },
+      {
+        "criterion_id": "mu_c_rel_error",
+        "metric": "critical_mass_ratio_mu_c_rel_error",
+        "comparator": "<=",
+        "threshold": 0.01,
+        "unit": "dimensionless",
+        "rationale": "Measured critical mass ratio (bisection on the measured rho = 1 crossing) vs the exact closed form mu_c = (2 - omega)/omega (ref 1.0 at omega=1; source src/tensorphysics/ice_structure/stability.py::compute_critical_mu). Tolerance rel_tol=0.01 from case.json::tolerance.",
+        "value": 2.500022853335615e-05,
+        "passed": true,
+        "state": "passed"
+      }
+    ],
+    "criteria_total": 2,
+    "criteria_passed": 2,
+    "reference": {
+      "source": "Exact closed form for partitioned fixed-point coupling (see ice_structure/stability.py)",
+      "locator": "src/tensorphysics/ice_structure/stability.py::compute_analytical_spectral_radius(); rho = |1 - omega (1 + mu)|",
+      "spectral_radius_rho": 0.5,
+      "critical_mass_ratio_mu_c": 1.0,
+      "tolerance_rel_tol": 0.01
+    },
+    "method": "relative error |measured - reference| / |reference| on the two predeclared reference quantities; a criterion passes iff rel_error <= rel_tol"
+  },
+  "score": {
+    "kind": "criteria_pass_ratio",
+    "value": 1.0,
+    "status": "passed",
+    "criteria_total": 2,
+    "criteria_passed": 2,
+    "primary_metric": {
+      "name": "spectral_radius_rho",
+      "value": 0.5000250015478147,
+      "unit": "dimensionless",
+      "better": "target"
+    },
+    "method": "fraction of predeclared acceptance criteria satisfied"
+  },
+  "provenance": {
+    "spec_sha256": "16c2872810e9579e26b567030a17431ca239da12f72cf72e3d552d2d686c5876",
+    "configuration_sha256": "9aebfd08dac406abc9bbe46a6925ea17787294b9b23fb62b2f1188c6141ee933",
+    "criteria_sha256": "dcd806f0be100ca087c860bef5e46111e15a5e78fc905917e8ea3e53e7816912",
+    "repetitions": [
+      {
+        "index": 1,
+        "run_id": "tp-coupling-stability-20261211T114258Z-75dba6e1",
+        "mission_id": 31454,
+        "primary_metric_value": 0.5000250015478147,
+        "primary_metric_repeat_value": 0.5000250015478147,
+        "bit_for_bit_equal": true
+      }
+    ]
+  }
+}

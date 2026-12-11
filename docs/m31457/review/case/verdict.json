@@ -1,0 +1,40 @@
+{
+  "mission_id": 31454,
+  "round": 2,
+  "lineage": {
+    "measured_by": 31447,
+    "reviewed_by": 31450,
+    "released_by": 31454
+  },
+  "benchmark_id": "tensorbench.ice.coupling_stability",
+  "verdict": "PASS",
+  "ref": {
+    "spectral_radius_rho": 0.5,
+    "critical_mass_ratio_mu_c": 1.0
+  },
+  "got": {
+    "spectral_radius_rho": 0.5000250015478147,
+    "critical_mass_ratio_mu_c": 0.9999749997714666
+  },
+  "rel_error": {
+    "spectral_radius_rho": 5.000309562941396e-05,
+    "critical_mass_ratio_mu_c": 2.500022853335615e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "measured vs analytical spectral radius"
+  },
+  "repro_cmd": "python benchmarks/TP-COUPLING-STABILITY/run.py --mu 0.5 --omega 1.0 --dt 0.001 --t_end 0.1",
+  "artifacts": [
+    "benchmarks/TP-COUPLING-STABILITY/spec.json",
+    "benchmarks/TP-COUPLING-STABILITY/case.json",
+    "benchmarks/TP-COUPLING-STABILITY/run.py",
+    "benchmarks/TP-COUPLING-STABILITY/result.json",
+    "benchmarks/TP-COUPLING-STABILITY/results.json",
+    "benchmarks/TP-COUPLING-STABILITY/verdict.json",
+    "benchmarks/TP-COUPLING-STABILITY/figures/rho_vs_mu.png",
+    "benchmarks/TP-COUPLING-STABILITY/figures/stability_domain.png",
+    "benchmarks/TP-COUPLING-STABILITY/figures/convergence_history.png"
+  ],
+  "notes": "Measured fixed-point spectral radius (residual-ratio estimator) reproduces the closed form rho=|1-omega(1+mu)| to 0.0050% at the reference point; measured mu_c (bisection on measured rho crossing 1) reproduces (2-omega)/omega to 0.0025%. Diagnostic: existing find_critical_mu (convergence-within-max_iter bisection) gives 0.9033 vs 1.0 (9.67% off) - a finite-iteration artifact, not a physics failure. omega_scan point omega=0.5 is flagged: iteration converges in <3 sub-iterations so the residual-ratio estimator is degenerate there (excluded from verdict, documented as estimator limitation). Reference values cross-checked against src/tensorphysics/ice_structure/stability.py closed forms (no correction needed)."
+}

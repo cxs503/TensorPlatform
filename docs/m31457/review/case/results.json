@@ -1,0 +1,74 @@
+{
+  "code": "TP-COUPLING-STABILITY",
+  "benchmark_id": "tensorbench.ice.coupling_stability",
+  "mission_id": 31454,
+  "round": 2,
+  "lineage": {
+    "measured_by": 31447,
+    "reviewed_by": 31450,
+    "released_by": 31454
+  },
+  "timestamp": "2026-12-11T11:42:58Z",
+  "params": {
+    "mu": 0.5,
+    "omega": 1.0,
+    "dt": 0.001,
+    "t_end": 0.1,
+    "tol": 1e-08,
+    "max_iter": 100,
+    "m_s": 1.0,
+    "k_s": 100.0,
+    "c_s": 1.0,
+    "scheme": "tight_fixed"
+  },
+  "primary": {
+    "spectral_radius_rho": {
+      "ref": 0.5,
+      "got": 0.5000250015478147,
+      "rel_error": 5.000309562941396e-05
+    },
+    "critical_mass_ratio_mu_c": {
+      "ref": 1.0,
+      "got": 0.9999749997714666,
+      "rel_error": 2.500022853335615e-05
+    }
+  },
+  "diagnostics": {
+    "find_critical_mu_convergence_based": {
+      "got": 0.9033203125,
+      "ref": 1.0,
+      "rel_error": 0.0966796875,
+      "note": "bisection on 'converged within max_iter' is stricter than rho<1 (finite-iteration artifact); diagnostic only, not a verdict quantity"
+    }
+  },
+  "omega_scan": [
+    {
+      "omega": 0.5,
+      "mu": 0.5,
+      "rho_measured": 1.2500875409754705e-05,
+      "rho_analytical": 0.25,
+      "rel_error": 0.999949996498361,
+      "iterations": 2,
+      "estimator_valid": false,
+      "note": "iteration converged in <3 sub-iterations: residual-ratio estimator degenerate (finite-iteration artifact), point excluded from verdict"
+    },
+    {
+      "omega": 1.0,
+      "mu": 0.5,
+      "rho_measured": 0.5000250015478147,
+      "rho_analytical": 0.5,
+      "rel_error": 5.000309562941396e-05,
+      "iterations": 15,
+      "estimator_valid": true,
+      "note": "ok"
+    }
+  ],
+  "reproducibility": {
+    "primary_rho_first": 0.5000250015478147,
+    "primary_rho_repeat": 0.5000250015478147,
+    "bit_for_bit_equal": true
+  },
+  "verdict": "PASS",
+  "rel_tol": 0.01,
+  "wall_time_s": 3.605
+}
