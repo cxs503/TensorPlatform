@@ -1,0 +1,67 @@
+C12/1409 SDAA device evidence (machine-generated)
+{
+  "torch": "2.7.1",
+  "torch_sdaa": "3.1.1a3+gite3971b9",
+  "sdaa_available": true,
+  "device_name": "/dev/tcaicard0",
+  "device": "sdaa:0",
+  "python": "3.11.6",
+  "numpy": "2.4.6",
+  "tensorlbm_file": "/work/src_repo/src/tensorlbm/__init__.py",
+  "tested_sha": "ec13847a5d5e4c50385d5e041fecd0deb18fb52c",
+  "threads": 1,
+  "dtype": "float64"
+}
+
+single_step_verification:
+{
+  "ok": true,
+  "max_rel_diff_cpu_vs_sdaa": 7.412649115186622e-17,
+  "input_device": "sdaa:0",
+  "input_dtype": "torch.float64",
+  "output_device": "sdaa:0",
+  "output_dtype": "torch.float64",
+  "output_shape": [
+    32,
+    9,
+    9
+  ]
+}
+
+compatibility probes (FP64 = acceptance; FP32 = labeled non-acceptance):
+{
+  "basic_fp64": {
+    "matmul_fp64": {
+      "ok": true,
+      "max_abs_diff_vs_cpu": 0.0,
+      "device": "sdaa:0",
+      "dtype": "torch.float64"
+    },
+    "einsum_fp64": {
+      "ok": true,
+      "max_abs_diff_vs_cpu": 0.0,
+      "device": "sdaa:0",
+      "dtype": "torch.float64"
+    },
+    "elementwise_fp64": {
+      "ok": true,
+      "max_abs_diff_vs_cpu": 2.842170943040401e-14,
+      "device": "sdaa:0",
+      "dtype": "torch.float64"
+    }
+  },
+  "vmap_jacrev_fp64": {
+    "ok": true,
+    "dtype": "torch.float64",
+    "max_rel_diff_vs_analytic": 1.9766913240241556e-16,
+    "device": "sdaa:0",
+    "dtype_out": "torch.float64"
+  },
+  "vmap_jacrev_fp32_labeled_non_acceptance": {
+    "ok": true,
+    "dtype": "torch.float32",
+    "max_rel_diff_vs_analytic": 1.216829161876376e-07,
+    "device": "sdaa:0",
+    "dtype_out": "torch.float32"
+  }
+}

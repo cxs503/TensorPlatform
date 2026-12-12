@@ -1,0 +1,823 @@
+{
+  "schema": "adnum-c12-sdaa/1",
+  "issue": "cxs503/TensorPlatform#1409",
+  "mission": "m31691",
+  "tested_sha": "ec13847a5d5e4c50385d5e041fecd0deb18fb52c",
+  "adapter_script": "docs/adnum_sdaa/c12_1409/run_c12_sdaa.py",
+  "device_info": {
+    "torch": "2.7.1",
+    "torch_sdaa": "3.1.1a3+gite3971b9",
+    "sdaa_available": true,
+    "device_name": "/dev/tcaicard0",
+    "device": "sdaa:0",
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "tensorlbm_file": "/work/src_repo/src/tensorlbm/__init__.py",
+    "tested_sha": "ec13847a5d5e4c50385d5e041fecd0deb18fb52c",
+    "threads": 1,
+    "dtype": "float64"
+  },
+  "single_step_verification": {
+    "ok": true,
+    "max_rel_diff_cpu_vs_sdaa": 7.412649115186622e-17,
+    "input_device": "sdaa:0",
+    "input_dtype": "torch.float64",
+    "output_device": "sdaa:0",
+    "output_dtype": "torch.float64",
+    "output_shape": [
+      32,
+      9,
+      9
+    ]
+  },
+  "compatibility": {
+    "basic_fp64": {
+      "matmul_fp64": {
+        "ok": true,
+        "max_abs_diff_vs_cpu": 0.0,
+        "device": "sdaa:0",
+        "dtype": "torch.float64"
+      },
+      "einsum_fp64": {
+        "ok": true,
+        "max_abs_diff_vs_cpu": 0.0,
+        "device": "sdaa:0",
+        "dtype": "torch.float64"
+      },
+      "elementwise_fp64": {
+        "ok": true,
+        "max_abs_diff_vs_cpu": 2.842170943040401e-14,
+        "device": "sdaa:0",
+        "dtype": "torch.float64"
+      }
+    },
+    "vmap_jacrev_fp64": {
+      "ok": true,
+      "dtype": "torch.float64",
+      "max_rel_diff_vs_analytic": 1.9766913240241556e-16,
+      "device": "sdaa:0",
+      "dtype_out": "torch.float64"
+    },
+    "vmap_jacrev_fp32_labeled_non_acceptance": {
+      "ok": true,
+      "dtype": "torch.float32",
+      "max_rel_diff_vs_analytic": 1.216829161876376e-07,
+      "device": "sdaa:0",
+      "dtype_out": "torch.float32"
+    }
+  },
+  "numeric_gate": 1e-08,
+  "timing_protocol": {
+    "warmups": 3,
+    "samples": 7,
+    "sync": "torch.sdaa.synchronize() before/after each sample"
+  },
+  "kernels": [
+    {
+      "kind": "bgk",
+      "cells": 32,
+      "mode": "analytic",
+      "phase": "original",
+      "input_sha256": "b8754a82d7ed0a64fed4dbfc8ac75bac18d551ade5b77fbc75958052e83cefbf",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.0053927600383758545,
+        0.005360960960388184,
+        0.005362341180443764,
+        0.005581799894571304,
+        0.005711410194635391,
+        0.005566170439124107,
+        0.0056565385311841965
+      ],
+      "median_sec": 0.005566170439124107,
+      "iqr_sec": 0.00029419735074043274,
+      "std_sec": 0.0001458092995859754,
+      "peak_mem_increment_bytes": 75776.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 32,
+      "mode": "finite_difference",
+      "phase": "original",
+      "input_sha256": "b8754a82d7ed0a64fed4dbfc8ac75bac18d551ade5b77fbc75958052e83cefbf",
+      "max_rel_err_vs_analytic": 1.6379548394470227e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.010715030133724213,
+        0.010202869772911072,
+        0.010069180279970169,
+        0.010188238695263863,
+        0.010115031152963638,
+        0.010300379246473312,
+        0.009737679734826088
+      ],
+      "median_sec": 0.010188238695263863,
+      "iqr_sec": 0.0002311989665031433,
+      "std_sec": 0.00029235251155538384,
+      "peak_mem_increment_bytes": 180224.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 32,
+      "mode": "ad",
+      "phase": "original",
+      "input_sha256": "b8754a82d7ed0a64fed4dbfc8ac75bac18d551ade5b77fbc75958052e83cefbf",
+      "max_rel_err_vs_analytic": 2.04321908826547e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.01283005066215992,
+        0.013415509834885597,
+        0.0131477490067482,
+        0.012719590216875076,
+        0.012666340917348862,
+        0.012691270560026169,
+        0.01898968033492565
+      ],
+      "median_sec": 0.01283005066215992,
+      "iqr_sec": 0.0007242392748594284,
+      "std_sec": 0.0023139362056983598,
+      "peak_mem_increment_bytes": 166912.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 256,
+      "mode": "analytic",
+      "phase": "original",
+      "input_sha256": "4270be91433e35136d766b548422a6eb4d0e5a90ee71015c5981dcfbab130984",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.008342500776052475,
+        0.009037289768457413,
+        0.008547158911824226,
+        0.008081300184130669,
+        0.008152760565280914,
+        0.007833089679479599,
+        0.008156271651387215
+      ],
+      "median_sec": 0.008156271651387215,
+      "iqr_sec": 0.00046585872769355774,
+      "std_sec": 0.0003903630195705281,
+      "peak_mem_increment_bytes": 579584.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 256,
+      "mode": "finite_difference",
+      "phase": "original",
+      "input_sha256": "4270be91433e35136d766b548422a6eb4d0e5a90ee71015c5981dcfbab130984",
+      "max_rel_err_vs_analytic": 1.6348973523033212e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.01099340058863163,
+        0.010687028989195824,
+        0.011038120836019516,
+        0.010817630216479301,
+        0.010845288634300232,
+        0.010687559843063354,
+        0.010910170152783394
+      ],
+      "median_sec": 0.010845288634300232,
+      "iqr_sec": 0.00030584074556827545,
+      "std_sec": 0.00013751859286779462,
+      "peak_mem_increment_bytes": 1405952.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 256,
+      "mode": "ad",
+      "phase": "original",
+      "input_sha256": "4270be91433e35136d766b548422a6eb4d0e5a90ee71015c5981dcfbab130984",
+      "max_rel_err_vs_analytic": 1.9918092836373477e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.015406981110572815,
+        0.018104249611496925,
+        0.014013510197401047,
+        0.013141728937625885,
+        0.013379430398344994,
+        0.013427339494228363,
+        0.012917378917336464
+      ],
+      "median_sec": 0.013427339494228363,
+      "iqr_sec": 0.00226525217294693,
+      "std_sec": 0.0018542721282371734,
+      "peak_mem_increment_bytes": 1287168.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 4096,
+      "mode": "analytic",
+      "phase": "original",
+      "input_sha256": "b51e06097d14dde2c19a4da20b9c44536353d322a1e4b439b3f843f4b389c1b2",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.046352289617061615,
+        0.06991259939968586,
+        0.06033279933035374,
+        0.06774615123867989,
+        0.04724455997347832,
+        0.047027988359332085,
+        0.05665997043251991
+      ],
+      "median_sec": 0.05665997043251991,
+      "iqr_sec": 0.0207181628793478,
+      "std_sec": 0.009995338389497418,
+      "peak_mem_increment_bytes": 9242624.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 4096,
+      "mode": "finite_difference",
+      "phase": "original",
+      "input_sha256": "b51e06097d14dde2c19a4da20b9c44536353d322a1e4b439b3f843f4b389c1b2",
+      "max_rel_err_vs_analytic": 1.6347820468509865e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.02428690902888775,
+        0.023429900407791138,
+        0.024227211251854897,
+        0.025125060230493546,
+        0.041773341596126556,
+        0.036245400086045265,
+        0.037959448993206024
+      ],
+      "median_sec": 0.025125060230493546,
+      "iqr_sec": 0.013732237741351128,
+      "std_sec": 0.00787970616634682,
+      "peak_mem_increment_bytes": 22479872.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 4096,
+      "mode": "ad",
+      "phase": "original",
+      "input_sha256": "b51e06097d14dde2c19a4da20b9c44536353d322a1e4b439b3f843f4b389c1b2",
+      "max_rel_err_vs_analytic": 2.0006542444062817e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.037175239995121956,
+        0.03813190944492817,
+        0.05070648901164532,
+        0.03978120908141136,
+        0.03150233067572117,
+        0.03851153142750263,
+        0.029087111353874207
+      ],
+      "median_sec": 0.03813190944492817,
+      "iqr_sec": 0.008278878405690193,
+      "std_sec": 0.006917031877769756,
+      "peak_mem_increment_bytes": 20579328.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 32,
+      "mode": "analytic",
+      "phase": "original",
+      "input_sha256": "af8536f3b5e7c7c64bf3e20109a3a8c1b04baf385bb59b2edba3e0c82c8bbef1",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.008665699511766434,
+        0.00951823964715004,
+        0.006103251129388809,
+        0.0061271898448467255,
+        0.006111420691013336,
+        0.006691651418805122,
+        0.012143619358539581
+      ],
+      "median_sec": 0.006691651418805122,
+      "iqr_sec": 0.0034068189561367035,
+      "std_sec": 0.002318154881455457,
+      "peak_mem_increment_bytes": 75776.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 32,
+      "mode": "finite_difference",
+      "phase": "original",
+      "input_sha256": "af8536f3b5e7c7c64bf3e20109a3a8c1b04baf385bb59b2edba3e0c82c8bbef1",
+      "max_rel_err_vs_analytic": 1.5951602260832876e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.014146098867058754,
+        0.014354471117258072,
+        0.011383909732103348,
+        0.011805299669504166,
+        0.01403149962425232,
+        0.014298809692263603,
+        0.014196749776601791
+      ],
+      "median_sec": 0.014146098867058754,
+      "iqr_sec": 0.0024935100227594376,
+      "std_sec": 0.0012840045784560956,
+      "peak_mem_increment_bytes": 180224.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 32,
+      "mode": "ad",
+      "phase": "original",
+      "input_sha256": "af8536f3b5e7c7c64bf3e20109a3a8c1b04baf385bb59b2edba3e0c82c8bbef1",
+      "max_rel_err_vs_analytic": 2.311025557671227e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.03470693901181221,
+        0.014199059456586838,
+        0.013295210897922516,
+        0.013269171118736267,
+        0.013226598501205444,
+        0.013344759121537209,
+        0.013604840263724327
+      ],
+      "median_sec": 0.013344759121537209,
+      "iqr_sec": 0.0009298883378505707,
+      "std_sec": 0.008026471484697364,
+      "peak_mem_increment_bytes": 166912.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 256,
+      "mode": "analytic",
+      "phase": "original",
+      "input_sha256": "2e4efcf9e5492e908b5cf749f30b5ed8a1f630fffce1422f19ad0728f556b1ab",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.008151039481163025,
+        0.00813760980963707,
+        0.008139308542013168,
+        0.008142638951539993,
+        0.00813497044146061,
+        0.008129339665174484,
+        0.008145540952682495
+      ],
+      "median_sec": 0.008139308542013168,
+      "iqr_sec": 1.0570511221885681e-05,
+      "std_sec": 7.125517946406464e-06,
+      "peak_mem_increment_bytes": 579584.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 256,
+      "mode": "finite_difference",
+      "phase": "original",
+      "input_sha256": "2e4efcf9e5492e908b5cf749f30b5ed8a1f630fffce1422f19ad0728f556b1ab",
+      "max_rel_err_vs_analytic": 1.5965635761585076e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.011217471212148666,
+        0.01115909032523632,
+        0.011275229975581169,
+        0.011149998754262924,
+        0.011104309931397438,
+        0.011116120964288712,
+        0.011214589700102806
+      ],
+      "median_sec": 0.01115909032523632,
+      "iqr_sec": 0.00010135024785995483,
+      "std_sec": 6.156199427691844e-05,
+      "peak_mem_increment_bytes": 1405952.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 256,
+      "mode": "ad",
+      "phase": "original",
+      "input_sha256": "2e4efcf9e5492e908b5cf749f30b5ed8a1f630fffce1422f19ad0728f556b1ab",
+      "max_rel_err_vs_analytic": 2.3029833152147196e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.014362489804625511,
+        0.014485178515315056,
+        0.01439455896615982,
+        0.014524798840284348,
+        0.014448290690779686,
+        0.014495359733700752,
+        0.014546670019626617
+      ],
+      "median_sec": 0.014485178515315056,
+      "iqr_sec": 0.00013023987412452698,
+      "std_sec": 6.748268062633172e-05,
+      "peak_mem_increment_bytes": 1287168.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 4096,
+      "mode": "analytic",
+      "phase": "original",
+      "input_sha256": "5f3b8f96b6b0b085bfcbbda495c336ada7acd765574a8d736e0f6055e716385d",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.05246900953352451,
+        0.05243431031703949,
+        0.05235084146261215,
+        0.052552830427885056,
+        0.05308658070862293,
+        0.05287976935505867,
+        0.05182506889104843
+      ],
+      "median_sec": 0.05246900953352451,
+      "iqr_sec": 0.0005289278924465179,
+      "std_sec": 0.0004026506003697784,
+      "peak_mem_increment_bytes": 9242624.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 4096,
+      "mode": "finite_difference",
+      "phase": "original",
+      "input_sha256": "5f3b8f96b6b0b085bfcbbda495c336ada7acd765574a8d736e0f6055e716385d",
+      "max_rel_err_vs_analytic": 1.596305624751244e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.02482488937675953,
+        0.02768098935484886,
+        0.029577819630503654,
+        0.02996736951172352,
+        0.02772320993244648,
+        0.02847817912697792,
+        0.02901197038590908
+      ],
+      "median_sec": 0.02847817912697792,
+      "iqr_sec": 0.0018968302756547928,
+      "std_sec": 0.0017148424752466782,
+      "peak_mem_increment_bytes": 22479872.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 4096,
+      "mode": "ad",
+      "phase": "original",
+      "input_sha256": "5f3b8f96b6b0b085bfcbbda495c336ada7acd765574a8d736e0f6055e716385d",
+      "max_rel_err_vs_analytic": 2.3383131181826873e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.028691289946436882,
+        0.0285071711987257,
+        0.027547519654035568,
+        0.027393121272325516,
+        0.026360100135207176,
+        0.027910850942134857,
+        0.027453340590000153
+      ],
+      "median_sec": 0.027547519654035568,
+      "iqr_sec": 0.0011140499264001846,
+      "std_sec": 0.0007801757400507764,
+      "peak_mem_increment_bytes": 20579328.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 32768,
+      "mode": "analytic",
+      "phase": "extension",
+      "input_sha256": "e136d2308dc11bb5c93121289b7da59678b8b0e3a26a3bdd72d3a1484313602b",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.326137138530612,
+        0.32639673165977,
+        0.3247676398605108,
+        0.3233242407441139,
+        0.32689073123037815,
+        0.32341330870985985,
+        0.3233819790184498
+      ],
+      "median_sec": 0.3247676398605108,
+      "iqr_sec": 0.0030147526413202286,
+      "std_sec": 0.0015678479719529095,
+      "peak_mem_increment_bytes": 73926656.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 32768,
+      "mode": "finite_difference",
+      "phase": "extension",
+      "input_sha256": "e136d2308dc11bb5c93121289b7da59678b8b0e3a26a3bdd72d3a1484313602b",
+      "max_rel_err_vs_analytic": 1.634726144487378e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.14412761107087135,
+        0.12842359021306038,
+        0.12895900011062622,
+        0.12893354892730713,
+        0.1333397701382637,
+        0.13386541046202183,
+        0.12578232027590275
+      ],
+      "median_sec": 0.12895900011062622,
+      "iqr_sec": 0.005441820248961449,
+      "std_sec": 0.006088356789570657,
+      "peak_mem_increment_bytes": 179831808.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "bgk",
+      "cells": 32768,
+      "mode": "ad",
+      "phase": "extension",
+      "input_sha256": "e136d2308dc11bb5c93121289b7da59678b8b0e3a26a3bdd72d3a1484313602b",
+      "max_rel_err_vs_analytic": 2.0058222049252697e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.11202208139002323,
+        0.10868753865361214,
+        0.10812322981655598,
+        0.10842921026051044,
+        0.10959580913186073,
+        0.10888716019690037,
+        0.10748465918004513
+      ],
+      "median_sec": 0.10868753865361214,
+      "iqr_sec": 0.0014725793153047562,
+      "std_sec": 0.001470916797463977,
+      "peak_mem_increment_bytes": 164627456.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 32768,
+      "mode": "analytic",
+      "phase": "extension",
+      "input_sha256": "2f2a2062e02968644080a50e3883a66dbf23767e8658d30feffe35075a036742",
+      "max_rel_err_vs_analytic": 0.0,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.3238966390490532,
+        0.32317847944796085,
+        0.32496125996112823,
+        0.3221148010343313,
+        0.32182547077536583,
+        0.3198754992336035,
+        0.3229371886700392
+      ],
+      "median_sec": 0.3229371886700392,
+      "iqr_sec": 0.0020711682736873627,
+      "std_sec": 0.0016285861461219806,
+      "peak_mem_increment_bytes": 73926656.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 32768,
+      "mode": "finite_difference",
+      "phase": "extension",
+      "input_sha256": "2f2a2062e02968644080a50e3883a66dbf23767e8658d30feffe35075a036742",
+      "max_rel_err_vs_analytic": 1.5961612463935672e-10,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.1210596114397049,
+        0.12282146885991096,
+        0.12499267049133778,
+        0.12653223052620888,
+        0.12425027042627335,
+        0.12660122103989124,
+        0.12599551118910313
+      ],
+      "median_sec": 0.12499267049133778,
+      "iqr_sec": 0.0037107616662979126,
+      "std_sec": 0.0020679891987315595,
+      "peak_mem_increment_bytes": 179831808.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    },
+    {
+      "kind": "mrt",
+      "cells": 32768,
+      "mode": "ad",
+      "phase": "extension",
+      "input_sha256": "2f2a2062e02968644080a50e3883a66dbf23767e8658d30feffe35075a036742",
+      "max_rel_err_vs_analytic": 2.3264808592122017e-16,
+      "numeric_gate": "PASS",
+      "status": "PASS",
+      "samples_sec": [
+        0.15204942971467972,
+        0.1441011093556881,
+        0.14427035115659237,
+        0.14428784884512424,
+        0.14577173069119453,
+        0.142716059461236,
+        0.14084441028535366
+      ],
+      "median_sec": 0.14427035115659237,
+      "iqr_sec": 0.0030556712299585342,
+      "std_sec": 0.003523527809376911,
+      "peak_mem_increment_bytes": 164627456.0,
+      "peak_mem_reason": null,
+      "peak_mem_api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated"
+    }
+  ],
+  "speedups": [
+    {
+      "kind": "bgk",
+      "cells": 32,
+      "phase": "original",
+      "ad_over_analytic": 2.305004994453396,
+      "fd_over_ad": 0.794091852288032
+    },
+    {
+      "kind": "bgk",
+      "cells": 256,
+      "phase": "original",
+      "ad_over_analytic": 1.6462594759144207,
+      "fd_over_ad": 0.807701975433182
+    },
+    {
+      "kind": "bgk",
+      "cells": 4096,
+      "phase": "original",
+      "ad_over_analytic": 0.6729955761332769,
+      "fd_over_ad": 0.6588985601882931
+    },
+    {
+      "kind": "mrt",
+      "cells": 32,
+      "phase": "original",
+      "ad_over_analytic": 1.9942400293050653,
+      "fd_over_ad": 1.0600490228578392
+    },
+    {
+      "kind": "mrt",
+      "cells": 256,
+      "phase": "original",
+      "ad_over_analytic": 1.7796571343310088,
+      "fd_over_ad": 0.7703798964878417
+    },
+    {
+      "kind": "mrt",
+      "cells": 4096,
+      "phase": "original",
+      "ad_over_analytic": 0.5250245792506217,
+      "fd_over_ad": 1.0337837846975095
+    },
+    {
+      "kind": "bgk",
+      "cells": 32768,
+      "phase": "extension",
+      "ad_over_analytic": 0.3346624642168596,
+      "fd_over_ad": 1.1865113674311767
+    },
+    {
+      "kind": "mrt",
+      "cells": 32768,
+      "phase": "extension",
+      "ad_over_analytic": 0.44674430885691674,
+      "fd_over_ad": 0.8663780845426069
+    }
+  ],
+  "verdicts": {
+    "numeric": {
+      "rule": "max_rel_err_vs_analytic < 1e-8 for every backend (original gate)",
+      "passed": 24,
+      "fail": 0,
+      "blocked": 0,
+      "verdict": "PASS",
+      "detail": []
+    },
+    "performance": {
+      "rule": "synchronized warmup+>=5 samples per config; ratios AD/analytic, FD/AD finite",
+      "timed_configs": 24,
+      "failed_configs": 0,
+      "speedups": [
+        {
+          "kind": "bgk",
+          "cells": 32,
+          "phase": "original",
+          "ad_over_analytic": 2.305004994453396,
+          "fd_over_ad": 0.794091852288032
+        },
+        {
+          "kind": "bgk",
+          "cells": 256,
+          "phase": "original",
+          "ad_over_analytic": 1.6462594759144207,
+          "fd_over_ad": 0.807701975433182
+        },
+        {
+          "kind": "bgk",
+          "cells": 4096,
+          "phase": "original",
+          "ad_over_analytic": 0.6729955761332769,
+          "fd_over_ad": 0.6588985601882931
+        },
+        {
+          "kind": "mrt",
+          "cells": 32,
+          "phase": "original",
+          "ad_over_analytic": 1.9942400293050653,
+          "fd_over_ad": 1.0600490228578392
+        },
+        {
+          "kind": "mrt",
+          "cells": 256,
+          "phase": "original",
+          "ad_over_analytic": 1.7796571343310088,
+          "fd_over_ad": 0.7703798964878417
+        },
+        {
+          "kind": "mrt",
+          "cells": 4096,
+          "phase": "original",
+          "ad_over_analytic": 0.5250245792506217,
+          "fd_over_ad": 1.0337837846975095
+        },
+        {
+          "kind": "bgk",
+          "cells": 32768,
+          "phase": "extension",
+          "ad_over_analytic": 0.3346624642168596,
+          "fd_over_ad": 1.1865113674311767
+        },
+        {
+          "kind": "mrt",
+          "cells": 32768,
+          "phase": "extension",
+          "ad_over_analytic": 0.44674430885691674,
+          "fd_over_ad": 0.8663780845426069
+        }
+      ],
+      "verdict": "PASS",
+      "note": "ratios are full-Jacobian ratios, not the scalar forward+reverse 3x target"
+    },
+    "resource": {
+      "rule": "peak-memory increment measured via torch.sdaa API or null+reason",
+      "measured": 24,
+      "null_with_reason": 0,
+      "verdict": "PASS",
+      "api": "torch.sdaa.reset_peak_memory_stats/memory_allocated/max_memory_allocated",
+      "reason": null
+    }
+  },
+  "operator_sha256": {
+    "bgk": "80710e1d5201577dceda46952413d8ab99a6cdf7de76aabe57edaa1ec9f3f4d1",
+    "mrt": "faf899154286bc416e1b0bae37ae113ba6a5052dc7a9fb9cdd23657b90e43d11"
+  },
+  "elapsed_sec": 18.36914849281311
+}
