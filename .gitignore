@@ -88,3 +88,8 @@ artifacts/m30161/
 # m31471: harness_gateway canary sandbox + secret_scan run artifacts (reproducible, not committed)
 artifacts/harness_gateway/
 runs/secret_scan/
+
+# m31733: GHX-3 历史回放实测工件（API 回执/TAP 日志/图片，按约定不入 GitHub；数字已注入 docs/ops 报告）
+artifacts/ghx_replay_241/
+github_exchange_etags.db
+test_etags.db

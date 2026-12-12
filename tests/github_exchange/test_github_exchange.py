@@ -189,6 +189,140 @@ class TestGitHubClient:
         assert result2.error is not None or result2.status_code == 429
         client.close()
 
+    def test_etag_conditional_get_returns_304_zero_quota(
+        self, fake_github_server: tuple[str, dict], tmp_path: Path
+    ):
+        """第二次 GET 必须命中 ETag → 304 Not Modified（零配额消耗）。
+
+        历史缺陷：ETagStore 写入用绝对 URL、读取用相对 URL → 键不匹配 →
+        条件 GET 永不命中 → 每轮轮询都消耗配额。
+        """
+        base_url, state = fake_github_server
+        state["issues"][241] = {
+            "number": 241,
+            "title": "replay",
+            "body": "hello",
+            "labels": ["exchange:claimed"],
+            "state": "open",
+        }
+        db = str(tmp_path / "etags.db")
+        client = GitHubClient(base_url=base_url, etag_db=db)
+
+        r1 = client.get("repos/TensorPlatform/TensorArchitect/issues/241")
+        assert r1.status_code == 200
+        assert r1.body
+        assert r1.etag
+
+        r2 = client.get("repos/TensorPlatform/TensorArchitect/issues/241")
+        assert r2.status_code == 304, r2.to_dict()
+        assert r2.from_cache is True
+        assert r2.body == r1.body  # 缓存体回填，调用方可继续解析
+        assert state["conditional_requests"] == 1
+        client.close()
+
+    def test_etag_cache_hit_survives_client_restart(
+        self, fake_github_server: tuple[str, dict], tmp_path: Path
+    ):
+        """ETag 持久化：新建客户端（同库）后仍应命中 304。"""
+        base_url, state = fake_github_server
+        state["pulls"][242] = {
+            "number": 242,
+            "title": "replay-pr",
+            "body": "pr body",
+            "labels": [],
+            "state": "closed",
+        }
+        db = str(tmp_path / "etags.db")
+
+        c1 = GitHubClient(base_url=base_url, etag_db=db)
+        r1 = c1.get("repos/TensorPlatform/TensorArchitect/pulls/242")
+        assert r1.status_code == 200
+        c1.close()
+
+        c2 = GitHubClient(base_url=base_url, etag_db=db)
+        r2 = c2.get("repos/TensorPlatform/TensorArchitect/pulls/242")
+        assert r2.status_code == 304, r2.to_dict()
+        assert r2.body == r1.body
+        assert state["conditional_requests"] == 1
+        c2.close()
+
+    def test_get_json_parses_cached_body_on_304(
+        self, fake_github_server: tuple[str, dict], tmp_path: Path
+    ):
+        """304 后 get_json 仍应返回缓存解析结果。"""
+        base_url, state = fake_github_server
+        state["issues"][243] = {
+            "number": 243,
+            "title": "replay-243",
+            "body": "b",
+            "labels": [],
+            "state": "open",
+        }
+        db = str(tmp_path / "etags.db")
+        client = GitHubClient(base_url=base_url, etag_db=db)
+
+        _, d1 = client.get_json("repos/TensorPlatform/TensorArchitect/issues/243")
+        assert d1 is not None and d1["number"] == 243
+        res, d2 = client.get_json("repos/TensorPlatform/TensorArchitect/issues/243")
+        assert res.status_code == 304
+        assert d2 is not None and d2["number"] == 243
+        client.close()
+
+    def test_client_retries_on_truncated_response_body(self, fake_github_server: tuple[str, dict], tmp_path: Path):
+        """大响应体截断（http.client.IncompleteRead）必须重试，而不是抛出异常。
+
+        历史缺陷：except 只覆盖 URLError/OSError，IncompleteRead（HTTPException 子类）
+        直接冒泡 → 客户端在 git/trees?recursive=1 等 ~470KB 响应上崩溃。
+        """
+        base_url, state = fake_github_server
+        client = GitHubClient(base_url=base_url, etag_db=str(tmp_path / "etags.db"))
+
+        result = client.get("truncated")
+        assert result.error is None, result.error
+        assert result.is_success
+        assert result.body is not None and "ok" in result.body
+        assert state["truncated_calls"] >= 2  # 首次截断 → 重试
+        client.close()
+
+    def test_client_quota_threshold_is_configurable(self, fake_github_server: tuple[str, dict]):
+        """配置的 quota_threshold 必须真正生效（GHX-3 回放发现的缺陷回归）。
+
+        历史缺陷: RateLimitInfo.is_low 硬编码比较 DEFAULT_QUOTA_THRESHOLD(300)，
+        忽略客户端传入的 quota_threshold。GitHub 匿名配额上限仅 60/h，
+        remaining(=58) 恒 < 300 → 客户端在首次请求后拒绝一切后续请求，
+        导致只读探测/回放无法进行。
+        """
+        base_url, state = fake_github_server
+        state["rate_limit_remaining"] = 58  # 匿名配额 60/h 剩余 58，低于默认 300
+        client = GitHubClient(base_url=base_url, quota_threshold=10)
+
+        result = client.get("rate_limit")
+        assert result.is_success
+        assert result.rate_limit is not None
+        assert result.rate_limit.remaining == 58
+        # 阈值取配置值 10 → 58 >= 10，不算低配额
+        assert result.rate_limit.threshold == 10
+        assert result.rate_limit.is_low is False
+        # 第二次请求不得被配额拦截（200 或 ETag 命中 304 均可）
+        result2 = client.get("rate_limit")
+        assert result2.status_code in (200, 304), result2.error
+        assert result2.error is None
+        client.close()
+
+    def test_client_quota_threshold_blocks_below_configured(self, fake_github_server: tuple[str, dict]):
+        """剩余配额低于配置阈值时仍应熔断（保留原语义）。"""
+        base_url, state = fake_github_server
+        state["rate_limit_remaining"] = 5
+        client = GitHubClient(base_url=base_url, quota_threshold=10)
+
+        result = client.get("rate_limit")
+        assert result.is_success
+        assert result.rate_limit is not None
+        assert result.rate_limit.is_low is True
+        result2 = client.get("rate_limit")
+        assert result2.error is not None or result2.status_code == 429
+        client.close()
+
     def test_client_rate_limit_info(self, fake_github_server: tuple[str, dict]):
         base_url, state = fake_github_server
         state["rate_limit_remaining"] = 4000
@@ -977,3 +1111,53 @@ class TestSecurity:
         log_output = log_stream.getvalue()
         assert "fakeToken" not in log_output
         client.close()
+
+
+class TestVerificationResultReceipt:
+    """GHX-3：验证回执必须携带外部强模型要求的完整字段集。"""
+
+    def _result(self, **kw):
+        base = dict(
+            exchange_id="abc123",
+            pr_number=242,
+            head_sha="head-sha-242",
+            base_sha="base-sha-242",
+            source_tree_id="git:sha256:deadbeef",
+            run_id="local-replay-241",
+            attempt=1,
+            environment={"node": "v18.20.2"},
+            command="node --test tests/electrical/radial-thermal-duty.test.mjs",
+            exit_code=0,
+            tests_passed=13,
+            tests_failed=0,
+        )
+        base.update(kw)
+        return VerificationResult(**base)
+
+    def test_receipt_contains_required_fields(self):
+        r = self._result(
+            verification_profile={"profile": "node-test", "node": "18.20.2"},
+            checks=[{"name": "specialist", "exit_code": 0, "tests_passed": 13, "tests_failed": 0}],
+            event_key=compute_event_key("cxs503/TensorArchitect", 242, "head-sha-242"),
+        )
+        block = r.to_xml_block()
+        assert block.startswith("<!-- tensor-exchange-result:v1")
+        assert block.rstrip().endswith("-->")
+        d = r.to_dict()
+        for field in ("schema_version", "exchange_id", "base_sha", "head_sha",
+                      "verification_profile", "attempt", "verdict", "checks", "event_key"):
+            assert field in d, f"missing {field}"
+        assert d["schema_version"] == 1
+        assert d["checks"][0]["tests_passed"] == 13
+        # 回执可回读（协议自洽）
+        back = VerificationResult.from_xml_block(block)
+        assert back.head_sha == r.head_sha
+        assert back.checks == r.checks
+        assert back.verification_profile == r.verification_profile
+        assert back.event_key == r.event_key
+
+    def test_receipt_omits_none_optional_fields(self):
+        d = self._result().to_dict()
+        assert "verification_profile" not in d
+        assert "checks" not in d
+        assert "event_key" not in d

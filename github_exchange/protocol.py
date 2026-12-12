@@ -200,6 +200,11 @@ class VerificationResult:
     failure_reason: Optional[str] = None
     unverified_scope: Optional[list[str]] = None
     next_steps: Optional[list[str]] = None
+    # 外部强模型要求的完整回执字段（GHX-3 回放补齐）
+    schema_version: int = 1
+    verification_profile: Optional[dict] = None  # 本次执行的验证档位
+    checks: Optional[list[dict]] = None  # 逐检查项的命令/退出码/用例计数
+    event_key: Optional[str] = None  # ghx 幂等去重键 compute_event_key(repo, pr, head_sha)
 
     def to_dict(self) -> dict:
         d = {
@@ -225,6 +230,10 @@ class VerificationResult:
             "failure_reason": self.failure_reason,
             "unverified_scope": self.unverified_scope,
             "next_steps": self.next_steps,
+            "schema_version": self.schema_version,
+            "verification_profile": self.verification_profile,
+            "checks": self.checks,
+            "event_key": self.event_key,
         }
         return {k: v for k, v in d.items() if v is not None}
 
