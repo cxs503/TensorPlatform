@@ -362,6 +362,10 @@ verified → needs-strong-model (重新打开)
 | `failure_reason` | string | 失败原因 |
 | `unverified_scope` | list[string] | 未验证范围 |
 | `next_steps` | list[string] | 下一步建议 |
+| `schema_version` | int | 回执协议版本号（当前为 1） |
+| `verification_profile` | object | 本次执行的验证档位与环境配置 |
+| `checks` | list[object] | 逐检查项的命令/退出码/用例计数 |
+| `event_key` | string | ghx 幂等去重键（compute_event_key） |
 
 ### 8.2 与目标仓规范的兼容性
 

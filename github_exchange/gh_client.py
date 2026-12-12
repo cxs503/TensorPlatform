@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+import gzip
+import http.client
 import json
 import logging
 import os
@@ -44,10 +46,13 @@ class RateLimitInfo:
     limit: int
     reset_at: float  # Unix timestamp
     used: int = 0
+    # 生效的配额阈值（来自客户端配置）；匿名配额上限 60/h 时须显式下调，
+    # 否则 remaining < 300 恒成立 → 客户端会拒绝一切后续请求。
+    threshold: int = DEFAULT_QUOTA_THRESHOLD
 
     @property
     def is_low(self) -> bool:
-        return self.remaining < DEFAULT_QUOTA_THRESHOLD
+        return self.remaining < self.threshold
 
     def to_dict(self) -> dict:
         return {
@@ -55,6 +60,7 @@ class RateLimitInfo:
             "limit": self.limit,
             "reset_at": self.reset_at,
             "used": self.used,
+            "threshold": self.threshold,
             "is_low": self.is_low,
         }
 
@@ -193,11 +199,25 @@ class GitHubClient:
             logger.warning("Failed to read token file %s: %s", path, e)
         return None
 
+    def _cache_key(self, url: str) -> str:
+        """ETag 缓存键（写入端与读取端必须一致）。
+
+        历史缺陷：写入用绝对 URL（full_url），读取用调用方传入的相对 URL
+        → 键不匹配 → 条件 GET 永不命中 → 每轮轮询都消耗 GitHub 配额，
+        "304 Not Modified 零配额" 语义整体失效。
+        """
+        if url.startswith(("http://", "https://")):
+            return url
+        return f"{self.base_url}/{url.lstrip('/')}"
+
     def _get_headers(self, if_none_match: Optional[str] = None) -> dict[str, str]:
         """构建请求头。"""
         headers = {
             "Accept": "application/vnd.github.v3+json",
             "User-Agent": "TensorPlatform-GitHubExchange/0.1.0",
+            # 99 出口代理会对大响应体压缩/截断（git/trees?recursive=1 ~485KB），
+            # 显式要求 identity，避免 gzip 魔数与长度不符导致的解码失败。
+            "Accept-Encoding": "identity",
         }
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
@@ -211,7 +231,13 @@ class GitHubClient:
         limit = int(headers.get("X-RateLimit-Limit", "5000"))
         reset_at = float(headers.get("X-RateLimit-Reset", "0"))
         used = limit - remaining
-        self._rate_limit = RateLimitInfo(remaining=remaining, limit=limit, reset_at=reset_at, used=used)
+        self._rate_limit = RateLimitInfo(
+            remaining=remaining,
+            limit=limit,
+            reset_at=reset_at,
+            used=used,
+            threshold=self.quota_threshold,
+        )
         return self._rate_limit
 
     def _check_quota(self) -> bool:
@@ -302,7 +328,9 @@ class GitHubClient:
                     error=f"HTTP {e.code}: {e.reason}",
                 )
 
-            except (URLError, OSError) as e:
+            except (URLError, OSError, http.client.HTTPException) as e:
+                # http.client.HTTPException 覆盖 IncompleteRead（GitHub 大响应体
+                # 截断，如 git/trees?recursive=1 ~470KB 首次读不全）→ 与网络错误同样重试。
                 if attempt < MAX_RETRIES - 1:
                     wait = min(BACKOFF_BASE ** (attempt + 1) + (time.time() % 1), BACKOFF_MAX)
                     logger.warning("Network error, retrying in %.1fs: %s", wait, e)
@@ -337,13 +365,21 @@ class GitHubClient:
 
         # 尝试从缓存获取
         if use_cache:
-            cached = self._store.get(url)
+            cached = self._store.get(self._cache_key(url))
             if cached:
                 etag, body = cached
                 result = self._request(url, if_none_match=etag)
                 if result.is_not_modified:
                     logger.debug("304 Not Modified for %s (cached)", url)
-                    return result
+                    # 304 不消耗 GitHub 配额；回填缓存体，调用方仍可解析数据
+                    return APICallResult(
+                        status_code=304,
+                        headers=result.headers,
+                        body=body,
+                        etag=result.etag or etag,
+                        rate_limit=result.rate_limit,
+                        from_cache=True,
+                    )
                 # 服务器返回了新数据，继续处理
 
         return self._request(url)
@@ -384,7 +420,7 @@ class GitHubClient:
     def get_json(self, url: str, use_cache: bool = True) -> tuple[APICallResult, Optional[dict]]:
         """GET 请求并解析 JSON。"""
         result = self.get(url, use_cache=use_cache)
-        if result.is_success and result.body:
+        if result.body and (result.is_success or result.is_not_modified):
             try:
                 return result, json.loads(result.body)
             except json.JSONDecodeError:
@@ -400,8 +436,9 @@ class GitHubClient:
                 remaining=data.get("resources", {}).get("core", {}).get("remaining", 0),
                 limit=data.get("resources", {}).get("core", {}).get("limit", 5000),
                 reset_at=data.get("resources", {}).get("core", {}).get("reset", 0),
+                threshold=self.quota_threshold,
             )
-        return RateLimitInfo(remaining=0, limit=0, reset_at=0)
+        return RateLimitInfo(remaining=0, limit=0, reset_at=0, threshold=self.quota_threshold)
 
     def close(self):
         """关闭连接。"""

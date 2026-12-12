@@ -24,6 +24,8 @@ class FakeGitHubHandler(BaseHTTPRequestHandler):
         "rate_limit_remaining": 5000,
         "rate_limit_reset": int(time.time()) + 3600,
         "etag_store": {},
+        "conditional_requests": 0,
+        "truncated_calls": 0,
         "request_count": 0,
         "blocked_merge": False,
     }
@@ -33,6 +35,18 @@ class FakeGitHubHandler(BaseHTTPRequestHandler):
         pass
 
     def _send_json(self, status: int, data: dict):
+        if status == 200:
+            etag = f"\"{hash(json.dumps(data, sort_keys=True))}\""
+            # GitHub 语义：If-None-Match 命中 → 304 Not Modified（零配额消耗）
+            if_none_match = self.headers.get("If-None-Match")
+            if if_none_match and if_none_match == self.state["etag_store"].get(self.path):
+                self.state["conditional_requests"] = self.state.get("conditional_requests", 0) + 1
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("X-RateLimit-Remaining", str(self.state["rate_limit_remaining"]))
+                self.send_header("X-RateLimit-Reset", str(self.state["rate_limit_reset"]))
+                self.end_headers()
+                return
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         if status == 200:
@@ -43,6 +57,17 @@ class FakeGitHubHandler(BaseHTTPRequestHandler):
         self.send_header("X-RateLimit-Reset", str(self.state["rate_limit_reset"]))
         self.end_headers()
         self.wfile.write(json.dumps(data).encode())
+
+    def _send_truncated_json(self, data: dict):
+        """故意发送长度大于实际体的响应（模拟 GitHub 大响应体截断 → IncompleteRead）。"""
+        raw = json.dumps(data).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw) + 64))
+        self.send_header("X-RateLimit-Remaining", str(self.state["rate_limit_remaining"]))
+        self.end_headers()
+        self.wfile.write(raw[: len(raw) // 2])
+        self.wfile.flush()
 
     def _read_body(self) -> dict:
         length = int(self.headers.get("Content-Length", 0))
@@ -86,6 +111,14 @@ class FakeGitHubHandler(BaseHTTPRequestHandler):
 
         elif self.path.startswith("/repos/TensorPlatform/TensorArchitect/issues/comments?"):
             self._send_json(200, self.state["comments"])
+
+        elif self.path == "/truncated":
+            # 第一次请求发送截断响应体，第二次正常
+            self.state["truncated_calls"] = self.state.get("truncated_calls", 0) + 1
+            if self.state["truncated_calls"] == 1:
+                self._send_truncated_json({"value": "x" * 500})
+            else:
+                self._send_json(200, {"value": "ok"})
 
         elif self.path == "/rate_limit":
             self._send_json(200, {
@@ -277,6 +310,8 @@ def fake_github_server(tmp_path: Path) -> tuple[str, dict]:
         "rate_limit_remaining": 5000,
         "rate_limit_reset": int(time.time()) + 3600,
         "etag_store": {},
+        "conditional_requests": 0,
+        "truncated_calls": 0,
         "request_count": 0,
         "blocked_merge": False,
     }
