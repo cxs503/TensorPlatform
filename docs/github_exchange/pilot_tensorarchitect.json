@@ -1,0 +1,13 @@
+{
+  "github_repo": "TensorPlatform/TensorArchitect",
+  "github_token_file": "/root/.config/github_exchange_token",
+  "etag_db": "github_exchange_etags.db",
+  "quota_threshold": 300,
+  "mapping_path": "github_exchange_mapping.json",
+  "tensor_api_base": "http://127.0.0.1:8010",
+  "dry_run": true,
+  "poll_interval": 45,
+  "max_cycles": 10,
+  "verify_timeout": 3600,
+  "retry_count": 3
+}
