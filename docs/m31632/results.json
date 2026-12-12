@@ -1,0 +1,74 @@
+{
+  "case_id": "m31632-thin-plate-deflection",
+  "generated_utc": "2026-12-12T01:54:35Z",
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "host": "ec6ae0b42a0c",
+    "git_head": ""
+  },
+  "inputs": {
+    "a_m": 1.0,
+    "t_m": 0.1,
+    "E_Pa": 200000000000.0,
+    "nu": 0.3,
+    "q_Pa": 10000.0,
+    "D_Nm": 18315018.315018322
+  },
+  "reference": {
+    "method": "Navier double Fourier series (odd m,n), 301x301 terms",
+    "alpha_center": 0.004062352660675218,
+    "alpha_timoshenko_tabulated": 0.00406,
+    "alpha_selfcheck_rel": 0.0005794730727136442,
+    "w_center_m": 2.218044552728668e-06
+  },
+  "convergence": [
+    {
+      "N": 40,
+      "h": 0.025,
+      "w_center_m": 2.2178873087599797e-06,
+      "rel_err_center": 7.089306141080952e-05,
+      "solve_s": 0.023522377014160156
+    },
+    {
+      "N": 80,
+      "h": 0.0125,
+      "w_center_m": 2.2180053142533664e-06,
+      "rel_err_center": 1.7690571297813224e-05,
+      "solve_s": 0.044649600982666016
+    },
+    {
+      "N": 160,
+      "h": 0.00625,
+      "w_center_m": 2.2180347476552864e-06,
+      "rel_err_center": 4.4205935221978894e-06,
+      "solve_s": 0.1893177032470703
+    },
+    {
+      "N": 320,
+      "h": 0.003125,
+      "w_center_m": 2.218042101743293e-06,
+      "rel_err_center": 1.1050208041208721e-06,
+      "solve_s": 1.1273002624511719
+    }
+  ],
+  "observed_convergence_rates": [
+    2.0026637929530704,
+    2.0006686507378526,
+    2.000166551848028
+  ],
+  "finest_grid": {
+    "N": 320,
+    "w_center_m": 2.218042101743293e-06,
+    "rel_err_center": 1.1050208041208721e-06,
+    "field_l2_rel_err": 1.0238805052711104e-06,
+    "centerline_max_rel_err": 4.384503989992725e-06
+  },
+  "decision": {
+    "rule": "PASS iff center relative error < 3% on finest grid (N=320)",
+    "threshold": 0.03,
+    "value": 1.1050208041208721e-06,
+    "verdict": "PASS"
+  },
+  "wall_s": 1.675828456878662
+}

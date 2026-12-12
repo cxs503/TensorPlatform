@@ -1,0 +1,30 @@
+{
+  "case_id": "m31632-thin-plate-deflection",
+  "description": "Simply supported square plate, uniform load, center deflection vs Navier series",
+  "geometry": {
+    "a": 1.0,
+    "b": 1.0,
+    "t": 0.1
+  },
+  "material": {
+    "E": 200000000000.0,
+    "nu": 0.3
+  },
+  "load": {
+    "q": 10000.0,
+    "type": "uniform_pressure_Pa"
+  },
+  "bc": "simply_supported_all_edges (w=0, M_n=0)",
+  "numerical": "two-Poisson FDM, 5-point Laplacian, Dirichlet, SuperLU",
+  "reference": "Navier double Fourier series (odd m,n), truncated",
+  "grids": [
+    40,
+    80,
+    160,
+    320
+  ],
+  "nterms_center": 301,
+  "nterms_field": 101,
+  "pass_threshold_rel_err": 0.03,
+  "decision_rule": "PASS iff center relative error < 3% on finest grid (N=320)"
+}
