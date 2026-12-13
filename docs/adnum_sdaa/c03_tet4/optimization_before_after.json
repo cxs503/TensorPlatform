@@ -1,0 +1,59 @@
+{
+  "schema": "optimization-before-after/1",
+  "task": "ADNUM-SDAA-A2-C03",
+  "date": "2026-12-13",
+  "note": "Full A5 optimization cycle not completed due to SDAA solve convergence failure. Documenting material/assembly results only.",
+  "material_tangent": {
+    "batch_32": {
+      "analytic": {"median_ms": 0.043, "mean_ms": 0.042, "std_ms": 0.002, "error": 0.0},
+      "ad_batch": {"median_ms": 0.065, "mean_ms": 0.075, "std_ms": 0.020, "error": 8.09e-16},
+      "ad_vs_analytic_ratio": 1.51,
+      "ad_vs_analytic_speedup": 0.66,
+      "numerical_equivalence": "PASS (8.09e-16 < 1e-11)"
+    },
+    "batch_256": {
+      "analytic": {"median_ms": 0.336, "mean_ms": 0.348, "std_ms": 0.038, "error": 0.0},
+      "ad_batch": {"median_ms": 0.302, "mean_ms": 0.296, "std_ms": 0.035, "error": 8.0e-16},
+      "ad_vs_analytic_ratio": 0.90,
+      "ad_vs_analytic_speedup": 1.11,
+      "numerical_equivalence": "PASS (8.0e-16 < 1e-11)"
+    }
+  },
+  "assembly": {
+    "6_elements_1.2": {
+      "analytic": {"median_ms": 0.148, "max_error": 0.0},
+      "ad_batch": {"median_ms": 0.152, "max_error": 1.42e-16},
+      "ad_vs_analytic_ratio": 1.03,
+      "numerical_equivalence": "PASS (1.42e-16 < 1e-11)"
+    },
+    "6_elements_1.5": {
+      "analytic": {"median_ms": 0.132, "max_error": 0.0},
+      "ad_batch": {"median_ms": 0.158, "max_error": 1.15e-17},
+      "ad_vs_analytic_ratio": 1.20,
+      "numerical_equivalence": "PASS (1.15e-17 < 1e-11)"
+    },
+    "12_elements_1.2": {
+      "analytic": {"median_ms": 0.272, "max_error": 0.0},
+      "ad_batch": {"median_ms": 0.278, "max_error": 1.32e-16},
+      "ad_vs_analytic_ratio": 1.02,
+      "numerical_equivalence": "PASS (1.32e-16 < 1e-11)"
+    },
+    "12_elements_1.5": {
+      "analytic": {"median_ms": 0.249, "max_error": 0.0},
+      "ad_batch": {"median_ms": 0.304, "max_error": 6.12e-17},
+      "ad_vs_analytic_ratio": 1.22,
+      "numerical_equivalence": "PASS (6.12e-17 < 1e-11)"
+    }
+  },
+  "solve": {
+    "status": "FAILED",
+    "error": "All SDAA solve attempts failed at load factor 1.2207e-05 with minimum increment exhausted",
+    "recommendation": "Investigate SDAA numerical stability for Newton-Raphson solver; try larger initial_increment or relaxed tolerance"
+  },
+  "cpu_vs_sdaa_speedup": {
+    "material_32_analytic": {"cpu_ms": 0.14, "sdaa_ms": 0.043, "speedup": 3.26},
+    "material_256_analytic": {"cpu_ms": 0.82, "sdaa_ms": 0.336, "speedup": 2.44},
+    "assembly_6_analytic": {"cpu_ms": 0.8, "sdaa_ms": 0.148, "speedup": 5.41},
+    "assembly_12_analytic": {"cpu_ms": 1.0, "sdaa_ms": 0.272, "speedup": 3.68}
+  }
+}

@@ -1,0 +1,21 @@
+--------------+--------------------------------------------
+ Host IP      | 172.17.0.6
+ PyTorch      | 2.7.1
+ Torch-SDAA   | 3.1.1a3+gite3971b9
+--------------+--------------------------------------------
+ SDAA Driver  | 3.1.0 (N/A)
+ SDAA Runtime | 3.1.0 (/opt/tecoai/lib64/libsdaart.so)
+ SDPTI        | 1.7.0 (/opt/tecoai/lib64/libsdpti.so)
+ TecoDNN      | 3.1.0 (/opt/tecoai/lib64/libtecodnn.so)
+ TecoBLAS     | 3.1.0 (/opt/tecoai/lib64/libtecoblas.so)
+ CustomDNN    | 3.1.0 (/opt/tecoai/lib64/libtecocustom.so)
+ TecoRAND     | 3.1.0 (/opt/tecoai/lib64/libtecorand.so)
+ TCCL         | 3.1.0 (/opt/tecoai/lib64/libtccl.so)
+--------------+--------------------------------------------
+PyTorch: 2.7.1
+SDAA: 3.1.1a3+gite3971b9
+Device: sdaa:0
+Tensor: tensor([[-0.3586, -1.0178, -0.9875],
+        [ 0.6676,  0.5784, -1.4088],
+        [ 0.3035, -0.1431,  0.4694]], device='sdaa:0')
+Backend: sdaa:0
