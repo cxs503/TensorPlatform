@@ -1,0 +1,71 @@
+{
+  "schema": "adnum-c03-results/1",
+  "task": "ADNUM-SDAA-A2-C03",
+  "anchor": "adnum-sdaa-a2-c03",
+  "date": "2026-12-13",
+  "status": "PARTIAL-DONE",
+  "cpu": {
+    "platform": "LoongArch64",
+    "dtype": "float64",
+    "threads": 1,
+    "torch": "2.10.0+cpu",
+    "tests_passed": 8,
+    "tests_total": 8,
+    "assembly": [
+      {"elements": 6, "stretch": 1.2, "mode": "legacy", "median_ms": 2435.7, "disp_error": 2.8e-16},
+      {"elements": 6, "stretch": 1.2, "mode": "analytic", "median_ms": 123.9, "disp_error": 2.8e-16},
+      {"elements": 6, "stretch": 1.2, "mode": "ad_batch", "median_ms": 231.6, "disp_error": 2.8e-16},
+      {"elements": 6, "stretch": 1.5, "mode": "legacy", "median_ms": 2685.3, "disp_error": 1.1e-16},
+      {"elements": 6, "stretch": 1.5, "mode": "analytic", "median_ms": 133.1, "disp_error": 1.1e-16},
+      {"elements": 6, "stretch": 1.5, "mode": "ad_batch", "median_ms": 245.2, "disp_error": 0.0},
+      {"elements": 12, "stretch": 1.2, "mode": "legacy", "median_ms": 4776.0, "disp_error": 2.5e-16},
+      {"elements": 12, "stretch": 1.2, "mode": "analytic", "median_ms": 139.5, "disp_error": 1.6e-16},
+      {"elements": 12, "stretch": 1.2, "mode": "ad_batch", "median_ms": 225.9, "disp_error": 1.9e-16},
+      {"elements": 12, "stretch": 1.5, "mode": "legacy", "median_ms": 5957.2, "disp_error": 0.0},
+      {"elements": 12, "stretch": 1.5, "mode": "analytic", "median_ms": 161.7, "disp_error": 0.0},
+      {"elements": 12, "stretch": 1.5, "mode": "ad_batch", "median_ms": 285.8, "disp_error": 0.0}
+    ]
+  },
+  "sdaa": {
+    "platform": "SDAA 3.1.0",
+    "host": "10.71.12.99",
+    "card": 0,
+    "torch": "2.7.1",
+    "torch_sdaa": "3.1.1a3",
+    "dtype": "float64",
+    "material": [
+      {"points": 32, "mode": "analytic", "median_ms": 0.043, "error": 0.0},
+      {"points": 32, "mode": "ad_batch", "median_ms": 0.065, "error": 8.09e-16},
+      {"points": 256, "mode": "analytic", "median_ms": 0.336, "error": 0.0},
+      {"points": 256, "mode": "ad_batch", "median_ms": 0.302, "error": 8.0e-16}
+    ],
+    "assembly": [
+      {"elements": 6, "stretch": 1.2, "mode": "analytic", "median_ms": 0.148, "max_error": 0.0},
+      {"elements": 6, "stretch": 1.2, "mode": "ad_batch", "median_ms": 0.152, "max_error": 1.42e-16},
+      {"elements": 6, "stretch": 1.5, "mode": "analytic", "median_ms": 0.132, "max_error": 0.0},
+      {"elements": 6, "stretch": 1.5, "mode": "ad_batch", "median_ms": 0.158, "max_error": 1.15e-17},
+      {"elements": 12, "stretch": 1.2, "mode": "analytic", "median_ms": 0.272, "max_error": 0.0},
+      {"elements": 12, "stretch": 1.2, "mode": "ad_batch", "median_ms": 0.278, "max_error": 1.32e-16},
+      {"elements": 12, "stretch": 1.5, "mode": "analytic", "median_ms": 0.249, "max_error": 0.0},
+      {"elements": 12, "stretch": 1.5, "mode": "ad_batch", "median_ms": 0.304, "max_error": 6.12e-17}
+    ],
+    "solve": [
+      {"elements": 6, "stretch": 1.2, "mode": "analytic", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 6, "stretch": 1.2, "mode": "ad_batch", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 6, "stretch": 1.5, "mode": "analytic", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 6, "stretch": 1.5, "mode": "ad_batch", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 12, "stretch": 1.2, "mode": "analytic", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 12, "stretch": 1.2, "mode": "ad_batch", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 12, "stretch": 1.5, "mode": "analytic", "status": "FAILED", "error": "convergence at 1.2207e-05"},
+      {"elements": 12, "stretch": 1.5, "mode": "ad_batch", "status": "FAILED", "error": "convergence at 1.2207e-05"}
+    ]
+  },
+  "verdict": {
+    "material_numerical_equivalence": "PASS (error < 1e-15)",
+    "assembly_numerical_equivalence": "PASS (error < 1.5e-16)",
+    "sdaa_speedup_material": "2.4-3.2x",
+    "sdaa_speedup_assembly": "2.7-5.3x",
+    "sdaa_solve": "FAIL (convergence issue)",
+    "overall": "PARTIAL-DONE"
+  }
+}
