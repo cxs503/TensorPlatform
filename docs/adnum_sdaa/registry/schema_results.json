@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adnum-sdaa-registry/schema_results.json",
+  "title": "ADNUM-SDAA unified case results schema",
+  "description": "统一结果 Schema：每个 ADNUM-SDAA 案例归档目录的 results.json 必须符合本 Schema。零手抄：所有数值必须由评测脚本直接写出。A0-A5 六类算法对照；FP64 主线，FP32 单独成组标记。",
+  "type": "object",
+  "required": ["schema_version", "case_id", "repo", "issue", "sha", "scope", "device", "methods", "metrics", "numerical", "verdict", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "pattern": "^C(0[1-9]|1[0-9]|20)$"},
+    "repo": {"type": "string", "minLength": 1},
+    "issue": {"type": "string", "minLength": 1},
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "固定 40 位 commit SHA（只读检出）"},
+    "scope": {
+      "enum": ["local_operator", "reference_model", "full_solver"],
+      "description": "证据边界：局部算子 / 参考模型 / 完整求解器（见 cases_registry.json scope_legend）"
+    },
+    "scope_note": {"type": "string"},
+    "device": {
+      "type": "object",
+      "required": ["type", "dtype"],
+      "properties": {
+        "type": {"enum": ["sdaa", "cpu"], "description": "sdaa=真实太初卡（/dev/tcaicardN）；cpu=CPU 基线"},
+        "card": {"type": ["integer", "null"], "minimum": 0, "maximum": 31},
+        "driver_version": {"type": ["string", "null"]},
+        "runtime_version": {"type": ["string", "null"]},
+        "torch_version": {"type": ["string", "null"]},
+        "torch_sdaa_version": {"type": ["string", "null"]},
+        "dtype": {"enum": ["float64", "float32"], "description": "FP64 主线；FP32 必须单独成组并在 group 中标记"},
+        "group": {"type": ["string", "null"], "description": "FP32 组标记（如 'fp32-non-acceptance'）；FP64 主线为 null"},
+        "device_residency_verified": {"type": "boolean", "description": "是否已断言输出驻留 sdaa 设备（防静默 CPU 回退）"},
+        "silent_cpu_fallback_detected": {"type": "boolean"}
+      }
+    },
+    "workload": {
+      "type": "object",
+      "description": "规模维度：局部算子覆盖 32/256/1024/4096/16384/65536（资源允许延至 262144）；完整求解器至少 3 档网格/DOF",
+      "properties": {
+        "kind": {"enum": ["local_operator", "reference_model", "full_solver"]},
+        "sizes": {"type": "array", "items": {"type": "integer"}, "minItems": 1},
+        "size_unit": {"type": "string"},
+        "extension_note": {"type": ["string", "null"], "description": "OOM/超时止步实证说明"}
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["method", "timing"],
+        "properties": {
+          "method": {
+            "enum": ["A0", "A1_orig", "A1_opt", "A2", "A3", "A4", "A5"],
+            "description": "A0 无 AD 基础前向；A1_orig 原仓解析；A1_opt 充分优化解析基线（向量化/去循环/去冗余拷贝）；A2 有限差分（仅数值校验与无导数对照）；A3 原生 autograd；A4 结构化 AD（vmap/图着色/JVP/VJP）；A5 SDAA 优化后 AD"
+          },
+          "applicable": {"type": "boolean", "default": true},
+          "not_applicable_reason": {"type": ["string", "null"], "description": "不适用项必须写明原因，绝不静默省略"},
+          "timing": {
+            "type": ["object", "null"],
+            "required": ["n", "samples_ms", "median_ms", "mean_ms", "std_ms", "p10_ms", "p50_ms", "p90_ms"],
+            "properties": {
+              "n": {"type": "integer", "minimum": 7, "description": "预热后独立计时轮数（推荐 10）"},
+              "warmup": {"type": "integer", "minimum": 1},
+              "samples_ms": {"type": "array", "items": {"type": "number"}, "minItems": 7},
+              "median_ms": {"type": "number"},
+              "mean_ms": {"type": "number"},
+              "std_ms": {"type": "number"},
+              "p10_ms": {"type": "number"},
+              "p50_ms": {"type": "number"},
+              "p90_ms": {"type": "number"},
+              "synchronize": {"type": "string", "const": "torch.sdaa.synchronize()", "description": "SDAA 每次计时前后必须同步"}
+            }
+          },
+          "timing_breakdown_ms": {
+            "type": ["object", "null"],
+            "description": "拆解 T0/Tf/Tb/Jacobian/组装/线性求解/非线性迭代/拷贝/编译；不可获取填 null+口径说明",
+            "properties": {
+              "T0_forward": {"type": ["number", "null"]},
+              "Tf_forward_ad": {"type": ["number", "null"]},
+              "Tb_backward": {"type": ["number", "null"]},
+              "jacobian": {"type": ["number", "null"]},
+              "assembly": {"type": ["number", "null"]},
+              "linear_solve": {"type": ["number", "null"]},
+              "nonlinear_iterations": {"type": ["number", "null"]},
+              "copy": {"type": ["number", "null"]},
+              "compile": {"type": ["number", "null"]}
+            }
+          },
+          "peak_memory_bytes": {"type": ["integer", "null"]},
+          "memory_caliber": {"type": ["string", "null"], "description": "峰值显存口径（如 torch.sdaa.max_memory_allocated，reset 后读取）；不可获取填 null+说明"},
+          "math_equivalence_err": {"type": ["number", "null"], "description": "A5 必须给出优化前/后数学等价性误差"},
+          "notes": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "严格区分三项指标；3 倍目标仅适用于标量目标函数的一阶正反向开销，绝不误套用于完整局部 Jacobian/Hessian 或稀疏组装",
+      "properties": {
+        "ad_time_ratio": {"type": ["number", "null"], "description": "AD 耗时比 = T_AD / T_A1_opt"},
+        "ad_speedup": {"type": ["number", "null"], "description": "AD 加速比 = T_A1_opt / T_AD"},
+        "fwd_bwd_overhead_ratio": {"type": ["number", "null"], "description": "正反向开销比 = (T_f + T_b) / T_0（仅标量目标一阶）"},
+        "three_x_target_applicable": {"type": "boolean", "description": "3 倍目标是否适用于本案例（仅标量目标一阶正反向）"},
+        "metric_basis": {"type": ["string", "null"], "description": "指标口径说明（中位数/均值、哪一档规模）"}
+      }
+    },
+    "numerical": {
+      "type": "object",
+      "required": ["verdict"],
+      "properties": {
+        "reference": {"type": ["string", "null"], "description": "参考值来源（解析解/原仓 analytic 后端/文献）"},
+        "max_rel_err": {"type": ["number", "null"]},
+        "tolerance": {"type": ["number", "null"], "description": "预声明容差（先于看结果）"},
+        "verdict": {"enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "verdict": {"enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "verdict": {"enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED"]},
+        "peak_memory_bytes": {"type": ["integer", "null"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "verdict": {
+      "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN"],
+      "description": "总裁决 = 数值/性能/资源三项独立裁决的汇总；honest FAIL 不可覆盖"
+    },
+    "negative_results": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "负面结果/失败记录（算子不支持/OOM/发散，保留完整报错栈位置）"
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["generated_by", "generated_at"],
+      "properties": {
+        "generated_by": {"type": "string"},
+        "generated_at": {"type": "string"},
+        "commands": {"type": "array", "items": {"type": "string"}},
+        "tarball_sha256": {"type": ["string", "null"]},
+        "sha256sums_file": {"const": "SHA256SUMS.txt"},
+        "one_click_repro": {"type": ["string", "null"], "description": "一键复现命令"}
+      }
+    }
+  }
+}
