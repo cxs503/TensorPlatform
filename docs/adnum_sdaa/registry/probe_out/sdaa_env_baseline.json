@@ -1,0 +1,1056 @@
+{
+  "env": {
+    "python": "3.11.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "machine": "loongarch64",
+    "torch_version": "2.7.1",
+    "torch_sdaa_version": null,
+    "sdaa_available": true,
+    "sdaa_device_count": 1,
+    "sdaa_name": "/dev/tcaicard0",
+    "numpy_version": "2.4.6",
+    "scipy_version": "1.16.0",
+    "fp64_native": true,
+    "fp64_out_device": "sdaa:0",
+    "fp32_native": true,
+    "fp32_out_device": "sdaa:0",
+    "type": "sdaa",
+    "card": 0,
+    "device_count": 1,
+    "probe_device": "sdaa:0",
+    "probe_started_at": "2026-12-13T14:53:08Z",
+    "teco_smi": "Sun Dec 13 14:53:08 2026\n+-----------------------------------------------------------------------------+\n|  TECO-SMI: 1.15.0        SDAADriver: 3.1.0        SDAARuntime: 3.1.0        |\n|-------------------------------+----------------------+----------------------|\n| Index  Name                   | Bus-Id               | Health      SPE-Util |\n|        Temp          Pwr Usage|          Memory-Usage|                      |\n|=============================================================================|\n|   0    TECO_AICARD_01         | 00000002:05:00.0     | OK                0% |\n|        40C                84W |      258MB / 16384MB |                      |\n+-------------------------------+----------------------+----------------------+\n+-----------------------------------------------------------------------------+\n| Processes:                                                                  |\n|  Device       PID      Process name                            Memory Usage |\n|=============================================================================|\n|     0     3945798      python3                                       258 MB |\n+-----------------------------------------------------------------------------+",
+    "dev_node_present": true
+  },
+  "ops": {
+    "fp64": {
+      "compute": {
+        "matmul_1024": {
+          "median_ms": 35.14684457331896,
+          "gflops": 61.10032562155581,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              37.135049700737,
+              29.424170032143593,
+              31.6606592386961,
+              31.27394989132881,
+              45.90831883251667,
+              33.41489098966122,
+              44.363969936966896,
+              35.63334047794342,
+              34.660348668694496,
+              59.42532978951931
+            ],
+            "median_ms": 35.14684457331896,
+            "mean_ms": 38.29000275582075,
+            "std_ms": 9.181762864359431,
+            "p10_ms": 31.08897190541029,
+            "p50_ms": 35.14684457331896,
+            "p90_ms": 47.26001992821693,
+            "synchronize": "torch.sdaa.synchronize()"
+          }
+        },
+        "copy_64mb": {
+          "median_ms": 0.523480586707592,
+          "gbs": 244.5171860241281,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.5459301173686981,
+              0.5234498530626297,
+              0.5361810326576233,
+              0.5188304930925369,
+              0.5215499550104141,
+              0.5203299224376678,
+              0.5235113203525543,
+              0.5238093435764313,
+              0.5177408456802368,
+              0.5377605557441711
+            ],
+            "median_ms": 0.523480586707592,
+            "mean_ms": 0.5269093438982964,
+            "std_ms": 0.009545030720896257,
+            "p10_ms": 0.5187215283513069,
+            "p50_ms": 0.523480586707592,
+            "p90_ms": 0.5385775119066238,
+            "synchronize": "torch.sdaa.synchronize()"
+          }
+        }
+      },
+      "ops": {
+        "autograd.grad": {
+          "op": "autograd.grad",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.5338899791240692,
+              0.5128197371959686,
+              0.5026515573263168,
+              0.4973597824573517,
+              0.5113407969474792,
+              0.4956107586622238,
+              0.49518048763275146,
+              0.507628545165062,
+              0.5000103265047073,
+              0.5096103996038437
+            ],
+            "median_ms": 0.5051400512456894,
+            "mean_ms": 0.5066102370619774,
+            "std_ms": 0.011602619026545087,
+            "p10_ms": 0.4955677315592766,
+            "p50_ms": 0.5051400512456894,
+            "p90_ms": 0.5149267613887787,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "autograd.functional.jvp": {
+          "op": "autograd.functional.jvp",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.8511506021022797,
+              0.8367598056793213,
+              0.8366815745830536,
+              0.8463598787784576,
+              0.8430406451225281,
+              0.8262302726507187,
+              0.8271206170320511,
+              0.8269995450973511,
+              0.8387602865695953,
+              0.822240486741066
+            ],
+            "median_ms": 0.8367206901311874,
+            "mean_ms": 0.8355343714356422,
+            "std_ms": 0.009646846663748812,
+            "p10_ms": 0.8258312940597534,
+            "p50_ms": 0.8367206901311874,
+            "p90_ms": 0.8468389511108398,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "autograd.functional.vjp": {
+          "op": "autograd.functional.vjp",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.4886295646429062,
+              0.5031898617744446,
+              0.4882197827100754,
+              0.4849191755056381,
+              0.4951208829879761,
+              0.4870910197496414,
+              0.48335082828998566,
+              0.48185139894485474,
+              0.48612989485263824,
+              0.4943292587995529
+            ],
+            "median_ms": 0.4876554012298584,
+            "mean_ms": 0.48928316682577133,
+            "std_ms": 0.006486849840732187,
+            "p10_ms": 0.48320088535547256,
+            "p50_ms": 0.4876554012298584,
+            "p90_ms": 0.4959277808666229,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.func.vmap": {
+          "op": "torch.func.vmap",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              4.374980926513672,
+              4.203490912914276,
+              4.328278824687004,
+              3.772880882024765,
+              4.513131454586983,
+              4.493139684200287,
+              4.293069243431091,
+              4.448330029845238,
+              4.258420318365097,
+              4.781009629368782
+            ],
+            "median_ms": 4.351629875600338,
+            "mean_ms": 4.3466731905937195,
+            "std_ms": 0.2602740977524931,
+            "p10_ms": 4.160429909825325,
+            "p50_ms": 4.351629875600338,
+            "p90_ms": 4.539919272065163,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.func.jacrev": {
+          "op": "torch.func.jacrev",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              1.4543402940034866,
+              1.4630407094955444,
+              1.426270231604576,
+              1.4527589082717896,
+              1.4319103211164474,
+              1.430060714483261,
+              1.4129094779491425,
+              1.4203786849975586,
+              1.505829393863678,
+              1.430349424481392
+            ],
+            "median_ms": 1.4311298727989197,
+            "mean_ms": 1.4427848160266876,
+            "std_ms": 0.027325263028833365,
+            "p10_ms": 1.419631764292717,
+            "p50_ms": 1.4311298727989197,
+            "p90_ms": 1.4673195779323578,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.func.jacfwd": {
+          "op": "torch.func.jacfwd",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "Traceback (most recent call last):\n  File \"/work/bench_harness.py\", line 496, in probe_op\n    out = fn()\n          ^^^^\n  File \"/work/probe_sdaa_ad_ops.py\", line 117, in <lambda>\n    add(\"torch.func.jacfwd\", lambda: torch.func.jacfwd(f_mat)(x))\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1273, in wrapper_fn\n    results = vmap(push_jvp, randomness=randomness)(basis)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/apis.py\", line 202, in wrapped\n    return vmap_impl(\n           ^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 334, in vmap_impl\n    return _flat_vmap(\n           ^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 484, in _flat_vmap\n    batched_outputs = func(*batched_inputs, **kwargs)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1262, in push_jvp\n    output = _jvp_with_argnums(\n             ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n",
+          "error_head": "AttributeError(\"'function' object has no attribute 'graph'\")"
+        },
+        "torch.func.hessian": {
+          "op": "torch.func.hessian",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "Traceback (most recent call last):\n  File \"/work/bench_harness.py\", line 496, in probe_op\n    out = fn()\n          ^^^^\n  File \"/work/probe_sdaa_ad_ops.py\", line 118, in <lambda>\n    add(\"torch.func.hessian\", lambda: torch.func.hessian(f_scalar)(x))\n                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1273, in wrapper_fn\n    results = vmap(push_jvp, randomness=randomness)(basis)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/apis.py\", line 202, in wrapped\n    return vmap_impl(\n           ^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 334, in vmap_impl\n    return _flat_vmap(\n           ^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 484, in _flat_vmap\n    batched_outputs = func(*batched_inputs, **kwargs)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1262, in push_jvp\n    output = _jvp_with_argnums(\n             ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n",
+          "error_head": "AttributeError(\"'function' object has no attribute 'graph'\")"
+        },
+        "einsum": {
+          "op": "einsum",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.5593392997980118,
+              0.5399603396654129,
+              0.5639400333166122,
+              0.5371104925870895,
+              0.5697701126337051,
+              0.539630651473999,
+              0.5499497056007385,
+              0.5409196019172668,
+              0.550340861082077,
+              0.5403812974691391
+            ],
+            "median_ms": 0.5454346537590027,
+            "mean_ms": 0.5491342395544052,
+            "std_ms": 0.011616359847694805,
+            "p10_ms": 0.5393786355853081,
+            "p50_ms": 0.5454346537590027,
+            "p90_ms": 0.5645230412483215,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "bmm": {
+          "op": "bmm",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              3.7414897233247757,
+              3.7760306149721146,
+              3.8691293448209763,
+              3.716669976711273,
+              3.705119714140892,
+              3.718208521604538,
+              3.8488395512104034,
+              3.745920956134796,
+              3.668690100312233,
+              3.665190190076828
+            ],
+            "median_ms": 3.729849122464657,
+            "mean_ms": 3.745528869330883,
+            "std_ms": 0.06869225750188396,
+            "p10_ms": 3.6683401092886925,
+            "p50_ms": 3.729849122464657,
+            "p90_ms": 3.8508685305714607,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "matmul": {
+          "op": "matmul",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.43708086013793945,
+              0.46040862798690796,
+              0.44050998985767365,
+              0.45363977551460266,
+              0.4524793475866318,
+              0.4310496151447296,
+              0.4408396780490875,
+              0.4578493535518646,
+              0.4402603954076767,
+              0.4489012062549591
+            ],
+            "median_ms": 0.4448704421520233,
+            "mean_ms": 0.4463018849492073,
+            "std_ms": 0.00971051415109858,
+            "p10_ms": 0.43647773563861847,
+            "p50_ms": 0.4448704421520233,
+            "p90_ms": 0.45810528099536896,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.solve": {
+          "op": "linalg.solve",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.8062589913606644,
+              0.8336994796991348,
+              0.8310098201036453,
+              0.8270889520645142,
+              0.8216407150030136,
+              0.8011013269424438,
+              0.8283890783786774,
+              0.815490260720253,
+              0.814320519566536,
+              0.8226204663515091
+            ],
+            "median_ms": 0.8221305906772614,
+            "mean_ms": 0.8201619610190392,
+            "std_ms": 0.010736167556389965,
+            "p10_ms": 0.8057432249188423,
+            "p50_ms": 0.8221305906772614,
+            "p90_ms": 0.8312787860631943,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.lu": {
+          "op": "linalg.lu",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              2.5232601910829544,
+              2.757411450147629,
+              2.9702000319957733,
+              2.2023897618055344,
+              2.2759605199098587,
+              2.5585591793060303,
+              2.7448702603578568,
+              2.6543792337179184,
+              2.745218575000763,
+              2.7354490011930466
+            ],
+            "median_ms": 2.6949141174554825,
+            "mean_ms": 2.6167698204517365,
+            "std_ms": 0.2340691601166266,
+            "p10_ms": 2.2686034440994263,
+            "p50_ms": 2.6949141174554825,
+            "p90_ms": 2.7786903083324432,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.cholesky": {
+          "op": "linalg.cholesky",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              2.299649640917778,
+              2.503940835595131,
+              1.6564205288887024,
+              2.4931784719228745,
+              2.180609852075577,
+              2.4893712252378464,
+              3.6697108298540115,
+              2.9223300516605377,
+              2.9095597565174103,
+              2.138569951057434
+            ],
+            "median_ms": 2.4912748485803604,
+            "mean_ms": 2.5263341143727303,
+            "std_ms": 0.5469078541107303,
+            "p10_ms": 2.090355008840561,
+            "p50_ms": 2.4912748485803604,
+            "p90_ms": 2.9970681294798847,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.svd": {
+          "op": "linalg.svd",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              128.79842892289162,
+              135.5149894952774,
+              132.75028951466084,
+              138.6039201170206,
+              131.13239966332912,
+              130.54496981203556,
+              131.68834894895554,
+              128.56570072472095,
+              129.143500700593,
+              128.65296006202698
+            ],
+            "median_ms": 130.83868473768234,
+            "mean_ms": 131.53955079615116,
+            "std_ms": 3.3129948647378504,
+            "p10_ms": 128.64423412829638,
+            "p50_ms": 130.83868473768234,
+            "p90_ms": 135.82388255745173,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "scatter_add": {
+          "op": "scatter_add",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.472530722618103,
+              0.4550199955701828,
+              0.4564393311738968,
+              0.45632943511009216,
+              0.45830942690372467,
+              0.45260973274707794,
+              0.45092031359672546,
+              0.45303069055080414,
+              0.4516392946243286,
+              0.47004036605358124
+            ],
+            "median_ms": 0.4556747153401375,
+            "mean_ms": 0.4576869308948517,
+            "std_ms": 0.007554721756871563,
+            "p10_ms": 0.4515673965215683,
+            "p50_ms": 0.4556747153401375,
+            "p90_ms": 0.4702894017100334,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "index_add": {
+          "op": "index_add",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.44061988592147827,
+              0.4365108907222748,
+              0.4371199756860733,
+              0.4365295171737671,
+              0.45238062739372253,
+              0.43402984738349915,
+              0.4334002733230591,
+              0.4315301775932312,
+              0.4345215857028961,
+              0.43489038944244385
+            ],
+            "median_ms": 0.4357006400823593,
+            "mean_ms": 0.43715331703424454,
+            "std_ms": 0.005889717764676875,
+            "p10_ms": 0.4332132637500763,
+            "p50_ms": 0.4357006400823593,
+            "p90_ms": 0.4417959600687027,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.compile": {
+          "op": "torch.compile",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "Traceback (most recent call last):\n  File \"/work/bench_harness.py\", line 496, in probe_op\n    out = fn()\n          ^^^^\n  File \"/work/probe_sdaa_ad_ops.py\", line 142, in compiled\n    return cf(x)\n           ^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_dynamo/eval_frame.py\", line 663, in _fn\n    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 760, in _compile_fx_inner\n    raise InductorError(e, currentframe()).with_traceback(\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 745, in _compile_fx_inner\n    mb_compiled_graph = fx_codegen_and_compile(\n                        ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 1295, in fx_codegen_and_compile\n    return scheme.codegen_and_compile(gm, example_inputs, inputs_to_check, graph_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 1119, in codegen_and_compile\n    graph.run(*example_inputs)\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/graph.py\", line 877, in run\n    return super().run(*args)\n           ^^^^^^^^^^^^^^^^^^\ntorch._inductor.exc.InductorError: LoweringException: AssertionError: \n  target: aten.sum.default\n  args[0]: TensorBox(StorageBox(\n    Pointwise(\n      'sdaa',\n      torch.float64,\n      def inner_fn(index):\n          i0 = index\n          tmp0 = ops.load(primals_1, i0)\n          tmp1 = tmp0 * tmp0\n          return tmp1\n      ,\n      ranges=[64],\n      origin_node=pow_1,\n      origins=OrderedSet([pow_1])\n    )\n  ))\n\nSet TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n\n",
+          "error_head": "InductorError('LoweringException: AssertionError: \\n  target: aten.sum.default\\n  args[0]: TensorBox(StorageBox(\\n    Pointwise(\\n      \\'sdaa\\',\\n      torch.float64,\\n      def inner_fn(index):\\n          i0 = index\\n          tmp0 = ops.load(primals_1, i0)\\n          tmp1 = tmp0 * tmp0\\n          return tmp1\\n      ,\\n      ranges=[64],\\n      origin_node=pow_1,\\n      origins=OrderedSet([pow_1])\\n    )\\n  ))\\n\\nSet TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially"
+        }
+      }
+    },
+    "fp32": {
+      "compute": {
+        "matmul_1024": {
+          "median_ms": 1.7119599506258965,
+          "gflops": 1254.4006343225933,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              1.7109494656324387,
+              1.735839992761612,
+              1.757849007844925,
+              1.703549176454544,
+              1.7129704356193542,
+              1.7186086624860764,
+              1.710580661892891,
+              1.699419692158699,
+              1.7129909247159958,
+              1.7000604420900345
+            ],
+            "median_ms": 1.7119599506258965,
+            "mean_ms": 1.716281846165657,
+            "std_ms": 0.01797555301728991,
+            "p10_ms": 1.699996367096901,
+            "p50_ms": 1.7119599506258965,
+            "p90_ms": 1.7380408942699432,
+            "synchronize": "torch.sdaa.synchronize()"
+          }
+        },
+        "copy_64mb": {
+          "median_ms": 0.5220454186201096,
+          "gbs": 245.18939432192414,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.5431193858385086,
+              0.5232002586126328,
+              0.51921047270298,
+              0.5375705659389496,
+              0.5205310881137848,
+              0.5206800997257233,
+              0.5371607840061188,
+              0.5208905786275864,
+              0.5204994231462479,
+              0.5361791700124741
+            ],
+            "median_ms": 0.5220454186201096,
+            "mean_ms": 0.5279041826725006,
+            "std_ms": 0.00935343047165254,
+            "p10_ms": 0.5203705281019211,
+            "p50_ms": 0.5220454186201096,
+            "p90_ms": 0.5381254479289055,
+            "synchronize": "torch.sdaa.synchronize()"
+          }
+        }
+      },
+      "ops": {
+        "autograd.grad": {
+          "op": "autograd.grad",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.6655808538198471,
+              0.6393399089574814,
+              0.6534308195114136,
+              0.6390996277332306,
+              0.6892606616020203,
+              0.6984807550907135,
+              0.6361100822687149,
+              0.6564613431692123,
+              0.6584692746400833,
+              0.6322599947452545
+            ],
+            "median_ms": 0.654946081340313,
+            "mean_ms": 0.6568493321537971,
+            "std_ms": 0.022436958618483153,
+            "p10_ms": 0.6357250735163689,
+            "p50_ms": 0.654946081340313,
+            "p90_ms": 0.6901826709508896,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "autograd.functional.jvp": {
+          "op": "autograd.functional.jvp",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              1.0964404791593552,
+              1.1089984327554703,
+              1.0884590446949005,
+              1.0916590690612793,
+              1.1023897677659988,
+              1.0878294706344604,
+              1.1636000126600266,
+              1.187330111861229,
+              1.1918097734451294,
+              1.1727996170520782
+            ],
+            "median_ms": 1.1056941002607346,
+            "mean_ms": 1.1291315779089928,
+            "std_ms": 0.043924278290801214,
+            "p10_ms": 1.0883960872888565,
+            "p50_ms": 1.1056941002607346,
+            "p90_ms": 1.187778078019619,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "autograd.functional.vjp": {
+          "op": "autograd.functional.vjp",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.6617698818445206,
+              0.6431695073843002,
+              0.6953105330467224,
+              0.6412304937839508,
+              0.6341692060232162,
+              0.6502997130155563,
+              0.6294697523117065,
+              0.6260406225919724,
+              0.638030469417572,
+              0.6266199052333832
+            ],
+            "median_ms": 0.6396304816007614,
+            "mean_ms": 0.6446110084652901,
+            "std_ms": 0.02097847386160001,
+            "p10_ms": 0.6265619769692421,
+            "p50_ms": 0.6396304816007614,
+            "p90_ms": 0.6651239469647408,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.func.vmap": {
+          "op": "torch.func.vmap",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.25194883346557617,
+              0.26335008442401886,
+              0.2581104636192322,
+              0.2582203596830368,
+              0.26289932429790497,
+              0.25920942425727844,
+              0.24381093680858612,
+              0.26073120534420013,
+              0.2564992755651474,
+              0.2584606409072876
+            ],
+            "median_ms": 0.2583405002951622,
+            "mean_ms": 0.25732405483722687,
+            "std_ms": 0.005748924615466672,
+            "p10_ms": 0.25113504379987717,
+            "p50_ms": 0.2583405002951622,
+            "p90_ms": 0.26294440031051636,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.func.jacrev": {
+          "op": "torch.func.jacrev",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "10: <unknown function> + 0x40f04b4 (0x7fffea8a04b4 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #11: <unknown function> + 0x40f0de0 (0x7fffea8a0de0 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #12: at::_ops::bmm::call(at::Tensor const&, at::Tensor const&) + 0x1ac (0x7fffe8473054 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #13: <unknown function> + 0x1123b64 (0x7fffe78d3b64 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #14: at::native::matmul(at::Tensor const&, at::Tensor const&) + 0x68 (0x7fffe78d48f8 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #15: <unknown function> + 0x22dccd0 (0x7fffe8a8ccd0 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #16: <unknown function> + 0xe53100 (0x7fffe7603100 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #17: <unknown function> + 0xe3b3d4 (0x7fffe75eb3d4 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #18: <unknown function> + 0xe35acc (0x7fffe75e5acc in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #19: <unknown function> + 0x1811294 (0x7fffe7fc1294 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #20: at::_ops::matmul::call(at::Tensor const&, at::Tensor const&) + 0x358 (0x7fffe85ca180 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #21: <unknown function> + 0xd963ec (0x7fffe75463ec in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #22: <unknown function> + 0xc360c8 (0x7fffe73e60c8 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #23: <unknown function> + 0xe53100 (0x7fffe7603100 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #24: <unknown function> + 0xe3b234 (0x7fffe75eb234 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #25: <unknown function> + 0xe3323c (0x7fffe75e323c in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #26: <unknown function> + 0x1811294 (0x7fffe7fc1294 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #27: at::_ops::mm::call(at::Tensor const&, at::Tensor const&) + 0x358 (0x7fffe8474080 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #28: <unknown function> + 0x52abd4c (0x7fffeba5bd4c in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #29: <unknown function> + 0x3b9c164 (0x7fffea34c164 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #30: torch::autograd::generated::MmBackward0::apply(std::vector<at::Tensor, std::allocator<at::Tensor> >&&) + 0x120 (0x7fffea377ba0 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #31: <unknown function> + 0x49b8af0 (0x7fffeb168af0 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #32: torch::autograd::Engine::evaluate_function(std::shared_ptr<torch::autograd::GraphTask>&, torch::autograd::Node*, torch::autograd::InputBuffer&, std::shared_ptr<torch::autograd::ReadyQueue> const&) + 0xcb8 (0x7fffeb161570 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #33: torch::autograd::Engine::thread_main(std::shared_ptr<torch::autograd::GraphTask> const&) + 0x478 (0x7fffeb161fd8 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #34: torch::autograd::Engine::thread_init(int, std::shared_ptr<torch::autograd::ReadyQueue> const&, bool) + 0x2a4 (0x7fffeb159714 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #35: <unknown function> + 0x61a0d4 (0x7fffee4ea0d4 in /usr/lib64/python3.11/site-packages/torch/lib/libtorch_python.so)\nframe #36: <unknown function> + 0xea96c (0x7fffe64aa96c in /opt/ci-runners/libs/libstdc++.so.6)\nframe #37: <unknown function> + 0x7ed1c (0x7fffefaaed1c in /lib64/libc.so.6)\nframe #38: <unknown function> + 0xfb70c (0x7fffefb2b70c in /lib64/libc.so.6)\n\n",
+          "error_head": "RuntimeError('status == TECOBLAS_STATUS_SUCCESS INTERNAL ASSERT FAILED at \"/data/ci_env/slave_loongson_torch/workspace/loongson_build_torch_pt2.7/usertestdir_29/tecopytorch/aten/utils/tecoblas_wrapper.cpp\":289, please report a bug to Torch-SDAA. tecoblasSgemmStridedBatched: TECOBLAS_STATUS_BAD_LD\\nException raised from GemmStridedBatched at /data/ci_env/slave_loongson_torch/workspace/loongson_build_torch_pt2.7/usertestdir_29/tecopytorch/aten/utils/tecoblas_wrapper.cpp:289 (most recent call first"
+        },
+        "torch.func.jacfwd": {
+          "op": "torch.func.jacfwd",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "Traceback (most recent call last):\n  File \"/work/bench_harness.py\", line 496, in probe_op\n    out = fn()\n          ^^^^\n  File \"/work/probe_sdaa_ad_ops.py\", line 117, in <lambda>\n    add(\"torch.func.jacfwd\", lambda: torch.func.jacfwd(f_mat)(x))\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1273, in wrapper_fn\n    results = vmap(push_jvp, randomness=randomness)(basis)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/apis.py\", line 202, in wrapped\n    return vmap_impl(\n           ^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 334, in vmap_impl\n    return _flat_vmap(\n           ^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 484, in _flat_vmap\n    batched_outputs = func(*batched_inputs, **kwargs)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1262, in push_jvp\n    output = _jvp_with_argnums(\n             ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n",
+          "error_head": "AttributeError(\"'function' object has no attribute 'graph'\")"
+        },
+        "torch.func.hessian": {
+          "op": "torch.func.hessian",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "Traceback (most recent call last):\n  File \"/work/bench_harness.py\", line 496, in probe_op\n    out = fn()\n          ^^^^\n  File \"/work/probe_sdaa_ad_ops.py\", line 118, in <lambda>\n    add(\"torch.func.hessian\", lambda: torch.func.hessian(f_scalar)(x))\n                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1273, in wrapper_fn\n    results = vmap(push_jvp, randomness=randomness)(basis)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/apis.py\", line 202, in wrapped\n    return vmap_impl(\n           ^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 334, in vmap_impl\n    return _flat_vmap(\n           ^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/vmap.py\", line 484, in _flat_vmap\n    batched_outputs = func(*batched_inputs, **kwargs)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1262, in push_jvp\n    output = _jvp_with_argnums(\n             ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n",
+          "error_head": "AttributeError(\"'function' object has no attribute 'graph'\")"
+        },
+        "einsum": {
+          "op": "einsum",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.18675066530704498,
+              0.18090009689331055,
+              0.18011033535003662,
+              0.18392875790596008,
+              0.1809392124414444,
+              0.17836876213550568,
+              0.18336065113544464,
+              0.17921067774295807,
+              0.17946958541870117,
+              0.17829053103923798
+            ],
+            "median_ms": 0.18050521612167358,
+            "mean_ms": 0.18113292753696442,
+            "std_ms": 0.0027418040989726955,
+            "p10_ms": 0.1783609390258789,
+            "p50_ms": 0.18050521612167358,
+            "p90_ms": 0.18421094864606857,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "bmm": {
+          "op": "bmm",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.08810870349407196,
+              0.08582882583141327,
+              0.08375011384487152,
+              0.08555129170417786,
+              0.09624101221561432,
+              0.08682161569595337,
+              0.08334964513778687,
+              0.0851806253194809,
+              0.0836104154586792,
+              0.08640065789222717
+            ],
+            "median_ms": 0.08569005876779556,
+            "mean_ms": 0.08648429065942764,
+            "std_ms": 0.003749276430655905,
+            "p10_ms": 0.08358433842658997,
+            "p50_ms": 0.08569005876779556,
+            "p90_ms": 0.0889219343662262,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "matmul": {
+          "op": "matmul",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.08415058255195618,
+              0.08581019937992096,
+              0.08201971650123596,
+              0.08059106767177582,
+              0.08204951882362366,
+              0.08017010986804962,
+              0.08340924978256226,
+              0.07975101470947266,
+              0.08361972868442535,
+              0.07995031774044037
+            ],
+            "median_ms": 0.08203461766242981,
+            "mean_ms": 0.08215215057134628,
+            "std_ms": 0.0020579437926057527,
+            "p10_ms": 0.0799303874373436,
+            "p50_ms": 0.08203461766242981,
+            "p90_ms": 0.08431654423475266,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.solve": {
+          "op": "linalg.solve",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.9429007768630981,
+              0.9428299963474274,
+              0.9483695030212402,
+              0.9347796440124512,
+              0.9388010948896408,
+              0.9405594319105148,
+              0.955529510974884,
+              0.9350795298814774,
+              0.9391400963068008,
+              0.9361505508422852
+            ],
+            "median_ms": 0.9398497641086578,
+            "mean_ms": 0.941414013504982,
+            "std_ms": 0.006467134942533019,
+            "p10_ms": 0.9350495412945747,
+            "p50_ms": 0.9398497641086578,
+            "p90_ms": 0.9490855038166046,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.lu": {
+          "op": "linalg.lu",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              3.057049587368965,
+              2.198580652475357,
+              2.7005113661289215,
+              2.3001208901405334,
+              2.5218091905117035,
+              2.790510654449463,
+              2.69353948533535,
+              2.994399517774582,
+              4.516489803791046,
+              4.197480157017708
+            ],
+            "median_ms": 2.745511010289192,
+            "mean_ms": 2.997049130499363,
+            "std_ms": 0.7692107398001209,
+            "p10_ms": 2.289966866374016,
+            "p50_ms": 2.745511010289192,
+            "p90_ms": 4.229381121695042,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.cholesky": {
+          "op": "linalg.cholesky",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              1.1464208364486694,
+              1.1909902095794678,
+              1.4561396092176437,
+              1.399340108036995,
+              1.3286303728818893,
+              1.3495609164237976,
+              1.9954200834035873,
+              1.5654806047677994,
+              1.9013509154319763,
+              1.3107694685459137
+            ],
+            "median_ms": 1.3744505122303963,
+            "mean_ms": 1.464410312473774,
+            "std_ms": 0.28255071355609856,
+            "p10_ms": 1.186533272266388,
+            "p50_ms": 1.3744505122303963,
+            "p90_ms": 1.9107578322291374,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "linalg.svd": {
+          "op": "linalg.svd",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              126.65905989706516,
+              125.60395896434784,
+              128.76535952091217,
+              121.58047966659069,
+              132.5667593628168,
+              124.9033696949482,
+              130.200969055295,
+              123.21767024695873,
+              128.7221796810627,
+              128.0786208808422
+            ],
+            "median_ms": 127.36884038895369,
+            "mean_ms": 127.02984269708395,
+            "std_ms": 3.3100885401947138,
+            "p10_ms": 123.05395118892193,
+            "p50_ms": 127.36884038895369,
+            "p90_ms": 130.43754808604717,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "scatter_add": {
+          "op": "scatter_add",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.12477114796638489,
+              0.12074969708919525,
+              0.12508966028690338,
+              0.12101046741008759,
+              0.12066960334777832,
+              0.1207590103149414,
+              0.12009032070636749,
+              0.12080930173397064,
+              0.12147985398769379,
+              0.11995062232017517
+            ],
+            "median_ms": 0.12078415602445602,
+            "mean_ms": 0.12153796851634979,
+            "std_ms": 0.0018402328264861025,
+            "p10_ms": 0.12007635086774826,
+            "p50_ms": 0.12078415602445602,
+            "p90_ms": 0.12480299919843674,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "index_add": {
+          "op": "index_add",
+          "status": "RUN",
+          "out_device": "sdaa:0",
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": {
+            "n": 10,
+            "warmup": 3,
+            "samples_ms": [
+              0.11725910007953644,
+              0.11665001511573792,
+              0.13007037341594696,
+              0.11509843170642853,
+              0.12169033288955688,
+              0.11501088738441467,
+              0.1138392835855484,
+              0.11446885764598846,
+              0.11398084461688995,
+              0.11456944048404694
+            ],
+            "median_ms": 0.1150546595454216,
+            "mean_ms": 0.11726375669240952,
+            "std_ms": 0.0050697368967353275,
+            "p10_ms": 0.1139666885137558,
+            "p50_ms": 0.1150546595454216,
+            "p90_ms": 0.12252833694219589,
+            "synchronize": "torch.sdaa.synchronize()"
+          },
+          "error": null
+        },
+        "torch.compile": {
+          "op": "torch.compile",
+          "status": "ERROR",
+          "out_device": null,
+          "device_mismatch": false,
+          "silent_cpu_fallback": false,
+          "timing": null,
+          "error": "Traceback (most recent call last):\n  File \"/work/bench_harness.py\", line 496, in probe_op\n    out = fn()\n          ^^^^\n  File \"/work/probe_sdaa_ad_ops.py\", line 142, in compiled\n    return cf(x)\n           ^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_dynamo/eval_frame.py\", line 663, in _fn\n    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 760, in _compile_fx_inner\n    raise InductorError(e, currentframe()).with_traceback(\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 745, in _compile_fx_inner\n    mb_compiled_graph = fx_codegen_and_compile(\n                        ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 1295, in fx_codegen_and_compile\n    return scheme.codegen_and_compile(gm, example_inputs, inputs_to_check, graph_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/compile_fx.py\", line 1119, in codegen_and_compile\n    graph.run(*example_inputs)\n  File \"/usr/lib64/python3.11/site-packages/torch/_inductor/graph.py\", line 877, in run\n    return super().run(*args)\n           ^^^^^^^^^^^^^^^^^^\ntorch._inductor.exc.InductorError: LoweringException: AssertionError: \n  target: aten.sum.default\n  args[0]: TensorBox(StorageBox(\n    Pointwise(\n      'sdaa',\n      torch.float32,\n      def inner_fn(index):\n          i0 = index\n          tmp0 = ops.load(primals_1, i0)\n          tmp1 = tmp0 * tmp0\n          return tmp1\n      ,\n      ranges=[64],\n      origin_node=pow_1,\n      origins=OrderedSet([pow_1])\n    )\n  ))\n\nSet TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n\n",
+          "error_head": "InductorError('LoweringException: AssertionError: \\n  target: aten.sum.default\\n  args[0]: TensorBox(StorageBox(\\n    Pointwise(\\n      \\'sdaa\\',\\n      torch.float32,\\n      def inner_fn(index):\\n          i0 = index\\n          tmp0 = ops.load(primals_1, i0)\\n          tmp1 = tmp0 * tmp0\\n          return tmp1\\n      ,\\n      ranges=[64],\\n      origin_node=pow_1,\\n      origins=OrderedSet([pow_1])\\n    )\\n  ))\\n\\nSet TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially"
+        }
+      }
+    }
+  },
+  "probe_finished_at": "2026-12-13T14:53:20Z",
+  "probe_wall_s": 12.6
+}
