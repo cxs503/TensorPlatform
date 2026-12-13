@@ -1,0 +1,343 @@
+{
+  "schema": "adnum-sdaa-opt-01/c14/opcount/1",
+  "pairs": 4096,
+  "note": "total_aten includes profiler-attributed sub-ops; compute_aten = leaf compute kernels used for the launch-overhead estimate",
+  "A0": {
+    "total_aten_ops": 16,
+    "compute_aten_ops": 8,
+    "top": [
+      [
+        "aten::clamp_min",
+        2
+      ],
+      [
+        "aten::mul",
+        2
+      ],
+      [
+        "aten::linalg_vector_norm",
+        1
+      ],
+      [
+        "aten::sub",
+        1
+      ],
+      [
+        "aten::pow",
+        1
+      ],
+      [
+        "aten::div",
+        1
+      ]
+    ]
+  },
+  "A1o": {
+    "total_aten_ops": 77,
+    "compute_aten_ops": 27,
+    "top": [
+      [
+        "aten::mul",
+        8
+      ],
+      [
+        "aten::clamp_min",
+        3
+      ],
+      [
+        "aten::abs",
+        2
+      ],
+      [
+        "aten::fill_",
+        2
+      ],
+      [
+        "aten::linalg_vector_norm",
+        2
+      ],
+      [
+        "aten::div",
+        2
+      ],
+      [
+        "aten::sub",
+        2
+      ],
+      [
+        "aten::pow",
+        2
+      ],
+      [
+        "aten::copy_",
+        1
+      ],
+      [
+        "aten::sqrt",
+        1
+      ],
+      [
+        "aten::neg",
+        1
+      ],
+      [
+        "aten::add",
+        1
+      ]
+    ]
+  },
+  "A1opt": {
+    "total_aten_ops": 46,
+    "compute_aten_ops": 20,
+    "top": [
+      [
+        "aten::mul",
+        7
+      ],
+      [
+        "aten::clamp_min",
+        3
+      ],
+      [
+        "aten::div",
+        2
+      ],
+      [
+        "aten::sub",
+        2
+      ],
+      [
+        "aten::pow",
+        2
+      ],
+      [
+        "aten::linalg_vector_norm",
+        1
+      ],
+      [
+        "aten::sqrt",
+        1
+      ],
+      [
+        "aten::neg",
+        1
+      ],
+      [
+        "aten::add",
+        1
+      ]
+    ]
+  },
+  "A2": {
+    "total_aten_ops": 281,
+    "compute_aten_ops": 110,
+    "top": [
+      [
+        "aten::mul",
+        30
+      ],
+      [
+        "aten::clamp_min",
+        16
+      ],
+      [
+        "aten::sub",
+        14
+      ],
+      [
+        "aten::div",
+        11
+      ],
+      [
+        "aten::copy_",
+        10
+      ],
+      [
+        "aten::linalg_vector_norm",
+        8
+      ],
+      [
+        "aten::pow",
+        8
+      ],
+      [
+        "aten::abs",
+        4
+      ],
+      [
+        "aten::add",
+        4
+      ],
+      [
+        "aten::fill_",
+        3
+      ],
+      [
+        "aten::sqrt",
+        1
+      ],
+      [
+        "aten::neg",
+        1
+      ]
+    ]
+  },
+  "A4": {
+    "total_aten_ops": 211,
+    "compute_aten_ops": 68,
+    "top": [
+      [
+        "aten::mul",
+        26
+      ],
+      [
+        "aten::div",
+        10
+      ],
+      [
+        "aten::neg",
+        8
+      ],
+      [
+        "aten::fill_",
+        7
+      ],
+      [
+        "aten::copy_",
+        4
+      ],
+      [
+        "aten::pow",
+        3
+      ],
+      [
+        "aten::abs",
+        2
+      ],
+      [
+        "aten::linalg_vector_norm",
+        2
+      ],
+      [
+        "aten::sum",
+        2
+      ],
+      [
+        "aten::add",
+        2
+      ],
+      [
+        "aten::sub",
+        1
+      ],
+      [
+        "aten::clamp_min",
+        1
+      ]
+    ]
+  },
+  "A5": {
+    "total_aten_ops": 185,
+    "compute_aten_ops": 61,
+    "top": [
+      [
+        "aten::mul",
+        25
+      ],
+      [
+        "aten::div",
+        10
+      ],
+      [
+        "aten::neg",
+        8
+      ],
+      [
+        "aten::fill_",
+        5
+      ],
+      [
+        "aten::pow",
+        3
+      ],
+      [
+        "aten::copy_",
+        3
+      ],
+      [
+        "aten::sum",
+        2
+      ],
+      [
+        "aten::add",
+        2
+      ],
+      [
+        "aten::linalg_vector_norm",
+        1
+      ],
+      [
+        "aten::sub",
+        1
+      ],
+      [
+        "aten::clamp_min",
+        1
+      ]
+    ]
+  },
+  "A3_per_pair": {
+    "total_aten_ops": 119,
+    "compute_aten_ops": 46,
+    "top": [
+      [
+        "aten::mul",
+        16
+      ],
+      [
+        "aten::neg",
+        8
+      ],
+      [
+        "aten::div",
+        5
+      ],
+      [
+        "aten::fill_",
+        4
+      ],
+      [
+        "aten::pow",
+        3
+      ],
+      [
+        "aten::copy_",
+        3
+      ],
+      [
+        "aten::sum",
+        2
+      ],
+      [
+        "aten::add",
+        2
+      ],
+      [
+        "aten::linalg_vector_norm",
+        1
+      ],
+      [
+        "aten::sub",
+        1
+      ],
+      [
+        "aten::clamp_min",
+        1
+      ]
+    ]
+  },
+  "A3_total_at_n": {
+    "total_aten_ops": 487424,
+    "compute_aten_ops": 188416
+  }
+}

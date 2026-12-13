@@ -1,0 +1,348 @@
+{
+  "schema": "adnum-sdaa-opt-01/c12/opcount/1",
+  "cells": 4096,
+  "kind": "bgk",
+  "note": "total_aten includes profiler-attributed sub-ops; compute_aten = leaf compute kernels used for the launch-overhead estimate",
+  "A0": {
+    "total_aten_ops": 95,
+    "compute_aten_ops": 33,
+    "top": [
+      [
+        "aten::mul",
+        12
+      ],
+      [
+        "aten::copy_",
+        4
+      ],
+      [
+        "aten::add",
+        4
+      ],
+      [
+        "aten::sum",
+        3
+      ],
+      [
+        "aten::fill_",
+        3
+      ],
+      [
+        "aten::sub",
+        3
+      ],
+      [
+        "aten::div",
+        2
+      ],
+      [
+        "aten::clamp",
+        1
+      ],
+      [
+        "aten::mm",
+        1
+      ]
+    ]
+  },
+  "A1o": {
+    "total_aten_ops": 37034,
+    "compute_aten_ops": 45,
+    "top": [
+      [
+        "aten::mul",
+        10
+      ],
+      [
+        "aten::copy_",
+        6
+      ],
+      [
+        "aten::fill_",
+        5
+      ],
+      [
+        "aten::sub",
+        5
+      ],
+      [
+        "aten::abs",
+        4
+      ],
+      [
+        "aten::add",
+        4
+      ],
+      [
+        "aten::sum",
+        2
+      ],
+      [
+        "aten::mm",
+        2
+      ],
+      [
+        "aten::square",
+        2
+      ],
+      [
+        "aten::pow",
+        2
+      ],
+      [
+        "aten::bmm",
+        2
+      ],
+      [
+        "aten::div",
+        1
+      ]
+    ]
+  },
+  "A1opt": {
+    "total_aten_ops": 36990,
+    "compute_aten_ops": 36,
+    "top": [
+      [
+        "aten::mul",
+        8
+      ],
+      [
+        "aten::copy_",
+        5
+      ],
+      [
+        "aten::add",
+        5
+      ],
+      [
+        "aten::sub",
+        4
+      ],
+      [
+        "aten::mm",
+        3
+      ],
+      [
+        "aten::sum",
+        2
+      ],
+      [
+        "aten::fill_",
+        2
+      ],
+      [
+        "aten::square",
+        2
+      ],
+      [
+        "aten::pow",
+        2
+      ],
+      [
+        "aten::bmm",
+        2
+      ],
+      [
+        "aten::div",
+        1
+      ]
+    ]
+  },
+  "A2": {
+    "total_aten_ops": 293,
+    "compute_aten_ops": 91,
+    "top": [
+      [
+        "aten::mul",
+        29
+      ],
+      [
+        "aten::fill_",
+        12
+      ],
+      [
+        "aten::sub",
+        9
+      ],
+      [
+        "aten::add",
+        9
+      ],
+      [
+        "aten::copy_",
+        9
+      ],
+      [
+        "aten::sum",
+        7
+      ],
+      [
+        "aten::abs",
+        6
+      ],
+      [
+        "aten::div",
+        5
+      ],
+      [
+        "aten::clamp",
+        2
+      ],
+      [
+        "aten::mm",
+        2
+      ],
+      [
+        "aten::clamp_min",
+        1
+      ]
+    ]
+  },
+  "A4": {
+    "total_aten_ops": 333,
+    "compute_aten_ops": 118,
+    "top": [
+      [
+        "aten::mul",
+        44
+      ],
+      [
+        "aten::add",
+        16
+      ],
+      [
+        "aten::fill_",
+        13
+      ],
+      [
+        "aten::div",
+        10
+      ],
+      [
+        "aten::sum",
+        8
+      ],
+      [
+        "aten::copy_",
+        8
+      ],
+      [
+        "aten::neg",
+        6
+      ],
+      [
+        "aten::mm",
+        5
+      ],
+      [
+        "aten::abs",
+        4
+      ],
+      [
+        "aten::sub",
+        3
+      ],
+      [
+        "aten::clamp",
+        1
+      ]
+    ]
+  },
+  "A5": {
+    "total_aten_ops": 292,
+    "compute_aten_ops": 107,
+    "top": [
+      [
+        "aten::mul",
+        42
+      ],
+      [
+        "aten::add",
+        16
+      ],
+      [
+        "aten::div",
+        10
+      ],
+      [
+        "aten::fill_",
+        9
+      ],
+      [
+        "aten::copy_",
+        8
+      ],
+      [
+        "aten::sum",
+        7
+      ],
+      [
+        "aten::neg",
+        6
+      ],
+      [
+        "aten::mm",
+        5
+      ],
+      [
+        "aten::sub",
+        3
+      ],
+      [
+        "aten::clamp",
+        1
+      ]
+    ]
+  },
+  "A3_per_cell": {
+    "total_aten_ops": 243,
+    "compute_aten_ops": 90,
+    "top": [
+      [
+        "aten::mul",
+        30
+      ],
+      [
+        "aten::add",
+        16
+      ],
+      [
+        "aten::fill_",
+        8
+      ],
+      [
+        "aten::copy_",
+        8
+      ],
+      [
+        "aten::div",
+        8
+      ],
+      [
+        "aten::sum",
+        7
+      ],
+      [
+        "aten::neg",
+        6
+      ],
+      [
+        "aten::sub",
+        3
+      ],
+      [
+        "aten::mm",
+        3
+      ],
+      [
+        "aten::clamp",
+        1
+      ]
+    ]
+  },
+  "A3_total_at_n": {
+    "total_aten_ops": 995328,
+    "compute_aten_ops": 368640
+  }
+}

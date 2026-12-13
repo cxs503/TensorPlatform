@@ -1,0 +1,582 @@
+{
+  "schema": "adnum-sdaa-opt-01/before_after/1",
+  "note": "before/after median times per (case, device, scale); analytic pair gated at 1e-13 (task predeclared); AD pair equivalence vs A1o recorded from results.json",
+  "c12_cpu": [
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 32,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 0.8628359064459801,
+      "after_median_ms": 0.7274197414517403,
+      "speedup_after_over_before": 0.8430568732912161,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.764362106340161e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 32,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 3.621485084295273,
+      "after_median_ms": 3.5130903124809265,
+      "speedup_after_over_before": 0.9700689719020507,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.2021480002713352e-16,
+        "value_before": 2.2021480002713352e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 256,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 2.8356555849313736,
+      "after_median_ms": 2.6122694835066795,
+      "speedup_after_over_before": 0.9212224141000184,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.786146373755935e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 256,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 6.57226424664259,
+      "after_median_ms": 6.358474493026733,
+      "speedup_after_over_before": 0.9674709132815118,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.233543348837012e-16,
+        "value_before": 2.233543348837012e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 1024,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 9.705964475870132,
+      "after_median_ms": 9.542235173285007,
+      "speedup_after_over_before": 0.9831310630703244,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.769769709269646e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 1024,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 17.390165477991104,
+      "after_median_ms": 16.332784667611122,
+      "speedup_after_over_before": 0.9391966216929795,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.2483427099314587e-16,
+        "value_before": 2.2483427099314587e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 4096,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 37.152379751205444,
+      "after_median_ms": 36.931429989635944,
+      "speedup_after_over_before": 0.9940528772840633,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.789138218970535e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 4096,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 59.855345636606216,
+      "after_median_ms": 59.178585186600685,
+      "speedup_after_over_before": 0.9886934000161944,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.2684235464274824e-16,
+        "value_before": 2.2684235464274824e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 16384,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 196.00591529160738,
+      "after_median_ms": 185.75363047420979,
+      "speedup_after_over_before": 0.9476940029991198,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.7870967379059159e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 16384,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 303.665560670197,
+      "after_median_ms": 333.6108960211277,
+      "speedup_after_over_before": 1.098612879527203,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.2626366406058394e-16,
+        "value_before": 2.2626366406058394e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 65536,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 638.7573694810271,
+      "after_median_ms": 667.6263455301523,
+      "speedup_after_over_before": 1.0451955271726734,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.7864404048135624e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 65536,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 1139.0297310426831,
+      "after_median_ms": 1140.3577895835042,
+      "speedup_after_over_before": 1.0011659559927424,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.2624369439449397e-16,
+        "value_before": 2.2624369439449397e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 262144,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 2565.578330308199,
+      "after_median_ms": 2685.7312340289354,
+      "speedup_after_over_before": 1.0468326779585415,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.787363223882198e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "cpu",
+      "scale": 262144,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 4728.854465298355,
+      "after_median_ms": 4558.879915624857,
+      "speedup_after_over_before": 0.9640558721100811,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": null,
+      "after_peak_mem_bytes": null,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.263867156194118e-16,
+        "value_before": 2.263867156194118e-16
+      }
+    }
+  ],
+  "c12_sdaa": [
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 32,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 6.6857244819402695,
+      "after_median_ms": 3.3569037914276123,
+      "speedup_after_over_before": 0.5021002287030234,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 75776.0,
+      "after_peak_mem_bytes": 74752.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.7878859726350458e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 32,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 18.94318964332342,
+      "after_median_ms": 13.097139075398445,
+      "speedup_after_over_before": 0.6913903794451304,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 166912.0,
+      "after_peak_mem_bytes": 165376.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.311025557671227e-16,
+        "value_before": 2.311025557671227e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 256,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 8.355450816452503,
+      "after_median_ms": 6.709421053528786,
+      "speedup_after_over_before": 0.8029992876407623,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 579584.0,
+      "after_peak_mem_bytes": 578560.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.7837150988914071e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 256,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 14.845449477434158,
+      "after_median_ms": 12.592419981956482,
+      "speedup_after_over_before": 0.8482343361241843,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 1287168.0,
+      "after_peak_mem_bytes": 1284096.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.3029833152147196e-16,
+        "value_before": 2.3029833152147196e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 1024,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 16.341504640877247,
+      "after_median_ms": 13.262049295008183,
+      "speedup_after_over_before": 0.8115561930468752,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 2312192.0,
+      "after_peak_mem_bytes": 2311168.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.776181321325044e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 1024,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 18.170364201068878,
+      "after_median_ms": 15.194130130112171,
+      "speedup_after_over_before": 0.8362039396666783,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 5145600.0,
+      "after_peak_mem_bytes": 5136384.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.3329974772714235e-16,
+        "value_before": 2.3329974772714235e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 4096,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 44.45270076394081,
+      "after_median_ms": 42.96386428177357,
+      "speedup_after_over_before": 0.9665074009771987,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 9242624.0,
+      "after_peak_mem_bytes": 9241600.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.788194001885601e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 4096,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 28.090480715036392,
+      "after_median_ms": 26.32797509431839,
+      "speedup_after_over_before": 0.9372561246424466,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 20579328.0,
+      "after_peak_mem_bytes": 20545536.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.3383131181826873e-16,
+        "value_before": 2.3383131181826873e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 16384,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 156.48424066603184,
+      "after_median_ms": 152.77571976184845,
+      "speedup_after_over_before": 0.9763009943467847,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 37750784.0,
+      "after_peak_mem_bytes": 38044672.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.787941325759223e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 16384,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 82.97965116798878,
+      "after_median_ms": 79.57314979285002,
+      "speedup_after_over_before": 0.9589477501147547,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 84182016.0,
+      "after_peak_mem_bytes": 84049920.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.324203085500218e-16,
+        "value_before": 2.324203085500218e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 65536,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 593.8893305137753,
+      "after_median_ms": 594.6084996685386,
+      "speedup_after_over_before": 1.0012109480972509,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 147851264.0,
+      "after_peak_mem_bytes": 147850240.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.786199726517587e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 65536,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 213.37642427533865,
+      "after_median_ms": 210.27765423059464,
+      "speedup_after_over_before": 0.9854774488078148,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 329253888.0,
+      "after_peak_mem_bytes": 328728576.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.3255699452838515e-16,
+        "value_before": 2.3255699452838515e-16
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 262144,
+      "pair": "analytic",
+      "before_method": "A1o",
+      "after_method": "A1opt",
+      "before_median_ms": 2533.045125193894,
+      "after_median_ms": 2779.5688547194004,
+      "speedup_after_over_before": 1.0973230705894497,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 591398912.0,
+      "after_peak_mem_bytes": 591397888.0,
+      "math_equivalence": {
+        "metric": "max rel diff A1opt vs A1o",
+        "value": 1.7875154992081085e-16,
+        "gate": 1e-13,
+        "verdict": "PASS"
+      }
+    },
+    {
+      "case": "c12",
+      "device": "sdaa",
+      "scale": 262144,
+      "pair": "ad",
+      "before_method": "A4",
+      "after_method": "A5",
+      "before_median_ms": 923.1547294184566,
+      "after_median_ms": 847.3167791962624,
+      "speedup_after_over_before": 0.9178491451048856,
+      "before_n_samples": 10,
+      "after_n_samples": 10,
+      "before_peak_mem_bytes": 1317012480.0,
+      "after_peak_mem_bytes": 1314914304.0,
+      "math_equivalence": {
+        "metric": "max rel diff A5 vs A1o (A4 vs A1o in before row)",
+        "value_after": 2.327687646999386e-16,
+        "value_before": 2.327687646999386e-16
+      }
+    }
+  ]
+}

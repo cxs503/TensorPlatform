@@ -1,0 +1,187 @@
+{
+  "schema": "adnum-sdaa-opt-01/c14/a5tune/1",
+  "device": "sdaa:0",
+  "pinned_sha": "44e2de5f51312dcf2cd6d0a75feb784079924305",
+  "per_scale": {
+    "65536": {
+      "chunk=none/mode=jacrev": {
+        "n": 5,
+        "median": 0.022547919303178787,
+        "mean": 0.022655925899744033,
+        "std": 0.0003431769243406822,
+        "p10": 0.022350544482469557,
+        "p50": 0.022547919303178787,
+        "p90": 0.023061849921941758,
+        "raw": [
+          0.022316981106996536,
+          0.022400889545679092,
+          0.022547919303178787,
+          0.02328157052397728,
+          0.022732269018888474
+        ],
+        "peak_mem_increment_bytes": 35782656.0,
+        "err_vs_a1o": 1.552812298542167e-16,
+        "note": null
+      },
+      "chunk=none/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      },
+      "chunk=4096/mode=jacrev": {
+        "n": 5,
+        "median": 0.10998388938605785,
+        "mean": 0.11159434989094734,
+        "std": 0.005436430838159919,
+        "p10": 0.10696569830179214,
+        "p50": 0.10998388938605785,
+        "p90": 0.11780762597918511,
+        "raw": [
+          0.10825525969266891,
+          0.1061059907078743,
+          0.10998388938605785,
+          0.11184169910848141,
+          0.12178491055965424
+        ],
+        "peak_mem_increment_bytes": 11535360.0,
+        "err_vs_a1o": 1.552812298542167e-16,
+        "note": null
+      },
+      "chunk=4096/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      },
+      "chunk=16384/mode=jacrev": {
+        "n": 5,
+        "median": 0.03786545991897583,
+        "mean": 0.038023056089878084,
+        "std": 0.00044851378744644956,
+        "p10": 0.03763593770563602,
+        "p50": 0.03786545991897583,
+        "p90": 0.038557222485542296,
+        "raw": [
+          0.0381253007799387,
+          0.03765835985541344,
+          0.037620989605784416,
+          0.03786545991897583,
+          0.03884517028927803
+        ],
+        "peak_mem_increment_bytes": 13795328.0,
+        "err_vs_a1o": 1.552812298542167e-16,
+        "note": null
+      },
+      "chunk=16384/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      },
+      "chunk=65536/mode=jacrev": {
+        "n": 5,
+        "median": 0.02195620909333229,
+        "mean": 0.022086675837635995,
+        "std": 0.0005210878275787207,
+        "p10": 0.021525681391358374,
+        "p50": 0.02195620909333229,
+        "p90": 0.022701270878314972,
+        "raw": [
+          0.02195620909333229,
+          0.02173410914838314,
+          0.022793691605329514,
+          0.02256263978779316,
+          0.021386729553341866
+        ],
+        "peak_mem_increment_bytes": 35782656.0,
+        "err_vs_a1o": 1.552812298542167e-16,
+        "note": null
+      },
+      "chunk=65536/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      }
+    },
+    "262144": {
+      "chunk=none/mode=jacrev": {
+        "n": 5,
+        "median": 0.08208894915878773,
+        "mean": 0.08335892744362354,
+        "std": 0.0025278616746970935,
+        "p10": 0.08088335171341896,
+        "p50": 0.08208894915878773,
+        "p90": 0.0864594254642725,
+        "raw": [
+          0.08036080002784729,
+          0.08166717924177647,
+          0.08208894915878773,
+          0.0857359990477562,
+          0.08694170974195004
+        ],
+        "peak_mem_increment_bytes": 139984896.0,
+        "err_vs_a1o": 1.558579070576589e-16,
+        "note": null
+      },
+      "chunk=none/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      },
+      "chunk=4096/mode=jacrev": {
+        "n": 5,
+        "median": 0.436600461602211,
+        "mean": 0.46586405858397484,
+        "std": 0.05799309491912291,
+        "p10": 0.4306992318481207,
+        "p50": 0.436600461602211,
+        "p90": 0.5284414608031511,
+        "raw": [
+          0.436600461602211,
+          0.5810378808528185,
+          0.4329091999679804,
+          0.4292259197682142,
+          0.4495468307286501
+        ],
+        "peak_mem_increment_bytes": 46138880.0,
+        "err_vs_a1o": 1.558579070576589e-16,
+        "note": null
+      },
+      "chunk=4096/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      },
+      "chunk=16384/mode=jacrev": {
+        "n": 5,
+        "median": 0.13753417879343033,
+        "mean": 0.13841658569872378,
+        "std": 0.0031807023563146827,
+        "p10": 0.1357772495597601,
+        "p50": 0.13753417879343033,
+        "p90": 0.1420474462211132,
+        "raw": [
+          0.13753417879343033,
+          0.1355882491916418,
+          0.13606075011193752,
+          0.1444377303123474,
+          0.1384620200842619
+        ],
+        "peak_mem_increment_bytes": 47186944.0,
+        "err_vs_a1o": 1.558579070576589e-16,
+        "note": null
+      },
+      "chunk=16384/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      },
+      "chunk=65536/mode=jacrev": {
+        "n": 5,
+        "median": 0.09162485972046852,
+        "mean": 0.09153013229370117,
+        "std": 0.0006119944537251152,
+        "p10": 0.09088399671018124,
+        "p50": 0.09162485972046852,
+        "p90": 0.09219969809055328,
+        "raw": [
+          0.09098095074295998,
+          0.09081936068832874,
+          0.09167798049747944,
+          0.09254750981926918,
+          0.09162485972046852
+        ],
+        "peak_mem_increment_bytes": 56229888.0,
+        "err_vs_a1o": 1.558579070576589e-16,
+        "note": null
+      },
+      "chunk=65536/mode=jacfwd": {
+        "error": "Traceback (most recent call last):\n  File \"/work/scripts/run_c14_opt.py\", line 440, in cmd_a5tune\n    times, peak, note = timed(fn, dev, 2, 5, args.sample_timeout)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/run_c14_opt.py\", line 251, in timed\n    fn()\n  File \"/work/scripts/run_c14_opt.py\", line 432, in fn\n    torch.func.jacfwd(_force_aux, tangents=eye3[jj]),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: jacfwd() got an unexpected keyword argument 'tangents'\n"
+      }
+    }
+  }
+}
