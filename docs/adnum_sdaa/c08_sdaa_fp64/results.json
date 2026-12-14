@@ -1,23 +1,488 @@
 {
-  "schema": "adnum-c07-c08-sdaa/1",
-  "task_key": "adnum-sdaa-b1-c07-c08-r2",
-  "mission": "m32107",
-  "dtype": "fp64",
-  "device": "sdaa:0",
-  "status": "HONEST-FAIL",
-  "failure_reason": "SDAA benchmark job cj11348 succeeded (rc=0) but fetch returned 0 bytes. The run_c07_c08_sdaa_v2.py script may have failed silently or artifacts were not created in the expected repo directory. Multiple fetch attempts (126+) returned size_kb=0. No real SDAA data obtained.",
-  "job_id": "cj11348",
-  "node": "n330",
-  "submitted": "2026-12-14T02:15:00Z",
-  "completed": "2026-12-14T02:15:00Z",
-  "fetch_attempts": 126,
-  "c07": {
-    "status": "NOT_RUN",
-    "reason": "Job fetch failed - no artifacts produced"
+  "schema": "adnum-sdaa/c07c08-r3/1",
+  "schema_version": "1.0",
+  "case_id": "C08",
+  "repo": "TensorDG",
+  "issue": "cxs503/TensorDG#975",
+  "sha": "2aed01c092f0e8d1a1e3970128f74f999c900822",
+  "scope": "reference_model",
+  "scope_note": "reference_model: local-operator (Jacobian) + small reference solver; NOT a production-solver acceptance.",
+  "task_key": "adnum-sdaa-b1-c07-c08-r3",
+  "mission": "m32152",
+  "dtype": "float64",
+  "group": null,
+  "device": {
+    "type": "sdaa",
+    "card": "/dev/tcaicard0",
+    "torch_version": "2.7.1",
+    "torch_sdaa_version": "3.1.1a3+gite3971b9",
+    "dtype": "float64",
+    "group": null,
+    "device_residency_verified": true,
+    "silent_cpu_fallback_detected": false
   },
-  "c08": {
-    "status": "NOT_RUN",
-    "reason": "Job fetch failed - no artifacts produced"
+  "device_info": {
+    "torch": "2.7.1",
+    "torch_sdaa": "3.1.1a3+gite3971b9",
+    "sdaa_available": true,
+    "device": "sdaa:0",
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "machine": "loongarch64",
+    "case": "c08",
+    "dtype": "float64",
+    "group": null,
+    "device_name": "/dev/tcaicard0"
   },
-  "note": "FP32对照组未跑（FP64主线失败）。如需重试，需检查run_c07_c08_sdaa_v2.py脚本在SDAA节点上的执行日志。"
+  "workload": {
+    "kind": "local_operator",
+    "sizes": [
+      32,
+      256,
+      1024,
+      4096,
+      16384,
+      65536,
+      262144
+    ],
+    "size_unit": "cells (C08) / nodes (C07)",
+    "solver_sizes": [
+      16,
+      64,
+      128
+    ]
+  },
+  "methods": [
+    {
+      "method": "A0",
+      "applicable": true,
+      "per_size": [
+        {
+          "cells": 32,
+          "status": "RUN",
+          "median_ms": 3.336649,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 256,
+          "status": "RUN",
+          "median_ms": 4.19057,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 1024,
+          "status": "RUN",
+          "median_ms": 4.04679,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 4096,
+          "status": "RUN",
+          "median_ms": 7.80428,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 16384,
+          "status": "RUN",
+          "median_ms": 15.86418,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 65536,
+          "status": "RUN",
+          "median_ms": 27.673529,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 262144,
+          "status": "RUN",
+          "median_ms": 70.38125,
+          "error_vs_a1opt": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "method": "A1_orig",
+      "applicable": false,
+      "not_applicable_reason": "source Jacobian is scipy-sparse + .numpy() (CPU-only); UNSUPPORTED on SDAA. CPU FP64 reference retained and used for the A1_opt bit-equivalence check (rel err 0.0).",
+      "per_size": []
+    },
+    {
+      "method": "A1_opt",
+      "applicable": true,
+      "per_size": [
+        {
+          "cells": 32,
+          "status": "RUN",
+          "median_ms": 6.291069,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 256,
+          "status": "RUN",
+          "median_ms": 8.043729,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 1024,
+          "status": "RUN",
+          "median_ms": 7.744249,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 4096,
+          "status": "RUN",
+          "median_ms": 12.155499,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 16384,
+          "status": "RUN",
+          "median_ms": 23.486841,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 65536,
+          "status": "RUN",
+          "median_ms": 43.944471,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 262144,
+          "status": "RUN",
+          "median_ms": 129.098359,
+          "error_vs_a1opt": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "method": "A2",
+      "applicable": true,
+      "per_size": [
+        {
+          "cells": 32,
+          "status": "RUN",
+          "median_ms": 12.11817,
+          "error_vs_a1opt": 1.5705485878715445e-05,
+          "note": null
+        },
+        {
+          "cells": 256,
+          "status": "RUN",
+          "median_ms": 21.198381,
+          "error_vs_a1opt": 5.115689494578241e-07,
+          "note": null
+        },
+        {
+          "cells": 1024,
+          "status": "RUN",
+          "median_ms": 31.23947,
+          "error_vs_a1opt": 6.491183568909234e-07,
+          "note": null
+        },
+        {
+          "cells": 4096,
+          "status": "RUN",
+          "median_ms": 77.42127,
+          "error_vs_a1opt": 6.502336345254904e-07,
+          "note": null
+        },
+        {
+          "cells": 16384,
+          "status": "RUN",
+          "median_ms": 216.226179,
+          "error_vs_a1opt": 6.499253999440951e-07,
+          "note": null
+        },
+        {
+          "cells": 65536,
+          "status": "RUN",
+          "median_ms": 417.02399,
+          "error_vs_a1opt": 6.498388867895247e-07,
+          "note": null
+        },
+        {
+          "cells": 262144,
+          "status": "RUN",
+          "median_ms": 1391.03993,
+          "error_vs_a1opt": 6.498172522559317e-07,
+          "note": null
+        }
+      ]
+    },
+    {
+      "method": "A3",
+      "applicable": true,
+      "per_size": [
+        {
+          "cells": 32,
+          "status": "RUN",
+          "median_ms": 16.21628,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 256,
+          "status": "RUN",
+          "median_ms": 73.707709,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 1024,
+          "status": "RUN",
+          "median_ms": 539.46048,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 4096,
+          "status": "RUN",
+          "median_ms": 8648.25209,
+          "error_vs_a1opt": null,
+          "note": null
+        },
+        {
+          "cells": 16384,
+          "status": "NOT_RUN",
+          "median_ms": null,
+          "error_vs_a1opt": null,
+          "note": "full dense Jacobian 49152x49152 FP64 ~19 GB exceeds card memory; infeasible (evidence)"
+        },
+        {
+          "cells": 65536,
+          "status": "NOT_RUN",
+          "median_ms": null,
+          "error_vs_a1opt": null,
+          "note": "full dense Jacobian 196608x196608 FP64 ~309 GB exceeds card memory; infeasible (evidence)"
+        },
+        {
+          "cells": 262144,
+          "status": "NOT_RUN",
+          "median_ms": null,
+          "error_vs_a1opt": null,
+          "note": "full dense Jacobian 786432x786432 FP64 ~4948 GB exceeds card memory; infeasible (evidence)"
+        }
+      ]
+    },
+    {
+      "method": "A4",
+      "applicable": true,
+      "per_size": [
+        {
+          "cells": 32,
+          "status": "RUN",
+          "median_ms": 18.79146,
+          "error_vs_a1opt": 1.429781796615775e-16,
+          "note": null
+        },
+        {
+          "cells": 256,
+          "status": "RUN",
+          "median_ms": 20.243321,
+          "error_vs_a1opt": 1.7467594848634644e-16,
+          "note": null
+        },
+        {
+          "cells": 1024,
+          "status": "RUN",
+          "median_ms": 24.092779,
+          "error_vs_a1opt": 1.6786734091827562e-16,
+          "note": null
+        },
+        {
+          "cells": 4096,
+          "status": "RUN",
+          "median_ms": 53.670229,
+          "error_vs_a1opt": 1.6588469992272576e-16,
+          "note": null
+        },
+        {
+          "cells": 16384,
+          "status": "RUN",
+          "median_ms": 138.86405,
+          "error_vs_a1opt": 1.6736092645730757e-16,
+          "note": null
+        },
+        {
+          "cells": 65536,
+          "status": "RUN",
+          "median_ms": 297.2825,
+          "error_vs_a1opt": 1.6689929228286378e-16,
+          "note": null
+        },
+        {
+          "cells": 262144,
+          "status": "RUN",
+          "median_ms": 818.59671,
+          "error_vs_a1opt": 1.598234453491289e-16,
+          "note": null
+        }
+      ]
+    },
+    {
+      "method": "A5",
+      "applicable": true,
+      "per_size": [
+        {
+          "cells": 32,
+          "status": "RUN",
+          "median_ms": 15.860101,
+          "error_vs_a1opt": 1.429781796615775e-16,
+          "note": null
+        },
+        {
+          "cells": 256,
+          "status": "RUN",
+          "median_ms": 19.865701,
+          "error_vs_a1opt": 1.7467594848634644e-16,
+          "note": null
+        },
+        {
+          "cells": 1024,
+          "status": "RUN",
+          "median_ms": 22.28131,
+          "error_vs_a1opt": 1.6786734091827562e-16,
+          "note": null
+        },
+        {
+          "cells": 4096,
+          "status": "RUN",
+          "median_ms": 59.68673,
+          "error_vs_a1opt": 1.6588469992272576e-16,
+          "note": null
+        },
+        {
+          "cells": 16384,
+          "status": "RUN",
+          "median_ms": 139.38136,
+          "error_vs_a1opt": 1.6736092645730757e-16,
+          "note": null
+        },
+        {
+          "cells": 65536,
+          "status": "RUN",
+          "median_ms": 279.84071,
+          "error_vs_a1opt": 1.6689929228286378e-16,
+          "note": null
+        },
+        {
+          "cells": 262144,
+          "status": "RUN",
+          "median_ms": 814.916611,
+          "error_vs_a1opt": 1.598234453491289e-16,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "A2": {
+      "ad_time_ratio_vs_a1opt": 6.348,
+      "ad_speedup_vs_a1opt": 0.23,
+      "n_sizes": 7
+    },
+    "A3": {
+      "ad_time_ratio_vs_a1opt": 198.2172,
+      "ad_speedup_vs_a1opt": 0.1282,
+      "n_sizes": 4
+    },
+    "A4": {
+      "ad_time_ratio_vs_a1opt": 4.5783,
+      "ad_speedup_vs_a1opt": 0.2507,
+      "n_sizes": 7
+    },
+    "A5": {
+      "ad_time_ratio_vs_a1opt": 4.4847,
+      "ad_speedup_vs_a1opt": 0.2624,
+      "n_sizes": 7
+    }
+  },
+  "numerical": {
+    "A2": {
+      "max_rel_err_vs_a1opt": 1.5705485878715445e-05,
+      "n_sizes": 7
+    },
+    "A4": {
+      "max_rel_err_vs_a1opt": 1.7467594848634644e-16,
+      "n_sizes": 7
+    },
+    "A5": {
+      "max_rel_err_vs_a1opt": 1.7467594848634644e-16,
+      "n_sizes": 7
+    }
+  },
+  "solver": [
+    {
+      "cells": 16,
+      "status": "RUN",
+      "converged": true,
+      "iterations": null,
+      "residual": null,
+      "relative_l2": null,
+      "max_final_residual": 6.60964338816683e-13,
+      "mass_drift": 4.336808689942018e-17,
+      "seconds": 1.222488660365343,
+      "error": null
+    },
+    {
+      "cells": 64,
+      "status": "RUN",
+      "converged": true,
+      "iterations": null,
+      "residual": null,
+      "relative_l2": null,
+      "max_final_residual": 5.865533753146579e-17,
+      "mass_drift": 2.688821387764051e-17,
+      "seconds": 15.24676582030952,
+      "error": null
+    },
+    {
+      "cells": 128,
+      "status": "RUN",
+      "converged": true,
+      "iterations": null,
+      "residual": null,
+      "relative_l2": null,
+      "max_final_residual": 5.876375774871434e-17,
+      "mass_drift": 2.8080836267374565e-17,
+      "seconds": 70.41866422072053,
+      "error": null
+    }
+  ],
+  "verdict": {
+    "overall": "PASS",
+    "kernel_run": 39,
+    "kernel_error": 0,
+    "kernel_not_run": 3,
+    "solver_converged": 3,
+    "solver_total": 3,
+    "a1opt_max_ref_err": 0.0,
+    "a1opt_bit_equivalent": true,
+    "a1opt_criterion": "<=1e-12 (FP64 bit-equivalence)"
+  },
+  "provenance": {
+    "driver": "docs/adnum_sdaa/c07_c08_r3/run_sdaa.py",
+    "launcher": "docs/adnum_sdaa/c07_c08_r3/launch.py",
+    "channel": "99-host /dev/tcaicardN + lbm_test:snap_1114 (sdaa_fs_probe.py approved wrapper; NO cluster_job)",
+    "source_sha": "2aed01c092f0e8d1a1e3970128f74f999c900822",
+    "warmup": 3,
+    "samples_requested": 7,
+    "elapsed_sec": 264.0899655818939,
+    "complete": true
+  }
 }

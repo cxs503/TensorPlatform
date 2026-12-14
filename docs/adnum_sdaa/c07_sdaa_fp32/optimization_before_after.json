@@ -1,0 +1,63 @@
+{
+  "case": "c07",
+  "dtype": "float32",
+  "note": "A4 = structured AD (colored reverse-mode VJPs); A5 = SDAA-optimized structured AD (batched VJP, fused residual graph). A1_opt = vectorized analytic Jacobian (the no-AD baseline). Medians over >=7 synchronized samples.",
+  "rows": [
+    {
+      "cells": 32,
+      "A4_median_ms": 27.261749,
+      "A5_median_ms": 15.14147,
+      "A1_opt_median_ms": 1.177181,
+      "A5_speedup_vs_A4": 1.8005,
+      "A5_over_A1opt": 12.8625
+    },
+    {
+      "cells": 256,
+      "A4_median_ms": 20.394631,
+      "A5_median_ms": 17.570121,
+      "A1_opt_median_ms": 1.546901,
+      "A5_speedup_vs_A4": 1.1608,
+      "A5_over_A1opt": 11.3583
+    },
+    {
+      "cells": 1024,
+      "A4_median_ms": 25.607498,
+      "A5_median_ms": 18.848401,
+      "A1_opt_median_ms": 1.400879,
+      "A5_speedup_vs_A4": 1.3586,
+      "A5_over_A1opt": 13.4547
+    },
+    {
+      "cells": 4096,
+      "A4_median_ms": 28.4591,
+      "A5_median_ms": 18.885151,
+      "A1_opt_median_ms": 1.462189,
+      "A5_speedup_vs_A4": 1.507,
+      "A5_over_A1opt": 12.9157
+    },
+    {
+      "cells": 16384,
+      "A4_median_ms": 25.818521,
+      "A5_median_ms": 21.63507,
+      "A1_opt_median_ms": 1.43484,
+      "A5_speedup_vs_A4": 1.1934,
+      "A5_over_A1opt": 15.0784
+    },
+    {
+      "cells": 65536,
+      "A4_median_ms": 27.4885,
+      "A5_median_ms": 20.288961,
+      "A1_opt_median_ms": 1.41773,
+      "A5_speedup_vs_A4": 1.3549,
+      "A5_over_A1opt": 14.3109
+    },
+    {
+      "cells": 262144,
+      "A4_median_ms": 43.72278,
+      "A5_median_ms": 35.10282,
+      "A1_opt_median_ms": 1.415141,
+      "A5_speedup_vs_A4": 1.2456,
+      "A5_over_A1opt": 24.8052
+    }
+  ]
+}
