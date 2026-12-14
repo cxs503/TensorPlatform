@@ -1,0 +1,23 @@
+{
+  "schema": "adnum-c07-c08-sdaa/1",
+  "task_key": "adnum-sdaa-b1-c07-c08-r2",
+  "mission": "m32107",
+  "dtype": "fp64",
+  "device": "sdaa:0",
+  "status": "HONEST-FAIL",
+  "failure_reason": "SDAA benchmark job cj11348 succeeded (rc=0) but fetch returned 0 bytes. The run_c07_c08_sdaa_v2.py script may have failed silently or artifacts were not created in the expected repo directory. Multiple fetch attempts (126+) returned size_kb=0. No real SDAA data obtained.",
+  "job_id": "cj11348",
+  "node": "n330",
+  "submitted": "2026-12-14T02:15:00Z",
+  "completed": "2026-12-14T02:15:00Z",
+  "fetch_attempts": 126,
+  "c07": {
+    "status": "NOT_RUN",
+    "reason": "Job fetch failed - no artifacts produced"
+  },
+  "c08": {
+    "status": "NOT_RUN",
+    "reason": "Job fetch failed - no artifacts produced"
+  },
+  "note": "FP32对照组未跑（FP64主线失败）。如需重试，需检查run_c07_c08_sdaa_v2.py脚本在SDAA节点上的执行日志。"
+}

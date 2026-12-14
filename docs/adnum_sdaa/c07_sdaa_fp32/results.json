@@ -1,0 +1,10 @@
+{
+  "schema": "adnum-c07-c08-sdaa/1",
+  "task_key": "adnum-sdaa-b1-c07-c08-r2",
+  "mission": "m32107",
+  "dtype": "fp32",
+  "device": "sdaa:0",
+  "status": "NOT_RUN",
+  "reason": "FP64主线失败（HONEST-FAIL），FP32对照组未跑。",
+  "note": "FP32对照组需在FP64主线成功后运行。"
+}
