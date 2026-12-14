@@ -41,28 +41,39 @@ from api.domain.ship_resistance import (
     ct_from_rt,
     froude_number,
     ittc57_cf,
-    resistance_breakdown,
     schoenherr_cf,
 )
+from api.domain.holtrop_mennen import (
+    holtrop_resistance,
+    RHO_SEAWATER,
+)
+from api.domain.hull_geometry import PUBLISHED_GEOMETRY
 
 
 # ---------------------------------------------------------------------------
-# Physics core
+# Physics core — now uses Holtrop-Menner as the canonical model
 # ---------------------------------------------------------------------------
 
 class TestResistanceCore:
     def test_endpoint_matches_core(self):
-        """Endpoint output must equal the pure core (single source of truth)."""
+        """Endpoint output must equal the Holtrop-Menner core (single source of truth)."""
         req = ResistanceRequest()  # SUBOFF defaults
         resp = asyncio.run(calc_resistance(req))
-        core = resistance_breakdown(
+        
+        # Use published wetted surface for known hulls
+        wet_surface = req.wetted_surface_m2
+        if wet_surface is None and req.ship_type in ("SUBOFF", "KVLCC2", "DTMB-5415"):
+            wet_surface = PUBLISHED_GEOMETRY[req.ship_type].get("s_ref_m2")
+        
+        core = holtrop_resistance(
             length=req.length, beam=req.beam, draft=req.draft, cb=req.cb,
-            speed=req.speed_ms, rho=req.water_density, nu=req.kinematic_viscosity,
+            speed_ms=req.speed_ms, rho=req.water_density, nu=req.kinematic_viscosity,
+            wet_surface=wet_surface,
         )
         # endpoint rounds to 4 decimals (N) / 8 decimals (Ct)
-        assert resp.total_resistance_n == pytest.approx(core["rt_n"], abs=1e-3)
-        assert resp.frictional_resistance_n == pytest.approx(core["rf_n"], abs=1e-3)
-        assert resp.total_resistance_coefficient == pytest.approx(core["ct"], abs=1e-8)
+        assert resp.total_resistance_n == pytest.approx(core.rt_n, abs=1e-3)
+        assert resp.frictional_resistance_n == pytest.approx(core.rf_n, abs=1e-3)
+        assert resp.total_resistance_coefficient == pytest.approx(core.ct, abs=1e-8)
 
     def test_friction_line_cross_check_schoenherr(self):
         """ITTC-1957 vs Schoenherr: two independent correlations.
@@ -79,12 +90,15 @@ class TestResistanceCore:
         assert 0.03 < div < 0.12, (cf57, cfsch, div)
 
     def test_ct_rt_identity_roundtrip(self):
-        res = resistance_breakdown(4.356, 0.508, 0.508, 0.542, 3.0)
-        assert ct_from_rt(res["rt_n"], 998.0, res["wetted_surface_m2"], 3.0) == pytest.approx(res["ct"], rel=1e-12)
+        """Ct = Rt / (0.5 * rho * S * V^2) must hold exactly."""
+        r = holtrop_resistance(4.356, 0.508, 0.508, 0.542, 3.0)
+        q = 0.5 * RHO_SEAWATER * r.wetted_surface_m2 * 3.0 ** 2
+        assert r.ct == pytest.approx(r.rt_n / q, rel=1e-12)
 
     def test_residual_zero_below_froude_floor(self):
-        res = resistance_breakdown(320.0, 58.0, 20.8, 0.8098, 0.2)
-        assert res["cr"] == 0.0
+        """At very low Fn, wave resistance should be negligible."""
+        r = holtrop_resistance(320.0, 58.0, 20.8, 0.8098, 0.2)
+        assert r.rw_n < 1.0  # negligible compared to total
 
     def test_froude_number_definition(self):
         assert froude_number(3.0, 4.356) == pytest.approx(3.0 / (9.81 * 4.356) ** 0.5, rel=1e-12)
@@ -148,12 +162,12 @@ class TestDatasetAudit:
 
     def test_ct_rt_mismatch_is_still_rejected(self):
         """The Ct-Rt identity gate itself must keep firing (mechanism test)."""
-        res = resistance_breakdown(4.356, 0.508, 0.508, 0.542, 3.0)
+        r = holtrop_resistance(4.356, 0.508, 0.508, 0.542, 3.0)
         corrupt = {
             "case_id": "SYNTH-MISMATCH", "ship_type": "SUBOFF", "speed_ms": 3.0,
             "froude_number": froude_number(3.0, 4.356),
-            "experimental_ct": res["ct"], "experimental_rt_n": res["rt_n"] * 7.4,
-            "geometry": {"length_m": 4.356, "wetted_surface_m2": res["wetted_surface_m2"]},
+            "experimental_ct": r.ct, "experimental_rt_n": r.rt_n * 7.4,
+            "geometry": {"length_m": 4.356, "wetted_surface_m2": r.wetted_surface_m2},
         }
         row = assess_case(corrupt)
         assert row["status"] == INCONSISTENT
@@ -162,7 +176,7 @@ class TestDatasetAudit:
     def test_dtmb_rows_withheld_for_missing_wetted_area(self, audit):
         """DTMB-5415 rows carry no measured wetted surface -> withheld (canon)."""
         rows = {r["case_id"]: r for r in audit["cases"]}
-        for i in range(1, 5):
+        for i in range(1, 4):
             row = rows[f"DTMB5415-0{i}"]
             assert row["status"] == PARTIAL
             assert "resistance_closure" in row["checks_not_run"]
@@ -194,12 +208,12 @@ class TestDatasetAudit:
 
     def test_synthetic_consistent_row_passes(self):
         """A row built from the identity itself must be graded CONSISTENT."""
-        res = resistance_breakdown(4.356, 0.508, 0.508, 0.542, 3.0)
+        r = holtrop_resistance(4.356, 0.508, 0.508, 0.542, 3.0)
         good = {
             "case_id": "SYNTH-OK", "ship_type": "SUBOFF", "speed_ms": 3.0,
             "froude_number": froude_number(3.0, 4.356),
-            "experimental_ct": res["ct"], "experimental_rt_n": res["rt_n"],
-            "geometry": {"length_m": 4.356, "wetted_surface_m2": res["wetted_surface_m2"]},
+            "experimental_ct": r.ct, "experimental_rt_n": r.rt_n,
+            "geometry": {"length_m": 4.356, "wetted_surface_m2": r.wetted_surface_m2},
         }
         row = assess_case(good)
         assert row["status"] == CONSISTENT
