@@ -1,0 +1,91 @@
+{
+  "schema": "adnum-sdaa-b2-c09/1-opt",
+  "device": "sdaa",
+  "dtype": "fp32",
+  "pairs": [
+    {
+      "n": 4,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.07714387
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.051718445
+      },
+      "speedup": 1.4916123251578812,
+      "math_equivalence_rel_err": 8.600117903891e-18
+    },
+    {
+      "n": 8,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.08634213
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.04850641
+      },
+      "speedup": 1.7800148475222142,
+      "math_equivalence_rel_err": 2.8204358896946956e-17
+    },
+    {
+      "n": 12,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.078577025
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.04836693
+      },
+      "speedup": 1.624602285073706,
+      "math_equivalence_rel_err": 3.23618069772353e-17
+    },
+    {
+      "n": 16,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.08564940500000001
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.053259275
+      },
+      "speedup": 1.6081594238749966,
+      "math_equivalence_rel_err": 4.943243521472415e-17
+    },
+    {
+      "n": 24,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.08493218
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.053005689999999994
+      },
+      "speedup": 1.6023219393993362,
+      "math_equivalence_rel_err": 7.452849059341147e-17
+    },
+    {
+      "n": 32,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.09547486
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.052646490000000004
+      },
+      "speedup": 1.8135085548913135,
+      "math_equivalence_rel_err": 1.1062056590436404e-16
+    }
+  ]
+}

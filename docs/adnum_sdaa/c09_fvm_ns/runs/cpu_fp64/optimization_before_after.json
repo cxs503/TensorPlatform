@@ -1,0 +1,175 @@
+{
+  "schema": "adnum-sdaa-b2-c09/1-opt",
+  "device": "cpu",
+  "dtype": "fp64",
+  "pairs": [
+    {
+      "n": 4,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.01904032
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.013211195
+      },
+      "speedup": 1.4412261721971402,
+      "math_equivalence_rel_err": 8.52650095526864e-18
+    },
+    {
+      "n": 4,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.00556457
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.00349977
+      },
+      "speedup": 1.5899816273640837,
+      "math_equivalence_rel_err": 3.139623749521309e-18
+    },
+    {
+      "n": 8,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.02057311
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.015117805
+      },
+      "speedup": 1.3608529809717747,
+      "math_equivalence_rel_err": 2.6130554917922666e-17
+    },
+    {
+      "n": 8,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.0147812
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.014435054999999999
+      },
+      "speedup": 1.0239794721945985,
+      "math_equivalence_rel_err": 2.1311310062159293e-17
+    },
+    {
+      "n": 12,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.026448890000000003
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.024252795
+      },
+      "speedup": 1.0905501819481014,
+      "math_equivalence_rel_err": 3.3658035493909995e-17
+    },
+    {
+      "n": 12,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.0074335749999999996
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.008522430000000001
+      },
+      "speedup": 0.8722365569444394,
+      "math_equivalence_rel_err": 3.473301434979317e-17
+    },
+    {
+      "n": 16,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.13672604500000002
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.17863762500000002
+      },
+      "speedup": 0.7653821248463195,
+      "math_equivalence_rel_err": 4.8611338248409494e-17
+    },
+    {
+      "n": 16,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.012184980000000002
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.037945435
+      },
+      "speedup": 0.32111846919135334,
+      "math_equivalence_rel_err": 4.988876528622441e-17
+    },
+    {
+      "n": 24,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.397067565
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.48444613999999997
+      },
+      "speedup": 0.819632013168688,
+      "math_equivalence_rel_err": 7.555877053744232e-17
+    },
+    {
+      "n": 24,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.048350555
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.07469305500000001
+      },
+      "speedup": 0.6473233020124829,
+      "math_equivalence_rel_err": 7.57780440255487e-17
+    },
+    {
+      "n": 32,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.49330028000000004
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.548677265
+      },
+      "speedup": 0.8990718432629061,
+      "math_equivalence_rel_err": 1.1037771731716753e-16
+    },
+    {
+      "n": 32,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.07221999
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.107963105
+      },
+      "speedup": 0.6689321319537818,
+      "math_equivalence_rel_err": 1.1031679051391055e-16
+    }
+  ]
+}

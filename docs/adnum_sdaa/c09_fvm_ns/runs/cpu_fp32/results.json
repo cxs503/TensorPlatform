@@ -1,0 +1,1324 @@
+{
+  "schema": "adnum-sdaa-b2-c09/1",
+  "source_sha": "f8952c348c82be4485fa3f37acbe855e7b150113",
+  "device": "cpu",
+  "dtype": "fp32",
+  "python": "3.11.6",
+  "torch": "2.7.1",
+  "numpy": "2.4.6",
+  "n_samples": 10,
+  "op_sizes": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "solver_sizes": [
+    4,
+    8,
+    12
+  ],
+  "op": [
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.0040259200000000005,
+      "mean_s": 0.004019988,
+      "std_s": 0.00011516173880436352,
+      "p10_s": 0.0038578510000000002,
+      "p50_s": 0.0040259200000000005,
+      "p90_s": 0.004163864,
+      "raw_samples_s": [
+        0.00402923,
+        0.00402261,
+        0.00414761,
+        0.00385459,
+        0.0038872,
+        0.00410172,
+        0.00394554,
+        0.00416567,
+        0.0041336,
+        0.00391211
+      ]
+    },
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 3.2103878705653765e-10,
+      "n_samples": 10,
+      "median_s": 0.021875905,
+      "mean_s": 0.021828488,
+      "std_s": 0.0004817809702390128,
+      "p10_s": 0.021153774,
+      "p50_s": 0.021875905,
+      "p90_s": 0.022785217,
+      "raw_samples_s": [
+        0.02206119,
+        0.02129313,
+        0.02286436,
+        0.02160824,
+        0.02187538,
+        0.02193847,
+        0.02207293,
+        0.02113829,
+        0.02187643,
+        0.02155646
+      ]
+    },
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "vmap-of-jvp nesting unsupported (see fp64 A4)"
+    },
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A5",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 3.210387870928355e-10,
+      "n_samples": 10,
+      "median_s": 0.014678165,
+      "mean_s": 0.015073789,
+      "std_s": 0.001244573329694871,
+      "p10_s": 0.014200309,
+      "p50_s": 0.014678165,
+      "p90_s": 0.018161306,
+      "raw_samples_s": [
+        0.01479981,
+        0.0145602,
+        0.01445356,
+        0.01479613,
+        0.01519876,
+        0.01448546,
+        0.01417217,
+        0.01848263,
+        0.01526939,
+        0.01451978
+      ]
+    },
+    {
+      "n": 4,
+      "dof": 192,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.00880289,
+      "mean_s": 0.008847434999999999,
+      "std_s": 0.00019197873842057478,
+      "p10_s": 0.00863553,
+      "p50_s": 0.00880289,
+      "p90_s": 0.009222716,
+      "raw_samples_s": [
+        0.00881958,
+        0.0087142,
+        0.00870019,
+        0.00867216,
+        0.0087862,
+        0.00863146,
+        0.00901424,
+        0.00899355,
+        0.00889689,
+        0.00924588
+      ]
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.00448782,
+      "mean_s": 0.0045090270000000005,
+      "std_s": 6.226447141918988e-05,
+      "p10_s": 0.004451597999999999,
+      "p50_s": 0.00448782,
+      "p90_s": 0.0046284740000000005,
+      "raw_samples_s": [
+        0.00463178,
+        0.00452981,
+        0.0044577,
+        0.00446656,
+        0.00448636,
+        0.00448928,
+        0.00459872,
+        0.00452016,
+        0.00445898,
+        0.00445092
+      ]
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 9.990381822704617e-10,
+      "n_samples": 10,
+      "median_s": 0.02383862,
+      "mean_s": 0.024028868000000002,
+      "std_s": 0.000992366381129246,
+      "p10_s": 0.023021596,
+      "p50_s": 0.02383862,
+      "p90_s": 0.025772685,
+      "raw_samples_s": [
+        0.023023,
+        0.02324309,
+        0.02310761,
+        0.02399427,
+        0.02368297,
+        0.02302144,
+        0.0250368,
+        0.02488356,
+        0.02444149,
+        0.02585445
+      ]
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "vmap-of-jvp nesting unsupported (see fp64 A4)"
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A5",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 9.990381844090735e-10,
+      "n_samples": 10,
+      "median_s": 0.017619049999999997,
+      "mean_s": 0.017588943,
+      "std_s": 0.00035464909358250054,
+      "p10_s": 0.01717946,
+      "p50_s": 0.017619049999999997,
+      "p90_s": 0.018359604,
+      "raw_samples_s": [
+        0.01843273,
+        0.01768486,
+        0.01728732,
+        0.01762196,
+        0.01767046,
+        0.0172808,
+        0.01742549,
+        0.01770147,
+        0.0171682,
+        0.01761614
+      ]
+    },
+    {
+      "n": 8,
+      "dof": 1536,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.01002306,
+      "mean_s": 0.009939716999999999,
+      "std_s": 0.00030113430278236704,
+      "p10_s": 0.009411743999999998,
+      "p50_s": 0.01002306,
+      "p90_s": 0.010271856,
+      "raw_samples_s": [
+        0.01023897,
+        0.00993444,
+        0.01027551,
+        0.01014369,
+        0.01013248,
+        0.01009771,
+        0.00994841,
+        0.00958656,
+        0.00964708,
+        0.00939232
+      ]
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.00841385,
+      "mean_s": 0.008954239,
+      "std_s": 0.0013318808905741786,
+      "p10_s": 0.008007093000000002,
+      "p50_s": 0.00841385,
+      "p90_s": 0.012100404,
+      "raw_samples_s": [
+        0.00814446,
+        0.00833235,
+        0.00842945,
+        0.00799183,
+        0.01021494,
+        0.00886182,
+        0.00847002,
+        0.00838937,
+        0.0123099,
+        0.00839825
+      ]
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 9.373124389606745e-10,
+      "n_samples": 10,
+      "median_s": 0.037813115,
+      "mean_s": 0.038737436,
+      "std_s": 0.003668244958911853,
+      "p10_s": 0.03398889200000001,
+      "p50_s": 0.037813115,
+      "p90_s": 0.04465865100000001,
+      "raw_samples_s": [
+        0.03565673,
+        0.03715661,
+        0.03846962,
+        0.03677907,
+        0.04206045,
+        0.04153762,
+        0.04190688,
+        0.03498143,
+        0.03387861,
+        0.04494734
+      ]
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "vmap-of-jvp nesting unsupported (see fp64 A4)"
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A5",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 9.373124382993907e-10,
+      "n_samples": 10,
+      "median_s": 0.03160008,
+      "mean_s": 0.031688734,
+      "std_s": 0.003619436577342452,
+      "p10_s": 0.026306269,
+      "p50_s": 0.03160008,
+      "p90_s": 0.037223778,
+      "raw_samples_s": [
+        0.03373224,
+        0.03048386,
+        0.03268169,
+        0.0310038,
+        0.03734116,
+        0.0306186,
+        0.03219636,
+        0.03616734,
+        0.02630005,
+        0.02636224
+      ]
+    },
+    {
+      "n": 12,
+      "dof": 5184,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.01255123,
+      "mean_s": 0.012476636,
+      "std_s": 0.0004339639223151058,
+      "p10_s": 0.011527427,
+      "p50_s": 0.01255123,
+      "p90_s": 0.012958291,
+      "raw_samples_s": [
+        0.01144981,
+        0.01246961,
+        0.01222598,
+        0.0125271,
+        0.01225549,
+        0.01257536,
+        0.01272807,
+        0.01289557,
+        0.01296526,
+        0.01267411
+      ]
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.07911478499999999,
+      "mean_s": 0.07821157100000001,
+      "std_s": 0.012719904663069041,
+      "p10_s": 0.060496814999999995,
+      "p50_s": 0.07911478499999999,
+      "p90_s": 0.09447293899999999,
+      "raw_samples_s": [
+        0.0901096,
+        0.07902164,
+        0.08224595,
+        0.07920793,
+        0.09460328,
+        0.09329987,
+        0.07785943,
+        0.06027983,
+        0.06244968,
+        0.0630385
+      ]
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 3.661234503028794e-09,
+      "n_samples": 10,
+      "median_s": 0.25549774999999997,
+      "mean_s": 0.249759179,
+      "std_s": 0.027188495630021518,
+      "p10_s": 0.204075855,
+      "p50_s": 0.25549774999999997,
+      "p90_s": 0.283529405,
+      "raw_samples_s": [
+        0.28424574,
+        0.25311299,
+        0.20344572,
+        0.20974707,
+        0.25788251,
+        0.2713896,
+        0.27708239,
+        0.23490253,
+        0.2432561,
+        0.26252714
+      ]
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "vmap-of-jvp nesting unsupported (see fp64 A4)"
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A5",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 3.6612345052905566e-09,
+      "n_samples": 10,
+      "median_s": 0.32175764,
+      "mean_s": 0.320657449,
+      "std_s": 0.030786167222191935,
+      "p10_s": 0.255809449,
+      "p50_s": 0.32175764,
+      "p90_s": 0.36491941499999997,
+      "raw_samples_s": [
+        0.32404754,
+        0.35081457,
+        0.31946774,
+        0.30675268,
+        0.36648662,
+        0.32423445,
+        0.25014909,
+        0.31002638,
+        0.33531793,
+        0.31927749
+      ]
+    },
+    {
+      "n": 16,
+      "dof": 12288,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.025697869999999998,
+      "mean_s": 0.026148682,
+      "std_s": 0.0018768628996208897,
+      "p10_s": 0.023444025,
+      "p50_s": 0.025697869999999998,
+      "p90_s": 0.029740541000000002,
+      "raw_samples_s": [
+        0.02329162,
+        0.02663296,
+        0.0298812,
+        0.02481567,
+        0.0255073,
+        0.02575559,
+        0.02564015,
+        0.02847461,
+        0.02502435,
+        0.02646337
+      ]
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.16255213000000002,
+      "mean_s": 0.157148327,
+      "std_s": 0.020220134520533433,
+      "p10_s": 0.120657455,
+      "p50_s": 0.16255213000000002,
+      "p90_s": 0.17890751200000002,
+      "raw_samples_s": [
+        0.12703679,
+        0.11994864,
+        0.15730878,
+        0.17528341,
+        0.16648399,
+        0.17084099,
+        0.1703569,
+        0.14629331,
+        0.15862027,
+        0.17931019
+      ]
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 3.141040783971133e-09,
+      "n_samples": 10,
+      "median_s": 0.7614174149999999,
+      "mean_s": 0.775748998,
+      "std_s": 0.04098589856640285,
+      "p10_s": 0.725162943,
+      "p50_s": 0.7614174149999999,
+      "p90_s": 0.8260352579999999,
+      "raw_samples_s": [
+        0.82519104,
+        0.72495053,
+        0.7653348,
+        0.75750003,
+        0.74505713,
+        0.82204847,
+        0.75400928,
+        0.82612906,
+        0.81019498,
+        0.72707466
+      ]
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "vmap-of-jvp nesting unsupported (see fp64 A4)"
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A5",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 3.141040784163401e-09,
+      "n_samples": 10,
+      "median_s": 0.96824762,
+      "mean_s": 0.967920011,
+      "std_s": 0.041259238211157415,
+      "p10_s": 0.912663516,
+      "p50_s": 0.96824762,
+      "p90_s": 1.032967669,
+      "raw_samples_s": [
+        0.99450111,
+        0.92961246,
+        0.93309494,
+        0.98968819,
+        0.9901967,
+        1.01062858,
+        1.03544979,
+        0.9107803,
+        0.94680705,
+        0.93844099
+      ]
+    },
+    {
+      "n": 24,
+      "dof": 41472,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.092872545,
+      "mean_s": 0.087497147,
+      "std_s": 0.013057679501950012,
+      "p10_s": 0.065927488,
+      "p50_s": 0.092872545,
+      "p90_s": 0.103104542,
+      "raw_samples_s": [
+        0.09769743,
+        0.09308186,
+        0.10350514,
+        0.09266323,
+        0.09383444,
+        0.09949916,
+        0.07556999,
+        0.07073329,
+        0.06539351,
+        0.08299342
+      ]
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.18772702000000002,
+      "mean_s": 0.188902805,
+      "std_s": 0.02019802976549349,
+      "p10_s": 0.15203387299999999,
+      "p50_s": 0.18772702000000002,
+      "p90_s": 0.219149554,
+      "raw_samples_s": [
+        0.21953618,
+        0.19399923,
+        0.21566992,
+        0.17777498,
+        0.14917375,
+        0.17893653,
+        0.18712654,
+        0.19887289,
+        0.17961053,
+        0.1883275
+      ]
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C09 is FP64-only by design)"
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 1.3036853582407194e-08,
+      "n_samples": 10,
+      "median_s": 0.866636325,
+      "mean_s": 0.871286469,
+      "std_s": 0.036998651582810876,
+      "p10_s": 0.833758911,
+      "p50_s": 0.866636325,
+      "p90_s": 0.9570315189999998,
+      "raw_samples_s": [
+        0.86017279,
+        0.83276137,
+        0.86593296,
+        0.87439911,
+        0.8427868,
+        0.84273678,
+        0.86733969,
+        0.88202245,
+        0.96536586,
+        0.87934688
+      ]
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "vmap-of-jvp nesting unsupported (see fp64 A4)"
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A5",
+      "status": "PASS",
+      "rel_err_vs_A1orig": 1.3036853588732537e-08,
+      "n_samples": 10,
+      "median_s": 0.97660197,
+      "mean_s": 0.9831835590000001,
+      "std_s": 0.034141076670913054,
+      "p10_s": 0.933906365,
+      "p50_s": 0.97660197,
+      "p90_s": 1.030611962,
+      "raw_samples_s": [
+        0.9639623,
+        0.93184445,
+        0.97382816,
+        0.99210761,
+        0.95827649,
+        0.9524636,
+        0.97937578,
+        1.03075731,
+        1.02930383,
+        1.01991606
+      ]
+    },
+    {
+      "n": 32,
+      "dof": 98304,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.125281485,
+      "mean_s": 0.123521832,
+      "std_s": 0.010849024809599558,
+      "p10_s": 0.102550191,
+      "p50_s": 0.125281485,
+      "p90_s": 0.13559263900000001,
+      "raw_samples_s": [
+        0.12959204,
+        0.1334176,
+        0.13255583,
+        0.13583431,
+        0.12425877,
+        0.12261666,
+        0.11909948,
+        0.10174531,
+        0.10979412,
+        0.1263042
+      ]
+    }
+  ],
+  "solver": [
+    {
+      "n": 12,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64"
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 0,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 1,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 2,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 3,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 4,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 5,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 6,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 7,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 8,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": 9,
+      "status": "PASS",
+      "iterations": 27,
+      "final_residual": 2.3925306180672123e-14,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A0",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 0.203717385,
+      "mean_s": 0.20716581500000003,
+      "std_s": 0.0072598070667955405,
+      "p10_s": 0.20343405700000003,
+      "p50_s": 0.203717385,
+      "p90_s": 0.225147621,
+      "raw_samples_s": [
+        0.22684544,
+        0.20986725,
+        0.20363982,
+        0.2035383,
+        0.20345771,
+        0.20755599,
+        0.20345689,
+        0.20607028,
+        0.20343152,
+        0.20379495
+      ]
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 0,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 1,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 2,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 3,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 4,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 5,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 6,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 7,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 8,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": 9,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A1-opt",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 0.470912765,
+      "mean_s": 0.473314596,
+      "std_s": 0.012811267146121557,
+      "p10_s": 0.45468494899999995,
+      "p50_s": 0.470912765,
+      "p90_s": 0.497086904,
+      "raw_samples_s": [
+        0.47884039,
+        0.49812431,
+        0.48775025,
+        0.46955684,
+        0.46710166,
+        0.47692402,
+        0.47226869,
+        0.46739847,
+        0.46122281,
+        0.45395852
+      ]
+    },
+    {
+      "n": 12,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64"
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 0,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 1,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 2,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 3,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 4,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 5,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 6,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 7,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 8,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": 9,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.721434189112415e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A3",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 1.318640945,
+      "mean_s": 1.32159051,
+      "std_s": 0.011751787949591124,
+      "p10_s": 1.3096820930000002,
+      "p50_s": 1.318640945,
+      "p90_s": 1.341775773,
+      "raw_samples_s": [
+        1.34254024,
+        1.32606836,
+        1.33222048,
+        1.31217045,
+        1.31806214,
+        1.31017334,
+        1.33489557,
+        1.30962751,
+        1.31092726,
+        1.31921975
+      ]
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 0,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 1,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 2,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 3,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 4,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 5,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 6,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 7,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 8,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": 9,
+      "status": "PASS",
+      "iterations": 6,
+      "final_residual": 2.7217117448685713e-13,
+      "velocity_difference_vs_A1orig": 0.0
+    },
+    {
+      "n": 12,
+      "mode": "A5",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 1.248695705,
+      "mean_s": 1.248050383,
+      "std_s": 0.02367071232337173,
+      "p10_s": 1.217989572,
+      "p50_s": 1.248695705,
+      "p90_s": 1.278363534,
+      "raw_samples_s": [
+        1.22430408,
+        1.22898086,
+        1.24594417,
+        1.27841698,
+        1.27658612,
+        1.27788252,
+        1.25144724,
+        1.2538138,
+        1.2258401,
+        1.21728796
+      ]
+    }
+  ],
+  "equivalence": [
+    {
+      "n": 4,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 3.2103878705653765e-10,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 8,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 9.990381822704617e-10,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 12,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 9.373124389606745e-10,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 16,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 3.661234503028794e-09,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 24,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 3.141040783971133e-09,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 32,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 1.3036853582407194e-08,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 4,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 3.2103878705653765e-10,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 8,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 9.990381822704617e-10,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 12,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 9.373124389606745e-10,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 16,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 3.661234503028794e-09,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 24,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 3.141040783971133e-09,
+      "A5_vs_A3": null
+    },
+    {
+      "n": 32,
+      "A1opt_vs_A1orig": 0.0,
+      "A3_vs_A1orig": 1.3036853582407194e-08,
+      "A5_vs_A3": null
+    }
+  ],
+  "status": "DONE"
+}

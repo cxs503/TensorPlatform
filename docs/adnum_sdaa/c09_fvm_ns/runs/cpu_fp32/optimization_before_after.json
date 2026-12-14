@@ -1,0 +1,91 @@
+{
+  "schema": "adnum-sdaa-b2-c09/1-opt",
+  "device": "cpu",
+  "dtype": "fp32",
+  "pairs": [
+    {
+      "n": 4,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.021875905
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.014678165
+      },
+      "speedup": 1.4903705606252553,
+      "math_equivalence_rel_err": null
+    },
+    {
+      "n": 8,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.02383862
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.017619049999999997
+      },
+      "speedup": 1.3530025739185714,
+      "math_equivalence_rel_err": null
+    },
+    {
+      "n": 12,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.037813115
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.03160008
+      },
+      "speedup": 1.196614533887256,
+      "math_equivalence_rel_err": null
+    },
+    {
+      "n": 16,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.25549774999999997
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.32175764
+      },
+      "speedup": 0.7940689458065392,
+      "math_equivalence_rel_err": null
+    },
+    {
+      "n": 24,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.7614174149999999
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.96824762
+      },
+      "speedup": 0.7863870762729063,
+      "math_equivalence_rel_err": null
+    },
+    {
+      "n": 32,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.866636325
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.97660197
+      },
+      "speedup": 0.8873997305166197,
+      "math_equivalence_rel_err": null
+    }
+  ]
+}
