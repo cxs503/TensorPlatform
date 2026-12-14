@@ -1,0 +1,122 @@
+{
+  "schema": "adnum-sdaa-opt/1",
+  "case": "cxs503/TensorPhysics#630",
+  "mission": "m32110",
+  "sha": "33c1fafba429c8bd56834fea4929d827ef1f2aa9",
+  "dtype": [
+    "float64",
+    "float32"
+  ],
+  "question": "AD 性能反转临界规模 + FP32 收益倍数 + FP32 对 Newton 收敛影响",
+  "ad_vs_analytic": {
+    "fp64": {
+      "32/A4": 7.249934901556226,
+      "32/A5": 5.993506741213369,
+      "256/A4": 255.99764802950565,
+      "256/A5": 225.083015847449,
+      "1024/A4": 6788.433206215743,
+      "1024/A5": 6872.720788918974
+    },
+    "fp32": {
+      "32/A4": 3.6427765530888196,
+      "32/A5": 3.5892856109654985,
+      "256/A4": 4.129649533512959,
+      "256/A5": 4.11536781558425,
+      "1024/A4": 78.38615249116893,
+      "1024/A5": 74.09310844468857
+    },
+    "fp64_reversal_scales": [],
+    "fp32_reversal_scales": []
+  },
+  "fp32_benefit": {
+    "A0": {
+      "median_ratio": 12.320381432092388,
+      "min_ratio": 1.5485428079937908,
+      "max_ratio": 20.211056300411816
+    },
+    "A1_orig": {
+      "median_ratio": 1.496632038636192,
+      "min_ratio": 1.1545733522064467,
+      "max_ratio": 2.2666623881467824
+    },
+    "A1_opt": {
+      "median_ratio": 1.228830957608412,
+      "min_ratio": 0.9953457631721446,
+      "max_ratio": 1.8999111096627184
+    },
+    "A2": {
+      "median_ratio": 6.985168510115334,
+      "min_ratio": 1.5199906635815892,
+      "max_ratio": 24.172011816347613
+    },
+    "A3": {
+      "median_ratio": 1.5634789608078439,
+      "min_ratio": 1.2605960672448653,
+      "max_ratio": 1.8663618543708227
+    },
+    "A4": {
+      "median_ratio": 61.701646176121635,
+      "min_ratio": 2.3143162556068058,
+      "max_ratio": 112.13448497039215
+    },
+    "A5": {
+      "median_ratio": 54.43873700362338,
+      "min_ratio": 1.9417535669552686,
+      "max_ratio": 120.10466520655869
+    }
+  },
+  "newton": {
+    "fp64": {
+      "4/A1_orig": {
+        "status": "PASS",
+        "iter": 1
+      },
+      "4/A4": {
+        "status": "PASS",
+        "iter": 1
+      },
+      "16/A1_orig": {
+        "status": "PASS",
+        "iter": 1
+      },
+      "16/A4": {
+        "status": "PASS",
+        "iter": 1
+      },
+      "64/A1_orig": {
+        "status": "PASS",
+        "iter": 1
+      },
+      "64/A4": {
+        "status": "PASS",
+        "iter": 1
+      }
+    },
+    "fp32": {
+      "4/A1_orig": {
+        "status": "FAIL",
+        "iter": null
+      },
+      "4/A4": {
+        "status": "FAIL",
+        "iter": null
+      },
+      "16/A1_orig": {
+        "status": "FAIL",
+        "iter": null
+      },
+      "16/A4": {
+        "status": "FAIL",
+        "iter": null
+      },
+      "64/A1_orig": {
+        "status": "FAIL",
+        "iter": null
+      },
+      "64/A4": {
+        "status": "FAIL",
+        "iter": null
+      }
+    }
+  }
+}
