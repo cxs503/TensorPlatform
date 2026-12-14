@@ -1,0 +1,435 @@
+{
+  "schema": "adnum-sdaa-c16/1",
+  "issue": "cxs503/TensorSPH#1280",
+  "mission": "m32109",
+  "tested_sha": "4b926dbb985fcd73c673cbd8a9ec5488039e89ee",
+  "source_provenance": {
+    "ok": true,
+    "files": {
+      "src/tensorsph/fsi_gate_linearization.py": "fe7812c8bc93bdd32fc0c6ca57a62f79e910551144451c56e71c0a695cb30850",
+      "src/tensorsph/fsi_elastic_gate.py": "3ec948aeb0db9041e96f98025b047088833f5426376a5a8fa1b86986ab7c94a7",
+      "src/tensorsph/wcsph/implicit_pressure.py": "6a74d6e2ff21419a4249ca57e3a3b2f9feec5aa5542ce5783e0bc3d55891813c",
+      "examples/adnum_c16.py": "54413b5bf08e1d404909178ebd77a3b20b8872027bce772002924c4a786571f0",
+      "tests/test_fsi_gate_linearization.py": "00d898ac44d4d13a5feb8f616576a796ee3a0e5f01b7c48cdc7f9664e745bdc7"
+    }
+  },
+  "device": {
+    "python": "3.11.6",
+    "machine": "loongarch64",
+    "hostname": "0a678990e91d",
+    "torch": "2.7.1",
+    "torch_sdaa": "3.1.1a3+gite3971b9",
+    "sdaa_available": true,
+    "sdaa_device_name": "/dev/tcaicard0",
+    "teco_smi_version_line": "|  TECO-SMI: 1.15.0        SDAADriver: 3.1.0        SDAARuntime: 3.1.0        |",
+    "teco_smi_driver_runtime": "SDAADriver 3.1.0 / SDAARuntime 3.1.0"
+  },
+  "config": {
+    "dtype": "float64",
+    "seed": 42,
+    "lattice_sizes": [
+      6,
+      7,
+      8,
+      10,
+      12,
+      16
+    ],
+    "warmup": 3,
+    "reps": 7,
+    "num_tol": 1e-09,
+    "wall_budget_s": 1080,
+    "note": "CoupledGate.step() requires CPU FP64 (original code constraint); solver arms tested CPU only"
+  },
+  "fp64_smoke": {
+    "add_mul": "PASS",
+    "pow": "PASS",
+    "clamp": "PASS",
+    "sqrt": "PASS",
+    "vector_norm": "PASS",
+    "isfinite": "PASS",
+    "eye": "PASS",
+    "bmm": "PASS",
+    "matmul": "PASS",
+    "scatter_add": "PASS",
+    "index_add": "PASS",
+    "einsum": "PASS",
+    "linalg_solve": "PASS"
+  },
+  "input_hashes": {
+    "6": {
+      "q_sha256": "b68384816f23d4b254b48a505076462efe887e353812ed9b4f8202f47401d7f6",
+      "n_particles": 34,
+      "n_gate": 4
+    },
+    "7": {
+      "q_sha256": "961c9eaee6bb68704d84678198f31bdb6c764b3201a6de5d58dedb7234ad1141",
+      "n_particles": 46,
+      "n_gate": 4
+    },
+    "8": {
+      "q_sha256": "89d167d0d3488c6ce35208f911faf126c856f8d437b6b33d96549911484539d9",
+      "n_particles": 61,
+      "n_gate": 5
+    },
+    "10": {
+      "q_sha256": "04eccf16c498e23226d405114753f8dcb7b2ed21627ba0027f722d69dbf7752b",
+      "n_particles": 96,
+      "n_gate": 6
+    },
+    "12": {
+      "q_sha256": "720572fcd152d913a422c888028f4e67afcfe3bc92911ec32cd196c1a7ab4898",
+      "n_particles": 139,
+      "n_gate": 7
+    },
+    "16": {
+      "q_sha256": "62ec76c50862a6299de5c24d8a511d569d522b0a5266a7d5d88c26bc9638c721",
+      "n_particles": 249,
+      "n_gate": 9
+    },
+    "solver_6": {
+      "q_sha256": "b68384816f23d4b254b48a505076462efe887e353812ed9b4f8202f47401d7f6",
+      "n_particles": 34,
+      "n_gate": 4
+    },
+    "solver_8": {
+      "q_sha256": "89d167d0d3488c6ce35208f911faf126c856f8d437b6b33d96549911484539d9",
+      "n_particles": 61,
+      "n_gate": 5
+    },
+    "solver_12": {
+      "q_sha256": "720572fcd152d913a422c888028f4e67afcfe3bc92911ec32cd196c1a7ab4898",
+      "n_particles": 139,
+      "n_gate": 7
+    }
+  },
+  "kernel": [
+    {
+      "n": 6,
+      "n_particles": 34,
+      "n_gate": 4,
+      "backend": "analytic",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 6,
+      "n_particles": 34,
+      "n_gate": 4,
+      "backend": "fd",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 6,
+      "n_particles": 34,
+      "n_gate": 4,
+      "backend": "ad",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 7,
+      "n_particles": 46,
+      "n_gate": 4,
+      "backend": "analytic",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 7,
+      "n_particles": 46,
+      "n_gate": 4,
+      "backend": "fd",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 7,
+      "n_particles": 46,
+      "n_gate": 4,
+      "backend": "ad",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 8,
+      "n_particles": 61,
+      "n_gate": 5,
+      "backend": "analytic",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 8,
+      "n_particles": 61,
+      "n_gate": 5,
+      "backend": "fd",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 8,
+      "n_particles": 61,
+      "n_gate": 5,
+      "backend": "ad",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 10,
+      "n_particles": 96,
+      "n_gate": 6,
+      "backend": "analytic",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 10,
+      "n_particles": 96,
+      "n_gate": 6,
+      "backend": "fd",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 10,
+      "n_particles": 96,
+      "n_gate": 6,
+      "backend": "ad",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 12,
+      "n_particles": 139,
+      "n_gate": 7,
+      "backend": "analytic",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 12,
+      "n_particles": 139,
+      "n_gate": 7,
+      "backend": "fd",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 12,
+      "n_particles": 139,
+      "n_gate": 7,
+      "backend": "ad",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 16,
+      "n_particles": 249,
+      "n_gate": 9,
+      "backend": "analytic",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 16,
+      "n_particles": 249,
+      "n_gate": 9,
+      "backend": "fd",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    },
+    {
+      "n": 16,
+      "n_particles": 249,
+      "n_gate": 9,
+      "backend": "ad",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 315, in main\n    out_f, samples_f = timed_sdaa(fn_force)\n                       ^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 306, in fn_force\n    return op.force(qd)\n           ^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 140, in force\n    self._check(q)\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 135, in _check\n    raise ValueError('finite CPU FP64 coupled positions required')\nValueError: finite CPU FP64 coupled positions required\n"
+    }
+  ],
+  "solver_cpu": [
+    {
+      "n": 6,
+      "n_particles": 34,
+      "n_gate": 4,
+      "backend": "analytic",
+      "status": "RUN",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "step_samples_ms": [
+        36.9766391813755,
+        37.44371980428696,
+        42.495161294937134,
+        37.85612992942333,
+        37.56109997630119,
+        51.59929022192955,
+        38.18175941705704
+      ],
+      "step_median_ms": 37.85612992942333,
+      "corrections": 1,
+      "krylov": 2,
+      "final_residual": 1.3013508310224548e-16
+    },
+    {
+      "n": 6,
+      "n_particles": 34,
+      "n_gate": 4,
+      "backend": "fd",
+      "status": "RUN",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "step_samples_ms": [
+        40.284620597958565,
+        39.07664120197296,
+        39.50628079473972,
+        39.73366878926754,
+        39.228448644280434,
+        39.70189020037651,
+        39.228780195117
+      ],
+      "step_median_ms": 39.50628079473972,
+      "corrections": 1,
+      "krylov": 2,
+      "final_residual": 1.3013508310224548e-16
+    },
+    {
+      "n": 6,
+      "n_particles": 34,
+      "n_gate": 4,
+      "backend": "ad",
+      "status": "FAIL",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 379, in main\n    out_s, samples_s = timed_sdaa(fn_step)\n                       ^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 376, in fn_step\n    return op.step(q_cpu.clone(), v_cpu.clone(), 0.005, backend=backend,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 208, in step\n    dx, info = gmres(A, rhs, rtol=1e-9, atol=1e-14, restart=30,\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_isolve/iterative.py\", line 756, in gmres\n    av = matvec(v[col, :])\n         ^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_interface.py\", line 258, in matvec\n    y = self._matvec(x)\n        ^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_interface.py\", line 616, in _matvec\n    return self.__matvec_impl(x)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 199, in matvec\n    a = self.action(mid, d, backend=backend)/self.mass[:, None]\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 153, in action\n    f = self.pullback(self.pressure.mass[:, None]*self.pressure.action(\n                                                  ^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/wcsph/implicit_pressure.py\", line 101, in action\n    return self._action(x, v, backend, fd_step)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/wcsph/implicit_pressure.py\", line 105, in _action\n    return jvp(self._force, (x,), (v,))[1]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1042, in jvp\n    return _jvp_with_argnums(\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1095, in <genexpr>\n    fwAD.make_dual(p, t) for p, t in zip(flat_primals, flat_tangents)\n    ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/autograd/forward_ad.py\", line 110, in make_dual\n    _maybe_load_decompositions()\n  File \"/usr/lib64/python3.11/site-packages/torch/autograd/forward_ad.py\", line 67, in _maybe_load_decompositions\n    from torch._decomp import decompositions_for_jvp  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_decomp/decompositions_for_jvp.py\", line 326, in <module>\n    _register_jit_decomposition_for_jvp(torch.ops.aten.nll_loss_backward.default)\n  File \"/usr/lib64/python3.11/site-packages/torch/_decomp/decompositions_for_jvp.py\", line 93, in _register_jit_decomposition_for_jvp\n    graph = torch.jit.script(decomp_fn).graph\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n"
+    },
+    {
+      "n": 8,
+      "n_particles": 61,
+      "n_gate": 5,
+      "backend": "analytic",
+      "status": "RUN",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "step_samples_ms": [
+        91.95590019226074,
+        93.77104975283146,
+        95.31752951443195,
+        98.11769984662533,
+        103.63925993442535,
+        98.34902919828892,
+        128.82705964148045
+      ],
+      "step_median_ms": 98.11769984662533,
+      "corrections": 1,
+      "krylov": 2,
+      "final_residual": 4.0433402824982143e-16
+    },
+    {
+      "n": 8,
+      "n_particles": 61,
+      "n_gate": 5,
+      "backend": "fd",
+      "status": "RUN",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "step_samples_ms": [
+        130.87360002100468,
+        169.52743008732796,
+        144.72504891455173,
+        144.3780492991209,
+        133.47936049103737,
+        144.57621052861214,
+        140.85361920297146
+      ],
+      "step_median_ms": 144.3780492991209,
+      "corrections": 1,
+      "krylov": 2,
+      "final_residual": 4.0433402824982143e-16
+    },
+    {
+      "n": 8,
+      "n_particles": 61,
+      "n_gate": 5,
+      "backend": "ad",
+      "status": "FAIL",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 379, in main\n    out_s, samples_s = timed_sdaa(fn_step)\n                       ^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 376, in fn_step\n    return op.step(q_cpu.clone(), v_cpu.clone(), 0.005, backend=backend,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 208, in step\n    dx, info = gmres(A, rhs, rtol=1e-9, atol=1e-14, restart=30,\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_isolve/iterative.py\", line 756, in gmres\n    av = matvec(v[col, :])\n         ^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_interface.py\", line 258, in matvec\n    y = self._matvec(x)\n        ^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_interface.py\", line 616, in _matvec\n    return self.__matvec_impl(x)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 199, in matvec\n    a = self.action(mid, d, backend=backend)/self.mass[:, None]\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 153, in action\n    f = self.pullback(self.pressure.mass[:, None]*self.pressure.action(\n                                                  ^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/wcsph/implicit_pressure.py\", line 101, in action\n    return self._action(x, v, backend, fd_step)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/wcsph/implicit_pressure.py\", line 105, in _action\n    return jvp(self._force, (x,), (v,))[1]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1042, in jvp\n    return _jvp_with_argnums(\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1095, in <genexpr>\n    fwAD.make_dual(p, t) for p, t in zip(flat_primals, flat_tangents)\n    ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/autograd/forward_ad.py\", line 110, in make_dual\n    _maybe_load_decompositions()\n  File \"/usr/lib64/python3.11/site-packages/torch/autograd/forward_ad.py\", line 67, in _maybe_load_decompositions\n    from torch._decomp import decompositions_for_jvp  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_decomp/decompositions_for_jvp.py\", line 326, in <module>\n    _register_jit_decomposition_for_jvp(torch.ops.aten.nll_loss_backward.default)\n  File \"/usr/lib64/python3.11/site-packages/torch/_decomp/decompositions_for_jvp.py\", line 93, in _register_jit_decomposition_for_jvp\n    graph = torch.jit.script(decomp_fn).graph\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n"
+    },
+    {
+      "n": 12,
+      "n_particles": 139,
+      "n_gate": 7,
+      "backend": "analytic",
+      "status": "RUN",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "step_samples_ms": [
+        223.50461967289448,
+        212.04769052565098,
+        218.79009902477264,
+        205.66043071448803,
+        239.14192989468575,
+        233.24148915708065,
+        223.0820693075657
+      ],
+      "step_median_ms": 223.0820693075657,
+      "corrections": 1,
+      "krylov": 3,
+      "final_residual": 7.728871241230071e-17
+    },
+    {
+      "n": 12,
+      "n_particles": 139,
+      "n_gate": 7,
+      "backend": "fd",
+      "status": "RUN",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "step_samples_ms": [
+        327.3470103740692,
+        304.02868054807186,
+        301.1090084910393,
+        291.902469471097,
+        275.5421902984381,
+        286.05558909475803,
+        307.9780302941799
+      ],
+      "step_median_ms": 301.1090084910393,
+      "corrections": 1,
+      "krylov": 3,
+      "final_residual": 7.728871241230071e-17
+    },
+    {
+      "n": 12,
+      "n_particles": 139,
+      "n_gate": 7,
+      "backend": "ad",
+      "status": "FAIL",
+      "steps": 8,
+      "dt": 0.005,
+      "tol": 1e-11,
+      "device": "cpu",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_c16_sdaa.py\", line 379, in main\n    out_s, samples_s = timed_sdaa(fn_step)\n                       ^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_c16_sdaa.py\", line 205, in timed_sdaa\n    fn()\n  File \"/work/run_c16_sdaa.py\", line 376, in fn_step\n    return op.step(q_cpu.clone(), v_cpu.clone(), 0.005, backend=backend,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 208, in step\n    dx, info = gmres(A, rhs, rtol=1e-9, atol=1e-14, restart=30,\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_isolve/iterative.py\", line 756, in gmres\n    av = matvec(v[col, :])\n         ^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_interface.py\", line 258, in matvec\n    y = self._matvec(x)\n        ^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/scipy/sparse/linalg/_interface.py\", line 616, in _matvec\n    return self.__matvec_impl(x)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 199, in matvec\n    a = self.action(mid, d, backend=backend)/self.mass[:, None]\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/fsi_gate_linearization.py\", line 153, in action\n    f = self.pullback(self.pressure.mass[:, None]*self.pressure.action(\n                                                  ^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/wcsph/implicit_pressure.py\", line 101, in action\n    return self._action(x, v, backend, fd_step)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src_repo/src/tensorsph/wcsph/implicit_pressure.py\", line 105, in _action\n    return jvp(self._force, (x,), (v,))[1]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1042, in jvp\n    return _jvp_with_argnums(\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1094, in _jvp_with_argnums\n    flat_duals = tuple(\n                 ^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_functorch/eager_transforms.py\", line 1095, in <genexpr>\n    fwAD.make_dual(p, t) for p, t in zip(flat_primals, flat_tangents)\n    ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/autograd/forward_ad.py\", line 110, in make_dual\n    _maybe_load_decompositions()\n  File \"/usr/lib64/python3.11/site-packages/torch/autograd/forward_ad.py\", line 67, in _maybe_load_decompositions\n    from torch._decomp import decompositions_for_jvp  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib64/python3.11/site-packages/torch/_decomp/decompositions_for_jvp.py\", line 326, in <module>\n    _register_jit_decomposition_for_jvp(torch.ops.aten.nll_loss_backward.default)\n  File \"/usr/lib64/python3.11/site-packages/torch/_decomp/decompositions_for_jvp.py\", line 93, in _register_jit_decomposition_for_jvp\n    graph = torch.jit.script(decomp_fn).graph\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'function' object has no attribute 'graph'\n"
+    }
+  ],
+  "errors": {}
+}
