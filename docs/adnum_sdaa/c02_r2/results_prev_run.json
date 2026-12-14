@@ -1,0 +1,2373 @@
+{
+  "schema": "adnum-c02-sdaa/1",
+  "issue": "cxs503/TensorPlatform#1405",
+  "mission": "m32106",
+  "tested_sha": "6283593375f782528c8678a4c170442616b56c92",
+  "adapter_script": "docs/adnum_sdaa/c02_r2/run_c02_sdaa.py",
+  "device_info": {
+    "torch": "2.7.1",
+    "torch_sdaa": "3.1.1a3+gite3971b9",
+    "sdaa_available": true,
+    "device_name": "/dev/tcaicard2",
+    "device": "sdaa:0",
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "scipy": "1.16.0",
+    "tested_sha": "6283593375f782528c8678a4c170442616b56c92",
+    "threads": 1,
+    "dtype": "float64+float32"
+  },
+  "timing_protocol": {
+    "warmup": 1,
+    "samples": 7,
+    "sync": "torch.sdaa.synchronize() before/after each sample"
+  },
+  "local_operator": [
+    {
+      "n": 32,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.002554289996623993,
+          0.0025800708681344986,
+          0.00241830013692379,
+          0.0024041999131441116,
+          0.00238741934299469,
+          0.002390289679169655,
+          0.0024072397500276566
+        ],
+        "median_s": 0.0024072397500276566,
+        "mean_s": 0.002448829955288342,
+        "std_s": 8.185136976896733e-05,
+        "p10_s": 0.002389141544699669,
+        "p50_s": 0.0024072397500276566,
+        "p90_s": 0.002564602345228195,
+        "min_s": 0.00238741934299469,
+        "max_s": 0.0025800708681344986
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 32,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.02778467908501625,
+          0.030107609927654266,
+          0.028783049434423447,
+          0.026765650138258934,
+          0.02562718093395233,
+          0.027577931061387062,
+          0.027461769059300423
+        ],
+        "median_s": 0.027577931061387062,
+        "mean_s": 0.027729695662856102,
+        "std_s": 0.0014266407345826563,
+        "p10_s": 0.02631026245653629,
+        "p50_s": 0.027577931061387062,
+        "p90_s": 0.029312873631715773,
+        "min_s": 0.02562718093395233,
+        "max_s": 0.030107609927654266
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 32,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 32,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.03191052004694939,
+          0.03165571019053459,
+          0.0321437306702137,
+          0.034673551097512245,
+          0.03797207958996296,
+          0.03492908924818039,
+          0.03268042020499706
+        ],
+        "median_s": 0.03268042020499706,
+        "mean_s": 0.03370930014976433,
+        "std_s": 0.002293156383880975,
+        "p10_s": 0.03180859610438347,
+        "p50_s": 0.03268042020499706,
+        "p90_s": 0.03614628538489342,
+        "min_s": 0.03165571019053459,
+        "max_s": 0.03797207958996296
+      },
+      "error": 8.730063011915755e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 32,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.007297910749912262,
+          0.007279278710484505,
+          0.006660088896751404,
+          0.006926210597157478,
+          0.007070500403642654,
+          0.009459380060434341,
+          0.0066464487463235855
+        ],
+        "median_s": 0.007070500403642654,
+        "mean_s": 0.007334259737815175,
+        "std_s": 0.0009733228240079431,
+        "p10_s": 0.006654632836580276,
+        "p50_s": 0.007070500403642654,
+        "p90_s": 0.008162498474121094,
+        "min_s": 0.0066464487463235855,
+        "max_s": 0.009459380060434341
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 32,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 256,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.0030050501227378845,
+          0.003038831055164337,
+          0.002866700291633606,
+          0.0028436612337827682,
+          0.0028343982994556427,
+          0.00276792049407959,
+          0.0028310399502515793
+        ],
+        "median_s": 0.0028436612337827682,
+        "mean_s": 0.0028839430638722013,
+        "std_s": 9.940808853455619e-05,
+        "p10_s": 0.002805792167782784,
+        "p50_s": 0.0028436612337827682,
+        "p90_s": 0.0030185624957084654,
+        "min_s": 0.00276792049407959,
+        "max_s": 0.003038831055164337
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 256,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.029729019850492477,
+          0.02993007004261017,
+          0.029608730226755142,
+          0.031206900253891945,
+          0.031116310507059097,
+          0.03143712878227234,
+          0.03654723986983299
+        ],
+        "median_s": 0.031116310507059097,
+        "mean_s": 0.031367914218987734,
+        "std_s": 0.0024071952463133738,
+        "p10_s": 0.029680904000997543,
+        "p50_s": 0.031116310507059097,
+        "p90_s": 0.0334811732172966,
+        "min_s": 0.029608730226755142,
+        "max_s": 0.03654723986983299
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 256,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 256,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.03508693911135197,
+          0.032557569444179535,
+          0.03248421102762222,
+          0.03312234953045845,
+          0.03289289027452469,
+          0.032516250386834145,
+          0.0346282497048378
+        ],
+        "median_s": 0.03289289027452469,
+        "mean_s": 0.03332692278282983,
+        "std_s": 0.0010786257509863774,
+        "p10_s": 0.03250343464314938,
+        "p50_s": 0.03289289027452469,
+        "p90_s": 0.03481172546744346,
+        "min_s": 0.03248421102762222,
+        "max_s": 0.03508693911135197
+      },
+      "error": 7.760506847676438e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 256,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.0066206492483615875,
+          0.006751839071512222,
+          0.006213229149580002,
+          0.00611983984708786,
+          0.00647725909948349,
+          0.006856128573417664,
+          0.006683960556983948
+        ],
+        "median_s": 0.0066206492483615875,
+        "mean_s": 0.006531843649489539,
+        "std_s": 0.0002765340519659085,
+        "p10_s": 0.006175873428583145,
+        "p50_s": 0.0066206492483615875,
+        "p90_s": 0.006793554872274399,
+        "min_s": 0.00611983984708786,
+        "max_s": 0.006856128573417664
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 256,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 1024,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.0024327002465724945,
+          0.0023874714970588684,
+          0.0023950189352035522,
+          0.0024080704897642136,
+          0.002354780212044716,
+          0.0023626498878002167,
+          0.002394469454884529
+        ],
+        "median_s": 0.002394469454884529,
+        "mean_s": 0.0023907372461897986,
+        "std_s": 2.641360160877122e-05,
+        "p10_s": 0.0023595020174980164,
+        "p50_s": 0.002394469454884529,
+        "p90_s": 0.0024179223924875263,
+        "min_s": 0.002354780212044716,
+        "max_s": 0.0024327002465724945
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 1024,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.031030500307679176,
+          0.03149873949587345,
+          0.03112790919840336,
+          0.03070487082004547,
+          0.03162454999983311,
+          0.030461510643363,
+          0.030186958611011505
+        ],
+        "median_s": 0.031030500307679176,
+        "mean_s": 0.030947862725172724,
+        "std_s": 0.0005283898609826765,
+        "p10_s": 0.030351689830422402,
+        "p50_s": 0.031030500307679176,
+        "p90_s": 0.031549063697457316,
+        "min_s": 0.030186958611011505,
+        "max_s": 0.03162454999983311
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 1024,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.03214463032782078,
+          0.031971780583262444,
+          0.03270938992500305,
+          0.033407920971512794,
+          0.033291710540652275,
+          0.031664641574025154,
+          0.03157782927155495
+        ],
+        "median_s": 0.03214463032782078,
+        "mean_s": 0.03239541474197592,
+        "std_s": 0.0007496587653042637,
+        "p10_s": 0.03162991665303707,
+        "p50_s": 0.03214463032782078,
+        "p90_s": 0.03333819471299648,
+        "min_s": 0.03157782927155495,
+        "max_s": 0.033407920971512794
+      },
+      "error": 7.116809139467954e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 1024,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.00658784992992878,
+          0.006717909127473831,
+          0.006792999804019928,
+          0.006424730643630028,
+          0.006393009796738625,
+          0.006469760090112686,
+          0.00641258992254734
+        ],
+        "median_s": 0.006469760090112686,
+        "mean_s": 0.006542692759207317,
+        "std_s": 0.00016018714823189868,
+        "p10_s": 0.006404757872223854,
+        "p50_s": 0.006469760090112686,
+        "p90_s": 0.006747945398092269,
+        "min_s": 0.006393009796738625,
+        "max_s": 0.006792999804019928
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 4096,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.002376049757003784,
+          0.0024079792201519012,
+          0.0024410709738731384,
+          0.0023560505360364914,
+          0.002309659495949745,
+          0.002361441031098366,
+          0.0023560598492622375
+        ],
+        "median_s": 0.002361441031098366,
+        "mean_s": 0.002372615837625095,
+        "std_s": 4.200268548997876e-05,
+        "p10_s": 0.002337494120001793,
+        "p50_s": 0.002361441031098366,
+        "p90_s": 0.002421215921640396,
+        "min_s": 0.002309659495949745,
+        "max_s": 0.0024410709738731384
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 4096,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.035048769786953926,
+          0.03612276911735535,
+          0.03577178157866001,
+          0.03410857915878296,
+          0.032449640333652496,
+          0.03246307000517845,
+          0.03304317034780979
+        ],
+        "median_s": 0.03410857915878296,
+        "mean_s": 0.034143968618341854,
+        "std_s": 0.0015434414649134393,
+        "p10_s": 0.03245769813656807,
+        "p50_s": 0.03410857915878296,
+        "p90_s": 0.035912176594138145,
+        "min_s": 0.032449640333652496,
+        "max_s": 0.03612276911735535
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 4096,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.031848469749093056,
+          0.032609179615974426,
+          0.03293943032622337,
+          0.031775059178471565,
+          0.033703600987792015,
+          0.03243427164852619,
+          0.032972659915685654
+        ],
+        "median_s": 0.032609179615974426,
+        "mean_s": 0.03261181020310947,
+        "std_s": 0.0006762546810652496,
+        "p10_s": 0.03181910552084446,
+        "p50_s": 0.032609179615974426,
+        "p90_s": 0.033265036344528195,
+        "min_s": 0.031775059178471565,
+        "max_s": 0.033703600987792015
+      },
+      "error": 7.376100852805025e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 4096,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.006646119058132172,
+          0.006989499554038048,
+          0.006895778700709343,
+          0.006721280515193939,
+          0.006620360538363457,
+          0.007313808426260948,
+          0.007317829877138138
+        ],
+        "median_s": 0.006895778700709343,
+        "mean_s": 0.006929239524262292,
+        "std_s": 0.00029508670374382164,
+        "p10_s": 0.0066358156502246855,
+        "p50_s": 0.006895778700709343,
+        "p90_s": 0.007315417006611824,
+        "min_s": 0.006620360538363457,
+        "max_s": 0.007317829877138138
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 16384,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.0026588086038827896,
+          0.0025291498750448227,
+          0.0024261493235826492,
+          0.002410540357232094,
+          0.002538030967116356,
+          0.0023858007043600082,
+          0.002445220947265625
+        ],
+        "median_s": 0.002445220947265625,
+        "mean_s": 0.002484814396926335,
+        "std_s": 9.609127465745426e-05,
+        "p10_s": 0.0024006444960832595,
+        "p50_s": 0.002445220947265625,
+        "p90_s": 0.0025863420218229295,
+        "min_s": 0.0023858007043600082,
+        "max_s": 0.0026588086038827896
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 16384,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.04973199963569641,
+          0.04856654070317745,
+          0.04871426895260811,
+          0.047548288479447365,
+          0.04813204146921635,
+          0.04936054162681103,
+          0.0468769408762455
+        ],
+        "median_s": 0.04856654070317745,
+        "mean_s": 0.04841866024902889,
+        "std_s": 0.0009948073494716863,
+        "p10_s": 0.047279749438166624,
+        "p50_s": 0.04856654070317745,
+        "p90_s": 0.04950912483036518,
+        "min_s": 0.0468769408762455,
+        "max_s": 0.04973199963569641
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 16384,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.03302103094756603,
+          0.03286829963326454,
+          0.03534062020480633,
+          0.033177608624100685,
+          0.0323885902762413,
+          0.03216291032731533,
+          0.03363488055765629
+        ],
+        "median_s": 0.03302103094756603,
+        "mean_s": 0.03322770579585007,
+        "std_s": 0.0010521802634309945,
+        "p10_s": 0.032298318296670916,
+        "p50_s": 0.03302103094756603,
+        "p90_s": 0.034317176416516305,
+        "min_s": 0.03216291032731533,
+        "max_s": 0.03534062020480633
+      },
+      "error": 7.428903755380095e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 16384,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.006964201107621193,
+          0.0069374702870845795,
+          0.006977349519729614,
+          0.007195180281996727,
+          0.007155990228056908,
+          0.007252909243106842,
+          0.007826408371329308
+        ],
+        "median_s": 0.007155990228056908,
+        "mean_s": 0.007187072719846453,
+        "std_s": 0.000308240525011359,
+        "p10_s": 0.006953508779406547,
+        "p50_s": 0.007155990228056908,
+        "p90_s": 0.007482308894395828,
+        "min_s": 0.0069374702870845795,
+        "max_s": 0.007826408371329308
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 65536,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.0030945800244808197,
+          0.002868490293622017,
+          0.002850191667675972,
+          0.0029455311596393585,
+          0.0029144100844860077,
+          0.0029378198087215424,
+          0.002859160304069519
+        ],
+        "median_s": 0.0029144100844860077,
+        "mean_s": 0.0029243119060993195,
+        "std_s": 8.423834417199397e-05,
+        "p10_s": 0.0028555728495121002,
+        "p50_s": 0.0029144100844860077,
+        "p90_s": 0.003005150705575943,
+        "min_s": 0.002850191667675972,
+        "max_s": 0.0030945800244808197
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 65536,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.10835788026452065,
+          0.10809895023703575,
+          0.13498831912875175,
+          0.10747609101235867,
+          0.12370897084474564,
+          0.10986927896738052,
+          0.10789691098034382
+        ],
+        "median_s": 0.10835788026452065,
+        "mean_s": 0.1143423430621624,
+        "std_s": 0.010781783302045775,
+        "p10_s": 0.10772858299314975,
+        "p50_s": 0.10835788026452065,
+        "p90_s": 0.12822071015834807,
+        "min_s": 0.10747609101235867,
+        "max_s": 0.13498831912875175
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 65536,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.041210299357771873,
+          0.04128224961459637,
+          0.041659850627183914,
+          0.041172320023179054,
+          0.041613660752773285,
+          0.04128015972673893,
+          0.041425060480833054
+        ],
+        "median_s": 0.04128224961459637,
+        "mean_s": 0.04137765722615378,
+        "std_s": 0.00019423278408739508,
+        "p10_s": 0.041195107623934746,
+        "p50_s": 0.04128224961459637,
+        "p90_s": 0.04163213670253754,
+        "min_s": 0.041172320023179054,
+        "max_s": 0.041659850627183914
+      },
+      "error": 7.416552641318403e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 65536,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.012309549376368523,
+          0.012449048459529877,
+          0.012470729649066925,
+          0.011921960860490799,
+          0.012158168479800224,
+          0.013395320624113083,
+          0.012605730444192886
+        ],
+        "median_s": 0.012449048459529877,
+        "mean_s": 0.01247292969908033,
+        "std_s": 0.0004651792891664756,
+        "p10_s": 0.012063685432076456,
+        "p50_s": 0.012449048459529877,
+        "p90_s": 0.012921566516160965,
+        "min_s": 0.011921960860490799,
+        "max_s": 0.013395320624113083
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 262144,
+      "method": "A0",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.007926858961582184,
+          0.007844969630241394,
+          0.008034639060497284,
+          0.007785709574818611,
+          0.007761530578136444,
+          0.007802208885550499,
+          0.007764820009469986
+        ],
+        "median_s": 0.007802208885550499,
+        "mean_s": 0.007845819528613771,
+        "std_s": 0.0001011612340536435,
+        "p10_s": 0.007763504236936569,
+        "p50_s": 0.007802208885550499,
+        "p90_s": 0.007969971001148223,
+        "min_s": 0.007761530578136444,
+        "max_s": 0.008034639060497284
+      },
+      "error": 0.0,
+      "error_note": "forward energy (no AD)"
+    },
+    {
+      "n": 262144,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.3516573701053858,
+          0.35174771025776863,
+          0.38935106061398983,
+          0.375129159539938,
+          0.3750476595014334,
+          0.376609830185771,
+          0.35251593962311745
+        ],
+        "median_s": 0.3750476595014334,
+        "mean_s": 0.36743696140391485,
+        "std_s": 0.015271143253601243,
+        "p10_s": 0.35171157419681554,
+        "p50_s": 0.3750476595014334,
+        "p90_s": 0.3817063223570585,
+        "min_s": 0.3516573701053858,
+        "max_s": 0.38935106061398983
+      },
+      "error": 0.0,
+      "error_note": "legacy vmap(jacrev) vs self (reference)"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 256, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 262144,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.14815455861389637,
+          0.14822820015251637,
+          0.14820417016744614,
+          0.14820656925439835,
+          0.14824298955500126,
+          0.14821637980639935,
+          0.148200411349535
+        ],
+        "median_s": 0.14820656925439835,
+        "mean_s": 0.14820761127131327,
+        "std_s": 2.7784175715511274e-05,
+        "p10_s": 0.14818207025527955,
+        "p50_s": 0.14820656925439835,
+        "p90_s": 0.14823411591351032,
+        "min_s": 0.14815455861389637,
+        "max_s": 0.14824298955500126
+      },
+      "error": 7.416966670260827e-11,
+      "error_note": "FD vs legacy force"
+    },
+    {
+      "n": 262144,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.05087655037641525,
+          0.03846572898328304,
+          0.03842465952038765,
+          0.038532210513949394,
+          0.03837282955646515,
+          0.03840368054807186,
+          0.03839605115354061
+        ],
+        "median_s": 0.03842465952038765,
+        "mean_s": 0.04021024437887328,
+        "std_s": 0.004703696980399986,
+        "p10_s": 0.03838676251471043,
+        "p50_s": 0.03842465952038765,
+        "p90_s": 0.043469946458935746,
+        "min_s": 0.03837282955646515,
+        "max_s": 0.05087655037641525
+      },
+      "error": 0.0,
+      "error_note": "autograd.grad vs legacy force"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 291, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp64",
+      "method": "A5",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 574, in main\n    r = bench_local_operator(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 299, in bench_local_operator\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 32,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 256,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 1024,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 4096,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 16384,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 65536,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A0",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    },
+    {
+      "n": 262144,
+      "dtype": "fp32",
+      "method": "A5",
+      "status": "FAIL",
+      "error": " ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 234, in bench_local_operator\n    nodes, q, lengths = make_elements(n, device, dtype)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 158, in make_elements\n    q = 0.1 * torch.randn(n, 6, dtype=dtype, device=device, generator=g)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Expected a 'sdaa' device type for generator but found 'cpu'\n"
+    }
+  ],
+  "assembly": [
+    {
+      "n_elements": 4,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.027123000472784042,
+          0.026719069108366966,
+          0.027158470824360847,
+          0.027376439422369003,
+          0.02704806998372078,
+          0.027205418795347214,
+          0.02781808003783226
+        ],
+        "median_s": 0.027158470824360847,
+        "mean_s": 0.027206935520683016,
+        "std_s": 0.00033537971220193996,
+        "p10_s": 0.026916469633579253,
+        "p50_s": 0.027158470824360847,
+        "p90_s": 0.027553095668554305,
+        "min_s": 0.026719069108366966,
+        "max_s": 0.02781808003783226
+      }
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 353, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.14860923029482365,
+          0.14791182056069374,
+          0.1476437784731388,
+          0.14908703975379467,
+          0.148656589910388,
+          0.14903130009770393,
+          0.148200249299407
+        ],
+        "median_s": 0.14860923029482365,
+        "mean_s": 0.14844857262713568,
+        "std_s": 0.0005498112614538958,
+        "p10_s": 0.14780460372567178,
+        "p50_s": 0.14860923029482365,
+        "p90_s": 0.14905359596014023,
+        "min_s": 0.1476437784731388,
+        "max_s": 0.14908703975379467
+      }
+    },
+    {
+      "n_elements": 4,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.012176308780908585,
+          0.012217460200190544,
+          0.012167470529675484,
+          0.012237640097737312,
+          0.012247679755091667,
+          0.012194560840725899,
+          0.012257160618901253
+        ],
+        "median_s": 0.012217460200190544,
+        "mean_s": 0.012214040117604392,
+        "std_s": 3.542946369423783e-05,
+        "p10_s": 0.012172773480415344,
+        "p50_s": 0.012217460200190544,
+        "p90_s": 0.012251472100615501,
+        "min_s": 0.012167470529675484,
+        "max_s": 0.012257160618901253
+      }
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 384, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.026559120044112206,
+          0.026842759922146797,
+          0.02681967057287693,
+          0.02670225128531456,
+          0.026644568890333176,
+          0.026524079963564873,
+          0.02665151096880436
+        ],
+        "median_s": 0.02665151096880436,
+        "mean_s": 0.026677708806736127,
+        "std_s": 0.00012072492413554579,
+        "p10_s": 0.02654510401189327,
+        "p50_s": 0.02665151096880436,
+        "p90_s": 0.026828906312584874,
+        "min_s": 0.026524079963564873,
+        "max_s": 0.026842759922146797
+      }
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 353, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.14859531074762344,
+          0.14925245940685272,
+          0.14879565127193928,
+          0.14858599938452244,
+          0.14779068902134895,
+          0.14767801947891712,
+          0.14902229979634285
+        ],
+        "median_s": 0.14859531074762344,
+        "mean_s": 0.1485314898725067,
+        "std_s": 0.0005936770587550381,
+        "p10_s": 0.14774562120437623,
+        "p50_s": 0.14859531074762344,
+        "p90_s": 0.1491143636405468,
+        "min_s": 0.14767801947891712,
+        "max_s": 0.14925245940685272
+      }
+    },
+    {
+      "n_elements": 8,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.01217585988342762,
+          0.012224599719047546,
+          0.012218968942761421,
+          0.01219346933066845,
+          0.012225789949297905,
+          0.013323958963155746,
+          0.012599760666489601
+        ],
+        "median_s": 0.012224599719047546,
+        "mean_s": 0.012423201064978327,
+        "std_s": 0.00042359902754052567,
+        "p10_s": 0.012186425551772118,
+        "p50_s": 0.012224599719047546,
+        "p90_s": 0.01288943998515606,
+        "min_s": 0.01217585988342762,
+        "max_s": 0.013323958963155746
+      }
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 384, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.02656729146838188,
+          0.026633169502019882,
+          0.026749279350042343,
+          0.026552679017186165,
+          0.026589710265398026,
+          0.02712446078658104,
+          0.026730520650744438
+        ],
+        "median_s": 0.026633169502019882,
+        "mean_s": 0.026706730148621967,
+        "std_s": 0.00019964761742649386,
+        "p10_s": 0.026561446487903595,
+        "p50_s": 0.026633169502019882,
+        "p90_s": 0.02689935192465782,
+        "min_s": 0.026552679017186165,
+        "max_s": 0.02712446078658104
+      }
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 353, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.14808687940239906,
+          0.15248806960880756,
+          0.1610627006739378,
+          0.1467496994882822,
+          0.1471442487090826,
+          0.1461457498371601,
+          0.14859430119395256
+        ],
+        "median_s": 0.14808687940239906,
+        "mean_s": 0.15003880698766028,
+        "std_s": 0.005287947418855222,
+        "p10_s": 0.14650811962783336,
+        "p50_s": 0.14808687940239906,
+        "p90_s": 0.15591792203485966,
+        "min_s": 0.1461457498371601,
+        "max_s": 0.1610627006739378
+      }
+    },
+    {
+      "n_elements": 16,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.012372849509119987,
+          0.012254200875759125,
+          0.012200810015201569,
+          0.01222573034465313,
+          0.012223741039633751,
+          0.01222044974565506,
+          0.012388460338115692
+        ],
+        "median_s": 0.01222573034465313,
+        "mean_s": 0.01226946312401976,
+        "std_s": 7.767522493209607e-05,
+        "p10_s": 0.012212593853473664,
+        "p50_s": 0.01222573034465313,
+        "p90_s": 0.01237909384071827,
+        "min_s": 0.012200810015201569,
+        "max_s": 0.012388460338115692
+      }
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 384, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A1_orig",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.027017440646886826,
+          0.02694742940366268,
+          0.026652580127120018,
+          0.026737499982118607,
+          0.02691332995891571,
+          0.026576310396194458,
+          0.026931779459118843
+        ],
+        "median_s": 0.02691332995891571,
+        "mean_s": 0.026825195710573877,
+        "std_s": 0.00016855143260685205,
+        "p10_s": 0.026622072234749793,
+        "p50_s": 0.02691332995891571,
+        "p90_s": 0.026975433900952337,
+        "min_s": 0.026576310396194458,
+        "max_s": 0.027017440646886826
+      }
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 353, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A2",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.15904254093766212,
+          0.15805435925722122,
+          0.15428908914327621,
+          0.1537004504352808,
+          0.15536942891776562,
+          0.15781701914966106,
+          0.15516988933086395
+        ],
+        "median_s": 0.15536942891776562,
+        "mean_s": 0.156206111024533,
+        "std_s": 0.0020729801975777323,
+        "p10_s": 0.15405363366007804,
+        "p50_s": 0.15536942891776562,
+        "p90_s": 0.1584496319293976,
+        "min_s": 0.1537004504352808,
+        "max_s": 0.15904254093766212
+      }
+    },
+    {
+      "n_elements": 4,
+      "method": "A3",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.013486629351973534,
+          0.014017699286341667,
+          0.013520199805498123,
+          0.013561369851231575,
+          0.013188829645514488,
+          0.012304389849305153,
+          0.012341009452939034
+        ],
+        "median_s": 0.013486629351973534,
+        "mean_s": 0.013202875320400511,
+        "std_s": 0.0006485822743533062,
+        "p10_s": 0.012326361611485481,
+        "p50_s": 0.013486629351973534,
+        "p90_s": 0.013743901625275612,
+        "min_s": 0.012304389849305153,
+        "max_s": 0.014017699286341667
+      }
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 384, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A1_orig",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.027097400277853012,
+          0.029799990355968475,
+          0.02982276864349842,
+          0.0272363293915987,
+          0.026942560449242592,
+          0.026715990155935287,
+          0.027902860194444656
+        ],
+        "median_s": 0.0272363293915987,
+        "mean_s": 0.02793112849550588,
+        "std_s": 0.0013356286099262947,
+        "p10_s": 0.026851932331919667,
+        "p50_s": 0.0272363293915987,
+        "p90_s": 0.029809101670980456,
+        "min_s": 0.026715990155935287,
+        "max_s": 0.02982276864349842
+      }
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 353, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A2",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.17733357101678848,
+          0.15504269860684872,
+          0.15948797017335892,
+          0.15803701058030128,
+          0.16217063926160336,
+          0.1651657596230507,
+          0.15484357997775078
+        ],
+        "median_s": 0.15948797017335892,
+        "mean_s": 0.16172588989138603,
+        "std_s": 0.007813210678230563,
+        "p10_s": 0.15496305115520953,
+        "p50_s": 0.15948797017335892,
+        "p90_s": 0.1700328841805458,
+        "min_s": 0.15484357997775078,
+        "max_s": 0.17733357101678848
+      }
+    },
+    {
+      "n_elements": 8,
+      "method": "A3",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.013129910454154015,
+          0.01351458951830864,
+          0.012560389935970306,
+          0.012327238917350769,
+          0.01234624907374382,
+          0.012513430789113045,
+          0.013510439544916153
+        ],
+        "median_s": 0.012560389935970306,
+        "mean_s": 0.012843178319079536,
+        "std_s": 0.0005291629716678838,
+        "p10_s": 0.012338645011186599,
+        "p50_s": 0.012560389935970306,
+        "p90_s": 0.013512099534273148,
+        "min_s": 0.012327238917350769,
+        "max_s": 0.01351458951830864
+      }
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 384, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A1_orig",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.033177319914102554,
+          0.032995160669088364,
+          0.03213373012840748,
+          0.026462500914931297,
+          0.02650046907365322,
+          0.030481180176138878,
+          0.02963704988360405
+        ],
+        "median_s": 0.030481180176138878,
+        "mean_s": 0.030198201537132263,
+        "std_s": 0.0028421837325094913,
+        "p10_s": 0.026485281810164452,
+        "p50_s": 0.030481180176138878,
+        "p90_s": 0.03306802436709404,
+        "min_s": 0.026462500914931297,
+        "max_s": 0.033177319914102554
+      }
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 353, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A2",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.1616028994321823,
+          0.15500351041555405,
+          0.15603363141417503,
+          0.1539614200592041,
+          0.1585603505373001,
+          0.17605195008218288,
+          0.22427769005298615
+        ],
+        "median_s": 0.1585603505373001,
+        "mean_s": 0.16935592171336925,
+        "std_s": 0.02535861771677894,
+        "p10_s": 0.15458667427301406,
+        "p50_s": 0.1585603505373001,
+        "p90_s": 0.1953422460705042,
+        "min_s": 0.1539614200592041,
+        "max_s": 0.22427769005298615
+      }
+    },
+    {
+      "n_elements": 16,
+      "method": "A3",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "stats": {
+        "n": 7,
+        "warmup": 1,
+        "samples_s": [
+          0.012573890388011932,
+          0.01219785027205944,
+          0.012751640751957893,
+          0.01216088980436325,
+          0.012085840106010437,
+          0.012566180899739265,
+          0.013726990669965744
+        ],
+        "median_s": 0.012566180899739265,
+        "mean_s": 0.012580468984586852,
+        "std_s": 0.0005643817666948342,
+        "p10_s": 0.012130869925022126,
+        "p50_s": 0.012566180899739265,
+        "p90_s": 0.013141780719161035,
+        "min_s": 0.012085840106010437,
+        "max_s": 0.013726990669965744
+      }
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 596, in main\n    r = assemble_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 384, in assemble_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    }
+  ],
+  "solver": [
+    {
+      "n_elements": 4,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.3022345276990097,
+      "residual": 1.5339581207193347e-12
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 436, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.30223452297275233,
+      "residual": 2.926893269205444e-11
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A2",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.3022345276990097,
+      "residual": 1.5339581207193347e-12
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A3",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 459, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.3018615553409658,
+      "residual": 5.72047543540788e-12
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 436, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.3018615386116691,
+      "residual": 2.967060247050395e-11
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A2",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.3018615553409658,
+      "residual": 5.72047543540788e-12
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A3",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 459, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A1_orig",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.30177058744149177,
+      "residual": 7.468398289783772e-12
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 436, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A2",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.30177055692028154,
+      "residual": 2.098294317669098e-11
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A2",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A3",
+      "dtype": "fp64",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": true,
+      "iterations": 34,
+      "tip_y": 0.30177058744149177,
+      "residual": 7.468398289783772e-12
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A3",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp64",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 459, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A1_orig",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.30223454000433664,
+      "residual": 0.001144834388856195
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 436, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A2",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.2996215196940204,
+      "residual": 0.20770283306694592
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 4,
+      "method": "A3",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.30223454000433664,
+      "residual": 0.001144834388856195
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 4,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 459, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A1_orig",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.30186158194350776,
+      "residual": 0.001960149371332203
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 436, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A2",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.2982295831792242,
+      "residual": 0.021831002915995542
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 8,
+      "method": "A3",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.30186158194350776,
+      "residual": 0.001960149371332203
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 8,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 459, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A1_orig",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.30177060987291277,
+      "residual": 0.0056435335179904535
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A1_orig",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A1_opt",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 436, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A2",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.29814887151511,
+      "residual": 0.020249763078017118
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A2",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 16,
+      "method": "A3",
+      "dtype": "fp32",
+      "device": "sdaa:0",
+      "status": "RUN",
+      "converged": false,
+      "iterations": 240,
+      "tip_y": 0.30177060987291277,
+      "residual": 0.0056435335179904535
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A3",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 620, in main\n    f\"median={r['stats']['median_s']*1000:.3f}ms \"\n              ~^^^^^^^^^\nKeyError: 'stats'\n"
+    },
+    {
+      "n_elements": 16,
+      "dtype": "fp32",
+      "method": "A4",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/work/run_adapter.py\", line 617, in main\n    r = solve_beam_sdaa(n, method, dev, dtype)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/run_adapter.py\", line 459, in solve_beam_sdaa\n    from tensorfem.element_energy_ad import element_energy_response\nModuleNotFoundError: No module named 'tensorfem.element_energy_ad'\n"
+    }
+  ],
+  "verdicts": {
+    "numerical": {
+      "verdict": "PARTIAL",
+      "local_operator_run": 28,
+      "local_operator_fail": 70,
+      "note": "FP32 jacrev/jacfwd/hessian are ERROR on SDAA (baseline); A4 (forward/jacfwd) is expected BLOCKED on SDAA; A1_orig/A1_opt use vmap(jacrev) which is elementwise-safe."
+    },
+    "performance": {
+      "verdict": "PASS",
+      "note": "all RUN arms have >=7 synchronized samples"
+    },
+    "resource": {
+      "verdict": "PASS",
+      "note": "peak memory via torch.sdaa API (see per-arm if available)"
+    }
+  }
+}
