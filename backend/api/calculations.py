@@ -405,6 +405,12 @@ async def calc_resistance(req: ResistanceRequest):
     """
     t0 = time.perf_counter()
     try:
+        # Use published wetted surface for known hulls if not supplied by caller
+        wet_surface = req.wetted_surface_m2
+        if wet_surface is None and req.ship_type in ("SUBOFF", "KVLCC2", "DTMB-5415"):
+            from api.domain.hull_geometry import PUBLISHED_GEOMETRY
+            wet_surface = PUBLISHED_GEOMETRY[req.ship_type].get("s_ref_m2")
+        
         r = hm_resistance(
             length=req.length,
             beam=req.beam,
@@ -413,7 +419,7 @@ async def calc_resistance(req: ResistanceRequest):
             speed_ms=req.speed_ms,
             rho=req.water_density,
             nu=req.kinematic_viscosity,
-            wet_surface=req.wetted_surface_m2,
+            wet_surface=wet_surface,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -445,7 +451,7 @@ async def calc_resistance(req: ResistanceRequest):
         wetted_surface_m2=round(float(r.wetted_surface_m2), 6),
         wetted_surface_source=(
             "caller_supplied" if req.wetted_surface_m2 is not None
-            else "holtrop_regression"
+            else ("published_table" if req.ship_type in ("SUBOFF", "KVLCC2", "DTMB-5415") else "holtrop_regression")
         ),
         form_factor=round(float(r.form_factor), 6),
         total_resistance_coefficient=round(float(r.ct), 8),
