@@ -1,0 +1,428 @@
+{
+  "schema": "adnum-sdaa-b2-c09-opt-final/1",
+  "case": "c09",
+  "pairs_by_group": {
+    "cpu_fp64": [
+      {
+        "level": "op",
+        "size": 4,
+        "pair": "A5_vs_A3",
+        "before_s": 0.01904032,
+        "after_s": 0.013211195,
+        "speedup": 1.4412261721971402,
+        "math_equivalence_rel_err": 8.52650095526864e-18
+      },
+      {
+        "level": "op",
+        "size": 4,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.00556457,
+        "after_s": 0.00349977,
+        "speedup": 1.5899816273640837,
+        "math_equivalence_rel_err": 3.139623749521309e-18
+      },
+      {
+        "level": "op",
+        "size": 8,
+        "pair": "A5_vs_A3",
+        "before_s": 0.02057311,
+        "after_s": 0.015117805,
+        "speedup": 1.3608529809717747,
+        "math_equivalence_rel_err": 2.6130554917922666e-17
+      },
+      {
+        "level": "op",
+        "size": 8,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.0147812,
+        "after_s": 0.014435054999999999,
+        "speedup": 1.0239794721945985,
+        "math_equivalence_rel_err": 2.1311310062159293e-17
+      },
+      {
+        "level": "op",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 0.026448890000000003,
+        "after_s": 0.024252795,
+        "speedup": 1.0905501819481014,
+        "math_equivalence_rel_err": 3.3658035493909995e-17
+      },
+      {
+        "level": "op",
+        "size": 12,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.0074335749999999996,
+        "after_s": 0.008522430000000001,
+        "speedup": 0.8722365569444394,
+        "math_equivalence_rel_err": 3.473301434979317e-17
+      },
+      {
+        "level": "op",
+        "size": 16,
+        "pair": "A5_vs_A3",
+        "before_s": 0.13672604500000002,
+        "after_s": 0.17863762500000002,
+        "speedup": 0.7653821248463195,
+        "math_equivalence_rel_err": 4.8611338248409494e-17
+      },
+      {
+        "level": "op",
+        "size": 16,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.012184980000000002,
+        "after_s": 0.037945435,
+        "speedup": 0.32111846919135334,
+        "math_equivalence_rel_err": 4.988876528622441e-17
+      },
+      {
+        "level": "op",
+        "size": 24,
+        "pair": "A5_vs_A3",
+        "before_s": 0.397067565,
+        "after_s": 0.48444613999999997,
+        "speedup": 0.819632013168688,
+        "math_equivalence_rel_err": 7.555877053744232e-17
+      },
+      {
+        "level": "op",
+        "size": 24,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.048350555,
+        "after_s": 0.07469305500000001,
+        "speedup": 0.6473233020124829,
+        "math_equivalence_rel_err": 7.57780440255487e-17
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A5_vs_A3",
+        "before_s": 0.49330028000000004,
+        "after_s": 0.548677265,
+        "speedup": 0.8990718432629061,
+        "math_equivalence_rel_err": 1.1037771731716753e-16
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.07221999,
+        "after_s": 0.107963105,
+        "speedup": 0.6689321319537818,
+        "math_equivalence_rel_err": 1.1031679051391055e-16
+      },
+      {
+        "level": "solver",
+        "size": 4,
+        "pair": "A5_vs_A3",
+        "before_s": 0.9564511499999999,
+        "after_s": 0.71674114,
+        "speedup": 1.3344443295106514,
+        "math_equivalence_rel_err": 8.52650095526864e-18
+      },
+      {
+        "level": "solver",
+        "size": 4,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.33810671999999997,
+        "after_s": 0.256232755,
+        "speedup": 1.3195296596643158,
+        "math_equivalence_rel_err": 3.139623749521309e-18
+      },
+      {
+        "level": "solver",
+        "size": 8,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.378685275,
+        "after_s": 0.29778606,
+        "speedup": 1.2716689122385378,
+        "math_equivalence_rel_err": 2.1311310062159293e-17
+      },
+      {
+        "level": "solver",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 1.363399505,
+        "after_s": 1.27553054,
+        "speedup": 1.068888170251102,
+        "math_equivalence_rel_err": 3.3658035493909995e-17
+      },
+      {
+        "level": "solver",
+        "size": 12,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.487377325,
+        "after_s": 0.47327858,
+        "speedup": 1.0297895269209099,
+        "math_equivalence_rel_err": 3.473301434979317e-17
+      },
+      {
+        "level": "solver",
+        "size": 16,
+        "pair": "A5_vs_A3",
+        "before_s": 2.4619723000000002,
+        "after_s": 2.0961030249999997,
+        "speedup": 1.1745473722600064,
+        "math_equivalence_rel_err": 4.8611338248409494e-17
+      },
+      {
+        "level": "solver",
+        "size": 16,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 1.005390545,
+        "after_s": 2.40740627,
+        "speedup": 0.4176239621574135,
+        "math_equivalence_rel_err": 4.988876528622441e-17
+      }
+    ],
+    "cpu_fp32": [
+      {
+        "level": "op",
+        "size": 4,
+        "pair": "A5_vs_A3",
+        "before_s": 0.021875905,
+        "after_s": 0.014678165,
+        "speedup": 1.4903705606252553,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 8,
+        "pair": "A5_vs_A3",
+        "before_s": 0.02383862,
+        "after_s": 0.017619049999999997,
+        "speedup": 1.3530025739185714,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 0.037813115,
+        "after_s": 0.03160008,
+        "speedup": 1.196614533887256,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 16,
+        "pair": "A5_vs_A3",
+        "before_s": 0.25549774999999997,
+        "after_s": 0.32175764,
+        "speedup": 0.7940689458065392,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 24,
+        "pair": "A5_vs_A3",
+        "before_s": 0.7614174149999999,
+        "after_s": 0.96824762,
+        "speedup": 0.7863870762729063,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A5_vs_A3",
+        "before_s": 0.866636325,
+        "after_s": 0.97660197,
+        "speedup": 0.8873997305166197,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "solver",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 1.318640945,
+        "after_s": 1.248695705,
+        "speedup": 1.0560146396915813,
+        "math_equivalence_rel_err": null
+      }
+    ],
+    "sdaa_fp64": [
+      {
+        "level": "op",
+        "size": 4,
+        "pair": "A5_vs_A3",
+        "before_s": 0.070882275,
+        "after_s": 0.045481695,
+        "speedup": 1.5584791859670135,
+        "math_equivalence_rel_err": 8.600117903891e-18
+      },
+      {
+        "level": "op",
+        "size": 4,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.025146864999999997,
+        "after_s": 0.0141194,
+        "speedup": 1.7810151281215914,
+        "math_equivalence_rel_err": 1.6236495556301965e-18
+      },
+      {
+        "level": "op",
+        "size": 8,
+        "pair": "A5_vs_A3",
+        "before_s": 0.07091518,
+        "after_s": 0.045440085,
+        "speedup": 1.560630443362947,
+        "math_equivalence_rel_err": 2.8204358896946956e-17
+      },
+      {
+        "level": "op",
+        "size": 8,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.023587765,
+        "after_s": 0.0129818,
+        "speedup": 1.816987243679613,
+        "math_equivalence_rel_err": 2.376152712158359e-17
+      },
+      {
+        "level": "op",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 0.07293244,
+        "after_s": 0.0468854,
+        "speedup": 1.5555469293212814,
+        "math_equivalence_rel_err": 3.23618069772353e-17
+      },
+      {
+        "level": "op",
+        "size": 12,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.021216094999999997,
+        "after_s": 0.01131814,
+        "speedup": 1.8745213436129962,
+        "math_equivalence_rel_err": 3.350500488618279e-17
+      },
+      {
+        "level": "op",
+        "size": 16,
+        "pair": "A5_vs_A3",
+        "before_s": 0.072757495,
+        "after_s": 0.054651875,
+        "speedup": 1.3312900060610913,
+        "math_equivalence_rel_err": 4.943243521472415e-17
+      },
+      {
+        "level": "op",
+        "size": 16,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.02541523,
+        "after_s": 0.013722595,
+        "speedup": 1.8520717109263953,
+        "math_equivalence_rel_err": 4.849638305126372e-17
+      },
+      {
+        "level": "op",
+        "size": 24,
+        "pair": "A5_vs_A3",
+        "before_s": 0.08584304000000001,
+        "after_s": 0.057533145,
+        "speedup": 1.4920623581415549,
+        "math_equivalence_rel_err": 7.452849059341147e-17
+      },
+      {
+        "level": "op",
+        "size": 24,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.030241120000000003,
+        "after_s": 0.015272875,
+        "speedup": 1.9800541810235468,
+        "math_equivalence_rel_err": 7.539904244969734e-17
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A5_vs_A3",
+        "before_s": 0.089579675,
+        "after_s": 0.06482433,
+        "speedup": 1.381883545884701,
+        "math_equivalence_rel_err": 1.1062056590436404e-16
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.040377965,
+        "after_s": 0.019073455,
+        "speedup": 2.116971728509596,
+        "math_equivalence_rel_err": 1.1042174743557328e-16
+      },
+      {
+        "level": "solver",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 3.30638118,
+        "after_s": 2.902959985,
+        "speedup": 1.138968913482974,
+        "math_equivalence_rel_err": 3.23618069772353e-17
+      },
+      {
+        "level": "solver",
+        "size": 12,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 1.474784385,
+        "after_s": 1.01904329,
+        "speedup": 1.447224469727876,
+        "math_equivalence_rel_err": 3.350500488618279e-17
+      }
+    ],
+    "sdaa_fp32": [
+      {
+        "level": "op",
+        "size": 4,
+        "pair": "A5_vs_A3",
+        "before_s": 0.07714387,
+        "after_s": 0.051718445,
+        "speedup": 1.4916123251578812,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 8,
+        "pair": "A5_vs_A3",
+        "before_s": 0.08634213,
+        "after_s": 0.04850641,
+        "speedup": 1.7800148475222142,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 0.078577025,
+        "after_s": 0.04836693,
+        "speedup": 1.624602285073706,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 16,
+        "pair": "A5_vs_A3",
+        "before_s": 0.08564940500000001,
+        "after_s": 0.053259275,
+        "speedup": 1.6081594238749966,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 24,
+        "pair": "A5_vs_A3",
+        "before_s": 0.08493218,
+        "after_s": 0.053005689999999994,
+        "speedup": 1.6023219393993362,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A5_vs_A3",
+        "before_s": 0.09547486,
+        "after_s": 0.052646490000000004,
+        "speedup": 1.8135085548913135,
+        "math_equivalence_rel_err": null
+      }
+    ]
+  }
+}
