@@ -1,0 +1,18 @@
+{
+ "schema": "adnum-c13-sdaa/1",
+ "phases": {
+  "info": {
+   "device": "sdaa",
+   "torch": "2.7.1",
+   "sdaa_version": null,
+   "device_count": 1,
+   "name": "/dev/tcaicard3",
+   "total_mem_gb": 16.039018496,
+   "smoke": {
+    "jvp": "OK",
+    "autograd_backward": "OK",
+    "vmap": "OK"
+   }
+  }
+ }
+}

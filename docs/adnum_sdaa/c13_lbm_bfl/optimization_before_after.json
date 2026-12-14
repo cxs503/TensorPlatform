@@ -1,0 +1,97 @@
+{
+ "schema": "adnum-c13-sdaa/opt-before-after/1",
+ "generated_utc": "2026-12-13T18:42:27Z",
+ "description": "A5 optimization: before = BFL (per-call index arithmetic, no checkpoint); after = BFOptimized (precomputed flat index + wall coefficients, checkpoint k=4). Same math, same objective, same direction. dJ_dir must match (mathematical equivalence).",
+ "configs": [
+  {
+   "n": 64,
+   "Nt": 40,
+   "dtype": "fp64",
+   "before": {
+    "fwd_median_ms": 423.24468959122896,
+    "fwd_samples_ms": [
+     420.88624089956284,
+     428.54286916553974,
+     424.0079093724489,
+     421.34292982518673,
+     422.481469810009,
+     427.580788731575,
+     421.6445703059435,
+     424.7352797538042,
+     421.7881094664335,
+     456.98816888034344
+    ],
+    "backward_ms": 511.2877991050482,
+    "peak_mem_mb": 115.439616,
+    "dJ_dir": 0.3280740161304728
+   },
+   "after": {
+    "fwd_median_ms": 456.34346920996904,
+    "fwd_samples_ms": [
+     486.3612186163664,
+     479.27279956638813,
+     478.1806096434593,
+     487.72183060646057,
+     471.0649289190769,
+     441.62200950086117,
+     433.645810931921,
+     434.1069795191288,
+     434.02511067688465,
+     438.2707793265581
+    ],
+    "backward_ms": 884.4005595892668,
+    "peak_mem_mb": 66.750976,
+    "dJ_dir": 0.3280740253337403
+   },
+   "math_equivalence_abs_diff": 9.20326748143907e-09,
+   "math_equivalence_rel_diff": 2.8052412044052256e-08,
+   "peak_mem_reduction_frac": 0.42176716873347886,
+   "backward_time_change_frac": 0.7297509565792701
+  },
+  {
+   "n": 64,
+   "Nt": 40,
+   "dtype": "fp32",
+   "before": {
+    "fwd_median_ms": 383.1631541252136,
+    "fwd_samples_ms": [
+     367.80402064323425,
+     371.92478962242603,
+     373.9563301205635,
+     387.6119293272495,
+     388.8590708374977,
+     379.1659604758024,
+     384.134279564023,
+     382.1920286864042,
+     385.14127023518085,
+     402.3688305169344
+    ],
+    "backward_ms": 311.8811696767807,
+    "peak_mem_mb": 62.683648,
+    "dJ_dir": 0.45032912492752075
+   },
+   "after": {
+    "fwd_median_ms": 396.0438650101423,
+    "fwd_samples_ms": [
+     396.21273055672646,
+     397.9086000472307,
+     395.8749994635582,
+     573.2625890523195,
+     396.7979997396469,
+     394.441120326519,
+     398.1168810278177,
+     388.7926898896694,
+     390.9812606871128,
+     385.84933057427406
+    ],
+    "backward_ms": 734.7833290696144,
+    "peak_mem_mb": 33.696768,
+    "dJ_dir": 0.45032912492752075
+   },
+   "math_equivalence_abs_diff": 0.0,
+   "math_equivalence_rel_diff": 0.0,
+   "peak_mem_reduction_frac": 0.4624312867049474,
+   "backward_time_change_frac": 1.355972083313366
+  }
+ ]
+}

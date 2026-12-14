@@ -1,0 +1,25 @@
+ADNUM C13 - real SDAA device info (machine-generated)
+generated_utc: 2026-12-13T17:27:03Z
+
+device_type: sdaa
+device_name: /dev/tcaicard3
+torch: 2.7.1
+torch_sdaa: 3.1.1a3+gite3971b9
+device_count: 1
+total_mem_gb (torch-reported): 16.039
+note: host teco-smi reports 65536MB/card; torch sees 16.0GB (container/process limit)
+
+AD-mechanism smoke test on SDAA:
+  jvp: OK
+  autograd_backward: OK
+  vmap: OK
+
+jvp note: torch 2.7.1 has a defect where torch.jit.script returns a plain
+function for some ops, breaking torch.func.jvp at decomposition-registration
+time. A surgical shim (torch_jvp_shim.py) wraps torch.jit.script to supply a
+dummy graph for the affected (never-called) nll_loss_* decompositions. The
+source code under test is NOT modified. With the shim, jvp works on SDAA.
+
+driver: sdaa_c13_driver.py (phases: probe/info/local/traj/opt)
+host runner: sdaa_c13_host.py (detached docker + card lock + cleanup)
+image: lbm_test:snap_1114 (torch 2.7.1, torch_sdaa 3.1.1a3, SDAA 3.1.0)
