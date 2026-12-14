@@ -1,0 +1,132 @@
+{
+  "schema": "adnum-sdaa-e2-c18/optimization/1",
+  "pinned_sha": "1f3e7cd75ddfca8656bc6c627ee4d391c8808f7c",
+  "device": "sdaa:0",
+  "block_orig": 16,
+  "block_opt": 256,
+  "description": "A1-orig vs A1-opt (analytic block-size tuning) and A4 vs A5 (vjp block-size tuning). Same math, block_rows is a pure performance knob (proven invariant by pinned tests).",
+  "fp64": {
+    "analytic": [
+      {
+        "panels": 20,
+        "A1_orig_median_s": 0.021481860429048538,
+        "A1_opt_median_s": 0.018371980637311935,
+        "speedup": 1.169272973509492,
+        "math_equiv_rel_err": 0.0
+      },
+      {
+        "panels": 80,
+        "A1_orig_median_s": 0.04764948971569538,
+        "A1_opt_median_s": 0.044967830181121826,
+        "speedup": 1.0596350663078993,
+        "math_equiv_rel_err": 0.0
+      },
+      {
+        "panels": 320,
+        "A1_orig_median_s": 0.4724583588540554,
+        "A1_opt_median_s": 0.42960644885897636,
+        "speedup": 1.0997468965116624,
+        "math_equiv_rel_err": 0.0
+      },
+      {
+        "panels": 1280,
+        "A1_orig_median_s": 6.522218639031053,
+        "A1_opt_median_s": 6.448804998770356,
+        "speedup": 1.0113840688739533,
+        "math_equiv_rel_err": 0.0
+      }
+    ],
+    "ad": [
+      {
+        "panels": 20,
+        "A4_median_s": 0.034595759585499763,
+        "A5_median_s": 0.02758917026221752,
+        "speedup": 1.2539615819065622,
+        "math_equiv_rel_err": 1.5226527877191658e-07
+      },
+      {
+        "panels": 80,
+        "A4_median_s": 0.05371762998402119,
+        "A5_median_s": 0.03302058018743992,
+        "speedup": 1.6267924330552446,
+        "math_equiv_rel_err": 1.2803619271527274e-07
+      },
+      {
+        "panels": 320,
+        "A4_median_s": 0.3202535603195429,
+        "A5_median_s": 0.2822325509041548,
+        "speedup": 1.1347151818370516,
+        "math_equiv_rel_err": 7.40181601502034e-07
+      },
+      {
+        "panels": 1280,
+        "A4_median_s": 4.177900990471244,
+        "A5_median_s": 4.010512290522456,
+        "speedup": 1.0417374858429824,
+        "math_equiv_rel_err": 1.0778830203932952e-07
+      }
+    ]
+  },
+  "fp32": {
+    "analytic": [
+      {
+        "panels": 20,
+        "A1_orig_median_s": 0.022449610754847527,
+        "A1_opt_median_s": 0.018073460087180138,
+        "speedup": 1.2421313155620644,
+        "math_equiv_rel_err": 0.0
+      },
+      {
+        "panels": 80,
+        "A1_orig_median_s": 0.0356015395373106,
+        "A1_opt_median_s": 0.018660658970475197,
+        "speedup": 1.9078393530281639,
+        "math_equiv_rel_err": 0.0
+      },
+      {
+        "panels": 320,
+        "A1_orig_median_s": 0.1311808805912733,
+        "A1_opt_median_s": 0.0732022300362587,
+        "speedup": 1.7920339383963644,
+        "math_equiv_rel_err": 0.0
+      },
+      {
+        "panels": 1280,
+        "A1_orig_median_s": 0.5792684499174356,
+        "A1_opt_median_s": 0.5053978394716978,
+        "speedup": 1.1461632889506537,
+        "math_equiv_rel_err": 0.0
+      }
+    ],
+    "ad": [
+      {
+        "panels": 20,
+        "A4_median_s": 0.03165179118514061,
+        "A5_median_s": 0.025441261008381844,
+        "speedup": 1.2441125137119835,
+        "math_equiv_rel_err": 1.519003660632734e-07
+      },
+      {
+        "panels": 80,
+        "A4_median_s": 0.05109427124261856,
+        "A5_median_s": 0.02759946882724762,
+        "speedup": 1.85127734024271,
+        "math_equiv_rel_err": 2.917975905347703e-07
+      },
+      {
+        "panels": 320,
+        "A4_median_s": 0.19114903919398785,
+        "A5_median_s": 0.14401565864682198,
+        "speedup": 1.3272795541126108,
+        "math_equiv_rel_err": 1.2784736327375867e-06
+      },
+      {
+        "panels": 1280,
+        "A4_median_s": 1.5868843402713537,
+        "A5_median_s": 1.4728712402284145,
+        "speedup": 1.077408735352357,
+        "math_equiv_rel_err": 5.441316943688435e-07
+      }
+    ]
+  }
+}

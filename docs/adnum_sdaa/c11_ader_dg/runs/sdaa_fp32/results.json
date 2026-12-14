@@ -1,0 +1,624 @@
+{
+  "schema": "adnum-sdaa-b2-c11/1",
+  "source_sha": "09d1cd250498146c9520665d3d22431c2747fc12",
+  "device": "sdaa",
+  "dtype": "fp32",
+  "python": "3.11.6",
+  "torch": "2.7.1",
+  "numpy": "2.4.6",
+  "n_samples": 10,
+  "op_sizes": [
+    32,
+    256,
+    1024,
+    4096,
+    16384,
+    65536
+  ],
+  "solver_cells": [
+    12,
+    24,
+    48,
+    96
+  ],
+  "degree": 3,
+  "op": [
+    {
+      "n": 32,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source time_jet enforces FP64 by design; FP32 control uses identical closed forms under A1-opt"
+    },
+    {
+      "n": 32,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.0021029,
+      "mean_s": 0.0020999649999999996,
+      "std_s": 1.7998350696043707e-05,
+      "p10_s": 0.0020753040000000005,
+      "p50_s": 0.0021029,
+      "p90_s": 0.00212578,
+      "raw_samples_s": [
+        0.00211286,
+        0.00208057,
+        0.00210793,
+        0.00207476,
+        0.00208956,
+        0.00212658,
+        0.0020802,
+        0.00209787,
+        0.00211858,
+        0.00211074
+      ]
+    },
+    {
+      "n": 32,
+      "mode": "A2",
+      "status": "FAIL",
+      "rel_err_vs_A1orig": 1.4525971412658691,
+      "n_samples": 10,
+      "median_s": 0.20411067,
+      "mean_s": 0.20539914499999998,
+      "std_s": 0.0031694724219663993,
+      "p10_s": 0.201294511,
+      "p50_s": 0.20411067,
+      "p90_s": 0.20972362900000002,
+      "raw_samples_s": [
+        0.20824659,
+        0.20982192,
+        0.20883901,
+        0.20879267,
+        0.20324352,
+        0.20112427,
+        0.20287545,
+        0.20282668,
+        0.20382413,
+        0.20439721
+      ]
+    },
+    {
+      "n": 32,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 32,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 32,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 32,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.00024961000000000004,
+      "mean_s": 0.000258167,
+      "std_s": 1.9045093885594555e-05,
+      "p10_s": 0.000246984,
+      "p50_s": 0.00024961000000000004,
+      "p90_s": 0.000304018,
+      "raw_samples_s": [
+        0.00030758,
+        0.00026061,
+        0.00024997,
+        0.000248,
+        0.00025085,
+        0.00024792,
+        0.00024925,
+        0.00024865,
+        0.00027196,
+        0.00024688
+      ]
+    },
+    {
+      "n": 256,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source time_jet enforces FP64 by design; FP32 control uses identical closed forms under A1-opt"
+    },
+    {
+      "n": 256,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.0020806699999999997,
+      "mean_s": 0.002085101,
+      "std_s": 1.4290078492903187e-05,
+      "p10_s": 0.002073128,
+      "p50_s": 0.0020806699999999997,
+      "p90_s": 0.002119749,
+      "raw_samples_s": [
+        0.00212288,
+        0.00207913,
+        0.00208193,
+        0.00207725,
+        0.00208707,
+        0.00207268,
+        0.00209157,
+        0.00207999,
+        0.00208135,
+        0.00207716
+      ]
+    },
+    {
+      "n": 256,
+      "mode": "A2",
+      "status": "FAIL",
+      "rel_err_vs_A1orig": 1.1937583684921265,
+      "n_samples": 10,
+      "median_s": 0.20352034000000002,
+      "mean_s": 0.20405805,
+      "std_s": 0.0017885101476865551,
+      "p10_s": 0.20288501500000003,
+      "p50_s": 0.20352034000000002,
+      "p90_s": 0.208543365,
+      "raw_samples_s": [
+        0.20285839,
+        0.20332065,
+        0.20379766,
+        0.20374862,
+        0.20312464,
+        0.20332565,
+        0.20369248,
+        0.20435553,
+        0.2033482,
+        0.20900868
+      ]
+    },
+    {
+      "n": 256,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 256,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 256,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 256,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.000252825,
+      "mean_s": 0.00025333,
+      "std_s": 3.886183503415939e-06,
+      "p10_s": 0.000248009,
+      "p50_s": 0.000252825,
+      "p90_s": 0.000260087,
+      "raw_samples_s": [
+        0.00025745,
+        0.00026038,
+        0.00025361,
+        0.00025378,
+        0.00025126,
+        0.00025651,
+        0.00025154,
+        0.00024881,
+        0.00024792,
+        0.00025204
+      ]
+    },
+    {
+      "n": 1024,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source time_jet enforces FP64 by design; FP32 control uses identical closed forms under A1-opt"
+    },
+    {
+      "n": 1024,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.002090395,
+      "mean_s": 0.002091702,
+      "std_s": 7.409060219308068e-06,
+      "p10_s": 0.002079026,
+      "p50_s": 0.002090395,
+      "p90_s": 0.0021018720000000003,
+      "raw_samples_s": [
+        0.00208673,
+        0.00209793,
+        0.00207817,
+        0.0020969,
+        0.00208702,
+        0.0021,
+        0.00209039,
+        0.00210208,
+        0.0020874,
+        0.0020904
+      ]
+    },
+    {
+      "n": 1024,
+      "mode": "A2",
+      "status": "FAIL",
+      "rel_err_vs_A1orig": 1.556970238685608,
+      "n_samples": 10,
+      "median_s": 0.2116595,
+      "mean_s": 0.21176712700000003,
+      "std_s": 0.004163693777904029,
+      "p10_s": 0.20487688799999998,
+      "p50_s": 0.2116595,
+      "p90_s": 0.21718353300000004,
+      "raw_samples_s": [
+        0.20961501,
+        0.21727518,
+        0.21635871,
+        0.21357818,
+        0.21610712,
+        0.21273258,
+        0.21058642,
+        0.2045774,
+        0.20757228,
+        0.20926839
+      ]
+    },
+    {
+      "n": 1024,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 1024,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 1024,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 1024,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.000247755,
+      "mean_s": 0.000248726,
+      "std_s": 5.309097433232474e-06,
+      "p10_s": 0.00024298699999999998,
+      "p50_s": 0.000247755,
+      "p90_s": 0.000259693,
+      "raw_samples_s": [
+        0.00025396,
+        0.00025091,
+        0.00024927,
+        0.00024743,
+        0.00024808,
+        0.00024566,
+        0.00024559,
+        0.00024305,
+        0.00024298,
+        0.00026033
+      ]
+    },
+    {
+      "n": 4096,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source time_jet enforces FP64 by design; FP32 control uses identical closed forms under A1-opt"
+    },
+    {
+      "n": 4096,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.00205043,
+      "mean_s": 0.002051189,
+      "std_s": 7.292886107555648e-06,
+      "p10_s": 0.002042151,
+      "p50_s": 0.00205043,
+      "p90_s": 0.002060562,
+      "raw_samples_s": [
+        0.00205995,
+        0.00204549,
+        0.00205148,
+        0.00204288,
+        0.00205936,
+        0.00205564,
+        0.00204501,
+        0.00206063,
+        0.00204207,
+        0.00204938
+      ]
+    },
+    {
+      "n": 4096,
+      "mode": "A2",
+      "status": "FAIL",
+      "rel_err_vs_A1orig": 1.6865178346633911,
+      "n_samples": 10,
+      "median_s": 0.20387329,
+      "mean_s": 0.204665567,
+      "std_s": 0.0023871600237383456,
+      "p10_s": 0.20172887099999998,
+      "p50_s": 0.20387329,
+      "p90_s": 0.209267496,
+      "raw_samples_s": [
+        0.20539099,
+        0.20944591,
+        0.20766177,
+        0.20532017,
+        0.20411227,
+        0.20355035,
+        0.20363431,
+        0.20225358,
+        0.20167057,
+        0.20361575
+      ]
+    },
+    {
+      "n": 4096,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 4096,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 4096,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 4096,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.000248475,
+      "mean_s": 0.000253554,
+      "std_s": 1.588431665371714e-05,
+      "p10_s": 0.00024476400000000007,
+      "p50_s": 0.000248475,
+      "p90_s": 0.00029341899999999995,
+      "raw_samples_s": [
+        0.00025372,
+        0.00025253,
+        0.00024864,
+        0.00024831,
+        0.00024752,
+        0.00024534,
+        0.00025193,
+        0.00024498,
+        0.00029783,
+        0.00024474
+      ]
+    },
+    {
+      "n": 16384,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source time_jet enforces FP64 by design; FP32 control uses identical closed forms under A1-opt"
+    },
+    {
+      "n": 16384,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.002056265,
+      "mean_s": 0.002053559,
+      "std_s": 8.865110703075202e-06,
+      "p10_s": 0.002043381,
+      "p50_s": 0.002056265,
+      "p90_s": 0.00206756,
+      "raw_samples_s": [
+        0.00205908,
+        0.00205973,
+        0.00204537,
+        0.00205813,
+        0.00204337,
+        0.00206843,
+        0.00204414,
+        0.00205946,
+        0.00204348,
+        0.0020544
+      ]
+    },
+    {
+      "n": 16384,
+      "mode": "A2",
+      "status": "FAIL",
+      "rel_err_vs_A1orig": 1.65377938747406,
+      "n_samples": 10,
+      "median_s": 0.20343380500000002,
+      "mean_s": 0.203350322,
+      "std_s": 0.0019363539565539728,
+      "p10_s": 0.20044408099999997,
+      "p50_s": 0.20343380500000002,
+      "p90_s": 0.205856463,
+      "raw_samples_s": [
+        0.20177076,
+        0.20119955,
+        0.20036014,
+        0.20228156,
+        0.20294838,
+        0.20391923,
+        0.20585388,
+        0.20487282,
+        0.20585675,
+        0.20444015
+      ]
+    },
+    {
+      "n": 16384,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 16384,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 16384,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 16384,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.000253455,
+      "mean_s": 0.000253671,
+      "std_s": 4.232389527336912e-06,
+      "p10_s": 0.000248305,
+      "p50_s": 0.000253455,
+      "p90_s": 0.000261459,
+      "raw_samples_s": [
+        0.00026193,
+        0.000257,
+        0.00025399,
+        0.00025292,
+        0.00025413,
+        0.00025722,
+        0.00025247,
+        0.00024827,
+        0.00025016,
+        0.00024862
+      ]
+    },
+    {
+      "n": 65536,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source time_jet enforces FP64 by design; FP32 control uses identical closed forms under A1-opt"
+    },
+    {
+      "n": 65536,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.0021016200000000002,
+      "mean_s": 0.002104748,
+      "std_s": 1.2309693380060769e-05,
+      "p10_s": 0.002092349,
+      "p50_s": 0.0021016200000000002,
+      "p90_s": 0.0021300439999999998,
+      "raw_samples_s": [
+        0.00209872,
+        0.00210714,
+        0.00209227,
+        0.00213109,
+        0.00212063,
+        0.00210094,
+        0.00209306,
+        0.0021023,
+        0.00209683,
+        0.0021045
+      ]
+    },
+    {
+      "n": 65536,
+      "mode": "A2",
+      "status": "FAIL",
+      "rel_err_vs_A1orig": 1.6508814096450806,
+      "n_samples": 10,
+      "median_s": 0.20989905,
+      "mean_s": 0.210498154,
+      "std_s": 0.0041672864488089415,
+      "p10_s": 0.20587562799999998,
+      "p50_s": 0.20989905,
+      "p90_s": 0.21960697499999998,
+      "raw_samples_s": [
+        0.20963432,
+        0.21016378,
+        0.21053148,
+        0.21084874,
+        0.20937014,
+        0.20601484,
+        0.2140848,
+        0.22022055,
+        0.20586016,
+        0.20825273
+      ]
+    },
+    {
+      "n": 65536,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 65536,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 65536,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend FP64-gated by design; nested AD broken in torch 2.7.1; C10 jacrev FP32 TecoBLAS precedent"
+    },
+    {
+      "n": 65536,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "n_samples": 10,
+      "median_s": 0.00025281,
+      "mean_s": 0.000254843,
+      "std_s": 7.2566981319177064e-06,
+      "p10_s": 0.000248557,
+      "p50_s": 0.00025281,
+      "p90_s": 0.000271747,
+      "raw_samples_s": [
+        0.00025948,
+        0.00025669,
+        0.00025358,
+        0.00025408,
+        0.00024972,
+        0.00027311,
+        0.00025184,
+        0.00024943,
+        0.00025204,
+        0.00024846
+      ]
+    }
+  ],
+  "solver": [],
+  "equivalence": [],
+  "status": "DONE"
+}

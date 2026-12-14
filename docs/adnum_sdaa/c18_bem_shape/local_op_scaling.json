@@ -1,0 +1,56 @@
+{
+  "schema": "adnum-sdaa-e2-c18/local-op-scaling/1",
+  "pinned_sha": "1f3e7cd75ddfca8656bc6c627ee4d391c8808f7c",
+  "device": "sdaa:0",
+  "dtype": "torch.float64",
+  "quadrature_order": 6,
+  "block_rows": 16,
+  "source": "sdaa_probe_start.py + container logs (machine-generated)",
+  "probe": "_operators(v, f, rules, 16) forward and _operators(v, f, rules, 16, dt) directional",
+  "levels": [
+    {
+      "level": 0,
+      "panels": 20,
+      "fwd_s": 0.006,
+      "dir_s": 0.015,
+      "status": "OK"
+    },
+    {
+      "level": 1,
+      "panels": 80,
+      "fwd_s": 0.013,
+      "dir_s": 0.038,
+      "status": "OK"
+    },
+    {
+      "level": 2,
+      "panels": 320,
+      "fwd_s": 0.121,
+      "dir_s": 0.418,
+      "status": "OK"
+    },
+    {
+      "level": 3,
+      "panels": 1280,
+      "fwd_s": 1.807,
+      "dir_s": 6.236,
+      "status": "OK"
+    },
+    {
+      "level": 4,
+      "panels": 5120,
+      "fwd_s": 26.604,
+      "dir_s": 94.628,
+      "status": "OK"
+    },
+    {
+      "level": 5,
+      "panels": 20480,
+      "fwd_s": null,
+      "dir_s": null,
+      "status": "BLOCKED",
+      "error": "SDAA_ERROR_ILLEGAL_ADDRESS (process aborted, exit 134) during _operators at N=20480; dense O(N^2) S/D matrices (20480x20480 = 419M entries, ~3.4GB each in FP64) exceed the SDAA addressable range for this block-loop pattern"
+    }
+  ],
+  "scaling_notes": "fwd and dir both scale ~O(N^2): N=1280->5120 (16x work) fwd 1.807->26.604 (14.7x), dir 6.236->94.628 (15.2x). Level 5 (20480) BLOCKED by SDAA_ERROR_ILLEGAL_ADDRESS."
+}

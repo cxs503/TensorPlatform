@@ -1,0 +1,22 @@
+{
+  "schema": "adnum-sdaa-b2-c11/1-opt",
+  "device": "sdaa",
+  "dtype": "fp64",
+  "pairs": [
+    {
+      "level": "op",
+      "n": 16384,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.002615575
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.00218345
+      },
+      "speedup": 1.1979092720236324,
+      "math_equivalence_rel_err": 0.0
+    }
+  ]
+}

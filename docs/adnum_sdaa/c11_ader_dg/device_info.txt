@@ -1,0 +1,31 @@
+# device_info.txt - ADNUM-SDAA-B2 c11 (machine-generated)
+
+## CPU (local container, loongarch64)
+machine: loongarch64
+python: 3.11.6
+torch: 2.7.1
+
+## SDAA (host 99, isolated container per card lock)
+torch_sdaa_version: 3.1.1a3+gite3971b9
+torch_version: 2.7.1
+sdaa_device_count: 1
+machine: loongarch64
+  Sun Dec 13 18:45:34 2026
+  +-----------------------------------------------------------------------------+
+  |  TECO-SMI: 1.15.0        SDAADriver: 3.1.0        SDAARuntime: 3.1.0        |
+  |-------------------------------+----------------------+----------------------|
+  | Index  Name                   | Bus-Id               | Health      SPE-Util |
+  |        Temp          Pwr Usage|          Memory-Usage|                      |
+  |=============================================================================|
+  |   0    TECO_AICARD_01         | 00000002:05:00.0     | OK                0% |
+  |        40C                84W |      258MB / 16384MB |                      |
+  +-------------------------------+----------------------+----------------------+
+  +-----------------------------------------------------------------------------+
+  | Processes:                                                                  |
+  |  Device       PID      Process name                            Memory Usage |
+  |=============================================================================|
+  |     0     2516991      python3                                       258 MB |
+  +-----------------------------------------------------------------------------+
+
+Note: SDAA runs used cards locked via /tmp/sdaa_locks/cardN;
+container image lbm_test:snap_1114 (torch 2.7.1, torch_sdaa 3.1.1a3).

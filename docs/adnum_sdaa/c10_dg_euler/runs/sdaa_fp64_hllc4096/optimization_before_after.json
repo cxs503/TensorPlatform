@@ -1,0 +1,37 @@
+{
+  "schema": "adnum-sdaa-b2-c10/1-opt",
+  "device": "sdaa",
+  "dtype": "fp64",
+  "pairs": [
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "pair": "A5_vs_A3A4",
+      "before": {
+        "mode": "A4",
+        "median_s": 0.058030645000000006
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.05919302
+      },
+      "speedup": 0.9803629718503973,
+      "math_equivalence_rel_err": 2.807093941508366e-16
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.046007545
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.045647944999999995
+      },
+      "speedup": 1.0078776821169058,
+      "math_equivalence_rel_err": 0.0
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "adnum-sdaa-b2-c11/1-opt",
+  "device": "cpu",
+  "dtype": "fp64",
+  "pairs": [
+    {
+      "level": "solver",
+      "cells": 12,
+      "pair": "A5_vs_A3",
+      "before": {
+        "mode": "A3",
+        "median_s": 7.049403545
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.071393665
+      },
+      "speedup": 98.73990283311552,
+      "math_equivalence_rel_err": null
+    }
+  ]
+}

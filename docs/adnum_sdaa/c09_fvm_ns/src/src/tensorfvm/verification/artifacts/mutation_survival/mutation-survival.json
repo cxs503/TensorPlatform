@@ -1,0 +1,117 @@
+{
+ "tool": "scripts/audit_mutation_survival.py",
+ "python": "3.11.6",
+ "numpy": "2.4.6",
+ "torch": "2.7.1",
+ "scipy": "1.16.0",
+ "killed": 6,
+ "survived": 0,
+ "invalid": 0,
+ "mutants": [
+  {
+   "id": "BF-RC-SIGN",
+   "file": "src/tensorfvm/body_fitted.py",
+   "description": "Rhie--Chow damping enters the face flux with the wrong sign",
+   "rationale": "The damping term is what prevents checkerboard pressure/velocity decoupling on collocated grids; flipping it must move the steady solution or destroy convergence.",
+   "expected": "killed",
+   "tests": [
+    "tests/test_body_fitted.py",
+    "tests/test_mutation_coverage.py"
+   ],
+   "status": "killed",
+   "returncode": 1,
+   "first_failure": "tests/test_mutation_coverage.py::test_rhie_chow_damping_is_diffusive_in_the_pressure_field",
+   "duration_seconds": 38.794,
+   "summary_line": "1 failed, 27 passed, 1 skipped, 2 warnings in 35.92s",
+   "source_restored": true,
+   "source_sha256": "4e633fa42c1171cf57aca5bf930827f97a30dada4e405bf3ac9c1068ba1bb7a7"
+  },
+  {
+   "id": "BF-NONORTHO-DROP",
+   "file": "src/tensorfvm/body_fitted.py",
+   "description": "Non-orthogonal cross term dropped from the face normal pressure",
+   "rationale": "On skewed body-fitted cells the projected-gradient correction carries the tangential part of the pressure gradient into the face flux.  If no test varies skewness, the deletion survives and the suite only certifies orthogonal-grid behaviour.",
+   "expected": "killed",
+   "tests": [
+    "tests/test_body_fitted.py"
+   ],
+   "status": "killed",
+   "returncode": 1,
+   "first_failure": "tests/test_body_fitted.py::FittedSolverTests::test_damped_pressure_response_matches_predictor_sensitivity",
+   "duration_seconds": 9.695,
+   "summary_line": "1 failed, 9 passed, 1 skipped, 2 warnings in 6.71s",
+   "source_restored": true,
+   "source_sha256": "4e633fa42c1171cf57aca5bf930827f97a30dada4e405bf3ac9c1068ba1bb7a7"
+  },
+  {
+   "id": "BF-DAMP-RATIO",
+   "file": "src/tensorfvm/body_fitted.py",
+   "description": "Pseudo-time damping ratio inverted (steady_df/df instead of df/steady_df)",
+   "rationale": "beta blends the retained face-flux memory with the unrelaxed operator; inverting the ratio selects the complementary blend, so the pseudo-time and velocity-relaxation equivalence tests must fail.",
+   "expected": "killed",
+   "tests": [
+    "tests/test_body_fitted.py"
+   ],
+   "status": "killed",
+   "returncode": 1,
+   "first_failure": "tests/test_body_fitted.py::FittedSolverTests::test_damped_pressure_response_matches_predictor_sensitivity",
+   "duration_seconds": 9.123,
+   "summary_line": "1 failed, 9 passed, 1 skipped, 2 warnings in 6.43s",
+   "source_restored": true,
+   "source_sha256": "4e633fa42c1171cf57aca5bf930827f97a30dada4e405bf3ac9c1068ba1bb7a7"
+  },
+  {
+   "id": "CP-WEIGHT-SWAP",
+   "file": "src/tensorfvm/conservative_pressure.py",
+   "description": "Projected-linear face weights applied to the wrong owner/neighbour",
+   "rationale": "Swapping the bracket keeps the weights admissible, so the existing bracketing guard cannot catch it; only a test that compares the interpolated face value against the exact linear field on a stretched grid can.",
+   "expected": "killed",
+   "tests": [
+    "tests/test_mutation_coverage.py",
+    "tests/test_multi_element_flow.py"
+   ],
+   "status": "killed",
+   "returncode": 1,
+   "first_failure": "tests/test_mutation_coverage.py::test_projected_linear_weights_reproduce_affine_face_values_on_a_stretched_grid",
+   "duration_seconds": 9.153,
+   "summary_line": "1 failed, 1 passed, 2 warnings in 5.97s",
+   "source_restored": true,
+   "source_sha256": "46914848e8b45a85e1580f575d76597c887d38a3bfee9be84e474d314e6eaf32"
+  },
+  {
+   "id": "CP-OUTLET-DROP",
+   "file": "src/tensorfvm/conservative_pressure.py",
+   "description": "Outlet faces no longer zeroed in the Gauss pressure gradient",
+   "rationale": "The gauge of a pressure gradient with a prescribed outlet pressure depends on this masking; a suite that only checks force balance can let it through.",
+   "expected": "killed",
+   "tests": [
+    "tests/test_multi_element_flow.py"
+   ],
+   "status": "killed",
+   "returncode": 1,
+   "first_failure": "tests/test_multi_element_flow.py::MultiElementFlowTests::test_coupled_frozen_reconstruction_operator",
+   "duration_seconds": 8.627,
+   "summary_line": "1 failed, 2 warnings in 5.98s",
+   "source_restored": true,
+   "source_sha256": "46914848e8b45a85e1580f575d76597c887d38a3bfee9be84e474d314e6eaf32"
+  },
+  {
+   "id": "STAG-UPWIND",
+   "file": "src/tensorfvm/solver.py",
+   "description": "Staggered u-face interpolation replaced by first-order upwind",
+   "rationale": "Upwinding biases every face value, so the channel-profile refinement test and the steady-state equivalence tests should react; if tolerances are loose enough it survives.",
+   "expected": "killed",
+   "tests": [
+    "tests/test_mutation_coverage.py",
+    "tests/test_solver.py"
+   ],
+   "status": "killed",
+   "returncode": 1,
+   "first_failure": "tests/test_mutation_coverage.py::test_face_to_cell_reconstruction_is_second_order",
+   "duration_seconds": 8.847,
+   "summary_line": "1 failed, 2 passed, 2 warnings in 5.97s",
+   "source_restored": true,
+   "source_sha256": "f758b76e196844d7e5e150af12b4885bbdbe5d27537c03616e4393ec24823d93"
+  }
+ ]
+}

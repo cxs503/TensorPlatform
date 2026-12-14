@@ -1,0 +1,97 @@
+{
+  "schema": "adnum-sdaa-b2-c10/1-opt",
+  "device": "cpu",
+  "dtype": "fp64",
+  "pairs": [
+    {
+      "kind": "dg",
+      "n": 24,
+      "pair": "A5_vs_A3A4",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.019263580000000002
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.018954645
+      },
+      "speedup": 1.0162986434195946,
+      "math_equivalence_rel_err": 3.3330875910339003e-16
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.00996404
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.006573855
+      },
+      "speedup": 1.5157072980770037,
+      "math_equivalence_rel_err": 0.0
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "pair": "A5_vs_A3A4",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.019818775
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.05058691
+      },
+      "speedup": 0.39177674619778124,
+      "math_equivalence_rel_err": 3.376322679851495e-16
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.008983270000000002
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.0076086850000000004
+      },
+      "speedup": 1.180659995781137,
+      "math_equivalence_rel_err": 0.0
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "pair": "A5_vs_A3A4",
+      "before": {
+        "mode": "A3",
+        "median_s": 0.03097441
+      },
+      "after": {
+        "mode": "A5",
+        "median_s": 0.02884018
+      },
+      "speedup": 1.07400196531367,
+      "math_equivalence_rel_err": 3.2182049538125404e-16
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "pair": "A1opt_vs_A1orig",
+      "before": {
+        "mode": "A1-orig",
+        "median_s": 0.030952315
+      },
+      "after": {
+        "mode": "A1-opt",
+        "median_s": 0.021453345
+      },
+      "speedup": 1.4427733763662498,
+      "math_equivalence_rel_err": 0.0
+    }
+  ]
+}

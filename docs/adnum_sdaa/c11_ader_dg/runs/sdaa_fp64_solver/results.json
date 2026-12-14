@@ -1,0 +1,491 @@
+{
+  "schema": "adnum-sdaa-b2-c11/1",
+  "source_sha": "09d1cd250498146c9520665d3d22431c2747fc12",
+  "device": "sdaa",
+  "dtype": "fp64",
+  "python": "3.11.6",
+  "torch": "2.7.1",
+  "numpy": "2.4.6",
+  "n_samples": 10,
+  "op_sizes": [
+    32,
+    256,
+    1024,
+    4096,
+    16384,
+    65536
+  ],
+  "solver_cells": [
+    24,
+    48,
+    96
+  ],
+  "degree": 3,
+  "op": [],
+  "solver": [
+    {
+      "cells": 24,
+      "mode": "A0",
+      "status": "PASS",
+      "steps": 47,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 3.518589251489747e-06,
+      "mass_drift": 2.7755575615628914e-17
+    },
+    {
+      "cells": 24,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend uses torch.func.jvp: AttributeError in torch 2.7.1 (jit.script defect, decompositions_for_jvp.py:93); verified CPU + SDAA"
+    },
+    {
+      "cells": 24,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt == A0 at solver level: the analytic jet IS the no-AD path (documented)"
+    },
+    {
+      "cells": 24,
+      "mode": "A2",
+      "status": "PASS",
+      "steps": 47,
+      "velocity_difference_vs_A0": 2.388931768610764e-12,
+      "relative_l2_vs_exact": 3.5185892487676067e-06,
+      "mass_drift": 1.1102230246251565e-16
+    },
+    {
+      "cells": 24,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "resume skip"
+    },
+    {
+      "cells": 24,
+      "mode": "A4",
+      "status": "PASS",
+      "steps": 47,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 3.518589251489747e-06,
+      "mass_drift": 2.7755575615628914e-17
+    },
+    {
+      "cells": 24,
+      "mode": "A5",
+      "status": "PASS",
+      "steps": 47,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 3.518589251489747e-06,
+      "mass_drift": 2.7755575615628914e-17
+    },
+    {
+      "cells": 24,
+      "mode": "A0",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 0.30228813,
+      "mean_s": 0.304357198,
+      "std_s": 0.004698748671396583,
+      "p10_s": 0.30012250900000004,
+      "p50_s": 0.30228813,
+      "p90_s": 0.312098367,
+      "raw_samples_s": [
+        0.30007403,
+        0.30284339,
+        0.31049859,
+        0.30107711,
+        0.30055882,
+        0.30242284,
+        0.30139001,
+        0.31027765,
+        0.31227612,
+        0.30215342
+      ]
+    },
+    {
+      "cells": 24,
+      "mode": "A2",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 8.38800488,
+      "mean_s": 8.414207712,
+      "std_s": 0.15920873302449579,
+      "p10_s": 8.206331105,
+      "p50_s": 8.38800488,
+      "p90_s": 8.775130119999998,
+      "raw_samples_s": [
+        8.37757483,
+        8.3791661,
+        8.19538079,
+        8.30488394,
+        8.45905561,
+        8.39726902,
+        8.39684366,
+        8.47260016,
+        8.35055845,
+        8.80874456
+      ]
+    },
+    {
+      "cells": 24,
+      "mode": "A4",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 0.800723165,
+      "mean_s": 0.822737761,
+      "std_s": 0.059897045783935406,
+      "p10_s": 0.766028714,
+      "p50_s": 0.800723165,
+      "p90_s": 0.9236060269999999,
+      "raw_samples_s": [
+        0.82625154,
+        0.92097017,
+        0.85922157,
+        0.79308757,
+        0.76950079,
+        0.7659108,
+        0.9238989,
+        0.76708994,
+        0.79554,
+        0.80590633
+      ]
+    },
+    {
+      "cells": 24,
+      "mode": "A5",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 0.660807085,
+      "mean_s": 0.6740718990000001,
+      "std_s": 0.03997932039440099,
+      "p10_s": 0.6378824830000001,
+      "p50_s": 0.660807085,
+      "p90_s": 0.7481962720000002,
+      "raw_samples_s": [
+        0.66076357,
+        0.66316883,
+        0.7496717,
+        0.73491742,
+        0.64034914,
+        0.64488962,
+        0.63760841,
+        0.64997706,
+        0.6608506,
+        0.69852264
+      ]
+    },
+    {
+      "cells": 48,
+      "mode": "A0",
+      "status": "PASS",
+      "steps": 94,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 2.3203717359235772e-07,
+      "mass_drift": 1.942890293094024e-16
+    },
+    {
+      "cells": 48,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend uses torch.func.jvp: AttributeError in torch 2.7.1 (jit.script defect, decompositions_for_jvp.py:93); verified CPU + SDAA"
+    },
+    {
+      "cells": 48,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt == A0 at solver level: the analytic jet IS the no-AD path (documented)"
+    },
+    {
+      "cells": 48,
+      "mode": "A2",
+      "status": "PASS",
+      "steps": 94,
+      "velocity_difference_vs_A0": 2.8919902171768778e-12,
+      "relative_l2_vs_exact": 2.3203717356970393e-07,
+      "mass_drift": 1.3877787807814457e-16
+    },
+    {
+      "cells": 48,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "resume skip"
+    },
+    {
+      "cells": 48,
+      "mode": "A4",
+      "status": "PASS",
+      "steps": 94,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 2.3203717359235772e-07,
+      "mass_drift": 1.942890293094024e-16
+    },
+    {
+      "cells": 48,
+      "mode": "A5",
+      "status": "PASS",
+      "steps": 94,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 2.3203717359235772e-07,
+      "mass_drift": 1.942890293094024e-16
+    },
+    {
+      "cells": 48,
+      "mode": "A0",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 0.62496695,
+      "mean_s": 0.630153233,
+      "std_s": 0.017871332633486926,
+      "p10_s": 0.611647645,
+      "p50_s": 0.62496695,
+      "p90_s": 0.6601814420000001,
+      "raw_samples_s": [
+        0.65642405,
+        0.63246409,
+        0.62836102,
+        0.62157288,
+        0.61139067,
+        0.61565075,
+        0.66059893,
+        0.64378927,
+        0.61396042,
+        0.61732025
+      ]
+    },
+    {
+      "cells": 48,
+      "mode": "A2",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 27.544519645,
+      "mean_s": 26.615202179,
+      "std_s": 5.573935321194413,
+      "p10_s": 16.996102259999997,
+      "p50_s": 27.544519645,
+      "p90_s": 32.499585071,
+      "raw_samples_s": [
+        17.23253244,
+        16.96983224,
+        25.94705258,
+        26.51966947,
+        25.64013685,
+        28.56936982,
+        29.68477538,
+        30.97955198,
+        32.54834371,
+        32.06075732
+      ]
+    },
+    {
+      "cells": 48,
+      "mode": "A4",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 3.405163885,
+      "mean_s": 3.365023705,
+      "std_s": 0.3814435238815406,
+      "p10_s": 2.721123494,
+      "p50_s": 3.405163885,
+      "p90_s": 3.9939373470000006,
+      "raw_samples_s": [
+        3.21358213,
+        3.29814215,
+        3.53784881,
+        3.64981611,
+        4.03217304,
+        3.53928434,
+        3.45959308,
+        3.35073469,
+        2.70527153,
+        2.86379117
+      ]
+    },
+    {
+      "cells": 48,
+      "mode": "A5",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 2.36389775,
+      "mean_s": 2.390208738,
+      "std_s": 0.1999304954501235,
+      "p10_s": 2.157086886,
+      "p50_s": 2.36389775,
+      "p90_s": 2.7563323040000003,
+      "raw_samples_s": [
+        2.22554659,
+        2.15151328,
+        2.44113598,
+        2.52869588,
+        2.28665952,
+        2.48423747,
+        2.55735629,
+        2.77844075,
+        2.20724934,
+        2.24125228
+      ]
+    },
+    {
+      "cells": 96,
+      "mode": "A0",
+      "status": "PASS",
+      "steps": 187,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 1.5131873929130956e-08,
+      "mass_drift": 2.498001805406602e-16
+    },
+    {
+      "cells": 96,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source 'ad' backend uses torch.func.jvp: AttributeError in torch 2.7.1 (jit.script defect, decompositions_for_jvp.py:93); verified CPU + SDAA"
+    },
+    {
+      "cells": 96,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt == A0 at solver level: the analytic jet IS the no-AD path (documented)"
+    },
+    {
+      "cells": 96,
+      "mode": "A2",
+      "status": "PASS",
+      "steps": 187,
+      "velocity_difference_vs_A0": 1.6083314959716608e-12,
+      "relative_l2_vs_exact": 1.5131873910508123e-08,
+      "mass_drift": 2.220446049250313e-16
+    },
+    {
+      "cells": 96,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "resume skip"
+    },
+    {
+      "cells": 96,
+      "mode": "A4",
+      "status": "PASS",
+      "steps": 187,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 1.5131873929130956e-08,
+      "mass_drift": 2.498001805406602e-16
+    },
+    {
+      "cells": 96,
+      "mode": "A5",
+      "status": "PASS",
+      "steps": 187,
+      "velocity_difference_vs_A0": 0.0,
+      "relative_l2_vs_exact": 1.5131873929130956e-08,
+      "mass_drift": 2.498001805406602e-16
+    },
+    {
+      "cells": 96,
+      "mode": "A0",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 1.40580829,
+      "mean_s": 1.411799104,
+      "std_s": 0.013816758674654024,
+      "p10_s": 1.394516703,
+      "p50_s": 1.40580829,
+      "p90_s": 1.4323131500000001,
+      "raw_samples_s": [
+        1.41786323,
+        1.40590284,
+        1.40342325,
+        1.39381743,
+        1.40571374,
+        1.43254378,
+        1.40125665,
+        1.40081016,
+        1.42642248,
+        1.43023748
+      ]
+    },
+    {
+      "cells": 96,
+      "mode": "A2",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 40.552346575,
+      "mean_s": 41.499731293,
+      "std_s": 1.9419038478879427,
+      "p10_s": 40.081055829,
+      "p50_s": 40.552346575,
+      "p90_s": 45.125598137000004,
+      "raw_samples_s": [
+        44.41575506,
+        45.20446959,
+        42.93535075,
+        40.53825331,
+        40.70859199,
+        40.07386065,
+        40.14581244,
+        40.2602187,
+        40.56643984,
+        40.1485606
+      ]
+    },
+    {
+      "cells": 96,
+      "mode": "A4",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 3.3501297350000003,
+      "mean_s": 3.3663837389999998,
+      "std_s": 0.0755303953806952,
+      "p10_s": 3.3085300180000004,
+      "p50_s": 3.3501297350000003,
+      "p90_s": 3.554078561,
+      "raw_samples_s": [
+        3.35117316,
+        3.57527082,
+        3.33501313,
+        3.36213701,
+        3.35216253,
+        3.34828266,
+        3.36334823,
+        3.30724208,
+        3.34908631,
+        3.32012146
+      ]
+    },
+    {
+      "cells": 96,
+      "mode": "A5",
+      "rep": "timing",
+      "status": "TIMED",
+      "n_samples": 10,
+      "median_s": 2.93338879,
+      "mean_s": 2.937619152,
+      "std_s": 0.02006600203690748,
+      "p10_s": 2.9123504369999997,
+      "p50_s": 2.93338879,
+      "p90_s": 2.97149339,
+      "raw_samples_s": [
+        2.92809426,
+        2.94441166,
+        2.93241766,
+        2.96988815,
+        2.9135925,
+        2.93712553,
+        2.93307422,
+        2.91221243,
+        2.93370336,
+        2.97167175
+      ]
+    }
+  ],
+  "equivalence": [],
+  "status": "DONE"
+}
