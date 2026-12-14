@@ -1,0 +1,254 @@
+{
+  "benchmark": "TensorDEM C15 Bond Event Sensitivity",
+  "cpu_regression": {
+    "status": "PASS",
+    "tests_passed": 10,
+    "energy_error_max": 1e-12,
+    "ad_error_max": 1.74e-16,
+    "fd_error_max": 4.72e-11,
+    "frozen_error_max": 0.925
+  },
+  "sdaa_results": {
+    "device": "sdaa",
+    "torch_version": "2.7.1",
+    "local_operators_summary": [
+      {
+        "pairs": 32,
+        "A0_T0_ms": 5.7119,
+        "A1_opt_T_ms": 9.2381,
+        "A2_FD_T_ms": 18.574,
+        "A3_AD_T_ms": 15.749,
+        "A4_Structured_T_ms": 11.5137,
+        "A5_OptAD_T_ms": 15.8642,
+        "A2_FD_error": 4.4234944648820384e-11,
+        "A3_AD_error": 1.6116289887886396e-16,
+        "A4_Structured_error": 1.6116289887886396e-16,
+        "A5_OptAD_error": 1.6116289887886396e-16,
+        "fwd_bwd_ratio": 2.7572434874484735,
+        "broken_count": 16
+      },
+      {
+        "pairs": 256,
+        "A0_T0_ms": 6.1817,
+        "A1_opt_T_ms": 11.0628,
+        "A2_FD_T_ms": 20.1563,
+        "A3_AD_T_ms": 16.3383,
+        "A4_Structured_T_ms": 11.568,
+        "A5_OptAD_T_ms": 16.9414,
+        "A2_FD_error": 4.787311224992989e-11,
+        "A3_AD_error": 1.596669346420169e-16,
+        "A4_Structured_error": 1.596669346420169e-16,
+        "A5_OptAD_error": 1.596669346420169e-16,
+        "fwd_bwd_ratio": 2.643020182215838,
+        "broken_count": 128
+      },
+      {
+        "pairs": 1024,
+        "A0_T0_ms": 6.7159,
+        "A1_opt_T_ms": 12.5237,
+        "A2_FD_T_ms": 28.0843,
+        "A3_AD_T_ms": 19.2418,
+        "A4_Structured_T_ms": 12.1226,
+        "A5_OptAD_T_ms": 19.2939,
+        "A2_FD_error": 4.3848163445070476e-11,
+        "A3_AD_error": 1.541160263697056e-16,
+        "A4_Structured_error": 1.541160263697056e-16,
+        "A5_OptAD_error": 1.541160263697056e-16,
+        "fwd_bwd_ratio": 2.865124697172518,
+        "broken_count": 512
+      },
+      {
+        "pairs": 4096,
+        "A0_T0_ms": 9.8596,
+        "A1_opt_T_ms": 13.6765,
+        "A2_FD_T_ms": 29.4905,
+        "A3_AD_T_ms": 22.3355,
+        "A4_Structured_T_ms": 13.3887,
+        "A5_OptAD_T_ms": 22.5328,
+        "A2_FD_error": 4.4721893380784985e-11,
+        "A3_AD_error": 1.566287696388346e-16,
+        "A4_Structured_error": 1.566287696388346e-16,
+        "A5_OptAD_error": 1.566287696388346e-16,
+        "fwd_bwd_ratio": 2.265349310243929,
+        "broken_count": 2048
+      },
+      {
+        "pairs": 16384,
+        "A0_T0_ms": 7.5625,
+        "A1_opt_T_ms": 13.5197,
+        "A2_FD_T_ms": 42.4974,
+        "A3_AD_T_ms": 29.7016,
+        "A4_Structured_T_ms": 18.5108,
+        "A5_OptAD_T_ms": 27.2296,
+        "A2_FD_error": 4.495456199241822e-11,
+        "A3_AD_error": 1.5694306569751393e-16,
+        "A4_Structured_error": 1.5694306569751393e-16,
+        "A5_OptAD_error": 1.5694306569751393e-16,
+        "fwd_bwd_ratio": 3.927470700942674,
+        "broken_count": 8192
+      },
+      {
+        "pairs": 65536,
+        "A0_T0_ms": 19.4246,
+        "A1_opt_T_ms": 32.7393,
+        "A2_FD_T_ms": 136.0917,
+        "A3_AD_T_ms": 57.1416,
+        "A4_Structured_T_ms": 39.9878,
+        "A5_OptAD_T_ms": 55.5412,
+        "A2_FD_error": 4.4758474400409087e-11,
+        "A3_AD_error": 1.5611817401854126e-16,
+        "A4_Structured_error": 1.5611817401854126e-16,
+        "A5_OptAD_error": 1.5611817401854126e-16,
+        "fwd_bwd_ratio": 2.9417159019274277,
+        "broken_count": 32768
+      }
+    ],
+    "trajectory_sensitivity_summary": [
+      {
+        "pairs": 32,
+        "A3_AD_T_ms": 16.0709,
+        "A3_AD_error": 2.1147090487500311e-16,
+        "frozen_T_ms": 14.143,
+        "frozen_error": 0.9239707147033428,
+        "broken_count": 16
+      },
+      {
+        "pairs": 256,
+        "A3_AD_T_ms": 16.5591,
+        "A3_AD_error": 2.124511382570087e-16,
+        "frozen_T_ms": 14.2604,
+        "frozen_error": 0.9246498549166308,
+        "broken_count": 128
+      },
+      {
+        "pairs": 1024,
+        "A3_AD_T_ms": 18.8508,
+        "A3_AD_error": 2.0322096491912822e-16,
+        "frozen_T_ms": 16.9294,
+        "frozen_error": 0.9238976090696328,
+        "broken_count": 512
+      }
+    ]
+  },
+  "cpu_results": {
+    "device": "cpu",
+    "local_operators_summary": [
+      {
+        "pairs": 32,
+        "A0_T0_ms": 0.787,
+        "A1_opt_T_ms": 1.4098,
+        "A2_FD_T_ms": 2.428,
+        "A3_AD_T_ms": 4.5808,
+        "A4_Structured_T_ms": 3.1353,
+        "A5_OptAD_T_ms": 3.6011,
+        "A2_FD_error": 4.2172436780735855e-11,
+        "A3_AD_error": 1.7398750089088887e-16,
+        "A4_Structured_error": 1.7398750089088887e-16,
+        "A5_OptAD_error": 1.7398750089088887e-16,
+        "fwd_bwd_ratio": 5.820916195438084,
+        "broken_count": 16
+      },
+      {
+        "pairs": 256,
+        "A0_T0_ms": 0.7067,
+        "A1_opt_T_ms": 1.2849,
+        "A2_FD_T_ms": 2.4358,
+        "A3_AD_T_ms": 3.9009,
+        "A4_Structured_T_ms": 3.378,
+        "A5_OptAD_T_ms": 3.9015,
+        "A2_FD_error": 4.7236043680933135e-11,
+        "A3_AD_error": 1.5954586502315322e-16,
+        "A4_Structured_error": 1.5954586502315322e-16,
+        "A5_OptAD_error": 1.5954586502315322e-16,
+        "fwd_bwd_ratio": 5.519866987406254,
+        "broken_count": 128
+      },
+      {
+        "pairs": 1024,
+        "A0_T0_ms": 0.8952,
+        "A1_opt_T_ms": 1.721,
+        "A2_FD_T_ms": 3.9643,
+        "A3_AD_T_ms": 4.7688,
+        "A4_Structured_T_ms": 4.103,
+        "A5_OptAD_T_ms": 4.7579,
+        "A2_FD_error": 4.386592569031761e-11,
+        "A3_AD_error": 1.531673595581625e-16,
+        "A4_Structured_error": 1.531673595581625e-16,
+        "A5_OptAD_error": 1.531673595581625e-16,
+        "fwd_bwd_ratio": 5.32691416220322,
+        "broken_count": 512
+      },
+      {
+        "pairs": 4096,
+        "A0_T0_ms": 1.6884,
+        "A1_opt_T_ms": 3.2728,
+        "A2_FD_T_ms": 9.7025,
+        "A3_AD_T_ms": 7.6762,
+        "A4_Structured_T_ms": 6.422,
+        "A5_OptAD_T_ms": 7.6301,
+        "A2_FD_error": 4.47082273649396e-11,
+        "A3_AD_error": 1.5577437694769054e-16,
+        "A4_Structured_error": 1.5577437694769054e-16,
+        "A5_OptAD_error": 1.5577437694769054e-16,
+        "fwd_bwd_ratio": 4.546349133961331,
+        "broken_count": 2048
+      },
+      {
+        "pairs": 16384,
+        "A0_T0_ms": 4.7276,
+        "A1_opt_T_ms": 9.9852,
+        "A2_FD_T_ms": 31.7122,
+        "A3_AD_T_ms": 18.7411,
+        "A4_Structured_T_ms": 15.5175,
+        "A5_OptAD_T_ms": 19.0836,
+        "A2_FD_error": 4.489287770811041e-11,
+        "A3_AD_error": 1.551903606549919e-16,
+        "A4_Structured_error": 1.551903606549919e-16,
+        "A5_OptAD_error": 1.551903606549919e-16,
+        "fwd_bwd_ratio": 3.9641690366072533,
+        "broken_count": 8192
+      },
+      {
+        "pairs": 65536,
+        "A0_T0_ms": 16.4411,
+        "A1_opt_T_ms": 39.7747,
+        "A2_FD_T_ms": 130.7614,
+        "A3_AD_T_ms": 70.047,
+        "A4_Structured_T_ms": 54.3258,
+        "A5_OptAD_T_ms": 66.8886,
+        "A2_FD_error": 4.470781573459101e-11,
+        "A3_AD_error": 1.54222019474206e-16,
+        "A4_Structured_error": 1.54222019474206e-16,
+        "A5_OptAD_error": 1.54222019474206e-16,
+        "fwd_bwd_ratio": 4.260490120317631,
+        "broken_count": 32768
+      }
+    ],
+    "trajectory_sensitivity_summary": [
+      {
+        "pairs": 32,
+        "A3_AD_T_ms": 3.7225,
+        "A3_AD_error": 2.1999497769422637e-16,
+        "frozen_T_ms": 3.0661,
+        "frozen_error": 0.9239707147033429,
+        "broken_count": 16
+      },
+      {
+        "pairs": 256,
+        "A3_AD_T_ms": 4.046,
+        "A3_AD_error": 2.1271972834843305e-16,
+        "frozen_T_ms": 3.2955,
+        "frozen_error": 0.9246498549166312,
+        "broken_count": 128
+      },
+      {
+        "pairs": 1024,
+        "A3_AD_T_ms": 4.8148,
+        "A3_AD_error": 2.0273696410070204e-16,
+        "frozen_T_ms": 4.5742,
+        "frozen_error": 0.9238976090696333,
+        "broken_count": 512
+      }
+    ]
+  }
+}
