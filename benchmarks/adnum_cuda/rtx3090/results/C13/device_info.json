@@ -1,0 +1,38 @@
+{
+ "harness": "adbench-3090-v2.2",
+ "utc": "2026-12-14T11:06:04+00:00",
+ "python": "3.12.3",
+ "torch": "2.11.0+cu130",
+ "torch_cuda_build": "13.0",
+ "triton": "3.6.0",
+ "cudnn": 91900,
+ "tf32_matmul": false,
+ "tf32_cudnn": false,
+ "fp32_matmul_precision": "highest",
+ "torch_num_threads": 24,
+ "cpu_model": "Intel(R) Xeon(R) Silver 4214R CPU @ 2.40GHz",
+ "cpu_count": 24,
+ "loadavg": [
+  21.43701171875,
+  25.00830078125,
+  18.408203125
+ ],
+ "nvidia_smi": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 595.112",
+ "mem_total_gb": 33.25,
+ "devices": {
+  "cpu": {
+   "type": "cpu"
+  },
+  "cuda": {
+   "type": "cuda",
+   "available": true,
+   "name": "NVIDIA GeForce RTX 3090",
+   "capability": [
+    8,
+    6
+   ],
+   "total_memory_gb": 25.298,
+   "sm_count": 82
+  }
+ }
+}

@@ -1,0 +1,413 @@
+case,kind,device,dtype,size_label,size,method,cls,status,median_s,mean_s,std_s,min_s,max_s,p10_s,p90_s,n,compile_s,peak_mem_bytes,rel_err,note
+C05,local_op,cuda,fp64,B=32,32,A0,primal,OK,0.00013756705448031425,0.0001382875256240368,7.389162698389428e-06,0.0001296810805797577,0.00014905212447047234,0.0001296810805797577,0.00014905212447047234,5,,16896,1.1533209982742653e-16,
+C05,local_op,cuda,fp64,B=32,32,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=32,32,A1-opt,analytic,OK,0.00016240915283560753,0.0001629839651286602,2.100178570765978e-06,0.00016058003529906273,0.00016661779955029488,0.00016058003529906273,0.00016661779955029488,5,,201216,1.5267752562478748e-16,
+C05,local_op,cuda,fp64,B=32,32,A1-opt-c,analytic,OK,6.280187517404556e-05,6.291205063462258e-05,4.391902001818051e-07,6.242096424102783e-05,6.365496665239334e-05,6.242096424102783e-05,6.365496665239334e-05,5,0.005009128246456385,65536,1.5267752562478748e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=32,32,A2,fd,OK,0.006338777020573616,0.006337818782776594,5.634301980454727e-06,0.006328259594738483,0.006345777772367001,0.006328259594738483,0.006345777772367001,5,,148480,8.442348132243818e-08,
+C05,local_op,cuda,fp64,B=32,32,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=32,32,A3,ad,OK,0.06859713699668646,0.06036779982969165,0.011455388354370943,0.04614795511588454,0.07110460894182324,0.04614795511588454,0.07110460894182324,5,,131072,1.5267752562478748e-16,
+C05,local_op,cuda,fp64,B=32,32,A4-rev,ad,OK,0.0019655711948871613,0.0021165646612644196,0.0002684920124871566,0.0018349606543779373,0.00246590469032526,0.0018349606543779373,0.00246590469032526,5,,401920,1.5267752562478748e-16,
+C05,local_op,cuda,fp64,B=32,32,A4-fwd,ad,OK,0.002480895258486271,0.0025027429684996603,5.163168891657667e-05,0.002458037808537483,0.0026022768579423428,0.002458037808537483,0.0026022768579423428,5,,414720,1.5267752562478748e-16,
+C05,local_op,cuda,fp64,B=32,32,A5,ad,OK,9.799515828490257e-05,9.803399443626404e-05,2.7460336310296983e-07,9.768782183527946e-05,9.852088987827301e-05,9.768782183527946e-05,9.852088987827301e-05,5,0.00819535506889224,65536,1.5267752562478748e-16,A5=cuda_graph(vmap(jacrev))
+C05,local_op,cuda,fp64,B=32,32,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=32,32,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=32,32,A0g,primal,OK,0.00016584014520049095,0.00016584564000368118,2.458843327328007e-06,0.0001624790020287037,0.0001695738174021244,0.0001624790020287037,0.0001695738174021244,5,,12800,0.0,
+C05,local_op_scalar,cuda,fp64,B=32,32,A0g-c,primal,OK,6.76959753036499e-05,6.788261234760284e-05,3.5670085007514826e-07,6.74971379339695e-05,6.84000551700592e-05,6.74971379339695e-05,6.84000551700592e-05,5,0.0019823331385850906,512,0.0,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=32,32,A1g-opt,analytic,OK,0.00012924987822771072,0.00012963125482201576,1.7636855695237923e-06,0.00012724380940198898,0.00013214163482189178,0.00012724380940198898,0.00013214163482189178,5,,16896,1.1533209982742653e-16,
+C05,local_op_scalar,cuda,fp64,B=32,32,A1g-opt-c,analytic,OK,5.6173186749219894e-05,5.6045781821012494e-05,3.8240910115935566e-07,5.55356964468956e-05,5.6623946875333786e-05,5.55356964468956e-05,5.6623946875333786e-05,5,0.0018542478792369366,4096,1.1533209982742653e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=32,32,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=32,32,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=32,32,A0,primal,OK,0.00012378813698887825,0.0001244303770363331,1.6057806305692531e-06,0.00012299185618758202,0.00012747477740049362,0.00012299185618758202,0.00012747477740049362,5,,8704,3.4520711144817806e-07,
+C05,local_op,cuda,fp32,B=32,32,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=32,32,A1-opt,analytic,OK,0.00014893896877765656,0.0001489201560616493,1.2857830358333235e-06,0.00014705071225762367,0.0001503489911556244,0.00014705071225762367,0.0001503489911556244,5,,100864,9.505483698953254e-08,
+C05,local_op,cuda,fp32,B=32,32,A1-opt-c,analytic,OK,6.251595914363861e-05,6.399182602763176e-05,3.124496708082909e-06,6.227288395166397e-05,7.023382931947708e-05,6.227288395166397e-05,7.023382931947708e-05,5,0.002053414937108755,32768,9.505483698953254e-08,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=32,32,A2,fd,FAIL_ACC,0.005564299877732992,0.005564217548817396,8.579682774688477e-06,0.0055508799850940704,0.0055756340734660625,0.0055508799850940704,0.0055756340734660625,5,,74752,0.1429766648248901,rel_err=1.430e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=32,32,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=32,32,A3,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=32,32,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=32,32,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=32,32,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=32,32,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=32,32,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=32,32,A0g,primal,OK,0.00016495119780302048,0.00016439901664853097,2.754184149411319e-06,0.00016039609909057617,0.00016876496374607086,0.00016039609909057617,0.00016876496374607086,5,,6656,2.3574937384438947e-07,
+C05,local_op_scalar,cuda,fp32,B=32,32,A0g-c,primal,OK,7.097283378243446e-05,7.09819607436657e-05,3.494023429931978e-07,7.052114233374596e-05,7.157912477850914e-05,7.052114233374596e-05,7.157912477850914e-05,5,0.09477167902514338,512,2.3574937384438947e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=32,32,A1g-opt,analytic,OK,0.0001273779198527336,0.00013308264315128326,1.1457767085331157e-05,0.00012721214443445206,0.00015599699690937996,0.00012721214443445206,0.00015599699690937996,5,,8704,3.4520711144817806e-07,
+C05,local_op_scalar,cuda,fp32,B=32,32,A1g-opt-c,analytic,OK,4.1530001908540726e-05,4.1608326137065886e-05,5.701231240343368e-07,4.108576104044914e-05,4.268297925591469e-05,4.108576104044914e-05,4.268297925591469e-05,5,0.0018254630267620087,2048,3.4520711144817806e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=32,32,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=32,32,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=256,256,A0,primal,OK,0.0001254091039299965,0.00012581860646605493,1.5665002567317946e-06,0.00012410292401909828,0.0001285988837480545,0.00012410292401909828,0.0001285988837480545,5,,133120,1.5404023302815472e-16,
+C05,local_op,cuda,fp64,B=256,256,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=256,256,A1-opt,analytic,OK,0.00014933990314602852,0.00015182346105575563,4.60918737900503e-06,0.00014848681166768074,0.00016071787104010582,0.00014848681166768074,0.00016071787104010582,5,,1607680,2.843677065523086e-16,
+C05,local_op,cuda,fp64,B=256,256,A1-opt-c,analytic,OK,6.887409836053848e-05,6.894413381814956e-05,3.327565643173115e-07,6.85499981045723e-05,6.94827176630497e-05,6.85499981045723e-05,6.94827176630497e-05,5,0.0022726268507540226,524288,2.843677065523086e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=256,256,A2,fd,OK,0.007730635814368725,0.007750329561531544,2.934722381315045e-05,0.007725033909082413,0.007801786996424198,0.007725033909082413,0.007801786996424198,5,,1183744,7.86209929126765e-08,
+C05,local_op,cuda,fp64,B=256,256,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=256,256,A3,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=256,256,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=256,256,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp64,B=256,256,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=256,256,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=256,256,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=256,256,A0g,primal,OK,0.0001645251177251339,0.00016479184851050376,2.047789323926073e-06,0.00016260426491498947,0.00016846787184476852,0.00016260426491498947,0.00016846787184476852,5,,100352,0.0,
+C05,local_op_scalar,cuda,fp64,B=256,256,A0g-c,primal,OK,7.104501128196716e-05,7.115304470062256e-05,3.7959398874795544e-07,7.067620754241943e-05,7.183710113167763e-05,7.067620754241943e-05,7.183710113167763e-05,5,0.0021750149317085743,512,0.0,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=256,256,A1g-opt,analytic,OK,0.00012378906831145287,0.0001268298365175724,5.133558360592638e-06,0.00012222304940223694,0.0001358301378786564,0.00012222304940223694,0.0001358301378786564,5,,133120,1.5404023302815472e-16,
+C05,local_op_scalar,cuda,fp64,B=256,256,A1g-opt-c,analytic,OK,5.8902427554130554e-05,5.901101976633072e-05,3.1912871168233624e-07,5.8682169765233994e-05,5.959067493677139e-05,5.8682169765233994e-05,5.959067493677139e-05,5,0.0020514079369604588,32768,1.5404023302815472e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=256,256,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=256,256,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=256,256,A0,primal,OK,0.00012448756024241447,0.00012669842690229415,6.019758404971603e-06,0.00012179603800177574,0.0001383395865559578,0.00012179603800177574,0.0001383395865559578,5,,66560,2.477047775854004e-07,
+C05,local_op,cuda,fp32,B=256,256,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=256,256,A1-opt,analytic,OK,0.00014786794781684875,0.0001509377732872963,7.08714255447876e-06,0.00014410680159926414,0.00016357796266674995,0.00014410680159926414,0.00016357796266674995,5,,803840,1.1683186468541094e-07,
+C05,local_op,cuda,fp32,B=256,256,A1-opt-c,analytic,OK,6.584497168660164e-05,6.580371409654617e-05,3.5442209560985954e-07,6.535276770591736e-05,6.639212369918823e-05,6.535276770591736e-05,6.639212369918823e-05,5,0.21508937096223235,262144,1.1683186468541094e-07,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=256,256,A2,fd,FAIL_ACC,0.0055830758064985275,0.005594814848154783,2.1047840540988784e-05,0.005573933944106102,0.005631135776638985,0.005573933944106102,0.005631135776638985,5,,591872,0.13314984087641524,rel_err=1.331e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=256,256,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=256,256,A3,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=256,256,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=256,256,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=256,256,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=256,256,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=256,256,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=256,256,A0g,primal,OK,0.0001653730869293213,0.0001656094565987587,7.703889191063341e-07,0.00016450416296720505,0.00016668392345309258,0.00016450416296720505,0.00016668392345309258,5,,50176,2.3386871227493596e-07,
+C05,local_op_scalar,cuda,fp32,B=256,256,A0g-c,primal,OK,7.326481863856316e-05,7.332479581236839e-05,5.955846384450878e-07,7.264595478773117e-05,7.438892498612404e-05,7.264595478773117e-05,7.438892498612404e-05,5,0.002283683978021145,512,2.3386871227493596e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=256,256,A1g-opt,analytic,OK,0.00012037856504321098,0.00012075826525688171,9.767059889924188e-07,0.00011969730257987976,0.00012207822874188423,0.00011969730257987976,0.00012207822874188423,5,,66560,2.477047775854004e-07,
+C05,local_op_scalar,cuda,fp32,B=256,256,A1g-opt-c,analytic,OK,6.058672443032265e-05,6.0667935758829114e-05,3.6449264777698006e-07,6.0300808399915695e-05,6.134528666734695e-05,6.0300808399915695e-05,6.134528666734695e-05,5,0.0019750017672777176,16384,2.477047775854004e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=256,256,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=256,256,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=1024,1024,A0,primal,OK,0.00015198765322566032,0.00015499619767069816,6.038608655965079e-06,0.00015040207654237747,0.00016685808077454567,0.00015040207654237747,0.00016685808077454567,5,,532480,1.3998558306846857e-16,
+C05,local_op,cuda,fp64,B=1024,1024,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=1024,1024,A1-opt,analytic,OK,0.00015952391549944878,0.00016045123338699342,6.085073586438224e-06,0.00015125423669815063,0.000168507918715477,0.00015125423669815063,0.000168507918715477,5,,6430720,2.843677065523086e-16,
+C05,local_op,cuda,fp64,B=1024,1024,A1-opt-c,analytic,OK,7.621524855494499e-05,7.670167833566666e-05,6.944980907103892e-07,7.59931281208992e-05,7.762806490063667e-05,7.59931281208992e-05,7.762806490063667e-05,5,0.0023079048842191696,2097152,2.843677065523086e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=1024,1024,A2,fd,OK,0.0056337639689445496,0.0056330767460167405,8.498419975791811e-06,0.005618036258965731,0.005644315853714943,0.005618036258965731,0.005644315853714943,5,,4734976,7.862099348141192e-08,
+C05,local_op,cuda,fp64,B=1024,1024,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=1024,1024,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=1024,1024,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=1024,1024,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp64,B=1024,1024,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=1024,1024,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=1024,1024,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=1024,1024,A0g,primal,OK,0.0001703142188489437,0.00017065759748220445,3.6145220113479478e-06,0.00016647810116410255,0.00017674686387181282,0.00016647810116410255,0.00017674686387181282,5,,401408,1.4085455457275143e-16,
+C05,local_op_scalar,cuda,fp64,B=1024,1024,A0g-c,primal,OK,4.9285124987363815e-05,4.948433488607407e-05,4.4512225105003807e-07,4.910305142402649e-05,5.0349161028862e-05,4.910305142402649e-05,5.0349161028862e-05,5,0.20964876096695662,512,1.4085455457275143e-16,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=1024,1024,A1g-opt,analytic,OK,0.00012174807488918304,0.00012431396171450615,4.851595642688367e-06,0.00012084096670150757,0.0001338571310043335,0.00012084096670150757,0.0001338571310043335,5,,532480,1.3998558306846857e-16,
+C05,local_op_scalar,cuda,fp64,B=1024,1024,A1g-opt-c,analytic,OK,4.281895235180855e-05,4.492131993174553e-05,3.733976331462161e-06,4.26475889980793e-05,5.232496187090874e-05,4.26475889980793e-05,5.232496187090874e-05,5,0.0018508480861783028,131072,1.3998558306846857e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=1024,1024,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=1024,1024,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=1024,1024,A0,primal,OK,0.0001232069917023182,0.0001224050298333168,2.0758885914900222e-06,0.00011986400932073593,0.00012452900409698486,0.00011986400932073593,0.00012452900409698486,5,,266240,2.7052666977322595e-07,
+C05,local_op,cuda,fp32,B=1024,1024,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=1024,1024,A1-opt,analytic,OK,0.00015237880870699883,0.00015270020812749863,3.7754390115488046e-06,0.00014787772670388222,0.00015872390940785408,0.00014787772670388222,0.00015872390940785408,5,,3215360,1.2629400817273708e-07,
+C05,local_op,cuda,fp32,B=1024,1024,A1-opt-c,analytic,OK,7.226783782243729e-05,7.226020097732544e-05,6.134894459637687e-07,7.13057816028595e-05,7.309066131711006e-05,7.13057816028595e-05,7.309066131711006e-05,5,0.0025294222868978977,1048576,1.2629400817273708e-07,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=1024,1024,A2,fd,FAIL_ACC,0.00560547923669219,0.0056024065241217615,1.162341679292952e-05,0.005580072291195393,0.005613735876977444,0.005580072291195393,0.005613735876977444,5,,2367488,0.13314984087641524,rel_err=1.331e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=1024,1024,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=1024,1024,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=1024,1024,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=1024,1024,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=1024,1024,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=1024,1024,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=1024,1024,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=1024,1024,A0g,primal,OK,0.00016640126705169678,0.00016797902062535286,4.20565109718104e-06,0.00016356725245714188,0.00017552683129906654,0.00016356725245714188,0.00017552683129906654,5,,200704,2.9520186568053696e-07,
+C05,local_op_scalar,cuda,fp32,B=1024,1024,A0g-c,primal,OK,7.278518751263618e-05,7.621124386787414e-05,6.7293034031354734e-06,7.25211575627327e-05,8.965982124209404e-05,7.25211575627327e-05,8.965982124209404e-05,5,0.0021670968271791935,512,2.9520186568053696e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=1024,1024,A1g-opt,analytic,OK,0.00012347381561994553,0.00012520654127001762,4.491623505692466e-06,0.00012165913358330727,0.00013401173055171967,0.00012165913358330727,0.00013401173055171967,5,,266240,2.7052666977322595e-07,
+C05,local_op_scalar,cuda,fp32,B=1024,1024,A1g-opt-c,analytic,OK,6.156321614980698e-05,6.167246028780937e-05,2.7333145057052586e-07,6.131501868367195e-05,6.207916885614395e-05,6.131501868367195e-05,6.207916885614395e-05,5,0.0019114818423986435,65536,2.7052666977322595e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=1024,1024,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=1024,1024,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=4096,4096,A0,primal,OK,0.0001288279891014099,0.00012971293181180955,2.819375013029967e-06,0.00012602005153894424,0.00013380497694015503,0.00012602005153894424,0.00013380497694015503,5,,2129920,1.2211843952152284e-16,
+C05,local_op,cuda,fp64,B=4096,4096,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=4096,4096,A1-opt,analytic,OK,0.0005907807499170303,0.0005916829220950603,6.1717987959797485e-06,0.0005836877971887589,0.0005992641672492027,0.0005836877971887589,0.0005992641672492027,5,,25722880,2.7170143257408286e-16,
+C05,local_op,cuda,fp64,B=4096,4096,A1-opt-c,analytic,OK,7.977709174156189e-05,8.261092007160187e-05,5.767748772097215e-06,7.930584251880646e-05,9.413575753569603e-05,7.930584251880646e-05,9.413575753569603e-05,5,0.0038389023393392563,8388608,2.7170143257408286e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=4096,4096,A2,fd,OK,0.005646366160362959,0.0057501052506268024,0.0002193995213577295,0.005624885205179453,0.006188597064465284,0.005624885205179453,0.006188597064465284,5,,18939904,7.511907783270652e-08,
+C05,local_op,cuda,fp64,B=4096,4096,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=4096,4096,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=4096,4096,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=4096,4096,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp64,B=4096,4096,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=4096,4096,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=4096,4096,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=4096,4096,A0g,primal,OK,0.00016981596127152443,0.00022716782987117768,0.0001180484359139311,0.000164814293384552,0.00046322401612997055,0.000164814293384552,0.00046322401612997055,5,,1605632,0.0,
+C05,local_op_scalar,cuda,fp64,B=4096,4096,A0g-c,primal,OK,5.70160336792469e-05,5.724364891648293e-05,3.7446967092852007e-07,5.698809400200844e-05,5.7966914027929306e-05,5.698809400200844e-05,5.7966914027929306e-05,5,0.26072761602699757,512,0.0,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=4096,4096,A1g-opt,analytic,OK,0.00012692296877503395,0.0001262873411178589,1.3899752459461033e-06,0.00012446288019418716,0.00012803124263882637,0.00012446288019418716,0.00012803124263882637,5,,2129920,1.2211843952152284e-16,
+C05,local_op_scalar,cuda,fp64,B=4096,4096,A1g-opt-c,analytic,OK,6.591109558939934e-05,6.629517301917076e-05,8.219132202464926e-07,6.57043419778347e-05,6.790086627006531e-05,6.57043419778347e-05,6.790086627006531e-05,5,0.002544633112847805,524288,1.2211843952152284e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=4096,4096,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=4096,4096,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=4096,4096,A0,primal,OK,0.00013312790542840958,0.00013180645182728768,3.749155543470993e-06,0.00012696906924247742,0.00013572955504059792,0.00012696906924247742,0.00013572955504059792,5,,1064960,2.4228061515721146e-07,
+C05,local_op,cuda,fp32,B=4096,4096,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=4096,4096,A1-opt,analytic,OK,0.00014915922656655312,0.00015037255361676215,2.1797959021201063e-06,0.00014875596389174461,0.0001545976847410202,0.00014875596389174461,0.0001545976847410202,5,,12861440,1.2295391764052824e-07,
+C05,local_op,cuda,fp32,B=4096,4096,A1-opt-c,analytic,OK,9.857537224888802e-05,9.833043441176414e-05,7.096971953531561e-07,9.741587564349174e-05,9.928504005074501e-05,9.741587564349174e-05,9.928504005074501e-05,5,0.00372875202447176,4194304,1.2295391764052824e-07,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=4096,4096,A2,fd,FAIL_ACC,0.008036210667341948,0.008289407379925251,0.0012250114680904941,0.00684690335765481,0.01025714399293065,0.00684690335765481,0.01025714399293065,5,,9469952,0.12721909583808014,rel_err=1.272e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=4096,4096,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=4096,4096,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=4096,4096,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=4096,4096,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=4096,4096,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=4096,4096,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=4096,4096,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=4096,4096,A0g,primal,OK,0.00017153890803456306,0.00016975533217191696,3.5588815805371595e-06,0.00016405899077653885,0.00017405720427632332,0.00016405899077653885,0.00017405720427632332,5,,802816,2.4504860726660967e-07,
+C05,local_op_scalar,cuda,fp32,B=4096,4096,A0g-c,primal,OK,7.745670154690742e-05,7.916903123259545e-05,3.2770103680603973e-06,7.72629864513874e-05,8.570123463869095e-05,7.72629864513874e-05,8.570123463869095e-05,5,0.0022339713759720325,512,2.4504860726660967e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=4096,4096,A1g-opt,analytic,OK,0.00012914324179291725,0.00013086088001728057,8.064689066978467e-06,0.00012406520545482635,0.00014636991545557976,0.00012406520545482635,0.00014636991545557976,5,,1064960,2.4228061515721146e-07,
+C05,local_op_scalar,cuda,fp32,B=4096,4096,A1g-opt-c,analytic,OK,6.501888856291771e-05,6.504151970148087e-05,4.527340563790112e-07,6.45187683403492e-05,6.582820788025856e-05,6.45187683403492e-05,6.582820788025856e-05,5,0.002209485974162817,262144,2.4228061515721146e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=4096,4096,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=4096,4096,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=16384,16384,A0,primal,OK,0.00012938911095261574,0.00012931535020470618,3.53147359104349e-06,0.00012509571388363838,0.0001341770403087139,0.00012509571388363838,0.0001341770403087139,5,,8519680,1.143836932505496e-16,
+C05,local_op,cuda,fp64,B=16384,16384,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=16384,16384,A1-opt,analytic,OK,0.00036245910450816154,0.000363911222666502,3.198930479826301e-06,0.0003603850491344929,0.00036968011409044266,0.0003603850491344929,0.00036968011409044266,5,,102891520,2.672197656995413e-16,
+C05,local_op,cuda,fp64,B=16384,16384,A1-opt-c,analytic,OK,0.00036373594775795937,0.00036315619945526123,1.2030033967075768e-06,0.00036091217771172523,0.0003643087111413479,0.00036091217771172523,0.0003643087111413479,5,0.011933585163205862,33554432,2.672197656995413e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=16384,16384,A2,fd,OK,0.0075400578789412975,0.007709534093737602,0.0008968334603008802,0.0065993438474833965,0.009168566204607487,0.0065993438474833965,0.009168566204607487,5,,75759616,7.388000519208201e-08,
+C05,local_op,cuda,fp64,B=16384,16384,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=16384,16384,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=16384,16384,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=16384,16384,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp64,B=16384,16384,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=16384,16384,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=16384,16384,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=16384,16384,A0g,primal,OK,0.00016856379806995392,0.000170211773365736,2.540251047988903e-06,0.00016821175813674927,0.0001747533679008484,0.00016821175813674927,0.0001747533679008484,5,,6422528,0.0,
+C05,local_op_scalar,cuda,fp64,B=16384,16384,A0g-c,primal,OK,0.00010035093873739243,0.00010116826742887497,2.2689068837334845e-06,9.931111708283424e-05,0.00010562920942902565,9.931111708283424e-05,0.00010562920942902565,5,0.0024606208316981792,512,0.0,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=16384,16384,A1g-opt,analytic,OK,0.00012508174404501915,0.00012588007375597955,2.3597006581445433e-06,0.00012321583926677704,0.00012903288006782532,0.00012321583926677704,0.00012903288006782532,5,,8519680,1.143836932505496e-16,
+C05,local_op_scalar,cuda,fp64,B=16384,16384,A1g-opt-c,analytic,OK,8.288072422146797e-05,8.308794349431992e-05,3.729054432431683e-07,8.266698569059372e-05,8.354382589459419e-05,8.266698569059372e-05,8.354382589459419e-05,5,0.002815667074173689,2097152,1.143836932505496e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=16384,16384,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=16384,16384,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=16384,16384,A0,primal,OK,0.0001259339042007923,0.00012754648923873901,4.17173405597815e-06,0.00012298300862312317,0.0001339050941169262,0.00012298300862312317,0.0001339050941169262,5,,4259840,2.293621946313594e-07,
+C05,local_op,cuda,fp32,B=16384,16384,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=16384,16384,A1-opt,analytic,OK,0.0002498431131243706,0.0002510273829102516,2.030967606585576e-06,0.00024966103956103325,0.00025497889146208763,0.00024966103956103325,0.00025497889146208763,5,,51445760,1.3543571106734966e-07,
+C05,local_op,cuda,fp32,B=16384,16384,A1-opt-c,analytic,OK,0.00022110715508460999,0.0002211569808423519,5.159961606236067e-07,0.000220367219299078,0.0002218061126768589,0.000220367219299078,0.0002218061126768589,5,0.005896599031984806,16777216,1.3543571106734966e-07,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=16384,16384,A2,fd,FAIL_ACC,0.005747285205870867,0.005756641179323197,3.1000592438958597e-05,0.005728105083107948,0.005816527176648378,0.005728105083107948,0.005816527176648378,5,,37879808,0.12512066093894367,rel_err=1.251e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=16384,16384,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=16384,16384,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=16384,16384,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=16384,16384,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=16384,16384,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=16384,16384,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=16384,16384,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=16384,16384,A0g,primal,OK,0.00016470998525619507,0.00016440823674201965,2.1489188633168786e-06,0.00016162917017936707,0.00016678590327501297,0.00016162917017936707,0.00016678590327501297,5,,3211264,2.428873266383323e-07,
+C05,local_op_scalar,cuda,fp32,B=16384,16384,A0g-c,primal,OK,5.8910809457302094e-05,5.878768861293793e-05,2.924883156203938e-07,5.8331992477178574e-05,5.9134792536497116e-05,5.8331992477178574e-05,5.9134792536497116e-05,5,0.002499199006706476,512,2.428873266383323e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=16384,16384,A1g-opt,analytic,OK,0.0001255120150744915,0.00012505678460001947,2.3084069819340067e-06,0.00012228311970829964,0.0001287437044084072,0.00012228311970829964,0.0001287437044084072,5,,4259840,2.293621946313594e-07,
+C05,local_op_scalar,cuda,fp32,B=16384,16384,A1g-opt-c,analytic,OK,7.66967423260212e-05,7.705558091402054e-05,1.0049362263092602e-06,7.616216316819191e-05,7.89831392467022e-05,7.616216316819191e-05,7.89831392467022e-05,5,0.0026004258543252945,1048576,2.293621946313594e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=16384,16384,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=16384,16384,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=65536,65536,A0,primal,OK,0.00021356390789151192,0.00021828515455126762,1.0603589332256716e-05,0.00020755408331751823,0.00023804977536201477,0.00020755408331751823,0.00023804977536201477,5,,34078720,2.1525455741424218e-16,
+C05,local_op,cuda,fp64,B=65536,65536,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=65536,65536,A1-opt,analytic,OK,0.000999431125819683,0.0010005873627960682,5.573496644698771e-06,0.000993866939097643,0.001008644700050354,0.000993866939097643,0.001008644700050354,5,,411566080,2.6289564072104425e-16,
+C05,local_op,cuda,fp64,B=65536,65536,A1-opt-c,analytic,OK,0.0011619250290095806,0.0011639459989964962,2.7947439820313646e-06,0.0011614826507866383,0.0011678002774715424,0.0011614826507866383,0.0011678002774715424,5,0.014172571711242199,134217728,2.6289564072104425e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=65536,65536,A2,fd,OK,0.010135018266737461,0.0101235113106668,2.7518546051480748e-05,0.010070535354316235,0.010146941058337688,0.010070535354316235,0.010146941058337688,5,,303038464,7.268449789639304e-08,
+C05,local_op,cuda,fp64,B=65536,65536,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=65536,65536,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=65536,65536,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=65536,65536,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp64,B=65536,65536,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=65536,65536,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=65536,65536,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=65536,65536,A0g,primal,OK,0.00023926515132188797,0.0002393186092376709,1.3440942580881455e-06,0.00023794127628207207,0.00024177087470889091,0.00023794127628207207,0.00024177087470889091,5,,25690112,0.0,
+C05,local_op_scalar,cuda,fp64,B=65536,65536,A0g-c,primal,OK,0.00021436531096696854,0.00021418752148747445,9.332337086234352e-07,0.00021272292360663414,0.0002155490219593048,0.00021272292360663414,0.0002155490219593048,5,0.00355112599208951,512,0.0,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=65536,65536,A1g-opt,analytic,OK,0.00019400287419557571,0.00019526612013578414,2.827760355326296e-06,0.00019263243302702904,0.00020049000158905983,0.00019263243302702904,0.00020049000158905983,5,,34078720,2.1525455741424218e-16,
+C05,local_op_scalar,cuda,fp64,B=65536,65536,A1g-opt-c,analytic,OK,0.00018364191055297852,0.00018417630344629287,1.023550482757139e-06,0.00018317531794309616,0.00018584216013550758,0.00018317531794309616,0.00018584216013550758,5,0.004110641777515411,8388608,2.1525455741424218e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=65536,65536,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=65536,65536,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=65536,65536,A0,primal,OK,0.00016471697017550468,0.00016716131940484047,5.2944341855548315e-06,0.00016366783529520035,0.000177707988768816,0.00016366783529520035,0.000177707988768816,5,,17039360,2.6123683796339594e-07,
+C05,local_op,cuda,fp32,B=65536,65536,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=65536,65536,A1-opt,analytic,OK,0.0007051979191601276,0.0007185034453868866,1.9502876585034967e-05,0.0007034717127680779,0.0007541542872786522,0.0007034717127680779,0.0007541542872786522,5,,205783040,1.3324410319854656e-07,
+C05,local_op,cuda,fp32,B=65536,65536,A1-opt-c,analytic,OK,0.0006273770704865456,0.0006272883154451847,1.085125277270636e-06,0.0006257542409002781,0.00062907999381423,0.0006257542409002781,0.00062907999381423,5,0.0322558912448585,67108864,1.3324410319854656e-07,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=65536,65536,A2,fd,FAIL_ACC,0.006569795776158571,0.006571484543383121,1.4367773167894774e-05,0.006546973716467619,0.006589123047888279,0.006546973716467619,0.006589123047888279,5,,151519232,0.12309599651359134,rel_err=1.231e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=65536,65536,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=65536,65536,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=65536,65536,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=65536,65536,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=65536,65536,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=65536,65536,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=65536,65536,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=65536,65536,A0g,primal,OK,0.00018744170665740967,0.00018764594569802283,7.833288569225111e-07,0.0001870458945631981,0.0001891758292913437,0.0001870458945631981,0.0001891758292913437,5,,12845056,2.8986237110553544e-07,
+C05,local_op_scalar,cuda,fp32,B=65536,65536,A0g-c,primal,OK,0.0001570465974509716,0.00015722094103693963,4.4226395941415846e-07,0.00015666475519537926,0.00015797186642885208,0.00015666475519537926,0.00015797186642885208,5,0.0033164150081574917,512,2.8986237110553544e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=65536,65536,A1g-opt,analytic,OK,0.0001414092257618904,0.0001416691578924656,1.578545922456655e-06,0.0001390567049384117,0.00014348188415169716,0.0001390567049384117,0.00014348188415169716,5,,17039360,2.6123683796339594e-07,
+C05,local_op_scalar,cuda,fp32,B=65536,65536,A1g-opt-c,analytic,OK,0.00013147294521331787,0.00013166675344109536,3.476167466967924e-07,0.00013128481805324554,0.00013222917914390564,0.00013128481805324554,0.00013222917914390564,5,0.0022612856701016426,4194304,2.6123683796339594e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=65536,65536,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=65536,65536,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=262144,262144,A0,primal,OK,0.0005949418991804123,0.0005952239036560059,1.616063086256295e-06,0.0005932780914008617,0.0005974168889224529,0.0005932780914008617,0.0005974168889224529,5,,136314880,1.8721249967185796e-16,
+C05,local_op,cuda,fp64,B=262144,262144,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=262144,262144,A1-opt,analytic,OK,0.003776969388127327,0.0037752602249383925,3.7036518257877638e-06,0.0037687639705836773,0.0037787319160997868,0.0037687639705836773,0.0037787319160997868,5,,1646264320,2.462313489938709e-16,
+C05,local_op,cuda,fp64,B=262144,262144,A1-opt-c,analytic,OK,0.004576751962304115,0.0045756054110825065,5.346465417474798e-06,0.004565388895571232,0.004579939879477024,0.004565388895571232,0.004579939879477024,5,0.05262765986844897,536870912,2.462313489938709e-16,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp64,B=262144,262144,A2,fd,OK,0.027998866979032755,0.027940036635845898,0.00011442024245787881,0.027741427067667246,0.028041510842740536,0.027741427067667246,0.028041510842740536,5,,1212153856,6.807721184655987e-08,
+C05,local_op,cuda,fp64,B=262144,262144,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp64,B=262144,262144,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=262144,262144,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=262144,262144,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp64,B=262144,262144,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp64,B=262144,262144,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp64,B=262144,262144,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp64,B=262144,262144,A0g,primal,OK,0.0006280019879341125,0.0006276415660977364,1.2089921234920866e-06,0.0006257588975131512,0.0006291260942816734,0.0006257588975131512,0.0006291260942816734,5,,102760448,0.0,
+C05,local_op_scalar,cuda,fp64,B=262144,262144,A0g-c,primal,OK,0.0006390931084752083,0.000638390239328146,1.661773528900657e-06,0.000635725911706686,0.0006405659951269627,0.000635725911706686,0.0006405659951269627,5,0.008288196753710508,512,0.0,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=262144,262144,A1g-opt,analytic,OK,0.0005596177652478218,0.0005594893358647823,5.87858333993885e-07,0.0005585839971899986,0.0005601230077445507,0.0005585839971899986,0.0005601230077445507,5,,136314880,1.8721249967185796e-16,
+C05,local_op_scalar,cuda,fp64,B=262144,262144,A1g-opt-c,analytic,OK,0.0006355848163366318,0.0006349393166601658,2.22004735211193e-06,0.0006311507895588875,0.00063712103292346,0.0006311507895588875,0.00063712103292346,5,0.009755587205290794,33554432,1.8721249967185796e-16,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp64,B=262144,262144,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp64,B=262144,262144,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=262144,262144,A0,primal,OK,0.00036232592537999153,0.0003621673211455345,1.1690725236388823e-06,0.0003607422113418579,0.0003636660985648632,0.0003607422113418579,0.0003636660985648632,5,,68157440,2.285316959843533e-07,
+C05,local_op,cuda,fp32,B=262144,262144,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=262144,262144,A1-opt,analytic,OK,0.0024976860731840134,0.002497891243547201,1.3428371228188232e-06,0.0024963458999991417,0.0025001419708132744,0.0024963458999991417,0.0025001419708132744,5,,823132160,1.2715147414368164e-07,
+C05,local_op,cuda,fp32,B=262144,262144,A1-opt-c,analytic,OK,0.002375320065766573,0.0023759907111525536,2.072745199137553e-06,0.0023736953735351562,0.002379612997174263,0.0023736953735351562,0.002379612997174263,5,0.0346967289224267,268435456,1.2715147414368164e-07,A1-opt-c=cuda_graph
+C05,local_op,cuda,fp32,B=262144,262144,A2,fd,FAIL_ACC,0.015935882925987244,0.01593518368899822,2.088444577837134e-05,0.015904623083770275,0.01596452621743083,0.015904623083770275,0.01596452621743083,5,,606076928,0.11529329526091252,rel_err=1.153e-01 > tol=1.0e-01
+C05,local_op,cuda,fp32,B=262144,262144,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,local_op,cuda,fp32,B=262144,262144,A3,ad,ERROR,,,,,,,,,,,,subset k=32 failed: RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=262144,262144,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=262144,262144,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op,cuda,fp32,B=262144,262144,A5,ad,UNSUPPORTED,,,,,,,,,,,,all A5 accelerator candidates failed (see accel_candidates)
+C05,local_op,cuda,fp32,B=262144,262144,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,local_op,cuda,fp32,B=262144,262144,A4-hess-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,local_op_scalar,cuda,fp32,B=262144,262144,A0g,primal,OK,0.00043710507452487946,0.0004373438656330109,1.2251168960743937e-06,0.0004354659467935562,0.0004387432709336281,0.0004354659467935562,0.0004387432709336281,5,,51380224,2.438959128565239e-07,
+C05,local_op_scalar,cuda,fp32,B=262144,262144,A0g-c,primal,OK,0.0004227808676660061,0.0004226347431540489,8.18276910401992e-07,0.000421368982642889,0.0004236120730638504,0.000421368982642889,0.0004236120730638504,5,0.0060839662328362465,512,2.438959128565239e-07,A0g-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=262144,262144,A1g-opt,analytic,OK,0.00036409124732017517,0.00036362567916512487,1.2749869449735085e-06,0.00036150403320789337,0.00036517204716801643,0.00036150403320789337,0.00036517204716801643,5,,68157440,2.285316959843533e-07,
+C05,local_op_scalar,cuda,fp32,B=262144,262144,A1g-opt-c,analytic,OK,0.0003809351474046707,0.00038058953359723093,8.295345850511052e-07,0.0003790999762713909,0.0003813966177403927,0.0003790999762713909,0.0003813966177403927,5,0.006670312024652958,16777216,2.285316959843533e-07,A1g-opt-c=cuda_graph
+C05,local_op_scalar,cuda,fp32,B=262144,262144,A4g-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+C05,local_op_scalar,cuda,fp32,B=262144,262144,A5g-rev,ad,UNSUPPORTED,,,,,,,,,,,,all A5g-rev accelerator candidates failed (see accel_candidates)
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A0,primal,OK,0.00011973641812801361,0.0001194271259009838,1.4333867840020266e-06,0.00011705700308084488,0.00012119393795728683,0.00011705700308084488,0.00012119393795728683,5,,2560,3.6726322779282737e-16,
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A1-opt,analytic,OK,0.00012984592467546463,0.00013135261833667754,2.3387597090049655e-06,0.0001291641965508461,0.00013528112322092056,0.0001291641965508461,0.00013528112322092056,5,,7168,1.5875270005306645e-16,
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A2,fd,OK,0.0003499169833958149,0.0003486574627459049,3.676361534548838e-06,0.0003442130982875824,0.0003528539091348648,0.0003442130982875824,0.0003528539091348648,5,,15360,1.64737486341827e-09,
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=8(nf=16),16,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp64,ne=8(nf=16),16,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=8(nf=16),16,A1-opt,analytic,OK,0.01741950586438179,0.017424885276705028,2.145091652028663e-05,0.017399006988853216,0.017456382047384977,0.017399006988853216,0.017456382047384977,5,,637952,1.5810316398837525e-15,
+C05,solver,cuda,fp64,ne=8(nf=16),16,A2,fd,OK,0.023251289036124945,0.023096400033682584,0.00021351560368204324,0.022774300072342157,0.023287163116037846,0.022774300072342157,0.023287163116037846,5,,637952,7.186507454017058e-15,
+C05,solver,cuda,fp64,ne=8(nf=16),16,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=8(nf=16),16,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp64,ne=8(nf=16),16,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp64,ne=8(nf=16),16,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A0,primal,OK,0.00011403067037463188,0.00011369651183485985,7.008396123527924e-07,0.00011282600462436676,0.00011464767158031464,0.00011282600462436676,0.00011464767158031464,5,,2560,2.819722828126737e-07,
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A1-opt,analytic,OK,0.00012339791283011436,0.0001238587312400341,1.2551104601205007e-06,0.00012258999049663544,0.0001262458972632885,0.00012258999049663544,0.0001262458972632885,5,,4096,6.535811274923884e-08,
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A2,fd,OK,0.0003302129916846752,0.00033621098846197127,7.823244027658924e-06,0.00032987073063850403,0.000348623376339674,0.00032987073063850403,0.000348623376339674,5,,8192,0.001647640821422486,
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=8(nf=16),16,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp32,ne=8(nf=16),16,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=8(nf=16),16,A1-opt,analytic,OK,0.009535864926874638,0.009535967651754618,1.6076444387443778e-05,0.009511003736406565,0.009561417158693075,0.009511003736406565,0.009561417158693075,5,,320512,0.0006660789503639181,
+C05,solver,cuda,fp32,ne=8(nf=16),16,A2,fd,OK,0.0129488380625844,0.012941482570022344,7.256343264479002e-05,0.012823425699025393,0.01304558664560318,0.012823425699025393,0.01304558664560318,5,,320512,0.0007260357950058159,
+C05,solver,cuda,fp32,ne=8(nf=16),16,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=8(nf=16),16,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp32,ne=8(nf=16),16,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp32,ne=8(nf=16),16,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A0,primal,OK,0.00011397805064916611,0.00011454308405518532,1.148194949967745e-06,0.00011343508958816528,0.00011635199189186096,0.00011343508958816528,0.00011635199189186096,5,,2560,3.0240311214879816e-16,
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A1-opt,analytic,OK,0.0001301392912864685,0.00013089617714285852,2.912967452325732e-06,0.0001283152960240841,0.0001364806666970253,0.0001283152960240841,0.0001364806666970253,5,,25600,3.9767832662205475e-18,
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A2,fd,OK,0.00033712107688188553,0.0003400897607207298,5.459450517217341e-06,0.0003358307294547558,0.00035057682543992996,0.0003358307294547558,0.00035057682543992996,5,,58368,8.806216012892545e-10,
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=16(nf=32),32,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp64,ne=16(nf=32),32,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=16(nf=32),32,A1-opt,analytic,OK,0.019155682995915413,0.01915514385327697,2.168825548856918e-05,0.019124163314700127,0.01919014286249876,0.019124163314700127,0.01919014286249876,5,,773120,4.205393038559738e-14,
+C05,solver,cuda,fp64,ne=16(nf=32),32,A2,fd,OK,0.025210491847246885,0.025202681217342614,1.3572350940022508e-05,0.025179305113852024,0.025216976180672646,0.025179305113852024,0.025216976180672646,5,,773120,1.8546861605955768e-14,
+C05,solver,cuda,fp64,ne=16(nf=32),32,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=16(nf=32),32,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp64,ne=16(nf=32),32,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp64,ne=16(nf=32),32,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A0,primal,OK,0.00011396780610084534,0.00011431286111474037,1.606182845794853e-06,0.00011243019253015518,0.00011727772653102875,0.00011243019253015518,0.00011727772653102875,5,,2560,2.930401226776085e-07,
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A1-opt,analytic,OK,0.00012990180402994156,0.0001298733986914158,9.388053998549224e-07,0.00012859608978033066,0.00013099610805511475,0.00012859608978033066,0.00013099610805511475,5,,13312,1.1806452184905018e-07,
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A2,fd,OK,0.0003401101566851139,0.00034222807735204694,3.3036478229622397e-06,0.00033914996311068535,0.0003472170792520046,0.00033914996311068535,0.0003472170792520046,5,,29696,0.0008808640798635515,
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=16(nf=32),32,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp32,ne=16(nf=32),32,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=16(nf=32),32,A1-opt,analytic,OK,0.010909250006079674,0.01091225165873766,4.136102918668929e-05,0.010860418435186148,0.010962463915348053,0.010860418435186148,0.010962463915348053,5,,388096,0.0006895534433082213,
+C05,solver,cuda,fp32,ne=16(nf=32),32,A2,fd,OK,0.014300756622105837,0.014308302011340857,1.8148694432858808e-05,0.014283058699220419,0.014332554768770933,0.014283058699220419,0.014332554768770933,5,,388096,0.0007942205658272334,
+C05,solver,cuda,fp32,ne=16(nf=32),32,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=16(nf=32),32,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp32,ne=16(nf=32),32,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp32,ne=16(nf=32),32,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A0,primal,OK,0.00011398410424590111,0.00011729858815670013,5.333548704667966e-06,0.0001133820042014122,0.0001274431124329567,0.0001133820042014122,0.0001274431124329567,5,,2560,5.340016732597784e-16,
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A1-opt,analytic,OK,0.00012827478349208832,0.00013133017346262933,6.183968091098871e-06,0.00012730713933706284,0.00014351028949022293,0.00012730713933706284,0.00014351028949022293,5,,99328,5.7189252666596315e-18,
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A2,fd,OK,0.00036547286435961723,0.0003643953241407871,2.997197641596895e-06,0.0003597140312194824,0.00036802608519792557,0.0003597140312194824,0.00036802608519792557,5,,230400,4.406725827620805e-10,
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=32(nf=64),64,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp64,ne=32(nf=64),64,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=32(nf=64),64,A1-opt,analytic,OK,0.018928301986306906,0.018898253981024026,5.004696089849563e-05,0.018808136228471994,0.01893829880282283,0.018808136228471994,0.01893829880282283,5,,1117696,5.264402309876534e-13,
+C05,solver,cuda,fp64,ne=32(nf=64),64,A2,fd,OK,0.02480140421539545,0.024795852694660427,6.890531144840722e-05,0.024667424615472555,0.024862491060048342,0.024667424615472555,0.024862491060048342,5,,1117696,1.8532881544260148e-13,
+C05,solver,cuda,fp64,ne=32(nf=64),64,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=32(nf=64),64,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp64,ne=32(nf=64),64,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp64,ne=32(nf=64),64,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A0,primal,OK,0.00011917902156710625,0.00011994782835245132,1.874207881768915e-06,0.00011806096881628036,0.00012352503836154938,0.00011806096881628036,0.00012352503836154938,5,,2560,5.264889387617763e-07,
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A1-opt,analytic,OK,0.00013664690777659416,0.00013699354603886605,4.4895074733019895e-06,0.00013284385204315186,0.00014527374878525734,0.00013284385204315186,0.00014527374878525734,5,,50176,4.5772441264319595e-08,
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A2,fd,OK,0.000353802926838398,0.00035627102479338644,6.28769427327754e-06,0.00035002361983060837,0.00036803213879466057,0.00035002361983060837,0.00036803213879466057,5,,115712,0.00044085690517992683,
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=32(nf=64),64,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp32,ne=32(nf=64),64,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=32(nf=64),64,A1-opt,analytic,FAIL_ACC,0.013337852898985147,0.013330028206110001,2.1534115064658194e-05,0.013295323122292757,0.013352709822356701,0.013295323122292757,0.013352709822356701,5,,560128,0.02194144551780411,rel_err=2.194e-02 > tol=1.0e-02
+C05,solver,cuda,fp32,ne=32(nf=64),64,A2,fd,OK,0.015469063073396683,0.015471348259598016,1.3348946955498905e-05,0.01545402267947793,0.015494913794100285,0.01545402267947793,0.015494913794100285,5,,560128,0.01337384103170174,
+C05,solver,cuda,fp32,ne=32(nf=64),64,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=32(nf=64),64,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp32,ne=32(nf=64),64,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp32,ne=32(nf=64),64,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A0,primal,OK,0.00011938484385609627,0.0001187613233923912,2.9313631541078772e-06,0.00011454010382294655,0.00012220395728945732,0.00011454010382294655,0.00012220395728945732,5,,4608,4.746526304000427e-16,
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A1-opt,analytic,OK,0.00013665668666362762,0.00013669198378920555,4.686388390251607e-06,0.0001320699229836464,0.0001450120471417904,0.0001320699229836464,0.0001450120471417904,5,,394752,1.779721086527931e-18,
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A2,fd,OK,0.00035091303288936615,0.00035155825316905974,4.1305432149913e-06,0.0003460138104856014,0.000356531236320734,0.0003460138104856014,0.000356531236320734,5,,919552,2.2093456090418474e-10,
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=64(nf=128),128,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp64,ne=64(nf=128),128,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=64(nf=128),128,A1-opt,analytic,OK,0.02617818070575595,0.028329463489353657,0.004625914241609655,0.025799761060625315,0.03757424233481288,0.025799761060625315,0.03757424233481288,5,,2102784,1.066109432158958e-11,
+C05,solver,cuda,fp64,ne=64(nf=128),128,A2,fd,OK,0.032043649815022945,0.03203478148207069,4.3057966409299744e-05,0.03197382064536214,0.032101031858474016,0.03197382064536214,0.032101031858474016,5,,2102784,4.770534181933139e-12,
+C05,solver,cuda,fp64,ne=64(nf=128),128,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=64(nf=128),128,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp64,ne=64(nf=128),128,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp64,ne=64(nf=128),128,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A0,primal,OK,0.00012083491310477257,0.00012158052995800973,1.6713812492092657e-06,0.00012055505067110062,0.00012491364032030106,0.00012055505067110062,0.00012491364032030106,5,,2560,4.174377720657642e-07,
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A1-opt,analytic,OK,0.00013259286060929298,0.00013222256675362586,1.6544056629283653e-06,0.00013031624257564545,0.0001348317600786686,0.00013031624257564545,0.0001348317600786686,5,,197632,6.141433369974693e-08,
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A2,fd,OK,0.0003429031930863857,0.0003434878773987293,2.155890918247123e-06,0.0003402060829102993,0.00034653209149837494,0.0003402060829102993,0.00034653209149837494,5,,459776,0.00022087189159391822,
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=64(nf=128),128,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp32,ne=64(nf=128),128,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=64(nf=128),128,A1-opt,analytic,FAIL_ACC,0.017751398030668497,0.017751181684434413,5.835488748298781e-06,0.017742518335580826,0.01775853196159005,0.017742518335580826,0.01775853196159005,5,,1051648,0.014194297976260423,rel_err=1.419e-02 > tol=1.0e-02
+C05,solver,cuda,fp32,ne=64(nf=128),128,A2,fd,OK,0.01763484114781022,0.01763698197901249,5.5053443215888325e-06,0.01762997731566429,0.01764631923288107,0.01762997731566429,0.01764631923288107,5,,1051648,0.010407361253104359,
+C05,solver,cuda,fp32,ne=64(nf=128),128,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=64(nf=128),128,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp32,ne=64(nf=128),128,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp32,ne=64(nf=128),128,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A0,primal,OK,0.00011809635907411575,0.00012042094022035599,5.021353689270692e-06,0.00011570239439606667,0.0001298259012401104,0.00011570239439606667,0.0001298259012401104,5,,8704,3.809249746979134e-16,
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A1-opt,analytic,OK,0.00013459986075758934,0.00013458700850605966,2.9217732079045884e-06,0.00013079121708869934,0.00013964297249913216,0.00013079121708869934,0.00013964297249913216,5,,1575424,9.99210904189094e-19,
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A2,fd,OK,0.0003432328812777996,0.00034275725483894347,3.7209181605401923e-06,0.00033877231180667877,0.0003489679656922817,0.00033877231180667877,0.0003489679656922817,5,,3674112,1.1088825877129457e-10,
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp64,ne=128(nf=256),256,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp64,ne=128(nf=256),256,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=128(nf=256),256,A1-opt,analytic,OK,0.062444291077554226,0.06221626084297895,0.0022713045061076302,0.058014729991555214,0.06476660305634141,0.058014729991555214,0.06476660305634141,5,,5513728,6.506028626609447e-11,
+C05,solver,cuda,fp64,ne=128(nf=256),256,A2,fd,OK,0.06888790661469102,0.07141687599942088,0.005462148550061447,0.06720560416579247,0.08213309803977609,0.06720560416579247,0.08213309803977609,5,,5513728,1.1071594140972915e-10,
+C05,solver,cuda,fp64,ne=128(nf=256),256,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp64,ne=128(nf=256),256,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp64,ne=128(nf=256),256,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp64,ne=128(nf=256),256,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A0,primal,OK,0.00012674368917942047,0.00013106027618050575,7.154790576057157e-06,0.00012574903666973114,0.00014485884457826614,0.00012574903666973114,0.00014485884457826614,5,,4608,4.112018356734087e-07,
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A1-opt,analytic,OK,0.00015967432409524918,0.0001609799452126026,2.7181100222906712e-06,0.00015832018107175827,0.00016607623547315598,0.00015832018107175827,0.00016607623547315598,5,,787968,6.753151865698342e-08,
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A2,fd,OK,0.0006164088845252991,0.0006154658272862435,9.688283619784692e-06,0.0006025182083249092,0.0006264620460569859,0.0006025182083249092,0.0006264620460569859,5,,1837056,0.00011099457544178653,
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A4-hess-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,assembly,cuda,fp32,ne=128(nf=256),256,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)
+C05,solver,cuda,fp32,ne=128(nf=256),256,A1-orig,analytic,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=128(nf=256),256,A1-opt,analytic,NO_CONVERGE,,,,,,,,,,,,RuntimeError: nonpositive tangent at converged equilibrium (lam=-2.035e-03) — did not converge
+C05,solver,cuda,fp32,ne=128(nf=256),256,A2,fd,NO_CONVERGE,,,,,,,,,,,,RuntimeError: nonpositive tangent at converged equilibrium (lam=-4.267e-03) — did not converge
+C05,solver,cuda,fp32,ne=128(nf=256),256,A3-orig,ad,UNSUPPORTED,,,,,,,,,,,,ValueError: finite CPU FP64 free DOFs and shortening required
+C05,solver,cuda,fp32,ne=128(nf=256),256,A4-rev,ad,ERROR,,,,,,,,,,,,RuntimeError: Cannot access data pointer of Tensor that doesn't have storage
+C05,solver,cuda,fp32,ne=128(nf=256),256,A4-fwd,ad,ERROR,,,,,,,,,,,,"RuntimeError: InferenceMode::is_enabled() && primal.is_inference() && tangent.is_inference() INTERNAL ASSERT FAILED at ""/pytorch/aten/src/ATen/native/AutogradComposite.cpp"":23, please report a b"
+C05,solver,cuda,fp32,ne=128(nf=256),256,A5,ad,UNSUPPORTED,,,,,,,,,,,,torch.compile failed for all A5 candidates (see compile_failures)

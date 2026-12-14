@@ -1,0 +1,38 @@
+{
+ "harness": "adbench-3090-v2.2",
+ "utc": "2026-12-14T14:01:34+00:00",
+ "python": "3.12.3",
+ "torch": "2.12.1+cu130",
+ "torch_cuda_build": "13.0",
+ "triton": "3.7.1",
+ "cudnn": 92000,
+ "tf32_matmul": false,
+ "tf32_cudnn": false,
+ "fp32_matmul_precision": "highest",
+ "torch_num_threads": 96,
+ "cpu_model": "Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz",
+ "cpu_count": 96,
+ "loadavg": [
+  30.31689453125,
+  54.6162109375,
+  55.00146484375
+ ],
+ "nvidia_smi": "NVIDIA A100-PCIE-40GB, 580.65.06, 40960 MiB, 8.0, 1410 MHz, 250.00 W",
+ "mem_total_gb": 270.1,
+ "devices": {
+  "cpu": {
+   "type": "cpu"
+  },
+  "cuda": {
+   "type": "cuda",
+   "available": true,
+   "name": "NVIDIA A100-PCIE-40GB",
+   "capability": [
+    8,
+    0
+   ],
+   "total_memory_gb": 42.406,
+   "sm_count": 108
+  }
+ }
+}
