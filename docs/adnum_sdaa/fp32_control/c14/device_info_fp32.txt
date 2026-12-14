@@ -1,0 +1,15 @@
+{
+  "torch": "2.7.1",
+  "torch_sdaa": "3.1.1a3+gite3971b9",
+  "sdaa_available": true,
+  "device": "sdaa:0",
+  "dtype": "float32",
+  "dtag": "fp32",
+  "python": "3.11.6",
+  "machine": "loongarch64",
+  "tested_sha": "44e2de5f51312dcf2cd6d0a75feb784079924305",
+  "threads": 1,
+  "validate_patch": "relaxed to float32/float64 (control group only)",
+  "hertz_argument_patch": "no silent float64 upcast (control group only)",
+  "device_name": "/dev/tcaicard2"
+}
