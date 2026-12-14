@@ -1,0 +1,13 @@
+{
+  "torch": "2.7.1",
+  "torch_sdaa": "3.1.1a3+gite3971b9",
+  "sdaa_available": true,
+  "device": "sdaa:0",
+  "python": "3.11.6",
+  "machine": "loongarch64",
+  "tested_sha": "340929e596c484be8e3fc87ef1c19013d174972c",
+  "dtype": "torch.float32",
+  "dtag": "fp32",
+  "optimization": "closed-form 3x3 inv (patch_linalg_inv)",
+  "device_name": "/dev/tcaicard0"
+}

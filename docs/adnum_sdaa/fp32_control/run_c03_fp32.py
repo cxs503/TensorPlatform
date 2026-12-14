@@ -125,7 +125,7 @@ def main():
     log("device_info: " + json.dumps(info))
 
     # ---- strict dtype verification (no silent upcast) ----
-    gen = torch.Generator().manual_seed(42)
+    gen = torch.Generator(device=DEVICE).manual_seed(42)
     F = (torch.eye(3, dtype=D, device=DEVICE).expand(32, 3, 3)
          + .08 * torch.randn(32, 3, 3, generator=gen, dtype=D, device=DEVICE))
     out32 = neo_hookean_material_tangent(F, 1000., .3, backend="analytic")
@@ -158,7 +158,7 @@ def main():
     # ---------------- material (local operator), 7 tiers ----------------
     log("=== material (local operator) ===")
     for n in MATERIAL_SIZES:
-        gen = torch.Generator().manual_seed(42)
+        gen = torch.Generator(device=DEVICE).manual_seed(42)
         F = (torch.eye(3, dtype=D, device=DEVICE).expand(n, 3, 3)
              + .08 * torch.randn(n, 3, 3, generator=gen, dtype=D,
                                  device=DEVICE))

@@ -228,3 +228,21 @@ TEST_RESULT:
 ---
 
 *报告生成于 2026-12-13，所有数据来自机器生成，零手抄。*
+
+
+---
+
+## 10. FP32 全规模对照组（m32168 追加，不覆盖 FP64 工件）
+
+**状态**: DONE（材料/组装全规模实测；求解负面结果；关键优化已实证）
+**产物**: `docs/adnum_sdaa/fp32_control/c03_c03fp32c/`（results_fp32.json / timings_fp32.csv /
+device_info_fp32.txt / summary_fp32.md / c03_fp64_vs_fp32.md+png / SHA256SUMS_fp32.txt）
+**关键发现**:
+1. `torch.linalg.inv` 在 SDAA 上为性能黑洞（3×3 批量逆 256 点 0.25–3.9 s，比闭式解慢 46–658×）；
+   本单以闭式 3×3 逆（数学恒等）patch 后，32..262144 全规模在 19 min 卡预算内可达。
+2. FP32 相对 FP64 仅 ~1.1–1.5× 加速（非理论 ~20×）：C03 材料切线为带宽受限型负载。
+3. AD（ad_batch）两 dtype 均不反超解析基线（比值 3.9–12× 全程 >1）；C12 的「FP32 下
+   反超临界右移」对 C03 不适用。
+4. 求解两 dtype 均失敛（`load factor 1.2207e-05` 处 `minimum increment exhausted`）；
+   12/24 单元档超时止步（NOT_RUN）。
+**FP32 数值误差**: 材料 ad_batch ~3.3e-07、组装 ~5e-08（FP32 舍入量级）；dtype 校验 ok（无静默升精度）。
