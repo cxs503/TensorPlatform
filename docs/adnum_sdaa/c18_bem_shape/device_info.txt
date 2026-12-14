@@ -1,0 +1,38 @@
+# C18 TensorBEM — device / runtime information (real SDAA)
+
+## Host (99 宿主机, via sdaa_fs_probe channel)
+- Host: 10.71.12.REDACTED (<host-user>, isolated temporary container)
+- SDAA Driver: 3.1.0
+- SDAA Runtime: 3.1.0 (/opt/tecoai/lib64/libsdaart.so)
+- SDPTI: 1.7.0
+- TecoDNN: 3.1.0
+- TecoBLAS: 3.1.0
+- CustomDNN: 3.1.0
+- TecoRAND: 3.1.0
+- TCCL: 3.1.0
+- Card: TECO_AICARD_01 (8 visible, 0-7), 65536 MB each
+
+## Container (lbm_test:snap_1114)
+- Image: lbm_test:snap_1114
+- Python: 3.11.6 (GCC 12.3.0, Anolis OS 12.3.0-2)
+- PyTorch: 2.7.1
+- Torch-SDAA: 3.1.1a3+gite3971b9
+- NumPy: 2.4.6 (container) / 1.26.4 (local)
+- SciPy: 1.16.0
+
+## Device evidence (single-step SDAA execution)
+- torch.device("sdaa:0") -> tensor device type "sdaa"
+- FP64 matmul on sdaa: max_abs_diff_vs_cpu = 0.0 (bit-identical)
+- FP64 einsum on sdaa: max_abs_diff_vs_cpu = 0.0
+- FP64 elementwise on sdaa: max_abs_diff_vs_cpu = 4.26e-14
+- torch.func.vjp on sdaa FP64: OK
+- torch.func.vmap on sdaa FP64: OK
+- torch.autograd.grad on sdaa FP64: OK
+- torch.func.jvp on sdaa FP64: FAIL (AttributeError: 'function' object has no attribute 'graph')
+  -> JIT decomposition broken on this torch build (loongarch64/SDAA); jvp is BLOCKED.
+
+## Precision observation
+- SDAA FP64 solve (torch.linalg.solve) has ~1e-7 to 1e-8 precision (FP32-level noise),
+  NOT the ~1e-16 of true FP64. This is a hardware/software finding of the SDAA card.
+- Consequence: finite-difference (A2) with step 1e-5 is unreliable on SDAA
+  (derivative dominated by precision noise); AD (A3/A4/A5) is robust (errors ~1e-7).

@@ -1,0 +1,1168 @@
+{
+  "schema": "adnum-sdaa-b2-c10/1",
+  "source_sha": "54ca5a394bdab2a07e58e88a0722530c3078770f",
+  "device": "cpu",
+  "dtype": "fp32",
+  "python": "3.11.6",
+  "torch": "2.7.1",
+  "numpy": "2.4.6",
+  "n_samples": 10,
+  "rows": [
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 1152,
+      "n_samples": 10,
+      "median_s": 0.0005297349999999999,
+      "mean_s": 0.00053006,
+      "std_s": 1.030110673665701e-05,
+      "p10_s": 0.000516042,
+      "p50_s": 0.0005297349999999999,
+      "p90_s": 0.000548041,
+      "raw_samples_s": [
+        0.00054903,
+        0.00053087,
+        0.0005286,
+        0.0005202,
+        0.00053865,
+        0.00053334,
+        0.00053914,
+        0.00052447,
+        0.00052072,
+        0.00051558
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 32,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 384,
+      "n_samples": 10,
+      "median_s": 0.00025506499999999996,
+      "mean_s": 0.000256373,
+      "std_s": 4.8141390138263e-06,
+      "p10_s": 0.000251688,
+      "p50_s": 0.00025506499999999996,
+      "p90_s": 0.00026376199999999996,
+      "raw_samples_s": [
+        0.00025867,
+        0.00026342,
+        0.0002638,
+        0.00025954,
+        0.00025168,
+        0.00025253,
+        0.00025725,
+        0.00025288,
+        0.0002522,
+        0.00025176
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 9216,
+      "n_samples": 10,
+      "median_s": 0.000562905,
+      "mean_s": 0.000564457,
+      "std_s": 6.882580346223516e-06,
+      "p10_s": 0.000556994,
+      "p50_s": 0.000562905,
+      "p90_s": 0.000579766,
+      "raw_samples_s": [
+        0.00056137,
+        0.00058062,
+        0.00056108,
+        0.00056287,
+        0.00056338,
+        0.00057208,
+        0.00056333,
+        0.00056027,
+        0.00055663,
+        0.00056294
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 256,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 3072,
+      "n_samples": 10,
+      "median_s": 0.000258705,
+      "mean_s": 0.000260756,
+      "std_s": 7.41393462789272e-06,
+      "p10_s": 0.000255878,
+      "p50_s": 0.000258705,
+      "p90_s": 0.00027938100000000004,
+      "raw_samples_s": [
+        0.00026001,
+        0.00026049,
+        0.00028148,
+        0.00025909,
+        0.00025793,
+        0.00025832,
+        0.00025926,
+        0.00025694,
+        0.00025576,
+        0.00025828
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 36864,
+      "n_samples": 10,
+      "median_s": 0.00069233,
+      "mean_s": 0.000748456,
+      "std_s": 0.00015499476293661592,
+      "p10_s": 0.0006884650000000001,
+      "p50_s": 0.00069233,
+      "p90_s": 0.001142704,
+      "raw_samples_s": [
+        0.00076312,
+        0.00069861,
+        0.00068844,
+        0.00069149,
+        0.00069317,
+        0.00118488,
+        0.00069054,
+        0.00068949,
+        0.00068869,
+        0.00069613
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 1024,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 12288,
+      "n_samples": 10,
+      "median_s": 0.00028313000000000004,
+      "mean_s": 0.000283231,
+      "std_s": 9.990378704867263e-07,
+      "p10_s": 0.00028195900000000003,
+      "p50_s": 0.00028313000000000004,
+      "p90_s": 0.000285021,
+      "raw_samples_s": [
+        0.00028347,
+        0.00028317,
+        0.00028375,
+        0.00028309,
+        0.00028449,
+        0.00028265,
+        0.00028238,
+        0.00028508,
+        0.00028231,
+        0.00028192
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 147456,
+      "n_samples": 10,
+      "median_s": 0.00120562,
+      "mean_s": 0.001210213,
+      "std_s": 1.5684819306152898e-05,
+      "p10_s": 0.0011949620000000002,
+      "p50_s": 0.00120562,
+      "p90_s": 0.0012323640000000001,
+      "raw_samples_s": [
+        0.00119618,
+        0.00123105,
+        0.00119974,
+        0.00123251,
+        0.0012115,
+        0.0011949,
+        0.00119569,
+        0.00119552,
+        0.00122479,
+        0.00122025
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 4096,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 49152,
+      "n_samples": 10,
+      "median_s": 0.00037292,
+      "mean_s": 0.000374723,
+      "std_s": 5.0798841850315155e-06,
+      "p10_s": 0.00037206,
+      "p50_s": 0.00037292,
+      "p90_s": 0.0003875679999999999,
+      "raw_samples_s": [
+        0.00037365,
+        0.00037495,
+        0.00038897,
+        0.00037204,
+        0.00037276,
+        0.00037294,
+        0.00037402,
+        0.00037276,
+        0.00037224,
+        0.0003729
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 589824,
+      "n_samples": 10,
+      "median_s": 0.019504800000000003,
+      "mean_s": 0.02251334,
+      "std_s": 0.006963740616068988,
+      "p10_s": 0.018163825,
+      "p50_s": 0.019504800000000003,
+      "p90_s": 0.038587548000000006,
+      "raw_samples_s": [
+        0.03948368,
+        0.03052236,
+        0.01929594,
+        0.01904285,
+        0.01874869,
+        0.02007986,
+        0.01971366,
+        0.01809884,
+        0.02121104,
+        0.01893648
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 196608,
+      "n_samples": 10,
+      "median_s": 0.000549835,
+      "mean_s": 0.000557131,
+      "std_s": 1.8343633137049686e-05,
+      "p10_s": 0.000543164,
+      "p50_s": 0.000549835,
+      "p90_s": 0.000599968,
+      "raw_samples_s": [
+        0.00056845,
+        0.00056306,
+        0.00054419,
+        0.00054591,
+        0.00054698,
+        0.00060347,
+        0.00055269,
+        0.00055653,
+        0.00054698,
+        0.00054305
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A1-opt",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 2359296,
+      "n_samples": 10,
+      "median_s": 0.026834295,
+      "mean_s": 0.027161988999999997,
+      "std_s": 0.0011913471955959961,
+      "p10_s": 0.025646257,
+      "p50_s": 0.026834295,
+      "p90_s": 0.02907188,
+      "raw_samples_s": [
+        0.02697351,
+        0.02562898,
+        0.02889458,
+        0.02580175,
+        0.02683622,
+        0.02909158,
+        0.0267868,
+        0.02656369,
+        0.02821041,
+        0.02683237
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "physical",
+      "n": 65536,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 786432,
+      "n_samples": 10,
+      "median_s": 0.014775785,
+      "mean_s": 0.015002998,
+      "std_s": 0.0016320536492938377,
+      "p10_s": 0.012702891999999999,
+      "p50_s": 0.014775785,
+      "p90_s": 0.017858552,
+      "raw_samples_s": [
+        0.01423665,
+        0.01535619,
+        0.01331851,
+        0.01793687,
+        0.01715369,
+        0.01461501,
+        0.01493656,
+        0.01576111,
+        0.0140809,
+        0.01263449
+      ]
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 32,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 384,
+      "n_samples": 10,
+      "median_s": 0.001663355,
+      "mean_s": 0.001663811,
+      "std_s": 1.0605907630498487e-05,
+      "p10_s": 0.001651039,
+      "p50_s": 0.001663355,
+      "p90_s": 0.001684676,
+      "raw_samples_s": [
+        0.00168605,
+        0.00165567,
+        0.00166087,
+        0.00166584,
+        0.00165427,
+        0.00166855,
+        0.001668,
+        0.00167231,
+        0.00165587,
+        0.00165068
+      ]
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 256,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 3072,
+      "n_samples": 10,
+      "median_s": 0.00175616,
+      "mean_s": 0.001756081,
+      "std_s": 7.33880015927519e-06,
+      "p10_s": 0.001746512,
+      "p50_s": 0.00175616,
+      "p90_s": 0.0017677629999999999,
+      "raw_samples_s": [
+        0.00176798,
+        0.00175179,
+        0.00176581,
+        0.00174824,
+        0.00174953,
+        0.00175924,
+        0.00175414,
+        0.00175958,
+        0.00174632,
+        0.00175818
+      ]
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 1024,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 12288,
+      "n_samples": 10,
+      "median_s": 0.001976475,
+      "mean_s": 0.0019779669999999997,
+      "std_s": 1.8446728737397015e-05,
+      "p10_s": 0.0019513,
+      "p50_s": 0.001976475,
+      "p90_s": 0.002016018,
+      "raw_samples_s": [
+        0.00197486,
+        0.00198542,
+        0.00197724,
+        0.00198181,
+        0.00196441,
+        0.00201915,
+        0.00198783,
+        0.00197571,
+        0.00194997,
+        0.00196327
+      ]
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 4096,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 49152,
+      "n_samples": 10,
+      "median_s": 0.00444762,
+      "mean_s": 0.00456108,
+      "std_s": 0.0005724881026420257,
+      "p10_s": 0.004118539,
+      "p50_s": 0.00444762,
+      "p90_s": 0.005973393,
+      "raw_samples_s": [
+        0.00418648,
+        0.00411099,
+        0.00427944,
+        0.00613175,
+        0.00454818,
+        0.00453337,
+        0.00454055,
+        0.00448135,
+        0.0043848,
+        0.00441389
+      ]
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 16384,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 196608,
+      "n_samples": 10,
+      "median_s": 0.015471135,
+      "mean_s": 0.015661607,
+      "std_s": 0.0008877370581934723,
+      "p10_s": 0.014740238999999999,
+      "p50_s": 0.015471135,
+      "p90_s": 0.017383667999999998,
+      "raw_samples_s": [
+        0.01550173,
+        0.0148764,
+        0.01491899,
+        0.01653,
+        0.01643911,
+        0.01544054,
+        0.01472511,
+        0.01747852,
+        0.01560056,
+        0.01510511
+      ]
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "hllc",
+      "n": 65536,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 786432,
+      "n_samples": 10,
+      "median_s": 0.13695566,
+      "mean_s": 0.136390326,
+      "std_s": 0.006481571728909932,
+      "p10_s": 0.12706126599999998,
+      "p50_s": 0.13695566,
+      "p90_s": 0.146238837,
+      "raw_samples_s": [
+        0.12846388,
+        0.12690542,
+        0.1463324,
+        0.13597686,
+        0.13398608,
+        0.13853411,
+        0.13902818,
+        0.14539677,
+        0.13793446,
+        0.1313451
+      ]
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 24,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 864,
+      "n_samples": 10,
+      "median_s": 0.002837315,
+      "mean_s": 0.002852574,
+      "std_s": 0.00011521841762496127,
+      "p10_s": 0.002756924,
+      "p50_s": 0.002837315,
+      "p90_s": 0.0031367239999999996,
+      "raw_samples_s": [
+        0.00316851,
+        0.00279656,
+        0.00279404,
+        0.00280321,
+        0.00284281,
+        0.00285065,
+        0.00284253,
+        0.00283279,
+        0.00284184,
+        0.0027528
+      ]
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 192,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 6912,
+      "n_samples": 10,
+      "median_s": 0.002886855,
+      "mean_s": 0.0029149140000000002,
+      "std_s": 6.151615202530144e-05,
+      "p10_s": 0.0028668979999999997,
+      "p50_s": 0.002886855,
+      "p90_s": 0.003049569,
+      "raw_samples_s": [
+        0.00289624,
+        0.00288653,
+        0.00305649,
+        0.00288718,
+        0.00293423,
+        0.00288472,
+        0.00286647,
+        0.00287925,
+        0.00298728,
+        0.00287075
+      ]
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "A1-opt reuses source analytic Jacobian whose _check enforces FP64"
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A3",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "source _check enforces FP64 (C10 FP64-only by design); AD modes also constrained (jacrev FP32 TecoBLAS assertion)"
+    },
+    {
+      "kind": "dg",
+      "n": 1536,
+      "mode": "A0",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 55296,
+      "n_samples": 10,
+      "median_s": 0.003924624999999999,
+      "mean_s": 0.004050856,
+      "std_s": 0.0003649025383487122,
+      "p10_s": 0.0039022960000000004,
+      "p50_s": 0.003924624999999999,
+      "p90_s": 0.004976593,
+      "raw_samples_s": [
+        0.00508412,
+        0.00400885,
+        0.00395084,
+        0.00398911,
+        0.00390379,
+        0.00392618,
+        0.00390987,
+        0.00392307,
+        0.00390213,
+        0.0039106
+      ]
+    }
+  ],
+  "status": "DONE"
+}

@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "generated_at": "2026-11-16T08:28:31Z",
+    "tolerance": 0.05,
+    "t_star": 2.0,
+    "python": "3.11.6",
+    "numpy": "2.4.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "git_commit": "a12d1e17",
+    "command": "PYTHONPATH=src python scripts/run_shallow_water_dam_break.py --out /tmp/dbfresh",
+    "wall_time_s": 52.790044290944934
+  },
+  "artifacts": {
+    "profile_ritter-dry_n1600.csv": "profile_ritter-dry_n1600.csv",
+    "profile_stoker-wet_n1600.csv": "profile_stoker-wet_n1600.csv",
+    "metrics.json": "metrics.json",
+    "convergence.json": "convergence.json",
+    "exactness.json": "exactness.json",
+    "sensitivity.json": "sensitivity.json",
+    "front_definitions.json": "front_definitions.json",
+    "SUMMARY.md": "SUMMARY.md"
+  },
+  "cases": {
+    "ritter-dry": {
+      "key": "ritter-dry",
+      "kind": "dry",
+      "h0": 1.0,
+      "h1": 0.0,
+      "gravity": 9.81,
+      "x_dam": 0.0,
+      "x_min": -4.0,
+      "x_max": 6.0,
+      "t_star_end": 2.0,
+      "t_end": 0.638550856814101,
+      "reference": "Ritter (1892) Z. Ver. Deutsch. Ing. 36:947-954"
+    },
+    "stoker-wet": {
+      "key": "stoker-wet",
+      "kind": "wet",
+      "h0": 1.0,
+      "h1": 0.5,
+      "gravity": 9.81,
+      "x_dam": 0.0,
+      "x_min": -4.0,
+      "x_max": 6.0,
+      "t_star_end": 2.0,
+      "t_end": 0.638550856814101,
+      "reference": "Stoker (1957) Water Waves, ch. 10 (bore on a wet bed)"
+    }
+  },
+  "verdict": {
+    "ritter-dry": {
+      "front_fan<5%": {
+        "value": 0.00017261518056277403,
+        "limit": 0.05,
+        "pass": true
+      },
+      "front_wetted<5%": {
+        "value": 0.02890624999999991,
+        "limit": 0.05,
+        "pass": true
+      },
+      "depth_l1<5%": {
+        "value": 0.0007715065657630972,
+        "limit": 0.05,
+        "pass": true
+      },
+      "monotone(no_extrema)": {
+        "value": 0.0,
+        "limit": 0.05,
+        "pass": true
+      },
+      "tv_no_growth<0.5%": {
+        "value": 0.0,
+        "limit": 0.005,
+        "pass": true
+      },
+      "front_series<5%": {
+        "value": 0.0042472950845003216,
+        "limit": 0.05,
+        "pass": true,
+        "samples": 25,
+        "samples_graded": 24,
+        "graded_required": 13,
+        "unresolved_max_error": null,
+        "note": "anchor acceptance x_f(t) series (graded max error); fails when undefined or when fewer than SERIES_MIN_GRADED_FRACTION of the samples are resolvable"
+      },
+      "all_pass": true
+    },
+    "stoker-wet": {
+      "shock_position<5%": {
+        "value": 0.00021023436657714858,
+        "limit": 0.05,
+        "pass": true
+      },
+      "step_ratio<5%": {
+        "value": 5.762518619591793e-07,
+        "limit": 0.05,
+        "pass": true
+      },
+      "plateau_h2<5%": {
+        "value": 5.762518619591793e-07,
+        "limit": 0.05,
+        "pass": true
+      },
+      "depth_l1<5%": {
+        "value": 0.0004271934800380538,
+        "limit": 0.05,
+        "pass": true
+      },
+      "monotone(no_extrema)": {
+        "value": 0.0,
+        "limit": 0.05,
+        "pass": true
+      },
+      "tv_no_growth<0.5%": {
+        "value": 0.0010049771738320779,
+        "limit": 0.005,
+        "pass": true
+      },
+      "bore_position_modes<5%": {
+        "value": 0.00021023519848000692,
+        "limit": 0.05,
+        "pass": true,
+        "measured": true,
+        "method": "depth_mode",
+        "n_modes": 3,
+        "note": "measured from the depth distribution only: histogram modes + the sub-cell crossing of the *measured* mid level; the analytic solution is the reference, never a threshold or a window"
+      },
+      "step_ratio_modes<5%": {
+        "value": 4.8485086086606076e-08,
+        "limit": 0.05,
+        "pass": true,
+        "measured": true,
+        "method": "depth_mode",
+        "n_modes": 3,
+        "note": "measured from the depth distribution only: histogram modes + the sub-cell crossing of the *measured* mid level; the analytic solution is the reference, never a threshold or a window"
+      },
+      "front_series<5%": {
+        "value": 0.00844265997289686,
+        "limit": 0.05,
+        "pass": true,
+        "samples": 25,
+        "samples_graded": 24,
+        "graded_required": 13,
+        "unresolved_max_error": 0.045047208482137766,
+        "note": "anchor acceptance x_f(t) series (graded max error); fails when undefined or when fewer than SERIES_MIN_GRADED_FRACTION of the samples are resolvable"
+      },
+      "all_pass": true
+    }
+  }
+}

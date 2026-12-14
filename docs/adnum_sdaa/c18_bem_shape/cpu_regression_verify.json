@@ -1,0 +1,145 @@
+{
+  "schema": "adnum-sdaa-e2-c18/cpu-regression-verify/1",
+  "checks": [
+    {
+      "name": "mode0_subdiv0_value_vs_numpy",
+      "pass": true,
+      "detail": "a1=7.621651388125619e-01 ref=7.621651388125619e-01"
+    },
+    {
+      "name": "mode0_subdiv0_A3_vs_A1",
+      "pass": true,
+      "detail": "a3=-4.904913155434635e-02 a1=-4.904913155434631e-02"
+    },
+    {
+      "name": "mode0_subdiv0_A4_vs_A1",
+      "pass": true,
+      "detail": "a4=-4.904913155434635e-02 a1=-4.904913155434631e-02"
+    },
+    {
+      "name": "mode0_subdiv1_value_vs_numpy",
+      "pass": true,
+      "detail": "a1=9.470254478418334e-01 ref=9.470254478418334e-01"
+    },
+    {
+      "name": "mode0_subdiv1_A3_vs_A1",
+      "pass": true,
+      "detail": "a3=3.830006463956887e-02 a1=3.830006463956882e-02"
+    },
+    {
+      "name": "mode0_subdiv1_A4_vs_A1",
+      "pass": true,
+      "detail": "a4=3.830006463956887e-02 a1=3.830006463956882e-02"
+    },
+    {
+      "name": "mode1_subdiv0_value_vs_numpy",
+      "pass": true,
+      "detail": "a1=1.695001131485582e+00 ref=1.695001131485582e+00"
+    },
+    {
+      "name": "mode1_subdiv0_A3_vs_A1",
+      "pass": true,
+      "detail": "a3=1.194882895322223e-01 a1=1.194882895322224e-01"
+    },
+    {
+      "name": "mode1_subdiv0_A4_vs_A1",
+      "pass": true,
+      "detail": "a4=1.194882895322223e-01 a1=1.194882895322224e-01"
+    },
+    {
+      "name": "mode1_subdiv1_value_vs_numpy",
+      "pass": true,
+      "detail": "a1=2.120340868288221e+00 ref=2.120340868288222e+00"
+    },
+    {
+      "name": "mode1_subdiv1_A3_vs_A1",
+      "pass": true,
+      "detail": "a3=1.007988902365466e-01 a1=1.007988902365467e-01"
+    },
+    {
+      "name": "mode1_subdiv1_A4_vs_A1",
+      "pass": true,
+      "detail": "a4=1.007988902365466e-01 a1=1.007988902365467e-01"
+    },
+    {
+      "name": "mode2_subdiv0_value_vs_numpy",
+      "pass": true,
+      "detail": "a1=3.411831164694198e+00 ref=3.411831164694197e+00"
+    },
+    {
+      "name": "mode2_subdiv0_A3_vs_A1",
+      "pass": true,
+      "detail": "a3=-6.520074536479096e-01 a1=-6.520074536479096e-01"
+    },
+    {
+      "name": "mode2_subdiv0_A4_vs_A1",
+      "pass": true,
+      "detail": "a4=-6.520074536479096e-01 a1=-6.520074536479096e-01"
+    },
+    {
+      "name": "mode2_subdiv1_value_vs_numpy",
+      "pass": true,
+      "detail": "a1=4.196916303849119e+00 ref=4.196916303849120e+00"
+    },
+    {
+      "name": "mode2_subdiv1_A3_vs_A1",
+      "pass": true,
+      "detail": "a3=-1.299483480890488e-01 a1=-1.299483480890490e-01"
+    },
+    {
+      "name": "mode2_subdiv1_A4_vs_A1",
+      "pass": true,
+      "detail": "a4=-1.299483480890488e-01 a1=-1.299483480890490e-01"
+    },
+    {
+      "name": "scaling_autograd",
+      "pass": true,
+      "detail": "g_sc=4.632017101299894e+00 3A=4.632017101299894e+00"
+    },
+    {
+      "name": "translation_autograd",
+      "pass": true,
+      "detail": "g_tr=0.000000000000000e+00"
+    },
+    {
+      "name": "scaling_vjp",
+      "pass": true,
+      "detail": "g_sc=4.632017101299894e+00 3A=4.632017101299894e+00"
+    },
+    {
+      "name": "translation_vjp",
+      "pass": true,
+      "detail": "g_tr=0.000000000000000e+00"
+    },
+    {
+      "name": "sphere_s0_scaling",
+      "pass": true,
+      "detail": "g=4.632761031597117e+00 3A=4.632761031597117e+00"
+    },
+    {
+      "name": "sphere_s1_scaling",
+      "pass": true,
+      "detail": "g=5.790229688039470e+00 3A=5.790229688039470e+00"
+    },
+    {
+      "name": "sphere_s2_scaling",
+      "pass": true,
+      "detail": "g=6.155385833038881e+00 3A=6.155385833038881e+00"
+    },
+    {
+      "name": "sphere_refinement_monotone",
+      "pass": true,
+      "detail": "errors=['0.2627', '0.0785', '0.0203']"
+    },
+    {
+      "name": "block_rows_1_vs_20",
+      "pass": true,
+      "detail": "a1=1.544005700433298e+00 a20=1.544005700433298e+00"
+    },
+    {
+      "name": "jvp_blocked",
+      "pass": true,
+      "detail": "jvp BLOCKED: AttributeError: 'function' object has no attribute 'graph'"
+    }
+  ]
+}

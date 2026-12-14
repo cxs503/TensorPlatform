@@ -1,0 +1,82 @@
+{
+  "schema": "adnum-sdaa-b2-c10/1",
+  "source_sha": "54ca5a394bdab2a07e58e88a0722530c3078770f",
+  "device": "sdaa",
+  "dtype": "fp64",
+  "python": "3.11.6",
+  "torch": "2.7.1",
+  "numpy": "2.4.6",
+  "n_samples": 10,
+  "rows": [
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A1-orig",
+      "status": "NOT_RUN",
+      "reason": "local 120s command budget; pointwise AD cost extrapolated from smaller sizes"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A1-opt",
+      "status": "NOT_RUN",
+      "reason": "local 120s command budget; pointwise AD cost extrapolated from smaller sizes"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A2",
+      "status": "NOT_RUN",
+      "reason": "local 120s command budget; pointwise AD cost extrapolated from smaller sizes"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A3",
+      "status": "PASS",
+      "rel_err_vs_A1orig": null,
+      "output_bytes": 1179648,
+      "n_samples": 10,
+      "median_s": 98.47944647,
+      "mean_s": 99.232018172,
+      "std_s": 5.851545230208948,
+      "p10_s": 93.64267365399999,
+      "p50_s": 98.47944647,
+      "p90_s": 113.061040449,
+      "raw_samples_s": [
+        95.03467561,
+        98.49738436,
+        114.28412781,
+        98.46150858,
+        96.90117941,
+        102.0532542,
+        99.49351204,
+        98.91068769,
+        95.19584525,
+        93.48800677
+      ]
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A4",
+      "status": "NOT_RUN",
+      "reason": "local 120s command budget; pointwise AD cost extrapolated from smaller sizes"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A5",
+      "status": "NOT_RUN",
+      "reason": "local 120s command budget; pointwise AD cost extrapolated from smaller sizes"
+    },
+    {
+      "kind": "physical",
+      "n": 16384,
+      "mode": "A0",
+      "status": "NOT_RUN",
+      "reason": "local 120s command budget; pointwise AD cost extrapolated from smaller sizes"
+    }
+  ],
+  "status": "DONE"
+}

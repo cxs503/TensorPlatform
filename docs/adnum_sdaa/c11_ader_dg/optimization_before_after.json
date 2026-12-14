@@ -1,0 +1,165 @@
+{
+  "schema": "adnum-sdaa-b2-c11-opt-final/1",
+  "case": "c11",
+  "pairs_by_group": {
+    "cpu_fp64": [
+      {
+        "level": "op",
+        "size": 16384,
+        "pair": "A5_vs_A3",
+        "before_s": 33.212854554,
+        "after_s": 0.006038946,
+        "speedup": 5499.776708385868,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 16384,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.005819207,
+        "after_s": 0.001097134,
+        "speedup": 5.3040075323524745,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 65536,
+        "pair": "A5_vs_A3",
+        "before_s": 133.615585144,
+        "after_s": 0.051918714,
+        "speedup": 2573.5534424831862,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "op",
+        "size": 65536,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.002287507,
+        "after_s": 0.001674001,
+        "speedup": 1.366490820495328,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "solver",
+        "size": 12,
+        "pair": "A5_vs_A3",
+        "before_s": 7.049403545,
+        "after_s": 0.071393665,
+        "speedup": 98.73990283311552,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "solver",
+        "size": 24,
+        "pair": "A5_vs_A3",
+        "before_s": 26.35025512,
+        "after_s": 0.12064950499999999,
+        "speedup": 218.40334214384055,
+        "math_equivalence_rel_err": null
+      },
+      {
+        "level": "solver",
+        "size": 48,
+        "pair": "A5_vs_A3",
+        "before_s": 106.06295388999999,
+        "after_s": 0.25026234999999997,
+        "speedup": 423.80707241820437,
+        "math_equivalence_rel_err": null
+      }
+    ],
+    "cpu_fp32": [],
+    "sdaa_fp64": [
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A5_vs_A3",
+        "before_s": 0.34412361999999996,
+        "after_s": 0.010920494999999999,
+        "speedup": 31.51172359860977,
+        "math_equivalence_rel_err": 1.2731697973370305e-17
+      },
+      {
+        "level": "op",
+        "size": 32,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.00277449,
+        "after_s": 0.002175415,
+        "speedup": 1.2753842370306356,
+        "math_equivalence_rel_err": 0.0
+      },
+      {
+        "level": "op",
+        "size": 256,
+        "pair": "A5_vs_A3",
+        "before_s": 2.71310848,
+        "after_s": 0.010857605,
+        "speedup": 249.8809341470794,
+        "math_equivalence_rel_err": 1.3084068774820703e-17
+      },
+      {
+        "level": "op",
+        "size": 256,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.0028242199999999997,
+        "after_s": 0.00217451,
+        "speedup": 1.2987845537615368,
+        "math_equivalence_rel_err": 0.0
+      },
+      {
+        "level": "op",
+        "size": 1024,
+        "pair": "A5_vs_A3",
+        "before_s": 10.878800739999999,
+        "after_s": 0.010887365,
+        "speedup": 999.2133762393379,
+        "math_equivalence_rel_err": 4.424624784615751e-17
+      },
+      {
+        "level": "op",
+        "size": 1024,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.0032910500000000002,
+        "after_s": 0.00215905,
+        "speedup": 1.5243046710358723,
+        "math_equivalence_rel_err": 0.0
+      },
+      {
+        "level": "op",
+        "size": 4096,
+        "pair": "A5_vs_A3",
+        "before_s": 42.8621609,
+        "after_s": 0.01054137,
+        "speedup": 4066.090166648168,
+        "math_equivalence_rel_err": 7.117691174157534e-17
+      },
+      {
+        "level": "op",
+        "size": 4096,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.00536008,
+        "after_s": 0.002267775,
+        "speedup": 2.3635854527014364,
+        "math_equivalence_rel_err": 0.0
+      },
+      {
+        "level": "op",
+        "size": 16384,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.002615575,
+        "after_s": 0.00218345,
+        "speedup": 1.1979092720236324,
+        "math_equivalence_rel_err": 0.0
+      },
+      {
+        "level": "op",
+        "size": 65536,
+        "pair": "A1opt_vs_A1orig",
+        "before_s": 0.002673515,
+        "after_s": 0.002124795,
+        "speedup": 1.2582460896227636,
+        "math_equivalence_rel_err": 0.0
+      }
+    ],
+    "sdaa_fp32": []
+  }
+}
