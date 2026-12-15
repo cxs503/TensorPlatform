@@ -12,7 +12,7 @@
 * **sqlite 兼容层**：生产 SQL 用了 Postgres 专有的 ``CAST(:tags AS jsonb)`` /
   ``jsonb`` 列，sqlite 既不认 jsonb 亲和性（JSON 文本会变 ``0``）、也不会把
   文本列回读成 list。兼容层只做两件等价变换：写入时剥掉 ``CAST(... AS jsonb)``，
-  读取时把 ``tags`` / ``figures`` 文本解回 JSON（Postgres jsonb 的本义）。
+  读取时把 ``tags`` / ``figures`` / ``artifacts`` 文本解回 JSON（Postgres jsonb 的本义）。
   其余 SQL 与业务代码一个字不动，因此门判据与实际落库走的都是生产同一份代码。
 * **修复前基线来自 git**：``legacy_source()`` 从 ``git show <commit>^`` 取
   修改前的 ``api/tensor_reports.py`` 原文并按路径加载，红测试因此是**同一份
@@ -46,14 +46,14 @@ from api.deps import require_auth  # noqa: E402  (需先注入 sys.path)
 from database.config import get_db  # noqa: E402
 
 ORG = 1
-JSON_COLUMNS = ("tags", "figures")
+JSON_COLUMNS = ("tags", "figures", "artifacts")
 
 SCHEMA = [
     "CREATE TABLE organizations (id INTEGER PRIMARY KEY, name TEXT)",
     """CREATE TABLE tensor_dev_missions (
         id INTEGER PRIMARY KEY, organization_id INTEGER, repo TEXT, goal TEXT,
         status TEXT, result TEXT, claimed_by TEXT, claimed_user_id INTEGER,
-        created_at TEXT)""",
+        created_at TEXT, model TEXT, agent_session_id TEXT)""",
     """CREATE TABLE tensor_reports (
         id INTEGER PRIMARY KEY AUTOINCREMENT, organization_id INTEGER, title TEXT,
         summary TEXT, scenario_key TEXT, mission_id INTEGER, stage TEXT, tags TEXT,
@@ -96,7 +96,7 @@ def _decode_json_columns(row: dict) -> dict:
     out = dict(row)
     for key in JSON_COLUMNS:
         val = out.get(key)
-        if isinstance(val, str) and val[:1] in ("[", "{"):
+        if isinstance(val, str):
             try:
                 out[key] = json.loads(val)
             except json.JSONDecodeError:
