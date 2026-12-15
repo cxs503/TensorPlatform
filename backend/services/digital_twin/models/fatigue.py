@@ -58,6 +58,8 @@ import math
 from typing import Dict, Sequence
 
 import numpy as np
+
+from ...numpy_compat import trapezoid as _trapezoid
 from scipy.special import gamma as gamma_fn, gammainc, gammaincc
 
 from .geometry import HullForm
@@ -306,7 +308,7 @@ def _jonswap(omega: np.ndarray, Hs: float, Tp: float, gamma: float = 3.3) -> np.
     sigma = np.where(omega <= wp, 0.07, 0.09)
     r = np.exp(-((omega - wp) ** 2) / (2.0 * sigma ** 2 * wp ** 2))
     S = omega ** -5 * np.exp(-1.25 * (omega / wp) ** -4) * gamma ** r
-    m0 = float(np.trapezoid(S, omega))
+    m0 = float(_trapezoid(S, omega))
     return S * (Hs ** 2 / 16.0) / m0 if m0 > 0 else np.zeros_like(omega)
 
 
@@ -317,9 +319,9 @@ def record_spectral_stats(stress_mpa: np.ndarray, dt: float) -> Dict[str, float]
     f = np.fft.rfftfreq(len(x), dt)
     spec_f = 2.0 * np.abs(np.fft.rfft(x)) ** 2 * dt / len(x)   # one-sided PSD [MPa^2 s]
     w = 2.0 * math.pi * f
-    m0 = float(np.trapezoid(spec_f, f))
-    m2 = float(np.trapezoid(spec_f * w ** 2, f))
-    m4 = float(np.trapezoid(spec_f * w ** 4, f))
+    m0 = float(_trapezoid(spec_f, f))
+    m2 = float(_trapezoid(spec_f * w ** 2, f))
+    m4 = float(_trapezoid(spec_f * w ** 4, f))
     nu0 = math.sqrt(m2 / m0) / (2.0 * math.pi) if m0 > 0 else 0.0
     eps = math.sqrt(max(1.0 - m2 ** 2 / (m0 * m4), 0.0)) if m0 > 0 and m4 > 0 else 0.0
     return {"m0": m0, "m2": m2, "m4": m4, "sigma_rms_MPa": math.sqrt(max(m0, 0.0)),
