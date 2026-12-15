@@ -52,9 +52,9 @@ jobs:
         run: |
           set +e
           python -m pytest tests/ --collect-only -q --continue-on-collection-errors \
-            > ../root-collection.log 2>&1
-          echo "collected/errors summary:"; tail -3 ../root-collection.log
-          echo "uncollectable files: $(grep -c '^ERROR ' ../root-collection.log)"
+            > root-collection.log 2>&1
+          echo "collected/errors summary:"; tail -3 root-collection.log
+          echo "uncollectable files: $(grep -c '^ERROR ' root-collection.log)"
       - name: Upload root collection inventory
         if: always()
         uses: actions/upload-artifact@v4
@@ -225,8 +225,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install pytest
-        run: python -m pip install --upgrade pip && pip install pytest
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip && pip install pytest matplotlib
       - name: Gate logic unit tests (red and green fixtures)
         run: python -m pytest -q tests/test_boundary_gates.py
       - name: Adversarial recall measurement (corpus + criteria)
