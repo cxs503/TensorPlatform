@@ -5,8 +5,11 @@ services.validation_providers.  Physics implementations live in the domain
 payload zone (api.domain.resistance_model), registered by
 api.domain.physics_providers at startup.
 """
+from contextlib import contextmanager
+
 import pytest
 
+from services import validation_providers
 from services.validation_providers import (
     ProviderNotRegistered,
     friction_line,
@@ -17,14 +20,56 @@ from services.validation_providers import (
 )
 
 
+@contextmanager
+def _isolated_registry():
+    # Replace rather than clear: other modules may have wired real providers
+    # during collection. Restore their exact objects even if a test raises.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(validation_providers, "_REGISTRY", {})
+        yield
+
+
 @pytest.fixture(autouse=True)
 def _clean_registry():
-    reset_providers()
-    yield
-    reset_providers()
+    with _isolated_registry():
+        yield
 
 
 class TestRegistrySemantics:
+    @pytest.mark.parametrize("raise_inside", [False, True])
+    def test_isolation_restores_existing_providers(self, raise_inside):
+        existing = object()
+        register_provider("existing", "f", existing)
+        original = validation_providers._REGISTRY
+
+        def exercise():
+            with _isolated_registry():
+                with pytest.raises(ProviderNotRegistered):
+                    require_provider("existing", "f")
+                register_provider("temporary", "f", object())
+                if raise_inside:
+                    raise RuntimeError("test failure")
+
+        if raise_inside:
+            with pytest.raises(RuntimeError, match="test failure"):
+                exercise()
+        else:
+            exercise()
+        assert validation_providers._REGISTRY is original
+        assert require_provider("existing", "f") is existing
+        with pytest.raises(ProviderNotRegistered):
+            require_provider("temporary", "f")
+
+    def test_reset_only_clears_isolated_registry(self):
+        existing = object()
+        register_provider("existing", "f", existing)
+        with _isolated_registry():
+            register_provider("temporary", "f", object())
+            reset_providers()
+            with pytest.raises(ProviderNotRegistered):
+                require_provider("temporary", "f")
+        assert require_provider("existing", "f") is existing
+
     def test_register_require_roundtrip(self):
         def line(re_):
             return 0.003
