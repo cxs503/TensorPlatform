@@ -93,7 +93,9 @@ class BenchmarkProblem:
         X = np.atleast_2d(np.asarray(X, dtype=float))
         if X.shape[1] != self.n_var:
             raise ValueError(f"expected {self.n_var} variables, got {X.shape[1]}")
-        return np.clip(self._evaluate_fn(X), None, None)
+        # Both bounds None is a no-op in NumPy 2.x but raises in 1.x.
+        # Preserve the signed objectives and the previous independent array.
+        return np.array(self._evaluate_fn(X), copy=True)
 
     # -- analytic front --------------------------------------------------
     def analytic_front(self, n_points: int = 1000) -> np.ndarray:
