@@ -161,12 +161,10 @@ jobs:
         # completed pytest run (empty log = green lie).
         if: always()
         run: |
-          if git fetch --depth=1 origin main 2>/dev/null \
-             && git show FETCH_HEAD:tools/ops/red_baseline.json \
-                  > /tmp/main-red-baseline.json 2>/dev/null \
-             && [ -s /tmp/main-red-baseline.json ]; then
-            export RED_RATCHET_BASELINE_MAIN=/tmp/main-red-baseline.json
-          fi
+          baseline=$(mktemp)
+          trap 'rm -f -- "$baseline"' EXIT
+          bash ../tools/ops/fetch_main_red_baseline.sh "$baseline" || exit 2
+          export RED_RATCHET_BASELINE_MAIN="$baseline"
           python ../tools/ops/red_ratchet.py check-from-log \
             --suite backend/tests --log ../backend-pytest.log \
             --rc-file ../backend-pytest.rc
