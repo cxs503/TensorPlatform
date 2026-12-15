@@ -16,6 +16,8 @@ from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
+from ..numpy_compat import trapezoid as _trapezoid
+
 from . import nodes_downstream as nd
 from . import reference_nodes as rn
 from .contracts import CONTRACTS, EDGES, edge_units_table, validate_contracts
@@ -200,10 +202,10 @@ def surge_momentum_audit(
         k4 = acc(u[k] + dt * k3, float(force[k + 1]))
         u[k + 1] = u[k] + dt * (k1 + 2 * k2 + 2 * k3 + k4) / 6.0
     resistance = r0 + r1 * u
-    impulse = float(np.trapezoid(force - resistance, t))
+    impulse = float(_trapezoid(force - resistance, t))
     dp = mass * (u[-1] - u[0])
-    w_in = float(np.trapezoid(force * u, t))
-    w_diss = float(np.trapezoid(resistance * u, t))
+    w_in = float(_trapezoid(force * u, t))
+    w_diss = float(_trapezoid(resistance * u, t))
     d_ke = 0.5 * mass * (u[-1] ** 2 - u[0] ** 2)
     return {
         "impulse_Ns": impulse,
