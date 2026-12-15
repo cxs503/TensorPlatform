@@ -103,7 +103,8 @@ def main():
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--out", default=f"results/{CASE}")
-    args = ap.parse_args()
+    import matched_paths
+    args = matched_paths.arguments(ap)
 
     n_threads = ab.setup(args.threads)
     ab.use_source(CASE, SRC_DIR, SHA12)
@@ -353,6 +354,25 @@ def main():
                     sc_d = op.scale.to(device=dev, dtype=dt)
                     tw_d = op.tw.to(device=dev, dtype=dt)
 
+                    if args.paired_out:
+                        def analytic(u):
+                            return ader_step_with(u, dt_t, powers, jb, w_d, dp_d, l_d, r_d,
+                                                  sc_d, tw_d, time_jet_analytic_opt)
+
+                        def ad(u):
+                            return ader_step_with(u, dt_t, powers, jb, w_d, dp_d, l_d, r_d,
+                                                  sc_d, tw_d, time_jet_ad_opt)
+
+                        def integrate(kernel):
+                            state = u0
+                            for _ in range(nsteps):
+                                state = kernel(state)
+                            return state
+
+                        matched_paths.compare(args, CASE, SRC_DIR, SHA12, slabel, analytic, ad,
+                                              integrate, ref_u, phys_checks[f"P{p}_N{n}"])
+                        continue
+
                     # 原仓 AderBurgers.step 的报错消息 'invalid modal state or time step' 不含 cpu/fp64 关键词，须显式记 UNSUPPORTED
                     if dev.type == "cpu" and dt == torch.float64:
                         ab.record_method(
@@ -432,6 +452,9 @@ def main():
                 ab.clear_mem(dev)
 
         rec.meta["physics_check"] = phys_checks
+
+    if args.paired_out:
+        return matched_paths.finish(args)
 
     repro = f"python scripts/run_c11.py --out results/{CASE}"
     headline = ab.summarize(

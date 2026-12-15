@@ -1,0 +1,38 @@
+{
+  "C08": {
+    "source": "222292e5ff34474c163465376aa8496b017bade4",
+    "modules": {
+      "tensordg/burgers_1d.py": "a255895e79aed85534ac83ff91b71df89ee4874f91e7cb59317784af49cf4920",
+      "tensordg/burgers_implicit.py": "da306d1121b8b09b2fbb2b9c237336b4887660aa5e33bb2d41c9fd8727b038f6",
+      "tensordg/burgers_matrixfree.py": "6b9ac6433d7840e206922cd886dc8e3114951ecd9c0486ef2e3e6adf333f2ec0",
+      "tensordg/registry.py": "381eb251a33969065f736f8e8a1b590742de4b638327cc1cd881c271823bc5e8",
+      "tensordg/stepping.py": "2c74c0843cd11f553f994ab0d4829b407c9f900d6529170dd586c5dcd59672a9"
+    }
+  },
+  "C09": {
+    "source": "f8952c348c82be4485fa3f37acbe855e7b150113",
+    "modules": {
+      "src/tensorfvm/periodic_mac.py": "b6b823c2c7972368a30fbba14f07d1222d062d00a9fe03c769c844407bfde5eb",
+      "src/tensorfvm/periodic_mac_newton.py": "16ace3f25e371a4e3441197f00f6760a78a13516468bc2beaaf7caa0d556add3",
+      "src/tensorfvm/runtime.py": "ff383730f34f82030f28da424819eea670f28c663d5be834f30bebc6c74a2da5"
+    }
+  },
+  "C11": {
+    "source": "09d1cd250498146c9520665d3d22431c2747fc12",
+    "modules": {
+      "tensordg/ader_burgers.py": "8108e88db222508456abf7b1d32a0e3426101e3e3e4002d7901246246f261b8d",
+      "tensordg/burgers_1d.py": "a255895e79aed85534ac83ff91b71df89ee4874f91e7cb59317784af49cf4920",
+      "tensordg/registry.py": "381eb251a33969065f736f8e8a1b590742de4b638327cc1cd881c271823bc5e8",
+      "tensordg/stepping.py": "2c74c0843cd11f553f994ab0d4829b407c9f900d6529170dd586c5dcd59672a9"
+    }
+  },
+  "C13": {
+    "source": "1649ae2ec096c547655f27677a06ffc3314c5b58",
+    "modules": {
+      "src/tensorlbm/boundary/bfl_linearization.py": "3f3e430282b85543ae6ec6d1fbe749a858f3132af44bfe9cc354000c8364dccb",
+      "src/tensorlbm/boundary/interpolated_bounce_back.py": "e21c4197b8e0d6b7ffe9c1489455b02021ce38c02f5b218738cf0a6db080f4b8",
+      "src/tensorlbm/d2q9.py": "fec682581dfc3c0c205ff33622a579177b3b18b43f7729f3704b5d12f6cad746",
+      "src/tensorlbm/d3q19.py": "8c94d3821badac3059bdba1574b1b61f8b05ebf44ffcdb931a262be3963f5851"
+    }
+  }
+}

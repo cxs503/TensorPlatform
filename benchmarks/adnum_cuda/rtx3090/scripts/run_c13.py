@@ -66,7 +66,8 @@ def main():
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--out", default=f"results/{CASE}")
-    args = ap.parse_args()
+    import matched_paths
+    args = matched_paths.arguments(ap)
 
     n_threads = ab.setup(args.threads)
     ab.use_source(CASE, SRC_DIR, SHA12)
@@ -288,7 +289,7 @@ def main():
             }
             ab.log(f"ref-check {CASE} field_jvp {slabel}: a1_opt_vs_a1_orig={chk_act:.2e}, value_vs_ibb={val_vs_ibb:.2e}")
 
-            for dname in args.devices:
+            for dname in ([] if args.paired_out else args.devices):
                 dev = ab.dev_of(dname)
                 if dev.type == "cuda" and not torch.cuda.is_available():
                     continue
@@ -451,6 +452,29 @@ def main():
                             q, dq = step_jvp_dev(q, dq, s0, ds0, w0, dw0)
                         return q, dq
 
+                    if args.paired_out:
+                        def analytic(q, dq, dist, ddist, wall, dwall):
+                            post = dev_collision(q, solid_d, c_full, w_exact, tau)
+                            dpost = dev_collision_action(q, dq, solid_d, c_full, w_exact, tau)
+                            a, da = dev_stream(post), dev_stream(dpost)
+                            geo = (x_d, y_d, behind_d, target_d, idx_fi, idx_fd, w_wall)
+                            return (dev_bfl_value(a, post, dist, wall, *geo),
+                                    dev_bfl_action_analytic(a, post, dist, wall, da, dpost, ddist, dwall, *geo))
+
+                        def integrate(kernel):
+                            q, dq = f0, df0
+                            for _ in range(steps):
+                                q, dq = kernel(q, dq, s0, ds0, w0, dw0)
+                            return q, dq
+
+                        matched_paths.compare(
+                            args, CASE, SRC_DIR, SHA12, rlabel, analytic, step_jvp_dev,
+                            integrate, (ref_rf, ref_rdf),
+                            dict(steps=steps, fixed_topology=True, cuts=n_cuts, field_error=chk_act,
+                                 ibb_error=val_vs_ibb, mass_change=float((ref_rf - f_base).sum())),
+                        )
+                        continue
+
                     ab.record_method(
                         rec, case=CASE, kind="rollout", dev=dev, dt_name=dt_name,
                         size_label=rlabel, size=ndof, method="A0", cls="primal",
@@ -519,6 +543,9 @@ def main():
                 ab.clear_mem(dev)
 
         rec.meta["physics_check"] = phys_checks
+
+    if args.paired_out:
+        return matched_paths.finish(args)
 
     repro = f"python scripts/run_c13.py --out results/{CASE}"
     headline = ab.summarize(

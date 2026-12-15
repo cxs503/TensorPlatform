@@ -1,0 +1,32 @@
+{
+  "C03": {
+    "commit": "340929e596c484be8e3fc87ef1c19013d174972c",
+    "modules": {
+      "finite_strain_elasticity": "39a52519da6d7be94fa933e923c02c80cd0406c66f9662b4157e005f5feaa8e8",
+      "neo_hookean_tangent": "f8e2e551ad52ed36f26115bcd0ae0eee1549b8d3eca89a37bb8a16b740abbd9a",
+      "nonlinear_step": "908174d959d2e46412ae8a4a7737a59643c81ad2251ade1ebd9bda53d1a15041",
+      "solid3d": "d638564b5ef76f269e1578073a38ce5f706d911ff7e5e0b330b06064e7645e88"
+    }
+  },
+  "C04": {
+    "commit": "7d401fb3b42eb523ca8daeb0c48986262487e813",
+    "modules": {
+      "j2_ad_tangent": "07e9a2a4183a7547c9ecea02d0ac4670c09bd6ff36ad6dc9615207dc9dbb2d5a",
+      "j2_plane_stress": "3c0993c2e32dd37089a7e3e41f003c40dca664c64c4b23800ccfb7916e174e27"
+    }
+  },
+  "C05": {
+    "commit": "6af55760b5311ed39e5d994130e108bbd78de7df",
+    "modules": {
+      "plate_buckling_hermite": "65362e077d1e5456ed02f7f5e936d3a2bb77d1eb983f407c76d175bd130a95a8",
+      "shallow_shell_postbuckling": "906f5f9211b37201dfba05a9f3e30c1a703e41c5d6928c701bee7db2b6c9e863"
+    }
+  },
+  "C06": {
+    "commit": "2346ecd0755476f3412bdd4087bc6ab4cf821111",
+    "modules": {
+      "phase_field_fracture": "ac5f6a3f451d328cb0275f5dc1dd82600c72b296d51ad65ec404cc4b8183e920",
+      "phase_field_tangent": "8915d1df315c91228cca17fef4740c4a534b6331e76a35acb7ff84a37fc3291f"
+    }
+  }
+}

@@ -214,7 +214,8 @@ def main():
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--out", default=f"results/{CASE}")
-    args = ap.parse_args()
+    import matched_paths
+    args = matched_paths.arguments(ap)
 
     n_threads = ab.setup(args.threads)
     ab.use_source(CASE, SRC_DIR, SHA12)
@@ -524,6 +525,19 @@ def main():
                             u = y
                         return u
 
+                    if args.paired_out:
+                        # Same acceleration derivative boundary for both, FFT stays eager.
+                        def integrate(kernel):
+                            def action(mid, v):
+                                da = kernel(mid, v, inv_h, rho_t, mu_t)
+                                return v - 0.5 * dt_t * mac_projection(da, inv_h, div_proj)
+                            return run_newton_dev(action)
+
+                        matched_paths.compare(args, CASE, SRC_DIR, SHA12, slabel,
+                                              mac_accel_jvp_analytic, accel_jvp_ad_only,
+                                              integrate, ref_u, phys_checks, picard=run_picard)
+                        continue
+
                     ab.record_method(
                         rec, case=CASE, kind="solver", dev=dev, dt_name=dt_name,
                         size_label=slabel, size=ndof, method="A0", cls="primal",
@@ -625,6 +639,9 @@ def main():
                 ab.clear_mem(dev)
 
         rec.meta["physics_check"] = phys_checks
+
+    if args.paired_out:
+        return matched_paths.finish(args)
 
     repro = f"python scripts/run_c09.py --out results/{CASE}"
     headline = ab.summarize(
