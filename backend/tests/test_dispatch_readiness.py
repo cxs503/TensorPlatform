@@ -12,6 +12,9 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 清除可能被其他套件先导入的仓库根 tools 包（feat 套件会先 import 仓库根 tools），
+# 确保本文件解析到 backend/tools 下的 dispatch_readiness。
+sys.modules.pop("tools", None)
 
 from tools.dispatch_readiness import (  # noqa: E402
     CONFLICT,

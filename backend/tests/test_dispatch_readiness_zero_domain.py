@@ -11,6 +11,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 清除可能被其他套件先导入的仓库根 tools 包（feat 套件会先 import 仓库根 tools），
+# 确保本文件解析到 backend/tools 下的 dispatch_readiness。
+sys.modules.pop("tools", None)
 
 from tools.dispatch_readiness import DispatchGate, load_contracts  # noqa: E402
 from tools.dispatch_readiness.audit_zero_domain import audit, load_terms  # noqa: E402
