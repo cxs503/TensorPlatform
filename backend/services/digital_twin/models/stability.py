@@ -28,6 +28,8 @@ from typing import Dict, Iterable, List
 
 import numpy as np
 
+from ...numpy_compat import trapezoid as _trapezoid
+
 from .geometry import HullForm
 
 G = 9.80665
@@ -57,7 +59,7 @@ def immersed_volume(hull: HullForm, heel_deg: float, grid=None) -> Dict[str, flo
 
     def volume_and_moments(z0: float):
         h = np.clip(z0 + y2 * tn, 0.0, D) * mask
-        v = float(np.trapezoid(np.trapezoid(h, y, axis=1), x))
+        v = float(_trapezoid(_trapezoid(h, y, axis=1), x))
         return h, v
 
     # bisection on the waterline intercept z0 (volume is monotone in z0)
@@ -74,8 +76,8 @@ def immersed_volume(hull: HullForm, heel_deg: float, grid=None) -> Dict[str, flo
             break
     z0 = 0.5 * (lo + hi)
     h, v = volume_and_moments(z0)
-    zc = float(np.trapezoid(np.trapezoid(0.5 * h ** 2, y, axis=1), x)) / v
-    yc = float(np.trapezoid(np.trapezoid(y2 * h, y, axis=1), x)) / v
+    zc = float(_trapezoid(_trapezoid(0.5 * h ** 2, y, axis=1), x)) / v
+    yc = float(_trapezoid(_trapezoid(y2 * h, y, axis=1), x)) / v
     kn = yc * math.cos(phi) + zc * math.sin(phi)
     return {"volume_m3": v, "z0_m": z0, "zc_m": zc, "yc_m": yc, "KN_m": kn,
             "heel_deg": float(heel_deg)}
@@ -111,7 +113,7 @@ def kn_curve(hull: HullForm, heels_deg: Iterable[float], KG: float,
         "KG_m": float(KG),
         "max_GZ_m": float(max(gz)),
         "heel_at_max_GZ_deg": float(heels[int(np.argmax(gz))]),
-        "area_0_30_mrad": float(np.trapezoid(
+        "area_0_30_mrad": float(_trapezoid(
             [g for h, g in zip(heels, gz) if h <= 30.0],
             [math.radians(h) for h in heels if h <= 30.0])) if any(h <= 30 for h in heels) else 0.0,
     }
