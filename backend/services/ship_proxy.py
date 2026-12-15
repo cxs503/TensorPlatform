@@ -166,7 +166,7 @@ class ShipProxy:
                         last_error,
                     )
 
-            except httpx.TimeoutError as e:
+            except httpx.TimeoutException as e:
                 last_error = ShipProxyError(
                     f"Timeout after {self.timeout}s calling {url}",
                     status_code=504,
