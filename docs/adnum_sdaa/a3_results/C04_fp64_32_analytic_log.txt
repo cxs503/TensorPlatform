@@ -1,0 +1,26 @@
+--------------+--------------------------------------------
+ Host IP      | 172.17.0.5
+ PyTorch      | 2.7.1
+ Torch-SDAA   | 3.1.1a3+gite3971b9
+--------------+--------------------------------------------
+ SDAA Driver  | 3.1.0 (N/A)
+ SDAA Runtime | 3.1.0 (/opt/tecoai/lib64/libsdaart.so)
+ SDPTI        | 1.7.0 (/opt/tecoai/lib64/libsdpti.so)
+ TecoDNN      | 3.1.0 (/opt/tecoai/lib64/libtecodnn.so)
+ TecoBLAS     | 3.1.0 (/opt/tecoai/lib64/libtecoblas.so)
+ CustomDNN    | 3.1.0 (/opt/tecoai/lib64/libtecocustom.so)
+ TecoRAND     | 3.1.0 (/opt/tecoai/lib64/libtecorand.so)
+ TCCL         | 3.1.0 (/opt/tecoai/lib64/libtccl.so)
+--------------+--------------------------------------------
+Traceback (most recent call last):
+  File "/work/driver.py", line 123, in <module>
+    main()
+  File "/work/driver.py", line 103, in main
+    got, t = timed(lambda: plane_stress_return(MAT, e, s, derivative_backend=mode_val))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/driver.py", line 29, in timed
+    fn()
+  File "/work/driver.py", line 103, in <lambda>
+    got, t = timed(lambda: plane_stress_return(MAT, e, s, derivative_backend=mode_val))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: plane_stress_return() got an unexpected keyword argument 'derivative_backend'
