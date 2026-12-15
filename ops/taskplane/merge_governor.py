@@ -105,21 +105,36 @@ def record(state, **kw):
 
 
 def main_green(repo):
-    """All latest completed runs on branch main must be success (run-level)."""
-    st, runs = api("https://api.github.com/repos/cxs503/%s/actions/runs"
-                  "?branch=main&per_page=10" % repo)
-    if st != 200:
-        return None, "runs api %s" % st
-    latest = {}
-    for r in runs.get("workflow_runs", []):
-        if r["status"] != "completed":
-            continue
-        wf = r["name"]
-        if wf not in latest:  # newest first
-            latest[wf] = r
-    bad = [("%s:%s@%s" % (wf, r["conclusion"], r["head_sha"][:8]))
-           for wf, r in latest.items() if r["conclusion"] != "success"]
-    return (not bad), "; ".join(bad) or "all green"
+    """Require complete, successful push-run evidence for the current main SHA."""
+    root = "https://api.github.com/repos/cxs503/%s" % repo
+
+    def main_sha():
+        st, data = api(root + "/branches/main")
+        commit = data.get("commit") if st == 200 and isinstance(data, dict) else None
+        sha = commit.get("sha") if isinstance(commit, dict) else None
+        return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+    sha = main_sha()
+    if sha is None:
+        return False, "main head unavailable"
+    st, data = api(root + "/actions/runs?branch=main&event=push&head_sha=" + sha + "&per_page=100")
+    if st != 200 or not isinstance(data, dict):
+        return False, "main runs unavailable"
+    runs = data.get("workflow_runs")
+    if not isinstance(runs, list) or not runs:
+        return False, "no current-main push runs"
+    if type(data.get("total_count")) is not int or data["total_count"] != len(runs):
+        return False, "incomplete main runs"
+    for run in runs:
+        if (not isinstance(run, dict) or run.get("head_sha") != sha
+                or run.get("head_branch") != "main" or run.get("event") != "push"):
+            return False, "main run identity mismatch"
+        if run.get("status") != "completed" or run.get("conclusion") != "success":
+            return False, "%s:%s/%s@%s" % (run.get("name"), run.get("status"),
+                                           run.get("conclusion"), sha[:8])
+    if main_sha() != sha:
+        return False, "main head changed during verification"
+    return True, "all observed main push runs green@" + sha
 
 
 def pr_checks_green(repo, sha, ignore):
