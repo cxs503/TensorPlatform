@@ -153,14 +153,26 @@ def _load_json(path: Path):
         return json.loads(fh.read().decode("utf-8"))
 
 
-def _read_pin(root: Path) -> dict | None:
+def _read_pin(root: Path) -> tuple[dict | None, str | None]:
+    """Read a pin without treating malformed or unreadable evidence as missing."""
     p = root / PIN_REL
-    if not p.is_file():
-        return None
     try:
-        return _load_json(p)
+        if p.is_symlink():
+            return None, "PIN_INVALID"
+        pin = _load_json(p)
+    except FileNotFoundError:
+        return None, "PIN_MISSING"
     except Exception:
-        return None
+        return None, "PIN_INVALID"
+    if not isinstance(pin, dict):
+        return None, "PIN_INVALID"
+    digest = pin.get("sha256")
+    schema = pin.get("schema_version")
+    if (not isinstance(digest, str) or len(digest) != 64
+            or any(c not in "0123456789abcdef" for c in digest)
+            or not isinstance(schema, str) or not schema.strip()):
+        return None, "PIN_INVALID"
+    return pin, None
 
 
 def _path_repr(path: Path, root: Path) -> str:
@@ -273,9 +285,9 @@ def resolve_ledger(root: str | os.PathLike | None = None,
                                  "sha256": c["sha256"], "expected": primary_sha})
 
     # 图章（pin）漂移告警
-    pin = _read_pin(root)
-    if pin is None:
-        reasons.append("PIN_MISSING")
+    pin, pin_error = _read_pin(root)
+    if pin_error:
+        reasons.append(pin_error)
     else:
         ref["pinned"] = {"sha256": pin.get("sha256"), "path_rel": pin.get("path_rel"),
                          "schema_version": pin.get("schema_version"),
@@ -291,7 +303,7 @@ def resolve_ledger(root: str | os.PathLike | None = None,
         reasons.append("LEDGER_DRIFT")
 
     blocking = {"NO_LEDGER", "NO_PARSEABLE_LEDGER", "SCHEMA_VERSION_MISMATCH",
-                "LEDGER_DRIFT", "PIN_MISSING", "DERIVED_MISSING"}
+                "LEDGER_DRIFT", "PIN_MISSING", "PIN_INVALID", "DERIVED_MISSING"}
     if not set(reasons) & blocking:
         ref["status"] = STATUS_OK
     return ref
