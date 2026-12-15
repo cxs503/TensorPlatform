@@ -23,6 +23,10 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+# Keep the numerical reference independent of the implementation helper.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 import pytest
 
 AUDIT_DIR = (Path(__file__).resolve().parents[3] / "docs" / "verification_debt"
@@ -70,12 +74,12 @@ def test_inner_integrals_closed_form_vs_quadrature():
         # Int_{-A}^{A} x exp(i b x) dx by fine Simpson rule
         xs = np.linspace(-A, A, 200001)
         f = xs * np.exp(1j * b * xs)
-        num = np.trapezoid(f, xs)
+        num = _trapezoid(f, xs)
         assert abs(_inner_x(hull, b) - num) < 2e-5 * max(1.0, abs(num))  # trapezoid reference floor
     for a in (0.05, 1.0, 12.0):
         zs = np.linspace(0.0, T, 200001)
         f = (1.0 - (zs / T) ** 2) * np.exp(-a * zs)
-        num = np.trapezoid(f, zs)
+        num = _trapezoid(f, zs)
         assert abs(_inner_z(hull, a) - num) < 2e-5 * max(1.0, abs(num))
 
 
