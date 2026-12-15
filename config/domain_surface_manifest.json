@@ -468,6 +468,18 @@
     },
     {
       "path": "backend/api/calculations.py",
+      "module": "api.domain.hull_geometry",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        411
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
+      "path": "backend/api/calculations.py",
       "module": "api.domain.ship_resistance",
       "kind": "from",
       "sites": 1,
@@ -901,6 +913,30 @@
       "allowed_sites": 1
     },
     {
+      "path": "scripts/analyze_event_stream_consistency.py",
+      "module": "api.domain.status_contracts",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        36
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
+      "path": "scripts/analyze_event_stream_consistency.py",
+      "module": "api.domain.tensor_common",
+      "kind": "from",
+      "sites": 1,
+      "lines": [
+        37
+      ],
+      "expiry": "2027-03-31",
+      "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
+      "allowed_sites": 1
+    },
+    {
       "path": "scripts/audit_benchmark_chain_m1388.py",
       "module": "api.domain.ship_benchmark",
       "kind": "from",
@@ -1073,7 +1109,7 @@
     }
   ],
   "integrity": {
-    "content_sha256": "76f86d53abec3badc1f83f951dfe23109a9a2c9218f965c48ec28fa6d0d2dc45",
+    "content_sha256": "91ef985ef5c5a5ff393bdd54896eff3281584c3e263e10469ee7b5fb82b776b3",
     "algorithm": "sha256/canonical-json"
   }
 }

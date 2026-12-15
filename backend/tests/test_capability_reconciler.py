@@ -20,6 +20,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# 清除可能被其他套件先导入的仓库根 tools 包（feat 套件会先 import 仓库根 tools），
+# 确保本文件解析到 backend/tools 下的 capability_reconciler。
+sys.modules.pop("tools", None)
 
 from tools.capability_reconciler import (  # noqa: E402
     KIND_DECLARED_MISSING,
