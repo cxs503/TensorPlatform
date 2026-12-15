@@ -29,6 +29,8 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
+from ..numpy_compat import trapezoid as _trapezoid
+
 from .contracts import (
     InterfaceState,
     audit_coverage,
@@ -551,7 +553,7 @@ def _source_integral(case: Dict[str, object]) -> float:
     x2 = np.linspace(xi, b, 2001)
     f1 = np.array([float(ks(x)) for x in x1])   # type: ignore[operator]
     f2 = np.array([float(ks(x)) for x in x2])   # type: ignore[operator]
-    return float(np.trapezoid(f1, x1) + np.trapezoid(f2, x2))
+    return float(_trapezoid(f1, x1) + _trapezoid(f2, x2))
 
 
 def _union_solution(sol_a, sol_b):

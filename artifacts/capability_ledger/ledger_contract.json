@@ -1,0 +1,15 @@
+{
+ "contract_version": "capability-ledger-consumer-contract/1.0",
+ "path_rel": "artifacts/capability_ledger/capability_ledger.json",
+ "sha256": "618d37ff38a162da385c05e84e23c04c9f761fc3f8355f4e37d5b4316b58ac89",
+ "schema_version": "2.0",
+ "capabilities": 21,
+ "pinned_at": "2026-12-15T02:27:54+00:00",
+ "consumers": {
+  "audit_capabilities": "tools.audit.ledger_consumer_audit_tool",
+  "cli": "tools.audit.capability_audit_cli",
+  "health": "<file>backend/api/capability_health.py",
+  "report_gate": "tools.audit.report_gate_ledger"
+ },
+ "note": "Reconstructed candidate pin from the historical digest in docs/m14437_report.md and docs/LEDGER_PIN_SELFHEAL.md, verified against the exact 15887-byte canonical Git blob 5bd9e318e98f78ecec04014915263f2f85580dc0 at base 66263610d7036efabe1ef4f56a38fab78d2bac79. Original pin file absent. No ledger contents or evidence levels changed. Independent acceptance and live consumer CI required; this digest is not a scientific validation."
+}

@@ -32,6 +32,9 @@ import math
 import numpy as np
 import pytest
 
+# Keep the numerical reference independent of the implementation helper.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 from services.digital_twin.models.fatigue import (
     S_KNEE, SN_A, SN_A2, _jonswap, damage_from_stress_rms, rainflow_damage,
     rayleigh_bilinear_moment, record_spectral_stats, sn_cycles, spectral_fatigue,
@@ -231,10 +234,10 @@ def test_rayleigh_bilinear_moment_vs_numeric_integral(sigma):
     mom = rayleigh_bilinear_moment(sigma)
     S = np.linspace(1e-6, 16 * sigma, 800_000)
     f = S / (4 * sigma ** 2) * np.exp(-S ** 2 / (8 * sigma ** 2))   # ∫f dS = 1
-    assert np.trapezoid(f, S) == pytest.approx(1.0, rel=1e-4)
+    assert _trapezoid(f, S) == pytest.approx(1.0, rel=1e-4)
     low = S <= S_KNEE
-    hi = np.trapezoid(S[~low] ** 3 * f[~low], S[~low]) / SN_A
-    lo = np.trapezoid(S[low] ** 5 * f[low], S[low]) / SN_A2
+    hi = _trapezoid(S[~low] ** 3 * f[~low], S[~low]) / SN_A
+    lo = _trapezoid(S[low] ** 5 * f[low], S[low]) / SN_A2
     closed = mom["inv_life_m3"] + mom["inv_life_m5"]
     assert closed == pytest.approx(hi + lo, rel=1e-3)
 

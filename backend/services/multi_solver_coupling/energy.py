@@ -26,6 +26,8 @@ from typing import Callable, Dict, Union
 
 import numpy as np
 
+from ..numpy_compat import trapezoid as _trapezoid
+
 from .solvers.base import Solution
 
 Conductivity = Union[float, Callable[[float], float]]
@@ -74,7 +76,7 @@ def dirichlet_energy(solution: Solution, k: Conductivity = 1.0) -> float:
     grad = solution.gradient()
     kv = _k_values(k, solution.x)
     integrand = 0.5 * kv * grad**2
-    return float(np.trapezoid(integrand, solution.x))
+    return float(_trapezoid(integrand, solution.x))
 
 
 def coupled_energy_report(

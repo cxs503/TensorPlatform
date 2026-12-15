@@ -26,6 +26,8 @@ from typing import Tuple
 
 import numpy as np
 
+from ...numpy_compat import trapezoid as _trapezoid
+
 from ..types import GeometryValidationError
 
 SQRT_PI = math.sqrt(math.pi)
@@ -119,10 +121,10 @@ class HullForm:
     def verify(self, n: int = 4001) -> dict:
         """Numerically re-integrate the displacement (geometry audit)."""
         x = np.linspace(-0.5 * self.L, 0.5 * self.L, n)
-        vol = float(np.trapezoid(self.section_area(x), x))
-        awp = float(np.trapezoid(2.0 * self.half_breadth(x), x))
-        it = float(np.trapezoid((2.0 / 3.0) * self.half_breadth(x) ** 3, x))
-        il = float(np.trapezoid(2.0 * self.half_breadth(x) * x ** 2, x))
+        vol = float(_trapezoid(self.section_area(x), x))
+        awp = float(_trapezoid(2.0 * self.half_breadth(x), x))
+        it = float(_trapezoid((2.0 / 3.0) * self.half_breadth(x) ** 3, x))
+        il = float(_trapezoid(2.0 * self.half_breadth(x) * x ** 2, x))
         tgt = self.volume
         return {
             "volume_numeric_m3": vol,
