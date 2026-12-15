@@ -345,10 +345,10 @@ def one_repo(cfg, state, repo, pusher_mids):
         d = {}
         for _ in range(4):
             st, d = api("https://api.github.com/repos/cxs503/%s/pulls/%d" % (repo, num))
-            if d.get("mergeable") is not None:
+            if st == 200 and isinstance(d, dict) and d.get("mergeable") is not None:
                 break
             time.sleep(2)
-        mk = d.get("mergeable")
+        mk = d.get("mergeable") if st == 200 and isinstance(d, dict) else None
         if mk is False:
             # dirty: overlay re-apply is OPT-IN (silent-loss risk on
             # same-file sibling chains — those go through agent rounds)
@@ -386,7 +386,16 @@ def one_repo(cfg, state, repo, pusher_mids):
             if strict:
                 break
             continue
-        ok, why = pr_checks_green(repo, p["head"]["sha"], ignore)
+        # HOLD on unknown mergeability or an update since queue enumeration.
+        sha = d.get("head", {}).get("sha") if isinstance(d, dict) and isinstance(d.get("head"), dict) else None
+        if (mk is not True or not isinstance(sha, str)
+                or not re.fullmatch(r"[0-9a-f]{40}", sha)
+                or sha != p["head"].get("sha")):
+            record(state, repo=repo, pr=num, mid=mid, action="head_or_mergeability_hold")
+            if strict:
+                break
+            continue
+        ok, why = pr_checks_green(repo, sha, ignore)
         if not ok:
             log("%s #%d m%d checks: %s%s" % (repo, num, mid, why,
                 " [strict: holding chain]" if strict else ""))
@@ -408,17 +417,20 @@ def one_repo(cfg, state, repo, pusher_mids):
         if mode == "active":
             st, res = api("https://api.github.com/repos/cxs503/%s/pulls/%d/merge"
                           % (repo, num), "PUT",
-                          {"merge_method": cfg["merge_method"],
+                          {"merge_method": cfg["merge_method"], "sha": sha,
                            "commit_title": "Merge #%d (m%s) via merge-governor" % (num, mid)})
             log("%s #%d m%d MERGE api=%s %s" % (repo, num, mid, st, res.get("message", "")))
-            record(state, repo=repo, pr=num, mid=mid,
-                   action="merged" if st == 200 else "merge_failed",
+            merged = st == 200 and res.get("merged") is True
+            record(state, repo=repo, pr=num, mid=mid, head_sha=sha,
+                   action="merged" if merged else "merge_failed",
                    http=st, msg=res.get("message", "")[:200])
-            if st == 200:
+            if merged:
                 merged_one = True
+            elif strict:
+                break
         else:
             log("%s #%d m%d READY (dryrun: would merge)" % (repo, num, mid))
-            record(state, repo=repo, pr=num, mid=mid, action="would_merge")
+            record(state, repo=repo, pr=num, mid=mid, action="would_merge", head_sha=sha)
             merged_one = True  # dry-run: still one decision per cycle
 
 
