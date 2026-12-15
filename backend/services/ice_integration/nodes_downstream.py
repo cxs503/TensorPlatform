@@ -6,6 +6,8 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 
+from ..numpy_compat import trapezoid as _trapezoid
+
 from .reference_nodes import G, STEEL, NodeResult, slosh_pendulum_length
 
 # ===========================================================================
@@ -180,7 +182,7 @@ def imo_criteria(
         if b_deg <= a_deg:
             return 0.0
         m = (np.rad2deg(phis) >= a_deg - 1e-9) & (np.rad2deg(phis) <= b_deg + 1e-9)
-        return float(np.trapezoid(gz[m], phis[m])) if m.sum() > 1 else 0.0
+        return float(_trapezoid(gz[m], phis[m])) if m.sum() > 1 else 0.0
 
     phi_max = float(np.rad2deg(phis[int(np.argmax(gz))]))
     normative = {
@@ -484,8 +486,8 @@ def verify_sea_energy_relation(
     Hx = 1.0 / (kk - m * w ** 2 + 1j * cc * w)
     Hv = 1j * w * Hx
     Y_real = np.real(1j * w * Hx)
-    P_in = np.trapezoid(s_f * Y_real, w) / (2 * math.pi)
-    e_exact = np.trapezoid(s_f * (0.5 * m * np.abs(Hv) ** 2 + 0.5 * kk * np.abs(Hx) ** 2), w) / (2 * math.pi)
+    P_in = _trapezoid(s_f * Y_real, w) / (2 * math.pi)
+    e_exact = _trapezoid(s_f * (0.5 * m * np.abs(Hv) ** 2 + 0.5 * kk * np.abs(Hx) ** 2), w) / (2 * math.pi)
     e_sea = P_in / (w0 * eta)
     return {
         "p_in": float(P_in),
