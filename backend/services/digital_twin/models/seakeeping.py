@@ -43,6 +43,8 @@ from typing import Dict
 
 import numpy as np
 
+from ...numpy_compat import trapezoid as _trapezoid
+
 from .geometry import HullForm
 
 G = 9.80665
@@ -86,7 +88,7 @@ def jonswap(omega: np.ndarray, Hs: float, Tp: float, gamma: float = 3.3) -> np.n
     sigma = np.where(omega <= wp, 0.07, 0.09)
     r = np.exp(-((omega - wp) ** 2) / (2.0 * sigma ** 2 * wp ** 2))
     S = omega ** -5 * np.exp(-1.25 * (omega / wp) ** -4) * gamma ** r
-    m0 = float(np.trapezoid(S, omega))
+    m0 = float(_trapezoid(S, omega))
     if m0 <= 0:
         return np.zeros_like(omega)
     return S * (Hs ** 2 / 16.0) / m0
