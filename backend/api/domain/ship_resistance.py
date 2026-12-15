@@ -51,25 +51,42 @@ def ittc57_cf(re: float) -> float:
 
 
 def schoenherr_cf(re: float, tol: float = 1e-14, max_iter: int = 100) -> float:
-    """Schoenherr (1932) average friction line, solved by deterministic bisection."""
-    if re <= 0:
-        raise ValueError("Reynolds number must be positive")
+    """Solve the implicit friction line within the existing Cf search interval.
+
+    Reject unbracketed roots and exhausted iterations instead of reporting an
+    unconverged boundary value as a scientific reference. ``tol`` bounds the
+    residual or the final coefficient bracket width, as in the original solver.
+    """
+    if not math.isfinite(re) or re <= 0:
+        raise ValueError("Reynolds number must be finite and positive")
+    if not math.isfinite(tol) or tol <= 0:
+        raise ValueError("tol must be finite and positive")
+    if isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter <= 0:
+        raise ValueError("max_iter must be a positive integer")
+
+    log_re = math.log10(re)
 
     def resid(cf: float) -> float:
-        return 0.242 / math.sqrt(cf) - math.log10(re * cf)
+        return 0.242 / math.sqrt(cf) - (log_re + math.log10(cf))
 
     lo, hi = 1e-6, 0.02
-    f_lo = resid(lo)
+    f_lo, f_hi = resid(lo), resid(hi)
+    if f_lo == 0.0:
+        return lo
+    if f_hi == 0.0:
+        return hi
+    if not (f_lo > 0.0 > f_hi):
+        raise ValueError("Schoenherr root is not bracketed by the supported Cf interval")
     for _ in range(max_iter):
         mid = 0.5 * (lo + hi)
         f_mid = resid(mid)
         if abs(f_mid) < tol or (hi - lo) < tol:
             return mid
-        if (f_mid > 0) == (f_lo > 0):
-            lo, f_lo = mid, f_mid
+        if f_mid > 0:
+            lo = mid
         else:
             hi = mid
-    return 0.5 * (lo + hi)
+    raise RuntimeError("Schoenherr friction solver did not converge within max_iter")
 
 
 def wetted_surface_axisym(beam: float, length: float, cb: float) -> float:
