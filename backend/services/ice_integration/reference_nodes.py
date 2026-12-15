@@ -22,6 +22,8 @@ from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
+from ..numpy_compat import trapezoid as _trapezoid
+
 G = 9.80665
 
 ICE = dict(rho_i=917.0, rho_w=1000.0, L_f=3.34e5, k_i=2.2, T_m=273.15)
@@ -169,7 +171,7 @@ def run_node01(params: Dict[str, float] | None = None) -> NodeResult:
         "hf_component": hf_component,
         "hf_rms": float(np.std(hf_component)),
         "moment": M,
-        "impulse": float(np.trapezoid(F, t)),
+        "impulse": float(_trapezoid(F, t)),
         "clapeyron_slope_K_per_Pa": clapeyron_slope(),
         "stefan_solution_m": h_end,
         "stefan_relative_error": stefan_err,
