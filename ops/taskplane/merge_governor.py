@@ -125,17 +125,31 @@ def main_green(repo):
 def pr_checks_green(repo, sha, ignore):
     st, cr = api("https://api.github.com/repos/cxs503/%s/commits/%s/check-runs"
                  "?per_page=100" % (repo, sha))
-    if st != 200 or not cr.get("check_runs"):
+    if st != 200 or not isinstance(cr, dict):
+        return False, "check runs unavailable"
+    checks = cr.get("check_runs")
+    if not isinstance(checks, list) or not checks:
         return False, "no check runs yet"
+    # Do not accept a partial page or an unverified response as green.
+    if type(cr.get("total_count")) is not int or cr["total_count"] != len(checks):
+        return False, "incomplete check runs"
     bad, pend = [], []
-    for c in cr["check_runs"]:
-        name = c["name"]
+    evaluated = 0
+    for c in checks:
+        if not isinstance(c, dict) or c.get("head_sha") != sha:
+            return False, "check run head mismatch"
+        name = c.get("name")
+        if not isinstance(name, str) or not name:
+            return False, "invalid check name"
         if any(p in name for p in ignore):
             continue
-        if c["status"] != "completed":
+        evaluated += 1
+        if c.get("status") != "completed":
             pend.append(name)
-        elif c["conclusion"] != "success":
-            bad.append("%s=%s" % (name, c["conclusion"]))
+        elif c.get("conclusion") != "success":
+            bad.append("%s=%s" % (name, c.get("conclusion")))
+    if not evaluated:
+        return False, "all check runs ignored"
     if bad:
         return False, "failing: " + ",".join(bad)
     if pend:
