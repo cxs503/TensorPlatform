@@ -1,0 +1,41 @@
+name: ADNUM pinned archive
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/adnum_cuda/**'
+      - '.github/workflows/adnum-pinned.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: benchmarks/adnum_cuda
+      - name: Verify pinned evidence and list all gaps
+        working-directory: benchmarks/adnum_cuda/rtx3090
+        run: |
+          python3 -m compileall -q scripts
+          python3 -m unittest discover -s scripts -p test_matched_paths.py -v
+          python3 scripts/audit_archive.py > "$RUNNER_TEMP/adnum.json"
+          python3 - "$RUNNER_TEMP/adnum.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1]))
+          print("### Frozen evidence integrity only")
+          for lane in ("rtx3090", "a100"):
+              row = report[lane]
+              print(lane, "missing FP64 primary pairs", row["gaps"])
+              print()
+              for case in row["reports"]:
+                  missing = case["max_size_errors"]
+                  failures = len(case["accuracy_failures"])
+                  errors = case["status_counts"].get("ERROR", 0)
+                  if missing or failures or errors:
+                      print("-", case["case"], "accuracy failures", failures,
+                            "runtime errors", errors, "max-size errors", missing)
+              print()
+          PY

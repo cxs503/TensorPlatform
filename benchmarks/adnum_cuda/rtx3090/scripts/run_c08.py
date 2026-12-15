@@ -140,7 +140,8 @@ def main():
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--out", default=f"results/{CASE}")
-    args = ap.parse_args()
+    import matched_paths
+    args = matched_paths.arguments(ap)
 
     n_threads = ab.setup(args.threads)
     ab.use_source(CASE, SRC_DIR, SHA12)
@@ -623,6 +624,20 @@ def main():
                             u = cand
                         return u
 
+                    if args.paired_out:
+                        def analytic(c, q):
+                            return burgers_jvp_analytic_dev(c, q, w_d, phi_d, dphi_d, l_d, r_d, sc_d)
+
+                        def ad(c, q):
+                            return torch.func.jvp(
+                                lambda y: burgers_rhs_dev(y, w_d, phi_d, dphi_d, l_d, r_d, sc_d),
+                                (c,), (q,),
+                            )[1]
+
+                        matched_paths.compare(args, CASE, SRC_DIR, SHA12, slabel, analytic, ad,
+                                              run_cn_matfree, ref_u, phys_checks[f"N{n}_steps{nsteps}"])
+                        continue
+
                     # --- 路径 A：solver_direct（矩阵形式直接求解） ---
                     if dev.type == "cpu" and dt == torch.float64:
                         ab.record_method(
@@ -776,6 +791,9 @@ def main():
                 ab.clear_mem(dev)
 
         rec.meta["physics_check"] = phys_checks
+
+    if args.paired_out:
+        return matched_paths.finish(args)
 
     repro = f"python scripts/run_c08.py --out results/{CASE}"
     headline = ab.summarize(
