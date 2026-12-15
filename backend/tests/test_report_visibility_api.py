@@ -301,3 +301,56 @@ def test_readback_payload_snapshot_reproduces_the_write_exactly(env, tmp_path):
     assert [f["name"] for f in snap["figures"]] == ["fig_rb"]
     assert snap["mission_id"] == MISSION
     assert snap["created_by"] == UID
+
+
+# ── Mission metadata projection must use current schema and JSON types ───────
+@pytest.mark.parametrize(
+    "result, expected_model, expected_artifacts",
+    [
+        ({"model": "actual-model", "artifacts": [{"path": "evidence.json"}]},
+         "actual-model", [{"path": "evidence.json"}]),
+        ({"artifacts": []}, "assigned-model", []),
+        ({"artifacts": None}, "assigned-model", []),
+        (None, "assigned-model", []),
+    ],
+)
+def test_mission_metadata_round_trip(env, result, expected_model, expected_artifacts):
+    sid = "a37f9558-3742-4560-9c9b-dd1e0ee1af5c"
+    with env["engine"].begin() as conn:
+        conn.execute(text("""
+            UPDATE tensor_dev_missions
+            SET model=:model, agent_session_id=:sid, result=:result
+            WHERE id=:mid
+        """), {"model": "assigned-model", "sid": sid,
+               "result": json.dumps(result) if result is not None else None,
+               "mid": MISSION})
+    out = post_report(env)
+    assert out["readback"]["ok"] is True
+    response = env["client"].get(f"/tensor/reports/{out['id']}",
+                                 headers={"X-Test-User": str(UID)})
+    assert response.status_code == 200, response.text
+    got = response.json()
+    assert got["model"] == expected_model
+    assert got["agent_session_id"] == sid
+    assert got["artifacts"] == expected_artifacts
+
+
+def test_mission_projection_does_not_expose_other_org_metadata(env):
+    # Simulate an inconsistent historical report reference, not a permitted POST.
+    # A report scoped to our organization must not project a foreign mission.
+    out = post_report(env)
+    with env["engine"].begin() as conn:
+        conn.execute(text("""
+            UPDATE tensor_dev_missions SET organization_id=2,
+                model='foreign-model', agent_session_id='foreign-session',
+                result=:result
+            WHERE id=:mid
+        """), {"result": json.dumps({"artifacts": [{"path": "foreign"}]}),
+               "mid": MISSION})
+    response = env["client"].get(f"/tensor/reports/{out['id']}",
+                                 headers={"X-Test-User": str(UID)})
+    assert response.status_code == 200, response.text
+    got = response.json()
+    assert got["model"] is None
+    assert got["agent_session_id"] is None
+    assert got["artifacts"] == []
