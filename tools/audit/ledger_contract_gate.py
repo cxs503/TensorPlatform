@@ -46,7 +46,9 @@ def run(root: str | None = None) -> dict:
     checks = {
         "C1_consumer_sha256_equal": same_sha,
         "C2_schema_version_registered": rep.get("schema_version") in LP.SCHEMA_VERSIONS,
-        "C3_no_ledger_drift": (not drift) and "PIN_MISSING" not in (rep.get("reasons") or []),
+        "C3_no_ledger_drift": (not drift) and not (
+            {"PIN_MISSING", "PIN_INVALID"} & set(rep.get("reasons") or [])
+        ),
         "C4_consumers_healthy": healthy,
     }
     failed = [k for k, v in checks.items() if not v]
