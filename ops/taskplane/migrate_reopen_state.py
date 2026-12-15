@@ -90,8 +90,11 @@ def main(argv=None) -> int:
                                    "acceptance_ref": plan.get("acceptance_ref"),
                                    "at": datetime.now(timezone.utc).timestamp()}
         else:
+            # Offline inventory only: do not resolve or invent evidence references.
+            # The explicit apply path still resolves references from the database.
             rec = {"id": mid, "code": "dry_run", "applied": False,
-                   "acceptance_ref": acceptance_ref(mid)}
+                   "acceptance_ref": None,
+                   "acceptance_ref_status": "unresolved_dry_run"}
         report["results"].append(rec)
 
     report["applied"] = sum(1 for r in report["results"] if r["applied"])
