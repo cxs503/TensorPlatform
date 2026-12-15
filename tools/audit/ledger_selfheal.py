@@ -60,7 +60,7 @@ from tools.audit import ledger_contract_gate as GATE  # noqa: E402
 AUTO_FIXABLE = ("PIN_MISSING",)
 #: 绝不自动修复的原因（写 pin 会掩盖真实缺陷，尤其 LEDGER_DRIFT = 篡改洗白）
 NEVER_FIX = ("NO_LEDGER", "NO_PARSEABLE_LEDGER", "SCHEMA_VERSION_MISMATCH",
-             "LEDGER_DRIFT", "DERIVED_MISSING", "DERIVED_UNREADABLE",
+             "LEDGER_DRIFT", "PIN_INVALID", "DERIVED_MISSING", "DERIVED_UNREADABLE",
              "FALLBACK_NON_CANONICAL")
 
 ACTION_NONE = "none"                    # 只体检 / 已健康无需动作
