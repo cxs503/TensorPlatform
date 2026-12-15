@@ -116,7 +116,7 @@ class TestShipProxy:
         mock_client.__aexit__ = AsyncMock(return_value=None)
 
         import httpx
-        mock_client.post = AsyncMock(side_effect=httpx.TimeoutError("timeout"))
+        mock_client.post = AsyncMock(side_effect=httpx.ReadTimeout("timeout"))
 
         with patch("services.ship_proxy.httpx.AsyncClient", return_value=mock_client):
             with pytest.raises(ShipProxyError) as exc_info:
