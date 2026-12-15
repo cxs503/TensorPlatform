@@ -160,29 +160,55 @@ def pr_checks_green(repo, sha, ignore):
 ART_RE = re.compile(r"(outputs|figures|artifacts|__pycache__)/|\.png$|\.npz$|\.pt$|\.vti$|\.pdf$|\.pyc$")
 
 
-def pr_artifact_bytes(repo, num, cap_kb):
-    """Sum blob sizes of artifact-class files in a PR (owner artifact
-    discipline 2026-11-04: recompute-able raw outputs stay out of git).
-    Returns (bytes, [names]) — only fetched for candidates about to merge."""
-    st, fl = api("https://api.github.com/repos/cxs503/%s/pulls/%d/files?per_page=100" % (repo, num))
-    if st != 200:
-        return -1, []  # unknown -> do not block
-    total, names = 0, []
-    for f in fl:
-        path = f.get("filename", "")
-        if not ART_RE.search(path):
-            continue
-        if f.get("status") == "removed":
-            continue
-        sz = f.get("additions", 0) * 60  # line-count proxy until blob fetched
-        blob = f.get("raw_url")
-        st2, cd = api("https://api.github.com/repos/cxs503/%s/contents/%s" % (repo, urllib.parse.quote(path)))
-        if st2 == 200 and isinstance(cd, dict):
-            sz = cd.get("size", sz)
-        total += max(sz, 1)
-        names.append(path.split("/")[-1][:30])
-        if total > cap_kb * 1024:
-            break
+def pr_artifact_bytes(repo, num, cap_kb, sha):
+    """Measure artifact bytes at the checked PR head; -1 means unknown/HOLD."""
+    root = "https://api.github.com/repos/cxs503/%s" % repo
+    pull = root + "/pulls/%d" % num
+
+    def changed_count():
+        st, d = api(pull)
+        if st != 200 or not isinstance(d, dict):
+            return None
+        head = d.get("head")
+        count = d.get("changed_files")
+        if (not isinstance(head, dict) or head.get("sha") != sha
+                or type(count) is not int or not 0 <= count <= 3000):
+            return None
+        return count
+
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return -1, []
+    count = changed_count()
+    if count is None:
+        return -1, []
+    total, names, seen = 0, [], set()
+    for page in range(1, (count + 99) // 100 + 1):
+        st, files = api(pull + "/files?per_page=100&page=%d" % page)
+        expected = min(100, count - (page - 1) * 100)
+        if st != 200 or not isinstance(files, list) or len(files) != expected:
+            return -1, names[:5]
+        for f in files:
+            if not isinstance(f, dict):
+                return -1, names[:5]
+            path, status = f.get("filename"), f.get("status")
+            if (not isinstance(path, str) or not path or path in seen
+                    or status not in ("added", "modified", "removed", "renamed", "copied", "changed", "unchanged")):
+                return -1, names[:5]
+            seen.add(path)
+            if not ART_RE.search(path) or status == "removed":
+                continue
+            blob = f.get("sha")
+            st2, cd = api(root + "/contents/" + urllib.parse.quote(path) + "?ref=" + sha)
+            if (not isinstance(blob, str) or not re.fullmatch(r"[0-9a-f]{40}", blob)
+                    or st2 != 200 or not isinstance(cd, dict) or cd.get("sha") != blob
+                    or cd.get("type") != "file" or type(cd.get("size")) is not int or cd["size"] < 0):
+                return -1, names[:5]
+            total += max(cd["size"], 1)
+            names.append(path.split("/")[-1][:30])
+            if total > cap_kb * 1024:
+                return total, names[:5]
+    if len(seen) != count or changed_count() != count:
+        return -1, names[:5]
     return total, names[:5]
 
 
@@ -404,7 +430,14 @@ def one_repo(cfg, state, repo, pusher_mids):
             continue
         # v1.1 artifact gate (owner discipline: raw outputs stay out of git)
         cap_kb = cfg.get("max_artifact_kb", 200)
-        abytes, anames = pr_artifact_bytes(repo, num, cap_kb)
+        abytes, anames = pr_artifact_bytes(repo, num, cap_kb, sha)
+        if abytes < 0:
+            log("%s #%d m%d artifact evidence unavailable" % (repo, num, mid))
+            record(state, repo=repo, pr=num, mid=mid, action="artifact_evidence_hold",
+                   head_sha=sha, files=anames)
+            if strict:
+                break
+            continue
         if abytes > cap_kb * 1024:
             log("%s #%d m%d artifact_hold %dKB>%dKB %s" % (
                 repo, num, mid, abytes // 1024, cap_kb, ",".join(anames)))
