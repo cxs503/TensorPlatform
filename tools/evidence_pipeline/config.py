@@ -53,6 +53,40 @@ def _as_float(value: Any, what: str) -> float:
     return number
 
 
+def _unique_json_object(pairs: Sequence[Tuple[str, Any]]) -> Dict[str, Any]:
+    result: Dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise PipelineError(f"duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value: str) -> Any:
+    raise PipelineError(f"nonfinite JSON constant: {value}")
+
+
+def _validate_param_tree(value: Any, what: str) -> None:
+    # Do not normalize values: generator inputs and their digests must agree.
+    if value is None or isinstance(value, (str, bool, int)):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise PipelineError(f"{what} must contain only finite numbers")
+        return
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise PipelineError(f"{what} must use string object keys")
+            _validate_param_tree(item, f"{what}.{key}")
+        return
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            _validate_param_tree(item, f"{what}[{index}]")
+        return
+    raise PipelineError(f"{what} must contain only JSON values")
+
+
 @dataclass(frozen=True)
 class GateSpec:
     """One gate: an id, a type, and the thresholds that type consumes."""
@@ -177,7 +211,9 @@ class RegressionSpec:
             return cls()
         if not isinstance(data, Mapping):
             raise PipelineError("regression must be an object")
-        enabled = bool(data.get("enabled", True))
+        enabled = data.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise PipelineError("regression.enabled must be a boolean")
         baseline = data.get("baseline", "")
         if not isinstance(baseline, str):
             raise PipelineError("regression.baseline must be a string path")
@@ -260,6 +296,7 @@ class BenchmarkConfig:
         params = data.get("params", {})
         if not isinstance(params, Mapping):
             raise PipelineError(f"{source}: 'params' must be an object")
+        _validate_param_tree(params, f"{source}: params")
         raw_gates = data.get("gates")
         if not isinstance(raw_gates, Sequence) or isinstance(raw_gates, (str, bytes)) or not raw_gates:
             raise PipelineError(f"{source}: 'gates' must be a non-empty array")
@@ -298,8 +335,12 @@ def load_config(path: str | Path) -> BenchmarkConfig:
     if not p.is_file():
         raise PipelineError(f"benchmark config not found: {p}")
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+        data = json.loads(
+            p.read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_json_constant,
+        )
+    except (json.JSONDecodeError, PipelineError) as exc:
         raise PipelineError(f"{p}: invalid JSON ({exc})") from exc
     return BenchmarkConfig.parse(data, source=str(p))
 
