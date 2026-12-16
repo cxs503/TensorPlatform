@@ -40,7 +40,7 @@ from tools.coupling.provenance import canonical_digest
 
 from . import ARTIFACT_SCHEMA, PipelineError
 from .config import BenchmarkConfig, ROOT, load_config
-from .execution import execute_generator, validate_payload
+from .execution import execute_generator, read_json_object, validate_payload
 from .gate import GateOutcome, run_gates, summarise
 
 __all__ = [
@@ -181,8 +181,16 @@ def verify_artifact(
             "checks": [_check("A0_readable", False, f"artifact not found: {path}")],
         }
     try:
-        artifact = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+        artifact = read_json_object(path)
+        for key in ("verdict", "generator", "config"):
+            if key in artifact and not isinstance(artifact[key], dict):
+                raise PipelineError(f"artifact.{key} must be an object")
+        if "gates" in artifact and (
+            not isinstance(artifact["gates"], list)
+            or not all(isinstance(gate, dict) for gate in artifact["gates"])
+        ):
+            raise PipelineError("artifact.gates must be an array of objects")
+    except PipelineError as exc:
         return {
             "passed": False,
             "artifact": str(path),
