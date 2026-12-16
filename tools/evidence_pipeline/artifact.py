@@ -9,8 +9,8 @@ report) need to look at, so it must be self-verifying:
 
 ``payload_digest``
     Canonical digest of the generator payload.  Replay compares this digest —
-    not floats printed with finite precision — so "replay consistent" means
-    bit-identical numbers. A matching payload digest does not establish that
+    and additionally compares typed JSON values — so replay cannot equate
+    a floating-point number with its hexadecimal string or lose signed zero. A matching payload digest does not establish that
     the configured gates actually passed; ingestion must judge them again.
 
 ``generator.sha256``
@@ -318,14 +318,22 @@ def verify_artifact(
                 else:
                     errors = validate_payload(result.payload, cfg)
                     replayed_digest = canonical_digest(result.payload)
+                    # Legacy canonical_digest represents floats as strings and
+                    # collapses signed zero. Preserve it for historical
+                    # provenance, but require typed JSON equality for replay.
+                    typed_match = json.dumps(
+                        result.payload, sort_keys=True, allow_nan=False
+                    ) == json.dumps(payload, sort_keys=True, allow_nan=False)
                     checks.append(
                         _check(
                             "A9_replay",
-                            not errors and replayed_digest == artifact.get("payload_digest"),
+                            not errors and typed_match
+                            and replayed_digest == artifact.get("payload_digest"),
                             (
                                 f"payload contract errors {errors}"
                                 if errors
-                                else f"recorded={artifact.get('payload_digest')} replayed={replayed_digest}"
+                                else f"recorded={artifact.get('payload_digest')} "
+                                     f"replayed={replayed_digest} typed_match={typed_match}"
                             ),
                         )
                     )
