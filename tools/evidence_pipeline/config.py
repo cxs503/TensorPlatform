@@ -21,6 +21,7 @@ JSON files digest identically.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field as _dc_field
 from pathlib import Path
 from typing import Any, Dict, Mapping, Sequence, Tuple
@@ -43,7 +44,13 @@ CONSERVATION_METRICS: Tuple[str, ...] = (
 def _as_float(value: Any, what: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise PipelineError(f"{what} must be a number, got {value!r}")
-    return float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise PipelineError(f"{what} must be a finite number") from exc
+    if not math.isfinite(number):
+        raise PipelineError(f"{what} must be a finite number")
+    return number
 
 
 @dataclass(frozen=True)
@@ -184,6 +191,9 @@ class RegressionSpec:
         if not isinstance(raw_floors, Mapping):
             raise PipelineError("regression.floors must be an object")
         floors = {str(k): _as_float(v, f"regression.floors.{k}") for k, v in raw_floors.items()}
+        for name, floor in floors.items():
+            if floor < 0.0:
+                raise PipelineError(f"regression.floors.{name} must be >= 0")
         return cls(enabled=enabled, baseline=baseline, tol=tol, reruns=reruns, floors=floors)
 
 
@@ -259,9 +269,9 @@ class BenchmarkConfig:
         if duplicates:
             raise PipelineError(f"{source}: duplicate gate ids {duplicates}")
         regression = RegressionSpec.parse(data.get("regression"))
-        timeout_s = data.get("timeout_s", 120)
-        if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)) or timeout_s <= 0:
-            raise PipelineError(f"{source}: timeout_s must be a positive number")
+        timeout_s = _as_float(data.get("timeout_s", 120), f"{source}: timeout_s")
+        if timeout_s < 1.0:
+            raise PipelineError(f"{source}: timeout_s must be at least one second")
 
         cfg = cls(
             node=node,
