@@ -160,8 +160,9 @@ def test_platform_callers_delegate_to_shared_impl():
     from services import drift_detection_service, data_analysis_service
     import pandas as pd
 
-    detector = drift_detection_service.DriftDetectionService(reference_data=list(base))
-    assert detector._psi_test(list(cur))["psi"] == pytest.approx(expected_psi, abs=1e-12)
+    detector = drift_detection_service.DriftDetector("psi")
+    detector.set_baseline(list(base))
+    assert detector.detect(list(cur))["psi"] == pytest.approx(expected_psi, abs=1e-12)
     assert data_analysis_service._psi(pd.Series(base), pd.Series(cur), 10) == pytest.approx(expected_psi, abs=1e-12)
 
 

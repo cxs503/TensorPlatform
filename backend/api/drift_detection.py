@@ -88,13 +88,14 @@ def detect_drift(model_id: str, window_size: int = 30):
             "window_size": window_size,
             "total_predictions": result.get("total_predictions", 0),
             "sufficient_data": False,
+            "assessment_status": "not_assessed",
             "message": f"无足够数据进行漂移检测: {result['error']}",
             "hint": "请先通过 /drift/predictions 记录预测数据(至少需 window_size 条),"
                     "并通过 /drift/baseline 设置基准分布。"
                     "训练完成的模型会自动注册 baseline,评估时自动灌入预测。",
         }
 
-    result["sufficient_data"] = True
+    result.setdefault("sufficient_data", True)
     return result
 
 

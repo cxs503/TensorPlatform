@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from services.drift_metrics import psi as _psi_metric
+from services.drift_metrics import psi_detailed
 
 try:
     from scipy import stats
@@ -16,7 +16,7 @@ try:
     SCIPY_AVAILABLE = True
 except ImportError:
     SCIPY_AVAILABLE = False
-    print("scipy not available, using mock")
+    # PSI/DDM use NumPy; KS significance requires SciPy.
 
 
 def _to_native(obj):
@@ -68,11 +68,14 @@ class DriftDetector:
         """检测漂移"""
         if not self.reference_data:
             return {"drift_detected": False, "error": "No baseline set"}
-
-        if not SCIPY_AVAILABLE:
-            return self._mock_detect(data)
+        if len(data) == 0 or not np.all(np.isfinite(data)):
+            return {"drift_detected": False, "error": "Empty or nonfinite current sample"}
+        if not np.all(np.isfinite(self.reference_data)):
+            return {"drift_detected": False, "error": "Nonfinite baseline sample"}
 
         if self.detector_type == "ks":
+            if not SCIPY_AVAILABLE:
+                return {"drift_detected": False, "error": "KS significance unavailable without SciPy"}
             return self._ks_test(data)
         elif self.detector_type == "psi":
             return self._psi_test(data)
@@ -107,7 +110,11 @@ class DriftDetector:
         旧的"联合 min/max 等宽箱 + 1e-4 兜底"会随当前窗口自我重塑分箱，
         与标准定义偏差最高 +2792%（见 docs/reports/DRIFT_METRICS_AUDIT.md）。
         """
-        psi = float(_psi_metric(self.reference_data, data, bins=bins))
+        details = psi_detailed(self.reference_data, data, bins=bins)
+        if details["status"] != "ok":
+            return {"drift_detected": False, "method": "PSI", "psi": None,
+                    "error": details["status"]}
+        psi = float(details["psi"])
         drift_detected = bool(psi > self.threshold)
         return _to_native({
             "drift_detected": drift_detected,
@@ -139,19 +146,6 @@ class DriftDetector:
             "baseline_mean": self.baseline_stats.get("mean"),
         })
 
-    def _mock_detect(self, data: List[float]) -> Dict[str, Any]:
-        """模拟检测(scipy 不可用时的兜底,结果非真实漂移分析)"""
-        import random
-
-        drift_detected = bool(random.random() < 0.1)
-
-        return _to_native({
-            "drift_detected": drift_detected,
-            "method": "Mock",
-            "threshold": self.threshold,
-            "mode": "mock",
-            "note": "演示模式,结果非真实漂移分析(scipy 未安装,无法执行 KS/PSI/DDM 统计检验)",
-        })
 
 
 class DriftDetectionService:
@@ -210,6 +204,8 @@ class DriftDetectionService:
 
     def detect_drift(self, model_id: str, window_size: int = 1000) -> Dict[str, Any]:
         """检测漂移"""
+        if window_size <= 0:
+            return {"drift_detected": False, "error": "Window size must be positive"}
         if model_id not in self.predictions_history:
             return {"drift_detected": False, "error": "No predictions recorded"}
 
@@ -220,30 +216,21 @@ class DriftDetectionService:
         # 获取最近窗口的数据
         recent_data = history[-window_size:]
 
-        # 检测预测值漂移
-        predictions = [p["prediction"] for p in recent_data]
-
-        # 检测各特征漂移
+        # Check every registered feature; never invent zeros for missing observations.
         feature_results = {}
-        if recent_data[0].get("features"):
-            feature_names = recent_data[0]["features"].keys()
-            for feature_name in feature_names:
-                feature_values = [
-                    p["features"].get(feature_name, 0) for p in recent_data
-                ]
+        for feature_name, detector in self.detectors.get(model_id, {}).items():
+            if any(feature_name not in p["features"] for p in recent_data):
+                feature_results[feature_name] = {
+                    "drift_detected": False, "error": "Missing feature observations"}
+                continue
+            feature_results[feature_name] = detector.detect(
+                [p["features"][feature_name] for p in recent_data])
 
-                if (
-                    model_id in self.detectors
-                    and feature_name in self.detectors[model_id]
-                ):
-                    detector = self.detectors[model_id][feature_name]
-                    result = detector.detect(feature_values)
-                    feature_results[feature_name] = result
-
-        # 整体漂移判断
-        any_drift = any(
-            r.get("drift_detected", False) for r in feature_results.values()
-        )
+        assessed = [r for r in feature_results.values() if "error" not in r]
+        any_drift = any(r["drift_detected"] for r in assessed)
+        complete = bool(assessed) and len(assessed) == len(feature_results)
+        assessment_status = ("complete" if complete else
+                             "partial" if assessed else "not_assessed")
 
         return _to_native({
             "model_id": model_id,
@@ -252,6 +239,8 @@ class DriftDetectionService:
             "window_size": window_size,
             "total_predictions": len(history),
             "feature_drift": feature_results,
+            "assessment_status": assessment_status,
+            "sufficient_data": complete,
         })
 
     def get_prediction_stats(
