@@ -82,6 +82,10 @@ def compare(
             invalid.append(f"{metric}: {reason}")
         elif base_f is None or cur_f is None:
             reason = "metric missing on one side (fail-closed)"
+            # A missing historical metric is lost evidence, not reproducible numerical drift.
+            # New metrics on a genuine first run remain permitted by decide().
+            if metric in baseline and metric not in current:
+                invalid.append(f"{metric}: historical metric missing from current run")
         else:
             denom = max(abs(base_f), floor)
             drift = abs(cur_f - base_f) / denom if denom > 0.0 else abs(cur_f - base_f)
