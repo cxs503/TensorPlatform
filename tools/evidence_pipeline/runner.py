@@ -249,7 +249,7 @@ def run_benchmark(
             reg_cfg.floors,
         )
 
-    if has_baseline and not comparison["within_tolerance"]:
+    if has_baseline and not comparison["within_tolerance"] and not comparison.get("invalid"):
         for i in range(reg_cfg.reruns):
             rerun = execute_generator(cfg)
             if not rerun.ok:
