@@ -37,6 +37,16 @@ __all__ = ["compare", "decide", "DEFAULT_FLOOR"]
 DEFAULT_FLOOR = 1e-12
 
 
+def _finite_number(value: Any) -> Optional[float]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
+    return number if math.isfinite(number) else None
+
+
 def compare(
     current: Mapping[str, Any],
     baseline: Mapping[str, Any],
@@ -47,43 +57,66 @@ def compare(
     floors = dict(floors or {})
     per_metric: Dict[str, Any] = {}
     drifted: List[str] = []
+    invalid: List[str] = []
+    tol_f = _finite_number(tol)
+    if tol_f is None or tol_f < 0.0:
+        invalid.append("invalid tolerance")
+    for name, value in floors.items():
+        floor_f = _finite_number(value)
+        if floor_f is None or floor_f < 0.0:
+            invalid.append(f"{name}: invalid floor")
     for metric in sorted(set(baseline) | set(current)):
         base = baseline.get(metric)
         cur = current.get(metric)
-        base_f = float(base) if isinstance(base, (int, float)) and not isinstance(base, bool) else None
-        cur_f = float(cur) if isinstance(cur, (int, float)) and not isinstance(cur, bool) else None
-        if base_f is None or cur_f is None:
-            entry = {
-                "baseline": base,
-                "current": cur,
-                "rel_drift": math.inf,
-                "tolerance": tol,
-                "exceeded": True,
-                "reason": "metric missing on one side (fail-closed)",
-            }
+        base_f = _finite_number(base)
+        cur_f = _finite_number(cur)
+        floor = _finite_number(floors.get(metric, DEFAULT_FLOOR))
+        reason = None
+        if (metric in baseline and base_f is None) or (metric in current and cur_f is None):
+            reason = "invalid metric (fail-closed)"
+        elif tol_f is None or tol_f < 0.0 or floor is None or floor < 0.0:
+            reason = "invalid tolerance or floor (fail-closed)"
+        if reason:
+            invalid.append(f"{metric}: {reason}")
+        elif base_f is None or cur_f is None:
+            reason = "metric missing on one side (fail-closed)"
         else:
-            floor = max(float(floors.get(metric, DEFAULT_FLOOR)), 0.0)
             denom = max(abs(base_f), floor)
             drift = abs(cur_f - base_f) / denom if denom > 0.0 else abs(cur_f - base_f)
+            if not math.isfinite(drift):
+                reason = "nonfinite drift (fail-closed)"
+                invalid.append(f"{metric}: {reason}")
+        if reason:
+            entry = {
+                "baseline": base_f,
+                "current": cur_f,
+                "rel_drift": math.inf,
+                "tolerance": tol_f,
+                "exceeded": True,
+                "reason": reason,
+            }
+        else:
             entry = {
                 "baseline": base_f,
                 "current": cur_f,
                 "rel_drift": drift,
-                "tolerance": tol,
-                "exceeded": bool(drift > tol),
+                "tolerance": tol_f,
+                "exceeded": bool(drift > tol_f),
             }
         if entry["exceeded"]:
             drifted.append(metric)
         per_metric[metric] = entry
 
-    finite = [e["rel_drift"] for e in per_metric.values() if math.isfinite(e["rel_drift"])]
     return {
         "tol": tol,
         "floors": floors,
         "per_metric": per_metric,
         "drifted": drifted,
-        "max_rel_drift": max(finite) if finite else (math.inf if per_metric else 0.0),
-        "within_tolerance": not drifted,
+        "invalid": invalid,
+        "max_rel_drift": math.inf if invalid else max(
+            (e["rel_drift"] for e in per_metric.values()), default=0.0
+        ),
+        "within_tolerance": not drifted and not invalid,
     }
 
 
@@ -97,6 +130,15 @@ def decide(
     ``attempts`` is the ordered list of observed payload digests (the first
     element being the judged run, the rest the triggered re-runs).
     """
+    if comparison.get("invalid"):
+        return {
+            "classification": "drift_unverified",
+            "passed": False,
+            "n_attempts": len(attempts),
+            "drifted": list(comparison.get("drifted", [])),
+            "reason": "invalid numerical evidence: " + "; ".join(comparison["invalid"]),
+            "max_rel_drift": comparison.get("max_rel_drift"),
+        }
     if not has_baseline:
         return {
             "classification": "no_baseline",
