@@ -201,6 +201,16 @@ def run_benchmark(
 
     # ----------------------------------------------------------- 5. ingest gate
     ingest = verify_artifact(artifact_path, config_path=config_path, replay=replay_ingest)
+    # A partial artifact audit is not a production acceptance. Never allow
+    # an omitted independent replay to authorize a passing run or a baseline.
+    if not replay_ingest:
+        ingest["checks"].append({
+            "id": "runner_replay_required", "passed": False,
+            "detail": "audit-only: independent replay required for run acceptance",
+        })
+        ingest["passed"] = False
+        ingest["n_checks"] = len(ingest["checks"])
+        ingest["n_failed"] = sum(1 for c in ingest["checks"] if not c["passed"])
     ledger.append(stage="ingest_gate", passed=ingest["passed"],
                   failed_checks=[c["id"] for c in ingest["checks"] if not c["passed"]])
     # A failed verdict is reported as ``gate_fail`` (the ingest gate is *expected*
@@ -349,7 +359,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--accept-drift", action="store_true",
                     help="allow re-blessing a reproducible drift (explicit human/campaign decision)")
     ap.add_argument("--no-replay-ingest", action="store_true",
-                    help="skip the replay check of the ingest gate (audit only)")
+                    help="audit only: skip replay, never accept a run or update its baseline")
     args = ap.parse_args(argv)
 
     try:
