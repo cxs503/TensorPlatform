@@ -185,6 +185,14 @@ def verify_artifact(
         for key in ("verdict", "generator", "config"):
             if key in artifact and not isinstance(artifact[key], dict):
                 raise PipelineError(f"artifact.{key} must be an object")
+        # JSON objects can still contain invalid filesystem path values.
+        # Reject these before Path construction or generator execution.
+        for section in ("generator", "config"):
+            record = artifact.get(section, {})
+            if "path" in record:
+                value = record["path"]
+                if not isinstance(value, str) or not value.strip() or "\x00" in value:
+                    raise PipelineError(f"artifact.{section}.path must be a non-empty path string without NUL")
         if "gates" in artifact and (
             not isinstance(artifact["gates"], list)
             or not all(isinstance(gate, dict) for gate in artifact["gates"])
@@ -259,19 +267,21 @@ def verify_artifact(
     gen_path = Path(gen_rel) if gen_rel else None
     if gen_path is not None and not gen_path.is_absolute():
         gen_path = ROOT / gen_path
-    if gen_path is None or not gen_path.is_file():
-        checks.append(_check("A7_generator_identity", False, f"generator missing: {gen_path}"))
-        gen_sha = None
-    else:
-        gen_sha = sha256_file(gen_path)
-        recorded_sha = (artifact.get("generator") or {}).get("sha256")
-        checks.append(
-            _check(
-                "A7_generator_identity",
-                gen_sha == recorded_sha,
-                f"recorded={recorded_sha} current={gen_sha}",
+    try:
+        if gen_path is None or not gen_path.is_file():
+            checks.append(_check("A7_generator_identity", False, f"generator missing: {gen_path}"))
+        else:
+            gen_sha = sha256_file(gen_path)
+            recorded_sha = (artifact.get("generator") or {}).get("sha256")
+            checks.append(
+                _check(
+                    "A7_generator_identity",
+                    gen_sha == recorded_sha,
+                    f"recorded={recorded_sha} current={gen_sha}",
+                )
             )
-        )
+    except (OSError, ValueError) as exc:
+        checks.append(_check("A7_generator_identity", False, f"generator unreadable: {exc}"))
 
     # ---- configuration identity --------------------------------------------
     cfg_path = config_path or (artifact.get("config") or {}).get("path")
@@ -288,7 +298,8 @@ def verify_artifact(
                 f"recorded={recorded_cfg} current={cfg.digest()}",
             )
         )
-    except PipelineError as exc:
+    except (PipelineError, OSError, ValueError, TypeError, RecursionError) as exc:
+        cfg = None
         checks.append(_check("A8_config_identity", False, f"config unavailable: {exc}"))
 
     # ---- replay consistency -------------------------------------------------
