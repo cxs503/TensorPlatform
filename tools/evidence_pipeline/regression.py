@@ -29,10 +29,12 @@ classification          meaning
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-__all__ = ["compare", "decide", "DEFAULT_FLOOR"]
+__all__ = ["compare", "decide", "load_baseline", "DEFAULT_FLOOR"]
 
 DEFAULT_FLOOR = 1e-12
 
@@ -190,3 +192,39 @@ def decide(
         "max_rel_drift": comparison.get("max_rel_drift"),
         "attempt_digests": digests,
     }
+
+def load_baseline(path: Path, node: str) -> Optional[Dict[str, Any]]:
+    """Return None only for a genuinely absent baseline; reject damaged evidence."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate baseline key: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(token):
+        raise ValueError(f"nonstandard baseline number: {token}")
+
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError as exc:
+        if path.is_symlink():
+            raise ValueError("baseline symlink target is missing") from exc
+        return None
+    except (OSError, UnicodeError) as exc:
+        raise ValueError(f"baseline unreadable: {type(exc).__name__}") from exc
+    try:
+        doc = json.loads(raw, object_pairs_hook=unique_object, parse_constant=reject_constant)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("baseline JSON is invalid") from exc
+    if not isinstance(doc, dict):
+        raise ValueError("baseline must be an object")
+    if doc.get("schema") != "evidence-pipeline/baseline/1" or doc.get("node") != node:
+        raise ValueError("baseline schema or node mismatch")
+    metrics = doc.get("metrics")
+    if not isinstance(metrics, dict) or not metrics:
+        raise ValueError("baseline metrics must be a nonempty object")
+    if any(_finite_number(value) is None for value in metrics.values()):
+        raise ValueError("baseline metrics contain invalid numerical evidence")
+    return doc
