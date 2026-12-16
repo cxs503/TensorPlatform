@@ -639,6 +639,46 @@ def _raise_drift_alert(db, model_id: int, drifted_features):
             pass
 
 
+def _load_baseline(model_path: str) -> list:
+    """Read the matching training sidecar; absent baseline means unassessed."""
+    path = Path(model_path)
+    if path.parent.name != "models" or not path.name.endswith("_model.pkl"):
+        return []
+    run_path = path.parent.parent / "runs" / (path.name[:-len("_model.pkl")] + ".json")
+    try:
+        data = json.loads(run_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    if not isinstance(data, dict) or not isinstance(data.get("config", {}), dict):
+        raise ValueError("invalid training baseline configuration")
+    baseline = data.get("config", {}).get("feature_baseline", [])
+    if not isinstance(baseline, list):
+        raise ValueError("invalid training feature baseline")
+    return baseline
+
+
+def _row_drift(baseline: list, row: list) -> list:
+    """Return positional feature deviations beyond the existing 3-sigma gate."""
+    drifted = []
+    for i, b in enumerate(baseline):
+        if i >= len(row):
+            break
+        if not isinstance(b, dict) or not isinstance(b.get("name"), str) or not b["name"]:
+            raise ValueError("invalid baseline feature name")
+        mean, std, value = b["mean"], b["std"], row[i]
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (mean, std, value)):
+            raise ValueError("non-numeric feature baseline or input")
+        if not all(np.isfinite(float(v)) for v in (mean, std, value)) or std < 0:
+            raise ValueError("non-finite feature or invalid standard deviation")
+        z = abs((float(value) - mean) / (std or 1e-8))
+        if not np.isfinite(z):
+            raise ValueError("non-finite drift score")
+        if z > 3:
+            drifted.append({"name": b["name"], "z": round(z, 2),
+                            "value": round(float(value), 4), "mean": round(mean, 4)})
+    return drifted
+
+
 def _do_predict(model_id: int, model_path: str, req: dict, db=None) -> dict:
     t0 = time.time()
     try:
@@ -666,24 +706,23 @@ def _do_predict(model_id: int, model_path: str, req: dict, db=None) -> dict:
             r["prediction"] = float(pred)
         results.append(r)
     ms = round((time.time() - t0) * 1000, 2)
-    # 漂移检测:对比输入与训练特征基线(z-score,超 3σ 视为漂移)
-    drift = {"drift_detected": False, "drifted_features": []}
+    # Evaluate every submitted row; a missing or malformed baseline is not
+    # evidence that the inputs are in distribution.
+    drift = {"drift_detected": False, "drifted_features": [],
+             "assessment_status": "unavailable"}
     try:
-        _run = Path(model_path.replace("/models/", "/runs/").replace("_model.pkl", ".json"))
-        if _run.exists():
-            _rd = json.loads(_run.read_text())
-            _bl = (_rd.get("config", {}) or {}).get("feature_baseline") or []
-            if _bl:
-                _row = X[0].tolist() if X.ndim == 2 else X.tolist()
-                _drifted = []
-                for _i, _b in enumerate(_bl):
-                    if _i < len(_row):
-                        _z = abs((float(_row[_i]) - _b["mean"]) / (_b["std"] or 1e-8))
-                        if _z > 3:
-                            _drifted.append({"name": _b["name"], "z": round(_z, 2),
-                                             "value": round(float(_row[_i]), 4), "mean": round(_b["mean"], 4)})
-                drift = {"drift_detected": len(_drifted) > 0, "drifted_features": _drifted}
-    except Exception:
+        baseline = _load_baseline(model_path)
+        if baseline and X.ndim == 2 and len(baseline) == X.shape[1] and len(X):
+            worst = {}
+            for row in X.tolist():
+                for item in _row_drift(baseline, row):
+                    name = item["name"]
+                    if name not in worst or item["z"] > worst[name]["z"]:
+                        worst[name] = item
+            drift = {"drift_detected": bool(worst),
+                     "drifted_features": list(worst.values()),
+                     "assessment_status": "assessed"}
+    except (OSError, ValueError, TypeError, KeyError, OverflowError):
         pass
     if drift.get("drift_detected"):
         _raise_drift_alert(db, model_id, [d["name"] for d in drift.get("drifted_features", [])])
