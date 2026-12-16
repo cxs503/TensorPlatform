@@ -251,6 +251,18 @@ def fmt(value: float) -> str:
     return f"{value:.6g}"
 
 
+def format_conservation_ratio(numbers: Dict[str, Any]) -> str:
+    """Render an undefined ratio without inventing a finite measurement."""
+    ratio = numbers["ratio"]
+    if ratio is None:
+        return {
+            "zero_reference": "undefined (zero reference)",
+            "ratio_overflow": "not representable (overflow)",
+            "invalid_residual": "unavailable (invalid residual)",
+        }.get(numbers.get("ratio_status"), "unavailable")
+    return f"{ratio:.3e}"
+
+
 def build_markdown(acceptance: Dict[str, Any], figures: Dict[str, Path]) -> str:
     summary = acceptance["summary"]
     c = {entry["id"]: entry for entry in summary["criteria"]}
@@ -296,7 +308,7 @@ def build_markdown(acceptance: Dict[str, Any], figures: Dict[str, Path]) -> str:
                 f"{k.split('-')[1]}:{v['ingest_checks']}" for k, v in nums.items())
         elif cid == "C4":
             brief = (f"conservative {fmt(c4['conservative_sum_rel_residual'])}, "
-                     f"control {fmt(c4['nonconservative_sum_rel_residual'])}, ratio {c4['ratio']:.3e}")
+                     f"control {fmt(c4['nonconservative_sum_rel_residual'])}, ratio {format_conservation_ratio(c4)}")
         elif cid == "C7":
             brief = (f"exit {c7['drift_exit_code']} → {c7['classification']} "
                      f"({c7['n_attempts']} attempts, {c7['distinct_attempt_digests']} distinct digest); "
@@ -428,7 +440,7 @@ baseline_written），写记录前重算 `chain_valid`；改动任一 entry 都�
 
 **保守 vs 非保守交换（C4）**：同一几何、同一场，仅"是否施加质量修正"不同 →
 零阶矩残差 {fmt(c4['conservative_sum_rel_residual'])} vs {fmt(c4['nonconservative_sum_rel_residual'])}，
-比值 **{c4['ratio']:.3e}**（跨 14 个数量级）；一阶矩残差
+比值 **{format_conservation_ratio(c4)}**；一阶矩残差
 {fmt(c4['conservative_moment_rel_residual'])} vs {fmt(c4['nonconservative_moment_rel_residual'])}。
 负控在 `sum_rel_residual` 上超出阈值 {c4['nonconservative_sum_rel_residual'] / c4['thresholds']['sum_rel_residual']:.2e} 倍，判据失败符合预期。
 

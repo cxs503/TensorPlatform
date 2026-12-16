@@ -1,0 +1,46 @@
+name: Scientific evidence pipeline
+
+on:
+  pull_request:
+    paths:
+      - "tools/evidence_pipeline/**"
+      - "tools/coupling/**"
+      - "config/evidence_pipeline/**"
+      - "artifacts/P167W2-N11/baselines/**"
+      - ".github/workflows/scientific-evidence-pipeline.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/evidence_pipeline/**"
+      - "tools/coupling/**"
+      - "config/evidence_pipeline/**"
+      - "artifacts/P167W2-N11/baselines/**"
+      - ".github/workflows/scientific-evidence-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install "pytest>=8,<10" numpy scipy matplotlib
+      - name: Execute evidence pipeline suite
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -vv tools/evidence_pipeline/tests/ 2>&1 | tee evidence-pipeline-pytest.log
+      - name: Archive actual test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scientific-evidence-pipeline-log
+          path: evidence-pipeline-pytest.log
+          if-no-files-found: error

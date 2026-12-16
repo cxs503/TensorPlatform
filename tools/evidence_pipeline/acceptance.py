@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import shutil
 import sys
 from pathlib import Path
@@ -78,6 +79,26 @@ def _criteria(entries: List[Dict[str, Any]]) -> Dict[str, Any]:
         "all_passed": all(e["passed"] for e in entries),
         "criteria": entries,
     }
+
+
+def _conservation_separation(good: float, bad: float) -> tuple[bool, float | None, str]:
+    """Keep C4's strict ten-order criterion without dividing by zero.
+
+    Undefined or unrepresentable ratios are reported as JSON null; the
+    comparison still uses the original strict inequality on finite residuals.
+    """
+    if not all(
+        isinstance(x, (int, float)) and not isinstance(x, bool)
+        and math.isfinite(x) and x >= 0 for x in (good, bad)
+    ):
+        return False, None, "invalid_residual"
+    separated = bad > 1e10 * good
+    if good == 0:
+        return separated, None, "zero_reference"
+    ratio = bad / good
+    if not math.isfinite(ratio):
+        return separated, None, "ratio_overflow"
+    return separated, ratio, "finite"
 
 
 def run_acceptance(workdir: Path) -> Dict[str, Any]:
@@ -183,14 +204,17 @@ def run_acceptance(workdir: Path) -> Dict[str, Any]:
     bad_gate = [g for g in bad_art["gates"] if g["type"] == "conservation"][0]
     good_sum = good_gate["metrics"]["sum_rel_residual"]
     bad_sum = bad_gate["metrics"]["sum_rel_residual"]
+    separated, ratio, ratio_status = _conservation_separation(good_sum, bad_sum)
     entries.append({
         "id": "C4",
-        "passed": bad_gate["passed"] is False and c4.exit_code == 2 and (bad_sum / good_sum) > 1e10,
+        "passed": beta.status == "pass" and good_gate["passed"] is True
+                  and bad_gate["passed"] is False and c4.exit_code == 2 and separated,
         "claim": "the conservation gate separates a corrected exchange from a non-conservative one",
         "numbers": {
             "conservative_sum_rel_residual": good_sum,
             "nonconservative_sum_rel_residual": bad_sum,
-            "ratio": bad_sum / good_sum,
+            "ratio": ratio,
+            "ratio_status": ratio_status,
             "conservative_moment_rel_residual": good_gate["metrics"]["moment_rel_residual"],
             "nonconservative_moment_rel_residual": bad_gate["metrics"]["moment_rel_residual"],
             "thresholds": good_gate["thresholds"],

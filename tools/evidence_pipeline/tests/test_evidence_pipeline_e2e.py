@@ -146,9 +146,9 @@ def test_conservation_gate_discriminates_conservative_from_nonconservative(
 
     assert bad_gate["passed"] is False
     assert bad_sum > 1e-2
-    assert good_sum < 1e-14
-    # ten orders of magnitude between "conserved" and "the correction was skipped"
-    assert bad_sum / good_sum > 1e10
+    assert 0.0 <= good_sum < 1e-14
+    # Preserve the ten-order separation without dividing by an exact zero residual.
+    assert bad_sum > 1e10 * good_sum
     assert bad_sum / bad_gate["thresholds"]["sum_rel_residual"] > 1e10
 
 

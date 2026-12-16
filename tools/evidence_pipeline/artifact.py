@@ -10,7 +10,8 @@ report) need to look at, so it must be self-verifying:
 ``payload_digest``
     Canonical digest of the generator payload.  Replay compares this digest —
     not floats printed with finite precision — so "replay consistent" means
-    bit-identical numbers.
+    bit-identical numbers. A matching payload digest does not establish that
+    the configured gates actually passed; ingestion must judge them again.
 
 ``generator.sha256``
     Content hash of the generator script that produced the numbers.  If the
@@ -40,7 +41,7 @@ from tools.coupling.provenance import canonical_digest
 from . import ARTIFACT_SCHEMA, PipelineError
 from .config import BenchmarkConfig, ROOT, load_config
 from .execution import execute_generator, validate_payload
-from .gate import GateOutcome, summarise
+from .gate import GateOutcome, run_gates, summarise
 
 __all__ = [
     "sha256_file",
@@ -123,6 +124,45 @@ def write_artifact(artifact: Mapping[str, Any], path: str | Path) -> Path:
 # --------------------------------------------------------------------------- gate
 def _check(cid: str, passed: bool, detail: str) -> Dict[str, Any]:
     return {"id": cid, "passed": bool(passed), "detail": detail}
+
+
+def _check_configured_gates(
+    cfg: BenchmarkConfig, artifact: Mapping[str, Any]
+) -> Dict[str, Any]:
+    """Rejudge the recorded payload against the loaded configuration.
+
+    A self-digest is not an independent verdict: an incorrect gate record can
+    be internally consistent and rehashed without changing the replay payload.
+    """
+    cid = "A10_configured_gates"
+    try:
+        if artifact.get("node") != cfg.node:
+            return _check(cid, False, "artifact node differs from configuration")
+        if (artifact.get("generator") or {}).get("path") != cfg.generator:
+            return _check(cid, False, "artifact generator differs from configuration")
+        # Compare actual JSON values, not the canonical float-to-string digest.
+        # This also keeps booleans, numbers and strings distinct.
+        if json.dumps(artifact.get("params"), sort_keys=True, allow_nan=False) != json.dumps(
+            cfg.params, sort_keys=True, allow_nan=False
+        ):
+            return _check(cid, False, "artifact parameters differ from configuration")
+        payload = artifact.get("payload")
+        errors = validate_payload(payload, cfg)
+        if errors:
+            return _check(cid, False, f"recorded payload contract errors: {errors}")
+        outcomes = run_gates(cfg, payload)
+        verdict = summarise(outcomes)
+        if not verdict["passed"]:
+            return _check(cid, False, f"configured gates fail: {verdict['failures']}")
+        expected = {"gates": [outcome.to_dict() for outcome in outcomes], "verdict": verdict}
+        recorded = {"gates": artifact.get("gates"), "verdict": artifact.get("verdict")}
+        if json.dumps(recorded, sort_keys=True, allow_nan=False) != json.dumps(
+            expected, sort_keys=True, allow_nan=False
+        ):
+            return _check(cid, False, "recorded gates/verdict differ from recomputed results")
+    except (ArithmeticError, KeyError, TypeError, ValueError, PipelineError) as exc:
+        return _check(cid, False, f"cannot recompute configured gates: {type(exc).__name__}: {exc}")
+    return _check(cid, True, "configured gates independently recomputed and matched")
 
 
 def verify_artifact(
@@ -283,6 +323,12 @@ def verify_artifact(
                     )
     else:  # pragma: no cover - used by the report to show the check is meaningful
         checks.append(_check("A9_replay", True, "skipped (--no-replay)"))
+
+    # Required even for the explicit audit-only --no-replay path.
+    if cfg is None:
+        checks.append(_check("A10_configured_gates", False, "config unavailable"))
+    else:
+        checks.append(_check_configured_gates(cfg, artifact))
 
     passed = all(c["passed"] for c in checks)
     return {
