@@ -74,11 +74,13 @@ def _run_suite(suite: str) -> tuple[set[str], str]:
         raise SystemExit(
             f"[ratchet] suite {suite} exceeded {SUITE_TIMEOUT_S}s -- a gate "
             f"that can hang is not a gate; split the suite or fix the hang")
-    found: set[str] = set()
-    for line in proc.stdout.splitlines():
-        m = _SUMMARY.match(line)
-        if m:
-            found.add(m.group(2))
+    # A direct run has the real subprocess exit status. Reuse the same
+    # completion guard as CI log mode; a crash or empty suite is not zero red.
+    try:
+        found = parse_log(proc.stdout, proc.returncode)
+    except ValueError as exc:
+        print(f"[ratchet] suite {suite}: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     return found, proc.stdout
 
 
