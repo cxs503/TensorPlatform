@@ -158,6 +158,11 @@ def seakeeping_response(req: ResponseRequest) -> Dict[str, object]:
         model, spec, heading_deg=req.heading_deg, speed=req.speed_ms,
         mask_invalid=req.mask_invalid,
     )
+    # No invalid encounter band means there is no cutoff to report. The
+    # numerical kernel uses NaN as that sentinel, which is not valid JSON.
+    # Preserve all physical statistics and finite cutoff values unchanged.
+    if stats["encounter_invalid"] is False:
+        stats = {**stats, "omega_e_first_invalid_rad_s": None}
     return {
         "sea_state": {"kind": req.kind, "Hs_m": req.Hs, "Tp_s": req.Tp, "gamma": req.gamma},
         "heading_deg": req.heading_deg,
