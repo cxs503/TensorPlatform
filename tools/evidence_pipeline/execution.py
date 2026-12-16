@@ -39,7 +39,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import PAYLOAD_SCHEMA, PipelineError
-from .config import ROOT, BenchmarkConfig
+from .config import (
+    ROOT, BenchmarkConfig, _unique_json_object, _reject_json_constant, _validate_param_tree,
+)
 
 FIELD_KINDS: Tuple[str, ...] = ("density", "extensive", "flux", "scalar")
 
@@ -68,6 +70,22 @@ def generator_env() -> Dict[str, str]:
     # keep the child from picking up user site-packages differences
     env.setdefault("PYTHONIOENCODING", "utf-8")
     return env
+
+
+def read_json_object(path: str | Path) -> Dict[str, Any]:
+    """Read unambiguous, finite JSON evidence without normalizing its values."""
+    try:
+        data = json.loads(
+            Path(path).read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_reject_json_constant,
+        )
+        if not isinstance(data, dict):
+            raise PipelineError("evidence must be a JSON object")
+        _validate_param_tree(data, "evidence")
+    except (OSError, ValueError, RecursionError, PipelineError) as exc:
+        raise PipelineError(f"invalid JSON evidence: {exc}") from exc
+    return data
 
 
 def execute_generator(
@@ -114,9 +132,10 @@ def execute_generator(
     payload: Optional[Dict[str, Any]] = None
     if out_path.is_file():
         try:
-            payload = json.loads(out_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+            payload = read_json_object(out_path)
+        except PipelineError as exc:
             payload = None
+            stderr += f"\n{exc}"
     del tmpdir
     return ExecResult(
         returncode=returncode,
@@ -133,11 +152,24 @@ def _is_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def _is_finite_number(value: Any) -> bool:
+    if not _is_number(value):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except OverflowError:
+        return False
+
+
 def validate_payload(payload: Any, cfg: BenchmarkConfig) -> List[str]:
     """Return a list of contract violations (empty list == valid)."""
     errors: List[str] = []
     if not isinstance(payload, dict):
         return ["payload is not a JSON object"]
+    try:
+        _validate_param_tree(payload, "payload")
+    except (PipelineError, RecursionError) as exc:
+        errors.append(str(exc))
     if payload.get("schema") != PAYLOAD_SCHEMA:
         errors.append(f"payload.schema must be {PAYLOAD_SCHEMA!r}, got {payload.get('schema')!r}")
     if payload.get("node") != cfg.node:
@@ -149,7 +181,7 @@ def validate_payload(payload: Any, cfg: BenchmarkConfig) -> List[str]:
     for name, value in metrics.items():
         if not _is_number(value):
             errors.append(f"metric {name!r} is not a number ({value!r})")
-        elif not math.isfinite(float(value)):
+        elif not _is_finite_number(value):
             errors.append(f"metric {name!r} is not finite ({value!r})")
     fields = payload.get("fields", {})
     if not isinstance(fields, dict):
@@ -171,7 +203,7 @@ def validate_payload(payload: Any, cfg: BenchmarkConfig) -> List[str]:
         values = desc.get("values")
         if not isinstance(values, list) or not values:
             errors.append(f"field {role!r}.values must be a non-empty list")
-        elif not all(_is_number(v) and math.isfinite(float(v)) for v in values):
+        elif not all(_is_finite_number(v) for v in values):
             errors.append(f"field {role!r}.values must be finite numbers")
     if errors:
         return errors
