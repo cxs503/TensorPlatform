@@ -44,7 +44,7 @@ from .artifact import build_artifact, sha256_file, verify_artifact, write_artifa
 from .config import ROOT, BenchmarkConfig, load_config
 from .execution import ExecResult, execute_generator, validate_payload
 from .gate import run_gates, summarise
-from .regression import compare, decide
+from .regression import compare, decide, load_baseline
 
 __all__ = ["RunResult", "run_benchmark", "EXIT_CODES", "main"]
 
@@ -224,18 +224,30 @@ def run_benchmark(
     reg_cfg = cfg.regression
     baseline_path = cfg.baseline_path
     baseline: Optional[Dict[str, Any]] = None
-    if reg_cfg.enabled and str(baseline_path) not in ("", ".") and baseline_path.is_file():
+    baseline_error: Optional[str] = None
+    if reg_cfg.enabled and str(baseline_path) not in ("", "."):
         try:
-            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            baseline = None
-    has_baseline = bool(baseline and isinstance(baseline.get("metrics"), dict))
-    comparison = compare(
-        payload.get("metrics", {}),
-        (baseline or {}).get("metrics", {}),
-        reg_cfg.tol,
-        reg_cfg.floors,
-    )
+            baseline = load_baseline(baseline_path, cfg.node)
+        except ValueError as exc:
+            baseline_error = str(exc)
+    has_baseline = baseline is not None
+    if baseline_error is not None:
+        comparison = {
+            "tol": reg_cfg.tol,
+            "floors": reg_cfg.floors,
+            "per_metric": {},
+            "drifted": [],
+            "invalid": [baseline_error],
+            "max_rel_drift": None,
+            "within_tolerance": False,
+        }
+    else:
+        comparison = compare(
+            payload.get("metrics", {}),
+            (baseline or {}).get("metrics", {}),
+            reg_cfg.tol,
+            reg_cfg.floors,
+        )
 
     if has_baseline and not comparison["within_tolerance"]:
         for i in range(reg_cfg.reruns):
@@ -254,7 +266,7 @@ def run_benchmark(
         stage="regression",
         classification=decision["classification"],
         passed=decision["passed"],
-        baseline_path=str(baseline_path) if has_baseline else None,
+        baseline_path=str(baseline_path) if has_baseline or baseline_error is not None else None,
         max_rel_drift=comparison.get("max_rel_drift"),
         attempt_digests=[a.get("payload_digest") for a in attempts],
     )
@@ -300,7 +312,7 @@ def run_benchmark(
                           reblessed=reblessed)
 
     regression_block = {"comparison": comparison, "decision": decision,
-                        "baseline_path": str(baseline_path) if has_baseline else None,
+                        "baseline_path": str(baseline_path) if has_baseline or baseline_error is not None else None,
                         "baseline_updated": baseline_updated,
                         "reblessed": bool(reblessed)}
     if not decision["passed"] and not reblessed:
