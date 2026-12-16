@@ -180,6 +180,9 @@ class BenchmarkResult(BaseModel):
     dataset_checks_failed: List[str] = Field(default_factory=list)
     # m1609：每行随发模型适用域判定（None=传输层无数据，不冒充在域内）。
     in_validity_envelope: Optional[bool] = None
+    # Additive status: legacy numeric placeholders are not scientific evidence.
+    comparison_status: str = "COMPARED"
+    verified_error_pct: Optional[float] = None
 
 
 class BenchmarkValidateResponse(BaseModel):
@@ -370,7 +373,6 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
 
     results: List[BenchmarkResult] = []
     transport: Optional[str] = None
-    withheld_cases: List[str] = []
     contract_violations: List[str] = []
     pub = _PUBLISHED_GEOMETRY.get(req.ship_type, {})
     gate = _validate_hull_geometry(req.ship_type) if _validate_hull_geometry else {}
@@ -398,6 +400,7 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
                 error_pct=999.0,
                 pass_=False,
                 method=str(calc_data.get("method") or "Unknown"),
+                comparison_status="CONTRACT_VIOLATION",
                 note=(
                     "contract violation: resistance transport returned no 'ct' "
                     f"(fields: {sorted(calc_data)}); error_pct not usable as an accuracy claim."
@@ -418,7 +421,8 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
                 error_pct=999.0,
                 pass_=False,
                 method="N/A",
-                note="Resistance computation unavailable (transport failure)",
+                comparison_status="UPSTREAM_UNAVAILABLE",
+                note="Resistance computation unavailable (transport failure); legacy numeric placeholders are not an accuracy measurement.",
                 dataset_status=status,
                 withheld=withheld,
                 dataset_checks_failed=checks_failed,
@@ -443,7 +447,6 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
 
         notes: List[str] = []
         if withheld:
-            withheld_cases.append(case_id)
             notes.append(
                 f"HONEST-FAIL DATASET-WITHHELD({status}): reference row fails {checks_failed or 'audit'} — "
                 "error_pct reported for transparency but no accuracy claim is made."
@@ -475,14 +478,24 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
             withheld=withheld,
             dataset_checks_failed=checks_failed,
             in_validity_envelope=in_envelope,
+            comparison_status="COMPARED",
+            verified_error_pct=error_pct if not withheld and ref_ct > 0 else None,
         ))
 
     # Summary
     total = len(results)
     passed_count = sum(1 for r in results if r.pass_)
+    # Separate reference-data eligibility from the actual availability of a
+    # numerical comparison. A transport failure is not a measured model error.
+    withheld_cases = [r.case_id for r in results if r.withheld]
+    compared = [r for r in results if r.comparison_status == "COMPARED"]
+    unavailable = [r for r in results if r.comparison_status != "COMPARED"]
     verified_total = sum(1 for r in results if not r.withheld)
-    verified_passed = sum(1 for r in results if not r.withheld and r.pass_)
-    all_verified_failed = verified_total > 0 and verified_passed == 0
+    verified_compared = [r for r in compared if r.verified_error_pct is not None]
+    verified_passed = sum(1 for r in verified_compared if r.pass_)
+    verified_incomplete = verified_total - len(verified_compared)
+    all_verified_failed = (verified_total > 0 and verified_incomplete == 0
+                           and verified_passed == 0)
 
     summary: Dict[str, Any] = {
         "total_cases": total,
@@ -491,10 +504,16 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
         "pass_rate": round(passed_count / total * 100, 1) if total > 0 else 0.0,
         "verified_cases": verified_total,
         "verified_passed": verified_passed,
-        "pass_rate_verified": round(verified_passed / verified_total * 100, 1) if verified_total else None,
+        "compared": len(compared),
+        "upstream_unavailable": sum(r.comparison_status == "UPSTREAM_UNAVAILABLE" for r in results),
+        "unavailable_comparison_count": len(unavailable),
+        "verified_compared": len(verified_compared),
+        "verified_incomplete": verified_incomplete,
+        "pass_rate_verified": (round(verified_passed / len(verified_compared) * 100, 1)
+                               if verified_compared else None),
         "withheld_cases": withheld_cases,
         "withheld_count": len(withheld_cases),
-        "honest_fail": bool(withheld_cases) or all_verified_failed,
+        "honest_fail": bool(withheld_cases) or bool(unavailable) or bool(verified_incomplete) or all_verified_failed,
         "transport": transport or "unavailable",
         "model": MODEL_NAME,
         "algorithm_upgrade_recommended": all_verified_failed,
@@ -516,6 +535,12 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
             "internal-consistency audit (see /calculations/benchmark_cases_audit), so the "
             "reported error_pct cannot be used as an accuracy claim. Re-source the reference "
             "values from the primary publication before quoting any precision KPI."
+        )
+    elif verified_incomplete:
+        summary["recommendation"] = (
+            f"INCOMPLETE VERIFIED COMPARISONS: {verified_incomplete} of {verified_total} "
+            "reference-eligible cases have no valid comparison. Restore the computation "
+            "or its transport before drawing a hull-wide accuracy conclusion."
         )
     elif all_verified_failed:
         summary["recommendation"] = (
