@@ -284,13 +284,26 @@ def audit_case(case: Dict[str, Any], rho: Optional[float] = None,
     checks = []
     if length and case.get("speed_ms"):
         checks.append(check_froude_closure(case["speed_ms"], length, case.get("froude_number")))
-    if length and beam and draft:
-        if form != "body_of_revolution":
-            # 不适用（回转体没有 Cb·L·B·T 闭式）的检查项直接不参与裁决：
-            # 把 N.A. 记成 WITHHELD 会让每一艘潜艇行永久不可验证，那是误判而非保守。
-            checks.append(check_displacement_closure(length, beam, draft, cb, disp_t, rho=rho,
-                                                     form_type=form))
+    else:
+        checks.append(_check("froude_closure", WITHHELD, "Missing length or speed"))
+    # Missing required geometry is not the same as a physically inapplicable check.
+    if form == "body_of_revolution":
+        if length and diameter:
+            checks.append(check_form_bands(form, length, diameter, diameter, cb, s, diameter))
+        else:
+            checks.append(_check("form_bands", WITHHELD, "Missing body length or diameter"))
+    elif length and geo.get("beam_m") and geo.get("draft_m"):
+        checks.append(check_displacement_closure(length, beam, draft, cb, disp_t, rho=rho,
+                                                 form_type=form))
         checks.append(check_form_bands(form, length, beam, draft, cb, s, diameter))
+    else:
+        checks.append(_check("displacement_closure", WITHHELD, "Missing hull dimensions"))
+        checks.append(_check("form_bands", WITHHELD, "Missing hull dimensions"))
+    # A conditional value can satisfy an identity without becoming an accepted
+    # reference. Preserve source adjudication independently of numeric closure.
+    for field in ("reference_status", "froude_status", "rt_status"):
+        if case.get(field) == WITHHELD:
+            checks.append(_check(field, WITHHELD, "Source explicitly withheld this reference"))
     checks.append(check_resistance_closure(case.get("experimental_ct"), case.get("speed_ms", 0.0),
                                            case.get("experimental_rt_n"), length, beam,
                                            wetted_surface_m2=s, rho=rho, form_type=form,

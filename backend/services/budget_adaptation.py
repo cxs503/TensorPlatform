@@ -11,6 +11,7 @@ names are used in tests and simulations.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -277,8 +278,9 @@ class SimulatedTask:
 def simulate_task_progress(task: SimulatedTask,
                            n_snapshots: int = 10,
                            noise: float = 0.05) -> List[TelemetrySnapshot]:
-    """Generate realistic telemetry for a simulated task."""
-    rng = np.random.RandomState(hash(task.task_id) % 2**31)
+    """Generate simulated telemetry with a stable task-ID-derived noise seed."""
+    seed = int.from_bytes(hashlib.sha256(task.task_id.encode("utf-8")).digest()[:4], "big") % 2**31
+    rng = np.random.RandomState(seed)
     snapshots = []
     budget = task.initial_budget
     for i in range(n_snapshots):
