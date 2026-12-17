@@ -60,7 +60,10 @@ DEFAULT_BASELINE = REPO / "tools" / "ops" / "red_baseline.json"
 DEFAULT_SUITES = ("backend/tests",)
 SUITE_TIMEOUT_S = 3600
 
-_SUMMARY = re.compile(r"^(FAILED|ERROR) (\S+)")
+# Application logs such as ERROR [main] are not pytest node IDs.
+# Reject only a standalone bracketed logger token; keep bracketed parameters
+# and paths that begin with brackets, and preserve the rc=1 completeness guard.
+_SUMMARY = re.compile(r"^(FAILED|ERROR) (?!\[[^\]\s]+\](?:\s|$))(\S+)")
 
 
 def _run_suite(suite: str) -> tuple[set[str], str]:
