@@ -37,7 +37,7 @@ def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
 
     tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
     node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "one_repo")
-    ns = dict(api=api, main_green=lambda repo: (True, "fixture"),
+    ns = dict(api=api, main_green=lambda repo, expected_sha=None: (True, "fixture"),
               log=lambda msg: None, record=lambda state, **kw: events.append(kw),
               pr_checks_green=check, pr_artifact_bytes=lambda *args: (0, []),
               RE_PUSH=re.compile(r"^agent/m(\d+)$"), re=re,
