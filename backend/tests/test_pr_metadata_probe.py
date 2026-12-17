@@ -20,7 +20,7 @@ def run(first=None, last=None, *, mergeable=True, mode='active'):
         data.update((first if reads==1 else last) or {})
         return 200,data
     def check(*args): checks.append(args[1]);return True,'ok'
-    ns=dict(api=api,main_green=lambda r:(True,'ok'),log=lambda m:None,record=lambda s,**kw:events.append(kw),pr_checks_green=check,pr_artifact_bytes=lambda *a:(0,[]),RE_PUSH=re.compile(r'^agent/m(\d+)$'),re=re,time=SimpleNamespace(sleep=lambda s:None))
+    ns=dict(api=api,main_green=lambda r,expected_sha=None:(True,'ok'),log=lambda m:None,record=lambda s,**kw:events.append(kw),pr_checks_green=check,pr_artifact_bytes=lambda *a:(0,[]),RE_PUSH=re.compile(r'^agent/m(\d+)$'),re=re,time=SimpleNamespace(sleep=lambda s:None))
     node=next(n for n in ast.parse(SOURCE.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=="one_repo")
     exec(compile(ast.Module(body=[node],type_ignores=[]),str(SOURCE),'exec'),ns)
     ns['one_repo']({'mode':mode,'merge_method':'merge','repos':{'R':{}}},{},'R',{'1':'PR https://github.com/cxs503/R/pull/7'})
