@@ -357,8 +357,14 @@ def one_repo(cfg, state, repo, pusher_mids):
         if not m:
             continue
         mid = m.group(1)
-        if mid not in pusher_mids:
-            continue  # not a pusher record (manual rebuild branches stay owner-merged)
+        # A mission ID alone is not authorization: the pusher records the
+        # canonical PR URL, and may also record errors or no-PR outcomes.
+        expected = "https://github.com/cxs503/%s/pull/%d" % (repo, p["number"])
+        if pusher_mids.get(mid) not in ("PR " + expected, "PR 已开 " + expected):
+            continue
+        head_repo = p["head"].get("repo")
+        if not isinstance(head_repo, dict) or head_repo.get("full_name") != "cxs503/" + repo:
+            continue  # a same-named branch in a fork is not a pusher branch
         if int(mid) in hold:
             continue
         cands.append((p["number"], int(mid), p))
