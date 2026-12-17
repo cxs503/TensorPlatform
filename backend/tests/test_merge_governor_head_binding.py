@@ -11,7 +11,9 @@ OLD, NEW = "a" * 40, "b" * 40
 
 
 def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
-              live_sha=OLD, checks_ok=True, response_merged=True, mode="active"):
+              live_sha=OLD, checks_ok=True, response_merged=True, mode="active",
+              pusher_record="PR https://github.com/cxs503/R/pull/7",
+              head_repo="cxs503/R", head_ref="agent/m1", hold=()):
     calls, events, checks = [], [], []
 
     def api(url, method="GET", body=None):
@@ -21,8 +23,13 @@ def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
                 return 409, {"message": "head changed"}
             return 200, {"merged": response_merged}
         if "?state=open" in url:
-            return 200, [{"number": 7, "head": {"ref": "agent/m1", "sha": OLD}}]
-        return detail_status, {"mergeable": mergeable, "head": {"sha": detail_sha}}
+            return 200, [{"number": 7, "head": {"ref": head_ref, "sha": OLD,
+                          "repo": {"full_name": head_repo} if head_repo else None}}]
+        return detail_status, {"mergeable": mergeable, "state": "open", "draft": False,
+                               "head": {"sha": detail_sha, "ref": head_ref,
+                                        "repo": {"full_name": head_repo}},
+                               "base": {"ref": "main", "sha": NEW,
+                                        "repo": {"full_name": "cxs503/R"}}}
 
     def check(repo, sha, ignore):
         checks.append(sha)
@@ -30,13 +37,14 @@ def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
 
     tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
     node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "one_repo")
-    ns = dict(api=api, main_green=lambda repo: (True, "fixture"),
+    ns = dict(api=api, main_green=lambda repo, expected_sha=None: (True, "fixture"),
               log=lambda msg: None, record=lambda state, **kw: events.append(kw),
               pr_checks_green=check, pr_artifact_bytes=lambda *args: (0, []),
               RE_PUSH=re.compile(r"^agent/m(\d+)$"), re=re,
               time=SimpleNamespace(sleep=lambda seconds: None))
     exec(compile(ast.Module(body=[node], type_ignores=[]), str(SOURCE), "exec"), ns)
-    ns["one_repo"]({"mode": mode, "merge_method": "merge", "repos": {"R": {}}}, {}, "R", {"1": 7})
+    ns["one_repo"]({"mode": mode, "merge_method": "merge", "repos": {"R": {}},
+                    "hold_mids": list(hold)}, {}, "R", {"1": pusher_record})
     return calls, events, checks
 
 
@@ -53,7 +61,7 @@ def test_merge_uses_exact_checked_head():
 def test_unknown_or_changed_candidate_holds(kwargs):
     calls, events, checks = run_queue(**kwargs)
     assert calls == checks == []
-    assert events[-1]["action"] == "head_or_mergeability_hold"
+    assert events[-1]["action"] == ("pr_identity_hold" if "detail_sha" in kwargs else "head_or_mergeability_hold")
 
 
 def test_update_after_checks_is_rejected():
@@ -80,3 +88,28 @@ def test_dryrun_preserves_checked_head_without_put():
     assert calls == [] and checks == [OLD]
     assert events[-1]["action"] == "would_merge"
     assert events[-1]["head_sha"] == OLD
+
+
+@pytest.mark.parametrize("record", [None, "CI 红，未开 PR（分支保留待修）",
+    "PR https://github.com/cxs503/R/pull/8",
+    "PR https://github.com/cxs503/Other/pull/7"])
+def test_pusher_record_must_authorize_exact_pr(record):
+    calls, _, checks = run_queue(pusher_record=record)
+    assert calls == checks == []
+
+
+@pytest.mark.parametrize("repo", ["forkowner/R", None])
+def test_pusher_branch_must_be_in_owned_repository(repo):
+    calls, _, checks = run_queue(head_repo=repo)
+    assert calls == checks == []
+
+
+def test_existing_pusher_pr_record_is_accepted():
+    calls, _, checks = run_queue(pusher_record="PR 已开 https://github.com/cxs503/R/pull/7")
+    assert checks == [OLD] and calls[0]["sha"] == OLD
+
+
+@pytest.mark.parametrize("kwargs", [dict(head_ref="quality/test"), dict(hold=(1,))])
+def test_manual_and_held_branches_remain_excluded(kwargs):
+    calls, _, checks = run_queue(**kwargs)
+    assert calls == checks == []

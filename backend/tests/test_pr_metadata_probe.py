@@ -1,0 +1,43 @@
+import ast, re
+from pathlib import Path
+from types import SimpleNamespace
+import pytest
+SOURCE=Path(__file__).resolve().parents[2]/'ops/taskplane/merge_governor.py'
+SHA='a'*40
+BASE='b'*40
+
+def run(first=None, last=None, *, mergeable=True, mode='active'):
+    calls=[]; events=[]; checks=[]; reads=0
+    head={'ref':'agent/m1','sha':SHA,'repo':{'full_name':'cxs503/R'}}
+    base={'ref':'main','sha':BASE,'repo':{'full_name':'cxs503/R'}}
+    def api(url,method='GET',body=None):
+        nonlocal reads
+        if method=='PUT':
+            calls.append(body); return 200,{'merged':True}
+        if '?state=open' in url: return 200,[{'number':7,'head':head}]
+        reads+=1
+        data={'state':'open','draft':False,'mergeable':mergeable,'head':head,'base':base}
+        data.update((first if reads==1 else last) or {})
+        return 200,data
+    def check(*args): checks.append(args[1]);return True,'ok'
+    ns=dict(api=api,main_green=lambda r,expected_sha=None:(True,'ok'),log=lambda m:None,record=lambda s,**kw:events.append(kw),pr_checks_green=check,pr_artifact_bytes=lambda *a:(0,[]),RE_PUSH=re.compile(r'^agent/m(\d+)$'),re=re,time=SimpleNamespace(sleep=lambda s:None))
+    node=next(n for n in ast.parse(SOURCE.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=="one_repo")
+    exec(compile(ast.Module(body=[node],type_ignores=[]),str(SOURCE),'exec'),ns)
+    ns['one_repo']({'mode':mode,'merge_method':'merge','repos':{'R':{}}},{},'R',{'1':'PR https://github.com/cxs503/R/pull/7'})
+    return calls,events,checks
+
+BAD=[{'draft':True},{'draft':None},{'state':'closed'},{'base':{'ref':'release','sha':BASE,'repo':{'full_name':'cxs503/R'}}},{'base':None},{'head':{'ref':'agent/m2','sha':SHA,'repo':{'full_name':'cxs503/R'}}}]
+@pytest.mark.parametrize('bad',BAD)
+def test_first(bad):
+    calls,events,checks=run(first=bad)
+    assert not calls and not checks and events[-1]['action']=='pr_identity_hold'
+@pytest.mark.parametrize('bad',BAD+[{'base':{'ref':'main','sha':'c'*40,'repo':{'full_name':'cxs503/R'}}}])
+def test_last(bad):
+    calls,events,checks=run(last=bad)
+    assert not calls and checks==[SHA] and events[-1]['action']=='pr_identity_hold'
+def test_positive():
+    calls,events,checks=run()
+    assert calls[0]['sha']==SHA and checks==[SHA] and events[-1]['action']=='merged'
+def test_draft_dirty():
+    calls,events,checks=run(first={'draft':True},mergeable=False)
+    assert not calls and not checks and events[-1]['action']=='pr_identity_hold'

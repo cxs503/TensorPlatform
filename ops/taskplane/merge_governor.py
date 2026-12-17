@@ -104,7 +104,7 @@ def record(state, **kw):
         json.dump(state, f, ensure_ascii=False, indent=1)
 
 
-def main_green(repo):
+def main_green(repo, expected_sha=None):
     """Require complete, successful push-run evidence for the current main SHA."""
     root = "https://api.github.com/repos/cxs503/%s" % repo
 
@@ -117,6 +117,8 @@ def main_green(repo):
     sha = main_sha()
     if sha is None:
         return False, "main head unavailable"
+    if expected_sha is not None and sha != expected_sha:
+        return False, "main head differs from PR base"
     st, data = api(root + "/actions/runs?branch=main&event=push&head_sha=" + sha + "&per_page=100")
     if st != 200 or not isinstance(data, dict):
         return False, "main runs unavailable"
@@ -357,8 +359,14 @@ def one_repo(cfg, state, repo, pusher_mids):
         if not m:
             continue
         mid = m.group(1)
-        if mid not in pusher_mids:
-            continue  # not a pusher record (manual rebuild branches stay owner-merged)
+        # A mission ID alone is not authorization: the pusher records the
+        # canonical PR URL, and may also record errors or no-PR outcomes.
+        expected = "https://github.com/cxs503/%s/pull/%d" % (repo, p["number"])
+        if pusher_mids.get(mid) not in ("PR " + expected, "PR 已开 " + expected):
+            continue
+        head_repo = p["head"].get("repo")
+        if not isinstance(head_repo, dict) or head_repo.get("full_name") != "cxs503/" + repo:
+            continue  # a same-named branch in a fork is not a pusher branch
         if int(mid) in hold:
             continue
         cands.append((p["number"], int(mid), p))
@@ -377,6 +385,22 @@ def one_repo(cfg, state, repo, pusher_mids):
                 return
             cands = healing_cands  # frozen main: only the healing PR may merge
 
+    def eligible(d, p):
+        # A draft or retargeted PR is not authorized for main's merge queue.
+        if not isinstance(d, dict) or d.get("state") != "open" or d.get("draft") is not False:
+            return False
+        head, base = d.get("head"), d.get("base")
+        if not isinstance(head, dict) or not isinstance(base, dict):
+            return False
+        hr, br = head.get("repo"), base.get("repo")
+        return (isinstance(hr, dict) and isinstance(br, dict)
+                and hr.get("full_name") == br.get("full_name") == "cxs503/" + repo
+                and head.get("ref") == p["head"]["ref"]
+                and head.get("sha") == p["head"].get("sha")
+                and base.get("ref") == "main"
+                and isinstance(base.get("sha"), str)
+                and re.fullmatch(r"[0-9a-f]{40}", base["sha"]) is not None)
+
     strict = bool(order_map)  # ordered repo: first non-ready PR blocks the
     merged_one = False        # whole chain (same-file sibling ordering is
     for num, mid, p in cands:  # domain-arbitrated, skipping ahead inverts it)
@@ -390,6 +414,11 @@ def one_repo(cfg, state, repo, pusher_mids):
                 break
             time.sleep(2)
         mk = d.get("mergeable") if st == 200 and isinstance(d, dict) else None
+        if mk is not None and not eligible(d, p):
+            record(state, repo=repo, pr=num, mid=mid, action="pr_identity_hold")
+            if strict:
+                break
+            continue
         if mk is False:
             # dirty: overlay re-apply is OPT-IN (silent-loss risk on
             # same-file sibling chains — those go through agent rounds)
@@ -458,6 +487,26 @@ def one_repo(cfg, state, repo, pusher_mids):
                 repo, num, mid, abytes // 1024, cap_kb, ",".join(anames)))
             record(state, repo=repo, pr=num, mid=mid, action="artifact_hold",
                    kbytes=abytes // 1024, files=anames)
+            if strict:
+                break
+            continue
+        # The cycle-start ratchet may refer to a different main commit.
+        # Revalidate the exact PR base before ordinary merge decisions; keep
+        # the existing explicitly configured healing-PR exception.
+        if num not in healing:
+            ok, why = main_green(repo, expected_sha=d["base"]["sha"])
+            if not ok:
+                record(state, repo=repo, pr=num, mid=mid, action="main_evidence_hold",
+                       base_sha=d["base"]["sha"], head_sha=sha, why=why)
+                if strict:
+                    break
+                continue
+        # Re-read mutable PR metadata after the evidence checks. The merge API
+        # binds the head SHA, but not the target branch or draft state.
+        st, latest = api("https://api.github.com/repos/cxs503/%s/pulls/%d" % (repo, num))
+        if (st != 200 or not eligible(latest, p) or latest.get("mergeable") is not True
+                or latest["base"]["sha"] != d["base"]["sha"]):
+            record(state, repo=repo, pr=num, mid=mid, action="pr_identity_hold")
             if strict:
                 break
             continue
