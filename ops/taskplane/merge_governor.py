@@ -104,7 +104,7 @@ def record(state, **kw):
         json.dump(state, f, ensure_ascii=False, indent=1)
 
 
-def main_green(repo):
+def main_green(repo, expected_sha=None):
     """Require complete, successful push-run evidence for the current main SHA."""
     root = "https://api.github.com/repos/cxs503/%s" % repo
 
@@ -117,6 +117,8 @@ def main_green(repo):
     sha = main_sha()
     if sha is None:
         return False, "main head unavailable"
+    if expected_sha is not None and sha != expected_sha:
+        return False, "main head differs from PR base"
     st, data = api(root + "/actions/runs?branch=main&event=push&head_sha=" + sha + "&per_page=100")
     if st != 200 or not isinstance(data, dict):
         return False, "main runs unavailable"
@@ -488,6 +490,17 @@ def one_repo(cfg, state, repo, pusher_mids):
             if strict:
                 break
             continue
+        # The cycle-start ratchet may refer to a different main commit.
+        # Revalidate the exact PR base before ordinary merge decisions; keep
+        # the existing explicitly configured healing-PR exception.
+        if num not in healing:
+            ok, why = main_green(repo, expected_sha=d["base"]["sha"])
+            if not ok:
+                record(state, repo=repo, pr=num, mid=mid, action="main_evidence_hold",
+                       base_sha=d["base"]["sha"], head_sha=sha, why=why)
+                if strict:
+                    break
+                continue
         # Re-read mutable PR metadata after the evidence checks. The merge API
         # binds the head SHA, but not the target branch or draft state.
         st, latest = api("https://api.github.com/repos/cxs503/%s/pulls/%d" % (repo, num))
