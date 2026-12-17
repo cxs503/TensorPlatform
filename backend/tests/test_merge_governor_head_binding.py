@@ -25,7 +25,11 @@ def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
         if "?state=open" in url:
             return 200, [{"number": 7, "head": {"ref": head_ref, "sha": OLD,
                           "repo": {"full_name": head_repo} if head_repo else None}}]
-        return detail_status, {"mergeable": mergeable, "head": {"sha": detail_sha}}
+        return detail_status, {"mergeable": mergeable, "state": "open", "draft": False,
+                               "head": {"sha": detail_sha, "ref": head_ref,
+                                        "repo": {"full_name": head_repo}},
+                               "base": {"ref": "main", "sha": NEW,
+                                        "repo": {"full_name": "cxs503/R"}}}
 
     def check(repo, sha, ignore):
         checks.append(sha)
@@ -57,7 +61,7 @@ def test_merge_uses_exact_checked_head():
 def test_unknown_or_changed_candidate_holds(kwargs):
     calls, events, checks = run_queue(**kwargs)
     assert calls == checks == []
-    assert events[-1]["action"] == "head_or_mergeability_hold"
+    assert events[-1]["action"] == ("pr_identity_hold" if "detail_sha" in kwargs else "head_or_mergeability_hold")
 
 
 def test_update_after_checks_is_rejected():

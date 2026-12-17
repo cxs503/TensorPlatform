@@ -383,6 +383,22 @@ def one_repo(cfg, state, repo, pusher_mids):
                 return
             cands = healing_cands  # frozen main: only the healing PR may merge
 
+    def eligible(d, p):
+        # A draft or retargeted PR is not authorized for main's merge queue.
+        if not isinstance(d, dict) or d.get("state") != "open" or d.get("draft") is not False:
+            return False
+        head, base = d.get("head"), d.get("base")
+        if not isinstance(head, dict) or not isinstance(base, dict):
+            return False
+        hr, br = head.get("repo"), base.get("repo")
+        return (isinstance(hr, dict) and isinstance(br, dict)
+                and hr.get("full_name") == br.get("full_name") == "cxs503/" + repo
+                and head.get("ref") == p["head"]["ref"]
+                and head.get("sha") == p["head"].get("sha")
+                and base.get("ref") == "main"
+                and isinstance(base.get("sha"), str)
+                and re.fullmatch(r"[0-9a-f]{40}", base["sha"]) is not None)
+
     strict = bool(order_map)  # ordered repo: first non-ready PR blocks the
     merged_one = False        # whole chain (same-file sibling ordering is
     for num, mid, p in cands:  # domain-arbitrated, skipping ahead inverts it)
@@ -396,6 +412,11 @@ def one_repo(cfg, state, repo, pusher_mids):
                 break
             time.sleep(2)
         mk = d.get("mergeable") if st == 200 and isinstance(d, dict) else None
+        if mk is not None and not eligible(d, p):
+            record(state, repo=repo, pr=num, mid=mid, action="pr_identity_hold")
+            if strict:
+                break
+            continue
         if mk is False:
             # dirty: overlay re-apply is OPT-IN (silent-loss risk on
             # same-file sibling chains — those go through agent rounds)
@@ -464,6 +485,15 @@ def one_repo(cfg, state, repo, pusher_mids):
                 repo, num, mid, abytes // 1024, cap_kb, ",".join(anames)))
             record(state, repo=repo, pr=num, mid=mid, action="artifact_hold",
                    kbytes=abytes // 1024, files=anames)
+            if strict:
+                break
+            continue
+        # Re-read mutable PR metadata after the evidence checks. The merge API
+        # binds the head SHA, but not the target branch or draft state.
+        st, latest = api("https://api.github.com/repos/cxs503/%s/pulls/%d" % (repo, num))
+        if (st != 200 or not eligible(latest, p) or latest.get("mergeable") is not True
+                or latest["base"]["sha"] != d["base"]["sha"]):
+            record(state, repo=repo, pr=num, mid=mid, action="pr_identity_hold")
             if strict:
                 break
             continue
