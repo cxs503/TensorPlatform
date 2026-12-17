@@ -38,8 +38,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install pytest
-        run: python -m pip install --upgrade pytest
+      - name: Install self-test dependencies
+        run: python -m pip install --upgrade pytest "matplotlib>=3.8,<4"
       - name: Mechanism self-test (synthetic repos)
         run: python -m pytest tests/test_delivery_hygiene.py -q
 
