@@ -179,7 +179,7 @@ def decode_access_token(token: str) -> Dict[str, Any]:
             detail="访问令牌已过期，请刷新或重新登录",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    except jwt.InvalidTokenError as e:
+    except JWTError as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"无效的访问令牌: {str(e)}",
@@ -210,7 +210,7 @@ def decode_refresh_token(token: str) -> Dict[str, Any]:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="刷新令牌已过期，请重新登录",
         )
-    except jwt.InvalidTokenError as e:
+    except JWTError as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"无效的刷新令牌: {str(e)}",
