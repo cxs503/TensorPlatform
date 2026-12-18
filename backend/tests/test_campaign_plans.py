@@ -16,9 +16,12 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def client():
-    """Create test client."""
+    """Run campaign API requests inside the FastAPI lifespan."""
     from main import app
-    return TestClient(app)
+
+    # A bare TestClient(app) skips ASGI lifespan startup, including DB schema setup.
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 @pytest.fixture
