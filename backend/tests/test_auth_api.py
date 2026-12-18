@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-testing-only"
 os.environ["REFRESH_SECRET_KEY"] = "test-refresh-key-for-testing-only"
 
@@ -22,7 +21,9 @@ class TestAuthAPI:
     def setup_client(self):
         """设置测试客户端"""
         from main import app
-        self.client = TestClient(app)
+        with TestClient(app) as test_client:
+            self.client = test_client
+            yield
 
     def test_register_endpoint(self):
         """测试用户注册端点"""
