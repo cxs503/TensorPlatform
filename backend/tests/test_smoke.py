@@ -16,6 +16,7 @@ os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key")
 os.environ.setdefault("REFRESH_SECRET_KEY", "test-refresh-key")
 os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
 
+
 def test_torch_is_not_replaced_by_a_global_stub():
     """冒烟测试收集不能污染证据生成器使用的真实 PyTorch。"""
     import torch
@@ -24,23 +25,25 @@ def test_torch_is_not_replaced_by_a_global_stub():
     assert isinstance(torch.__version__, str)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def client():
-    """创建 TestClient（每个模块只创建一次）"""
+    """创建并正确启动 FastAPI 测试客户端。"""
     from fastapi.testclient import TestClient
 
-    # Mock pathlib.Path.mkdir 避免 /app 权限问题
+    # Mock pathlib.Path.mkdir 避免 /app 权限问题；只作用于应用导入阶段。
     def _mock_mkdir(self, *args, **kwargs):
-        pass  # 跳过所有 mkdir 调用
+        pass
 
     with patch.object(__import__("pathlib").Path, "mkdir", _mock_mkdir):
         from main import app
 
-    return TestClient(app)
+    # Entering the context is required to execute ASGI lifespan startup.
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 def test_health(client):
-    """测试 /health 端点返回 healthy 状态"""
+    """测试 /health 端点返回 healthy 状态。"""
     response = client.get("/health")
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     data = response.json()
@@ -50,7 +53,7 @@ def test_health(client):
 
 
 def test_root(client):
-    """测试根路径返回正确信息"""
+    """测试根路径返回正确信息。"""
     response = client.get("/")
     assert response.status_code == 200
     data = response.json()
@@ -59,61 +62,61 @@ def test_root(client):
 
 
 def test_mlflow_experiments(client):
-    """测试 MLflow 实验列表端点"""
+    """测试 MLflow 实验列表端点；依赖不可用时允许显式服务不可用响应。"""
     response = client.get("/api/v1/mlflow/experiments")
-    # 可能返回 200（空列表）或 500（mlflow 不可用），不应该 404
-    assert response.status_code != 404, f"Endpoint not found, got {response.status_code}"
+    assert response.status_code not in (404, 500), (
+        f"MLflow endpoint missing or failed internally: {response.status_code} {response.text}"
+    )
 
 
 def test_real_training_health(client):
-    """测试 real_training 端点可达"""
+    """测试 real_training 健康端点可达且没有内部服务器错误。"""
     response = client.get("/api/v1/real-training/health")
-    # 可能 200/401/405，不应 404
-    assert response.status_code != 404, f"Endpoint not found, got {response.status_code}"
+    assert response.status_code not in (404, 500), (
+        f"real-training health endpoint failed: {response.status_code} {response.text}"
+    )
 
 
 def test_onnx_health(client):
-    """测试 ONNX 端点可达"""
+    """测试 ONNX 端点可达且没有内部服务器错误。"""
     response = client.get("/api/v1/onnx/health")
-    assert response.status_code != 404, f"Endpoint not found, got {response.status_code}"
+    assert response.status_code not in (404, 500), (
+        f"ONNX health endpoint failed: {response.status_code} {response.text}"
+    )
 
 
 def test_metrics_endpoint(client):
-    """测试 Prometheus 指标端点返回数据"""
+    """测试 Prometheus 指标端点返回数据。"""
     response = client.get("/api/v1/metrics")
-    # metrics 端点应返回 200 且包含 prometheus 格式文本
     assert response.status_code == 200, f"Expected 200, got {response.status_code}"
     text = response.text
-    # Prometheus 指标至少应该有 http_requests_total
-    assert "http_requests" in text or "# HELP" in text or "# TYPE" in text, \
-        f"No metric data in response"
+    assert "http_requests" in text or "# HELP" in text or "# TYPE" in text, (
+        "No metric data in response"
+    )
 
 
 def test_auth_required(client):
-    """测试需要认证的端点返回 401（未提供 token 时）"""
-    # 尝试访问需要认证的端点，缺少认证头时应返回 401
-    try:
-        response = client.post(
-            "/api/v1/login",
-            json={"username": "admin", "password": "wrong"},
-        )
-        # login 端点即使验证失败也返回 401，DB 未初始化时可能返回 500
-        assert response.status_code in (200, 401, 422, 405, 500), \
-            f"Unexpected status: {response.status_code}"
-    except Exception as e:
-        # DB 表未初始化等基础设施问题也视为端点可达（非 404）
-        msg = str(e)
-        assert "404" not in msg, f"Endpoint not found: {msg}"
+    """错误凭据必须得到明确的认证失败，不能把内部错误当作可达。"""
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"username": "admin", "password": "wrong"},
+    )
+    assert response.status_code in (401, 422), (
+        f"Expected an authentication/validation response, got "
+        f"{response.status_code}: {response.text}"
+    )
 
 
 def test_dashboard_endpoint(client):
-    """测试仪表盘端点可达"""
+    """测试仪表盘端点可达且没有内部服务器错误。"""
     response = client.get("/api/v1/dashboard/summary")
-    assert response.status_code != 404, f"Endpoint not found, got {response.status_code}"
+    assert response.status_code not in (404, 500), (
+        f"Dashboard endpoint failed: {response.status_code} {response.text}"
+    )
 
 
 def test_api_docs(client):
-    """测试 API 文档端点可达"""
+    """测试自托管 API 文档入口。"""
     response = client.get("/docs")
     assert response.status_code == 200
     assert "html" in response.text.lower() or "redoc" in response.text.lower()
