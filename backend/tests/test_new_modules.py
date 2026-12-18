@@ -171,7 +171,27 @@ class TestEvaluationCenter:
     def test_baselines(self, client):
         r = client.get("/api/v1/evaluation-center/baselines")
         assert r.status_code == 200
-        assert r.json()["total"] == 9
+        # a2127a01887fba4b1b50e88a933355bdc3ed65ea deliberately
+        # removed the steel-specific catalog row. Pin the remaining independent
+        # identities AND thresholds, not a count derived from production data.
+        expected = {
+            ("ENB2012 能源效率", "regression", "R²", 0.75, 0.95),
+            ("AI4I 预测性维护", "classification", "accuracy", 0.85, 0.97),
+            ("联合循环电厂", "regression", "R²", 0.60, 0.90),
+            ("SECOM 半导体故障", "classification", "accuracy", 0.70, 0.93),
+            ("家电能耗预测", "regression", "R²", 0.40, 0.85),
+            ("住宅建筑数据", "regression", "R²", 0.50, 0.88),
+            ("燃机排放数据", "regression", "R²", 0.55, 0.90),
+            ("城市电力消费", "regression", "R²", 0.45, 0.85),
+        }
+        payload = r.json()
+        rows = payload["baselines"]
+        assert payload["total"] == len(rows) == len(expected)
+        assert {
+            (row["dataset"], row["task"], row["metric"],
+             row["baseline"], row["excellent"])
+            for row in rows
+        } == expected
 
 
 class TestKnowledgeGraph:
