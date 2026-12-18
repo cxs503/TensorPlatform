@@ -148,6 +148,9 @@ def _guard(args) -> None:
         raise SystemExit("refused: --execute 与 --disable-gate 不能同时使用")
     if args.execute and getattr(args, "rehearse", False):
         raise SystemExit("refused: --execute 与 --rehearse 互斥")
+    if args.execute and (not args.required_check or any(
+            not name.strip() for name in args.required_check)):
+        raise SystemExit("refused: --execute requires explicit nonempty --required-check names")
 
 
 def cmd_plan(args) -> int:
