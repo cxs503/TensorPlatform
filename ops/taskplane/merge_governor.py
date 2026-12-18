@@ -456,9 +456,11 @@ def one_repo(cfg, state, repo, pusher_mids):
             if strict:
                 break
             continue
-        # HOLD on unknown mergeability or an update since queue enumeration.
+        # HOLD unless GitHub confirms clean mergeability; mergeable=True alone
+        # does not imply that policy checks are satisfied.
         sha = d.get("head", {}).get("sha") if isinstance(d, dict) and isinstance(d.get("head"), dict) else None
-        if (mk is not True or not isinstance(sha, str)
+        if (mk is not True or d.get("mergeable_state") != "clean"
+                or not isinstance(sha, str)
                 or not re.fullmatch(r"[0-9a-f]{40}", sha)
                 or sha != p["head"].get("sha")):
             record(state, repo=repo, pr=num, mid=mid, action="head_or_mergeability_hold")
@@ -505,6 +507,7 @@ def one_repo(cfg, state, repo, pusher_mids):
         # binds the head SHA, but not the target branch or draft state.
         st, latest = api("https://api.github.com/repos/cxs503/%s/pulls/%d" % (repo, num))
         if (st != 200 or not eligible(latest, p) or latest.get("mergeable") is not True
+                or latest.get("mergeable_state") != "clean"
                 or latest["base"]["sha"] != d["base"]["sha"]):
             record(state, repo=repo, pr=num, mid=mid, action="pr_identity_hold")
             if strict:

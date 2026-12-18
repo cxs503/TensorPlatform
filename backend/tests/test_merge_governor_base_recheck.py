@@ -36,7 +36,7 @@ def run_queue(*, base=B, late=B, late_end=None, conclusion="success",
         if "?state=open" in url:
             return 200, [{"number": 7, "head": head}]
         reads += 1
-        return 200, dict(state="open", draft=False, mergeable=True, head=head,
+        return 200, dict(state="open", draft=False, mergeable=True, mergeable_state="clean", head=head,
                          base={"ref": "main", "sha": last_base if reads > 1 and last_base else base,
                                "repo": {"full_name": "cxs503/R"}})
 

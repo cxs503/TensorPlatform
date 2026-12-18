@@ -25,7 +25,7 @@ def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
         if "?state=open" in url:
             return 200, [{"number": 7, "head": {"ref": head_ref, "sha": OLD,
                           "repo": {"full_name": head_repo} if head_repo else None}}]
-        return detail_status, {"mergeable": mergeable, "state": "open", "draft": False,
+        return detail_status, {"mergeable": mergeable, "mergeable_state": "clean", "state": "open", "draft": False,
                                "head": {"sha": detail_sha, "ref": head_ref,
                                         "repo": {"full_name": head_repo}},
                                "base": {"ref": "main", "sha": NEW,
