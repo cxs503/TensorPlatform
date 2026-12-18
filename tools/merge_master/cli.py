@@ -59,6 +59,7 @@ class FileQueue:
                 mergeable=d.get("mergeable"),
                 mergeable_state=str(d.get("mergeable_state") or ""),
                 base_ref=((d.get("base") or {}).get("ref") or "main"),
+                base_sha=((d.get("base") or {}).get("sha") or ""),
                 title=str(d.get("title") or "")[:120]))
         return out
 
