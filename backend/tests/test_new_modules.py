@@ -51,7 +51,7 @@ def client():
         with sessionmaker(bind=private_engine)() as db:
             db.add(User(
                 username="new_modules_test_admin",
-                email="new_modules_test_admin@example.invalid",
+                email="new_modules_test_admin@example.com",
                 hashed_password=get_password_hash("ModulesTest123!"),
                 role=UserRole.ADMIN,
                 is_active=True,
@@ -78,7 +78,7 @@ def test_organizations_require_authentication(client):
 def test_viewer_cannot_create_organization(client):
     registration = client.post("/api/v1/auth/register", json={
         "username": "new_modules_test_viewer",
-        "email": "new_modules_test_viewer@example.invalid",
+        "email": "new_modules_test_viewer@example.com",
         "password": "ModulesViewer123!",
         "role": "ADMIN",
     })
