@@ -76,6 +76,9 @@ class FakeDiffs:
     def diff(self, repo, pr):
         return self.diffs.get((repo, int(pr)))
 
+    def diff_for_pr(self, pr):
+        return self.diff(pr.repo, pr.number)
+
 
 class FakeMerger:
     def __init__(self, ok=True, commit="deadbeef"):

@@ -168,7 +168,7 @@ class Reconciler:
 
     # ------------------------------------------------------------------ 单张
     def _diff_text(self, pr: PullRequest) -> Optional[str]:
-        txt = self.diffs.diff(pr.repo, pr.number) if self.diffs else None
+        txt = self.diffs.diff_for_pr(pr) if self.diffs else None
         # The boundary gate must see the entire diff or reject the PR.
         # A prefix may hide changes beyond the scan budget.
         if txt is None or len(txt) > self.max_diff_chars:
