@@ -47,6 +47,7 @@ class PullRequest:
     mergeable_state: str = ""
     base_ref: str = "main"
     title: str = ""
+    base_sha: str = ""
 
     @property
     def key(self) -> str:
@@ -57,7 +58,7 @@ class PullRequest:
             "repo": self.repo, "number": self.number, "head_sha": self.head_sha,
             "branch": self.branch, "state": self.state, "merged": self.merged,
             "mergeable": self.mergeable, "mergeable_state": self.mergeable_state,
-            "base_ref": self.base_ref,
+            "base_ref": self.base_ref, "base_sha": self.base_sha,
         }
 
 
