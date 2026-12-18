@@ -220,6 +220,15 @@ def gate_conflict(pr: PullRequest) -> GateOutcome:
                            {"mergeable": None,
                             "state": pr.mergeable_state,
                             "reason": Reason.CONFLICT})
+    # mergeable only describes the absence of a textual merge conflict.
+    # A blocked/draft/behind/unknown state is not authorization to merge.
+    # Require an explicit clean oracle; future or missing states fail closed.
+    if pr.mergeable is not True or pr.mergeable_state != "clean":
+        return GateOutcome(G4, False,
+                           "GitHub 未确认可合并（state=%s）" % pr.mergeable_state,
+                           {"mergeable": pr.mergeable,
+                            "state": pr.mergeable_state,
+                            "reason": Reason.CONFLICT})
     return GateOutcome(G4, True, "无冲突（state=%s）" % pr.mergeable_state,
                        {"mergeable": True, "state": pr.mergeable_state})
 
