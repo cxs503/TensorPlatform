@@ -16,7 +16,7 @@ def run(first=None, last=None, *, mergeable=True, mode='active'):
             calls.append(body); return 200,{'merged':True}
         if '?state=open' in url: return 200,[{'number':7,'head':head}]
         reads+=1
-        data={'state':'open','draft':False,'mergeable':mergeable,'head':head,'base':base}
+        data={'state':'open','draft':False,'mergeable':mergeable,'mergeable_state':'clean','head':head,'base':base}
         data.update((first if reads==1 else last) or {})
         return 200,data
     def check(*args): checks.append(args[1]);return True,'ok'
@@ -41,3 +41,18 @@ def test_positive():
 def test_draft_dirty():
     calls,events,checks=run(first={'draft':True},mergeable=False)
     assert not calls and not checks and events[-1]['action']=='pr_identity_hold'
+
+
+@pytest.mark.parametrize("state", ["blocked", "unstable", "behind", "draft", "unknown", "has_hooks", "", None, "future_state"])
+def test_non_clean_mergeability_holds_at_both_reads(state):
+    calls, events, checks = run(first={"mergeable_state": state})
+    assert not calls and not checks
+    assert events[-1]["action"] == "head_or_mergeability_hold"
+    calls, events, checks = run(last={"mergeable_state": state})
+    assert not calls and checks == [SHA]
+    assert events[-1]["action"] == "pr_identity_hold"
+
+def test_mergeability_state_missing_is_not_clean():
+    calls, events, checks = run(first={"mergeable_state": None})
+    assert not calls and not checks
+    assert events[-1]["action"] == "head_or_mergeability_hold"
