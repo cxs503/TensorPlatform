@@ -199,3 +199,43 @@ def test_multiple_repositories_remain_separate_arguments(tmp_path):
     start = args.index("--repos")
     assert args[start + 1:start + 3] == ["TensorPlatform", "TensorBench"]
     assert "--execute" not in args
+
+
+@pytest.mark.parametrize("diff, limit, expected", [
+    (None, 4, None),
+    ("abc", 4, "abc"),
+    ("abcd", 4, "abcd"),
+    ("abcde", 4, None),
+    ("abcdef", 0, None),
+    ("甲乙丙", 2, None),
+])
+def test_boundary_diff_budget_never_returns_a_prefix(tmp_path, diff, limit, expected):
+    pr = mk_pr(1)
+    rec, _, _ = make(tmp_path, [pr], {pr.key: mission(1)},
+                     diffs={(REPO, pr.number): diff})
+    rec.max_diff_chars = limit
+    assert rec._diff_text(pr) == expected
+
+
+def test_over_budget_boundary_diff_never_merges_or_writes_back(tmp_path):
+    pr = mk_pr(1)
+    # Two complete diff sections; the first is clean and within the budget.
+    from test_merge_master import bad_diff
+    complete = CLEAN_DIFF + bad_diff()
+    rec, ledger, _ = make(tmp_path, [pr], {pr.key: mission(1)},
+                          diffs={(REPO, pr.number): complete})
+    rec.max_diff_chars = len(CLEAN_DIFF)
+    assert G.gate_boundary(CLEAN_DIFF).ok
+    assert not G.gate_boundary(complete).ok
+    d = rec.run_cycle().decisions[0]
+    assert d.action == ACTION_LEAVE
+    assert Reason.BOUNDARY_ERROR in d.reasons
+    assert rec.merger.calls == [] and ledger.writes == []
+
+
+def test_complete_diff_at_budget_still_uses_normal_boundary_gate(tmp_path):
+    pr = mk_pr(1)
+    rec, ledger, _ = make(tmp_path, [pr], {pr.key: mission(1)})
+    rec.max_diff_chars = len(CLEAN_DIFF)
+    assert all(g.ok for g in rec.evaluate(pr))
+    assert rec.merger.calls == [] and ledger.writes == []
