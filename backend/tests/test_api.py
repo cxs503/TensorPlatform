@@ -9,21 +9,18 @@ import os
 import sys
 
 import pytest
-from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# 设置环境变量
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+# Keep test secrets local to this test module. DATABASE_URL must be configured
+# by backend/conftest.py before main/database.config are imported; changing it
+# here is too late because database.config creates its engine at import time.
 os.environ["JWT_SECRET_KEY"] = "test-secret-key"
 os.environ["REFRESH_SECRET_KEY"] = "test-refresh-key"
 
 
-def test_health_endpoint():
+def test_health_endpoint(client):
     """健康检查端点测试"""
-    from main import app
-
-    client = TestClient(app)
     response = client.get("/api/v1/health")
 
     assert response.status_code == 200
@@ -33,11 +30,8 @@ def test_health_endpoint():
     assert "services" in data
 
 
-def test_root_endpoint():
+def test_root_endpoint(client):
     """根端点测试"""
-    from main import app
-
-    client = TestClient(app)
     response = client.get("/")
 
     assert response.status_code == 200
@@ -46,11 +40,8 @@ def test_root_endpoint():
     assert data["version"] == "2.2.0"
 
 
-def test_docs_endpoint():
+def test_docs_endpoint(client):
     """API 文档测试"""
-    from main import app
-
-    client = TestClient(app)
     response = client.get("/docs")
 
     # ReDoc 文档应该存在
@@ -58,11 +49,8 @@ def test_docs_endpoint():
     assert "redoc" in response.text.lower() or "docs" in response.text.lower()
 
 
-def test_openapi_endpoint():
+def test_openapi_endpoint(client):
     """OpenAPI 规范测试"""
-    from main import app
-
-    client = TestClient(app)
     response = client.get("/openapi.json")
 
     # OpenAPI 规范应该返回有效的 JSON
