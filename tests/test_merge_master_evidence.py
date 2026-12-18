@@ -99,6 +99,31 @@ def test_invalid_required_check_configuration_is_rejected(invalid):
         G.GateSuite(required_checks=invalid)
 
 
+@pytest.mark.parametrize('responses', [
+    ['old diff', 'new diff'],
+    ['old diff', None],
+    [None, 'recovered diff'],
+    ['old diff', 'old diff'],
+])
+def test_diff_source_reads_current_response_each_time(responses):
+    from tools.merge_master.providers import GitHubDiffs
+
+    class Source:
+        def __init__(self):
+            self.responses = iter(responses)
+            self.calls = []
+
+        def pr_diff(self, repo, pr):
+            self.calls.append((repo, pr))
+            return next(self.responses)
+
+    source = Source()
+    provider = GitHubDiffs(source)
+    assert provider.diff('TensorPlatform', 7) == responses[0]
+    assert provider.diff('TensorPlatform', 7) == responses[1]
+    assert source.calls == [('TensorPlatform', 7), ('TensorPlatform', 7)]
+
+
 class ScriptedHttp:
     def __init__(self, responses):
         self.responses = iter(responses)
