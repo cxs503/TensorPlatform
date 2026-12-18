@@ -11,6 +11,8 @@ from sqlalchemy.pool import StaticPool
 
 from main import app
 from database.config import Base, engine, get_db
+from models.core import User, UserRole
+from utils.jwt_utils import get_password_hash
 
 
 @contextmanager
@@ -43,9 +45,53 @@ def isolated_request_db(application):
 
 @pytest.fixture
 def client():
-    with isolated_request_db(app):
+    # Provision a real admin only inside the disposable test database. Public
+    # registration must never grant admin privileges; use the actual ORM here.
+    with isolated_request_db(app) as private_engine:
+        with sessionmaker(bind=private_engine)() as db:
+            db.add(User(
+                username="new_modules_test_admin",
+                email="new_modules_test_admin@example.invalid",
+                hashed_password=get_password_hash("ModulesTest123!"),
+                role=UserRole.ADMIN,
+                is_active=True,
+            ))
+            db.commit()
         with TestClient(app) as test_client:
+            login = test_client.post("/api/v1/auth/login", json={
+                "username": "new_modules_test_admin",
+                "password": "ModulesTest123!",
+            })
+            assert login.status_code == 200, login.status_code
+            token = login.json()["access_token"]
+            assert token
+            test_client.headers["Authorization"] = f"Bearer {token}"
             yield test_client
+
+
+def test_organizations_require_authentication(client):
+    # Keep the middleware and route permissions live, not overridden.
+    response = client.get("/api/v1/organizations", headers={"Authorization": ""})
+    assert response.status_code == 401
+
+
+def test_viewer_cannot_create_organization(client):
+    registration = client.post("/api/v1/auth/register", json={
+        "username": "new_modules_test_viewer",
+        "email": "new_modules_test_viewer@example.invalid",
+        "password": "ModulesViewer123!",
+        "role": "ADMIN",
+    })
+    assert registration.status_code == 200, registration.status_code
+    assert registration.json()["role"] == "VIEWER"
+    token = registration.json()["access_token"]
+    response = client.post(
+        "/api/v1/organizations",
+        json={"name": "must not be created"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 403
+    assert client.get("/api/v1/organizations").json()["total"] == 0
 
 
 def test_isolated_database_binding_and_cleanup():
