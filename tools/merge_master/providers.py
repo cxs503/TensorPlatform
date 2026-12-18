@@ -43,6 +43,7 @@ class CheckRuns(Protocol):
 
 class DiffSource(Protocol):
     def diff(self, repo: str, pr: int) -> Optional[str]: ...
+    def diff_for_pr(self, pr: PullRequest) -> Optional[str]: ...
 
 
 class Merger(Protocol):
@@ -189,6 +190,19 @@ class GitHub:
             raw=True)
         return r.get("text") if r.get("status") == 200 else None
 
+    def compare_diff(self, repo: str, base_sha: str, head_sha: str) -> Optional[str]:
+        """Fetch a merge-base diff using immutable commit identifiers, not a PR number."""
+        if not all(isinstance(sha, str) and re.fullmatch(r"[0-9a-fA-F]{40}", sha)
+                   for sha in (base_sha, head_sha)):
+            return None
+        r = self.http.request(
+            "%s/repos/%s/%s/compare/%s...%s" %
+            (self.API, self.OWNER, repo, base_sha, head_sha),
+            headers=dict(self.headers, Accept="application/vnd.github.v3.diff"),
+            raw=True)
+        txt = r.get("text")
+        return txt if r.get("status") == 200 and isinstance(txt, str) else None
+
     def rate_left(self) -> int:
         r = self.http.request(self.API + "/rate_limit", headers=self.headers)
         core = ((r.get("json") or {}).get("resources") or {}).get("core") or {}
@@ -223,6 +237,7 @@ class GitHubQueue:
             mergeable=d.get("mergeable"),
             mergeable_state=str(d.get("mergeable_state") or ""),
             base_ref=((d.get("base") or {}).get("ref") or "main"),
+            base_sha=((d.get("base") or {}).get("sha") or ""),
             title=str(d.get("title") or "")[:120])
 
     def list_awaiting(self) -> List[PullRequest]:
@@ -271,6 +286,9 @@ class GitHubDiffs:
         # A PR number is mutable across cycles: head and base can change.
         # Do not reuse a previous scan input or cache a transient failure.
         return self.gh.pr_diff(repo, pr)
+
+    def diff_for_pr(self, pr: PullRequest) -> Optional[str]:
+        return self.gh.compare_diff(pr.repo, pr.base_sha, pr.head_sha)
 
 
 class GitHubMerger:
