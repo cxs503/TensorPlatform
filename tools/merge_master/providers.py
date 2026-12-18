@@ -266,13 +266,11 @@ class GitHubChecks:
 class GitHubDiffs:
     def __init__(self, gh: GitHub):
         self.gh = gh
-        self._cache: Dict[str, Optional[str]] = {}
 
     def diff(self, repo: str, pr: int) -> Optional[str]:
-        key = "%s#%d" % (repo, pr)
-        if key not in self._cache:
-            self._cache[key] = self.gh.pr_diff(repo, pr)
-        return self._cache[key]
+        # A PR number is mutable across cycles: head and base can change.
+        # Do not reuse a previous scan input or cache a transient failure.
+        return self.gh.pr_diff(repo, pr)
 
 
 class GitHubMerger:
