@@ -45,38 +45,7 @@ common=(--repos "${repo_args[@]}" --outdir "$OUT" --audit "$OUT/audit.jsonl"
 # Exact required check names, one per line. Preserve spaces and treat values as data.
 if [[ -n "${TP_MM_REQUIRED_CHECKS:-}" ]]; then
   while IFS= read -r check; do
-    if [[ ! "$check" =~ [^[:space:]] || "$check" == *  plan)
-    exec python3 -m tools.merge_master.cli plan "${common[@]}" \
-         --include-recent "${TP_MM_RECENT:-10}" --out plan.json
-    ;;
-  execute)
-    if [ "${TP_MM_ALLOW_EXECUTE:-0}" != "1" ]; then
-      echo "refused: 执行合并需显式 TP_MM_ALLOW_EXECUTE=1（治理动作阈值）" >&2
-      exit 2
-    fi
-    exec python3 -m tools.merge_master.cli cycle "${common[@]}" --execute
-    ;;
-  loop)
-    execute_args=()
-    if [ "${TP_MM_ALLOW_EXECUTE:-0}" = "1" ]; then
-      execute_args=(--execute)
-    fi
-    exec python3 -m tools.merge_master.cli daemon "${common[@]}" \
-         --interval "$INTERVAL" "${execute_args[@]}"
-    ;;
-  selfcheck)
-    exec python3 -m tools.merge_master.cli selfcheck --repos "${repo_args[@]}" \
-         --audit "$OUT/audit.jsonl"
-    ;;
-  verify)
-    exec python3 -m tools.merge_master.cli verify-audit --audit "$OUT/audit.jsonl"
-    ;;
-  *)
-    echo "usage: $0 {plan|execute|loop|selfcheck|verify}" >&2
-    exit 14
-    ;;
-esac
-\r'* ]]; then
+    if [[ ! "$check" =~ [^[:space:]] || "$check" == *$'\r'* ]]; then
       echo "refused: TP_MM_REQUIRED_CHECKS contains an invalid check name" >&2
       exit 2
     fi
