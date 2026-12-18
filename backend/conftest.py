@@ -12,6 +12,12 @@ os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 os.environ.setdefault("REDIS_HOST", "localhost")
 
+# Configure the signer and both request verifiers before importing the app.
+# Test-only values; explicit caller-provided keys remain authoritative.
+if os.environ["ENVIRONMENT"].lower() == "test":
+    os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-testing-only")
+    os.environ.setdefault("REFRESH_SECRET_KEY", "test-refresh-key-for-testing-only")
+
 
 @pytest.fixture(autouse=True)
 def patch_app_paths(monkeypatch):
