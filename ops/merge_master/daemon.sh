@@ -42,6 +42,17 @@ common=(--repos "${repo_args[@]}" --outdir "$OUT" --audit "$OUT/audit.jsonl"
         --max-merges "${TP_MM_MAX_MERGES:-3}"
         --max-mutations "${TP_MM_MAX_MUTATIONS:-8}")
 
+# Exact required check names, one per line. Preserve spaces and treat values as data.
+if [[ -n "${TP_MM_REQUIRED_CHECKS:-}" ]]; then
+  while IFS= read -r check; do
+    if [[ ! "$check" =~ [^[:space:]] || "$check" == *$'\r'* ]]; then
+      echo "refused: TP_MM_REQUIRED_CHECKS contains an invalid check name" >&2
+      exit 2
+    fi
+    common+=("--required-check=$check")
+  done <<< "$TP_MM_REQUIRED_CHECKS"
+fi
+
 case "$MODE" in
   plan)
     exec python3 -m tools.merge_master.cli plan "${common[@]}" \
