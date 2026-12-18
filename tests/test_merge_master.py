@@ -467,3 +467,23 @@ def test_cycle_report_json_is_serializable(tmp_path):
     blob = json.dumps(rep.to_json(), ensure_ascii=False)
     assert "tp.merge_master.cycle/v1" in blob
     assert json.loads(blob)["counts"]["merged"] == 1
+
+
+@pytest.mark.parametrize("oracle_state", [
+    "blocked", "draft", "behind", "unknown", "unstable", "has_hooks", "", "future_state",
+])
+def test_nonclean_mergeability_blocks_even_green_head(tmp_path, oracle_state):
+    pr = mk_pr(901)
+    pr.mergeable_state = oracle_state
+    merger = FakeMerger()
+    rec, ledger, _ = make(tmp_path, [pr], {"%s#901" % REPO: mission(9901)},
+                          merger=merger)
+    result = rec.run_cycle().decisions[0]
+    assert result.action == ACTION_LEAVE
+    assert Reason.CONFLICT in result.reasons
+    assert merger.calls == []
+    assert ledger.writes == []
+
+
+def test_clean_mergeability_oracle_positive_control():
+    assert G.gate_conflict(mk_pr(902)).ok
