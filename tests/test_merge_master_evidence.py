@@ -264,3 +264,46 @@ def test_complete_diff_at_budget_still_uses_normal_boundary_gate(tmp_path):
     rec.max_diff_chars = len(CLEAN_DIFF)
     assert all(g.ok for g in rec.evaluate(pr))
     assert rec.merger.calls == [] and ledger.writes == []
+
+
+# A mutable PR number is not an immutable scan input.
+@pytest.mark.parametrize("base,head", [("", "b"*40), ("a"*40, ""),
+    ("main", "b"*40), ("a"*40, "branch"), ("a"*39, "b"*40),
+    ("a"*40, "b"*40 + "/")])
+def test_compare_diff_rejects_missing_or_mutable_refs(base, head):
+    http = ScriptedHttp([])
+    assert GitHub(http=http, token="").compare_diff(REPO, base, head) is None
+    assert http.urls == []
+
+
+@pytest.mark.parametrize("response,expected", [
+    ({"status": 200, "text": CLEAN_DIFF}, CLEAN_DIFF),
+    ({"status": 503}, None), ({"status": 200, "text": None}, None),
+])
+def test_boundary_uses_exact_base_and_head(tmp_path, response, expected):
+    from tools.merge_master.providers import GitHubDiffs
+    pr = mk_pr(1, sha="b"*40)
+    pr.base_sha = "a"*40
+    http = ScriptedHttp([response])
+    rec, _, _ = make(tmp_path, [pr], {pr.key: mission(1)})
+    rec.diffs = GitHubDiffs(GitHub(http=http, token=""))
+    assert rec._diff_text(pr) == expected
+    assert http.urls == ["https://api.github.com/repos/cxs503/" + REPO
+                         + "/compare/" + "a"*40 + "..." + "b"*40]
+    assert pr.to_json()["base_sha"] == "a"*40
+
+
+def test_both_queue_paths_capture_base_sha():
+    from tools.merge_master.providers import GitHubQueue
+    from tools.merge_master.cli import FileQueue
+    data = {"number": 1, "state": "open", "mergeable": True,
+            "mergeable_state": "clean", "head": {"sha": "b"*40},
+            "base": {"ref": "main", "sha": "a"*40}}
+    class Source:
+        def open_prs(self, repo):
+            return [data]
+        def get_pr(self, repo, pr):
+            return {"status": 200, "json": data}
+    source = Source()
+    assert GitHubQueue(source, [REPO]).list_awaiting()[0].base_sha == "a"*40
+    assert FileQueue([{"repo": REPO, "number": 1}], source).list_awaiting()[0].base_sha == "a"*40
