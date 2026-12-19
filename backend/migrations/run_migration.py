@@ -35,6 +35,17 @@ def _checksum(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _recorded_checksum_matches(version: str, checksum: str, existing: dict[str, str]) -> bool:
+    if version not in existing:
+        return False
+    if existing[version] != checksum:
+        raise RuntimeError(
+            f"Applied migration checksum changed: {version}. "
+            "Create a new numbered migration instead of editing history."
+        )
+    return True
+
+
 def _ensure_version_table(connection) -> None:
     connection.execute(text("""
         CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -85,18 +96,14 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
         }
         for path in files:
             version = path.name
-            if version in replaced_migrations:
-                logger.warning("Skipping superseded migration %s: %s", version, replaced_migrations[version])
-                continue
             raw = path.read_bytes()
             checksum = hashlib.sha256(raw).hexdigest()
-            recorded_checksum = existing.get(version)
-            if recorded_checksum:
-                if recorded_checksum != checksum:
-                    raise RuntimeError(
-                        f"Applied migration checksum changed: {version}. "
-                        "Create a new numbered migration instead of editing history."
-                    )
+            # Superseded SQL is never executed again, but an existing ledger
+            # record must still bind to the original immutable source bytes.
+            if _recorded_checksum_matches(version, checksum, existing):
+                continue
+            if version in replaced_migrations:
+                logger.warning("Skipping superseded migration %s: %s", version, replaced_migrations[version])
                 continue
 
             if not baseline:
