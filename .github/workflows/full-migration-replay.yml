@@ -1,0 +1,62 @@
+name: Full PostgreSQL migration replay
+on:
+  pull_request:
+    paths:
+      - 'backend/migrations/**'
+      - 'backend/models/**'
+      - 'backend/database/**'
+      - 'backend/tests/test_migration_checksum.py'
+      - 'backend/tests/test_migration_order.py'
+      - 'backend/tests/test_migration_missing.py'
+      - 'tools/audit/full_migration_postgres_ci.py'
+      - '.github/workflows/full-migration-replay.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/migrations/**'
+      - 'backend/models/**'
+      - 'backend/database/**'
+      - 'backend/tests/test_migration_checksum.py'
+      - 'backend/tests/test_migration_order.py'
+      - 'backend/tests/test_migration_missing.py'
+      - 'tools/audit/full_migration_postgres_ci.py'
+      - '.github/workflows/full-migration-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-postgres-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: tensor_full_migration_replay_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tensor_full_migration_replay_ci" --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      PYTHONPATH: .:backend
+      DATABASE_URL: postgresql+psycopg2://postgres:disposable_ci_only@127.0.0.1:5432/tensor_full_migration_replay_ci
+      TENSOR_FULL_REPLAY_DSN: postgresql+psycopg2://postgres:disposable_ci_only@127.0.0.1:5432/tensor_full_migration_replay_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'SQLAlchemy==2.0.23' 'psycopg2-binary==2.9.9' pytest
+      - run: python -m pytest --noconftest -q backend/tests/test_migration_checksum.py backend/tests/test_migration_order.py backend/tests/test_migration_missing.py
+      - name: Actual full forward migration replay
+        run: |
+          set -o pipefail
+          python -m tools.audit.full_migration_postgres_ci 2>&1 | tee full-migration-replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-migration-replay-log
+          path: full-migration-replay.log
+          if-no-files-found: warn

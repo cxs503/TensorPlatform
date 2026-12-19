@@ -24,15 +24,42 @@ MIGRATION_GLOB = "[0-9][0-9][0-9]_*.sql"
 def _migration_files() -> list[Path]:
     # Rollbacks are operator-only scripts, never forward migrations or baseline
     # entries. Preserve the files and any existing migration history intact.
-    return sorted(
+    files = sorted(
         (path for path in MIGRATIONS_DIR.glob(MIGRATION_GLOB)
          if not path.name.endswith("_rollback.sql")),
         key=lambda path: path.name,
     )
+    # 084 seeds from the run registry. Its historical 999 filename cannot
+    # be renamed: the filename and original bytes are ledger identities.
+    registry = MIGRATIONS_DIR / "999_tensorphysics_run_registry.sql"
+    console = MIGRATIONS_DIR / "084_tensor_eco_console.sql"
+    if console in files:
+        if registry not in files:
+            raise RuntimeError("084_tensor_eco_console.sql requires 999_tensorphysics_run_registry.sql")
+        files.remove(registry)
+        files.insert(files.index(console), registry)
+    return files
 
 
 def _checksum(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _recorded_checksum_matches(version: str, checksum: str, existing: dict[str, str]) -> bool:
+    if version not in existing:
+        return False
+    if existing[version] != checksum:
+        raise RuntimeError(
+            f"Applied migration checksum changed: {version}. "
+            "Create a new numbered migration instead of editing history."
+        )
+    return True
+
+
+def _reject_missing_recorded_migrations(files: list[Path], existing: dict[str, str]) -> None:
+    missing = sorted(set(existing) - {path.name for path in files})
+    if missing:
+        raise RuntimeError("Applied migration files missing: " + ", ".join(missing))
 
 
 def _ensure_version_table(connection) -> None:
@@ -73,6 +100,8 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
             ).fetchall()
         }
 
+        _reject_missing_recorded_migrations(files, existing)
+
         replaced_migrations = {
             "099_capability_evidence_sql.sql": (
                 "SQLite AUTOINCREMENT/datetime syntax; replaced by "
@@ -85,18 +114,14 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
         }
         for path in files:
             version = path.name
-            if version in replaced_migrations:
-                logger.warning("Skipping superseded migration %s: %s", version, replaced_migrations[version])
-                continue
             raw = path.read_bytes()
             checksum = hashlib.sha256(raw).hexdigest()
-            recorded_checksum = existing.get(version)
-            if recorded_checksum:
-                if recorded_checksum != checksum:
-                    raise RuntimeError(
-                        f"Applied migration checksum changed: {version}. "
-                        "Create a new numbered migration instead of editing history."
-                    )
+            # Superseded SQL is never executed again, but an existing ledger
+            # record must still bind to the original immutable source bytes.
+            if _recorded_checksum_matches(version, checksum, existing):
+                continue
+            if version in replaced_migrations:
+                logger.warning("Skipping superseded migration %s: %s", version, replaced_migrations[version])
                 continue
 
             if not baseline:
