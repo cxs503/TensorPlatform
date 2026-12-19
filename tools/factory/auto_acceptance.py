@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from evidence_gates import attachment, evaluate
+from evidence_gates import attachment, evaluate, strict_json_loads
 from platform_evidence import sanitize
 from services.mission_acceptance import (
     approval_evidence_sha256, criterion_evidence_matches,
@@ -66,7 +66,7 @@ def review_delivery(mission, approval, state_root, infer):
         payloads = {ref['name']: attachment(folder, ref) for ref in refs}
         check('all attachment hashes and sizes match', True)
         check('required review evidence', {'report.md', 'result.json', 'evidence-claims.json'} <= set(names))
-        claims = json.loads(payloads['evidence-claims.json'])
+        claims = strict_json_loads(payloads['evidence-claims.json'])
         check('claim references belong to registered manifest',
               all(claim['artifact'] in refs for claim in claims['claims'])
               and all(all(figure[key] in refs for key in ['image', 'data', 'script'])
@@ -74,7 +74,7 @@ def review_delivery(mission, approval, state_root, infer):
         gates = evaluate(folder, claims['claims'], claims['figures'])
         receipt['recomputed_gate'] = gates
         check('recomputed structured evidence passed', gates['passed'])
-        result = json.loads(payloads['result.json'])
+        result = strict_json_loads(payloads['result.json'])
         check('nonempty structured result and report', isinstance(result, dict)
               and bool(result) and bool(payloads['report.md'].strip()))
         if summary.get('scope') == 'autonomous-source-research-not-production-certification':
