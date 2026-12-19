@@ -21,7 +21,13 @@ MIGRATION_GLOB = "[0-9][0-9][0-9]_*.sql"
 
 
 def _migration_files() -> list[Path]:
-    return sorted(MIGRATIONS_DIR.glob(MIGRATION_GLOB), key=lambda path: path.name)
+    # Rollbacks are operator-only scripts, never forward migrations or baseline
+    # entries. Preserve the files and any existing migration history intact.
+    return sorted(
+        (path for path in MIGRATIONS_DIR.glob(MIGRATION_GLOB)
+         if not path.name.endswith("_rollback.sql")),
+        key=lambda path: path.name,
+    )
 
 
 def _checksum(path: Path) -> str:
