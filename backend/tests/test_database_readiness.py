@@ -16,6 +16,12 @@ def engine(tmp_path):
         db.dispose()
 
 
+def _create_schema(db):
+    db.execute(text("CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, hashed_password TEXT, features TEXT)"))
+    db.execute(text("CREATE TABLE schema_migrations (version TEXT PRIMARY KEY, checksum TEXT NOT NULL)"))
+    db.execute(text("INSERT INTO schema_migrations VALUES ('001_test.sql', :checksum)"), {"checksum": "a" * 64})
+
+
 def test_connected_but_unverified(engine):
     with engine.connect() as db:
         assert database_health(db, State()) == {
@@ -27,7 +33,7 @@ def test_connected_but_unverified(engine):
 def test_successful_schema_startup(engine):
     state = State()
     with schema_verification(state), engine.begin() as db:
-        db.execute(text("CREATE TABLE verified (id INTEGER PRIMARY KEY)"))
+        _create_schema(db)
     with engine.connect() as db:
         assert database_health(db, state) == {
             "status": "healthy",
@@ -50,7 +56,7 @@ def test_actual_migration_failure_is_not_healthy(engine):
 def test_failed_restart_invalidates_previous_success(engine):
     state = State()
     with schema_verification(state), engine.begin() as db:
-        db.execute(text("CREATE TABLE verified (id INTEGER PRIMARY KEY)"))
+        _create_schema(db)
     with pytest.raises(OperationalError):
         with schema_verification(state), engine.begin() as db:
             assert state.database_schema_ready is False
@@ -66,3 +72,24 @@ def test_closed_connection_is_not_healthy(engine):
     result = database_health(db, state)
     assert result["status"] == "degraded"
     assert result["services"]["database"] == "down"
+
+
+@pytest.mark.parametrize("ddl", [
+    "DROP TABLE users",
+    "ALTER TABLE users DROP COLUMN features",
+    "DROP TABLE schema_migrations",
+    "DELETE FROM schema_migrations",
+])
+def test_runtime_schema_regression_is_not_healthy(engine, ddl):
+    state = State()
+    with schema_verification(state), engine.begin() as db:
+        _create_schema(db)
+    with engine.connect() as db:
+        assert database_health(db, state)["status"] == "healthy"
+    with engine.begin() as db:
+        db.execute(text(ddl))
+    with engine.connect() as db:
+        result = database_health(db, state)
+        assert result["status"] == "degraded"
+        assert result["services"]["database"] == "up"
+        assert result["services"]["database_schema"] == "unverified"
