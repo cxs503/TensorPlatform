@@ -307,3 +307,53 @@ def test_both_queue_paths_capture_base_sha():
     source = Source()
     assert GitHubQueue(source, [REPO]).list_awaiting()[0].base_sha == "a"*40
     assert FileQueue([{"repo": REPO, "number": 1}], source).list_awaiting()[0].base_sha == "a"*40
+
+
+@pytest.mark.parametrize("summary,failed", [
+    ("12 passed, 0 failed\n2 failed, 8 passed", 2),
+    ("12 passed, 0 failed\n8 passed, 0 failed\n1 failed", 1),
+    ("12 passed, 1 failed\n0 failed", 1),
+    ("12 passed, 1 failed\n3 failed\n3 failed", 3),
+])
+def test_any_reported_failure_blocks_current_green_check(summary, failed):
+    result = G.gate_tests(mission(1, checks=summary), [check()], head_sha="sha1")
+    assert not result.ok
+    assert result.evidence["pytest_failed"] == failed
+    assert result.evidence["reason"] == Reason.TESTS_MISSING
+
+
+@pytest.mark.parametrize("summary,failed", [
+    ("12 passed, 0 failed\n8 passed, 0 failed", 0),
+    ("12 passed", None),
+    ("", None),
+])
+def test_no_reported_failures_preserves_current_ci_gate(summary, failed):
+    result = G.gate_tests(mission(1, checks=summary), [check()], head_sha="sha1")
+    assert result.ok
+    assert result.evidence["pytest_failed"] == failed
+
+
+@pytest.mark.parametrize("checks", [[], [check(head_sha="old")],
+                                    [check(conclusion="failure")]])
+def test_zero_failures_does_not_replace_current_green_ci(checks):
+    assert not G.gate_tests(mission(1, checks="12 passed, 0 failed"),
+                            checks, head_sha="sha1").ok
+
+
+def test_existing_minimum_passed_unchanged():
+    assert not G.gate_tests(mission(1, checks="1 passed, 0 failed"),
+                            [check()], head_sha="sha1", min_passed=2).ok
+
+
+@pytest.mark.parametrize("summary", [
+    "12 passed, 0 failed\n2 failed, 8 passed",
+    "12 passed, 0 failed\n8 passed, 0 failed\n1 failed",
+])
+def test_later_report_failure_blocks_live_reconciler(tmp_path, summary):
+    pr = mk_pr(1)
+    rec, ledger, _ = make(tmp_path, [pr], {pr.key: mission(1, checks=summary)},
+                          checks={(REPO, pr.head_sha): [check()]})
+    decision = rec.run_cycle().decisions[0]
+    assert decision.action == ACTION_LEAVE
+    assert Reason.TESTS_MISSING in decision.reasons
+    assert not rec.merger.calls and not ledger.writes
