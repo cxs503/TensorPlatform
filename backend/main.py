@@ -41,6 +41,7 @@ from cors_config import CORS_CONFIG
 
 # 导入数据库配置
 from database.config import get_db
+from services.database_readiness import database_health, schema_verification
 from sqlalchemy.orm import Session
 
 # 导入安全模块
@@ -88,6 +89,7 @@ from api.dashboard_proxy import router as dashboard_router
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
     startup_time = time.time()
+    app.state.database_schema_ready = False
 
     # 启动时执行
     logger.info("Application starting...")
@@ -117,12 +119,13 @@ async def lifespan(app: FastAPI):
     try:
         from database.config import engine, Base
         from models import core as _core_models
-        Base.metadata.create_all(bind=engine)
-        logger.info("Database tables verified")
-        from migrations.run_migration import run_pending_migrations
-        applied_migrations = run_pending_migrations()
-        if applied_migrations:
-            logger.info("Database migrations applied: %s", applied_migrations)
+        with schema_verification(app.state):
+            Base.metadata.create_all(bind=engine)
+            logger.info("Database tables verified")
+            from migrations.run_migration import run_pending_migrations
+            applied_migrations = run_pending_migrations()
+            if applied_migrations:
+                logger.info("Database migrations applied: %s", applied_migrations)
         # 播种标准化组件数据
         try:
             from migrations.seed_components import seed
@@ -743,19 +746,9 @@ def _capability_ledger_field() -> dict:
 async def health_check(db: Session = Depends(get_db)):
     """健康检查端点"""
     from services.mission_supervision import supervision_health
-    try:
-        db.execute(text("SELECT 1"))
-        db_status = "up"
-    except Exception:
-        db_status = "down"
-    from services.mission_supervision import supervision_health
     return {
-        "status": "healthy",
+        **database_health(db, app.state),
         "version": "2.2.0",
-        "services": {
-            "api": "up",
-            "database": db_status
-        },
         # 证据台账体检：path/sha256/capabilities/unverified/overclaim（m5352 消费者契约门）
         "capability_ledger": _capability_ledger_field(),
         "mission_supervision": supervision_health(app),
