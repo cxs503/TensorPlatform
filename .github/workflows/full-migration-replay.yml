@@ -6,6 +6,7 @@ on:
       - 'backend/models/**'
       - 'backend/database/**'
       - 'backend/tests/test_migration_checksum.py'
+      - 'backend/tests/test_migration_order.py'
       - 'tools/audit/full_migration_postgres_ci.py'
       - '.github/workflows/full-migration-replay.yml'
   push:
@@ -15,6 +16,7 @@ on:
       - 'backend/models/**'
       - 'backend/database/**'
       - 'backend/tests/test_migration_checksum.py'
+      - 'backend/tests/test_migration_order.py'
       - 'tools/audit/full_migration_postgres_ci.py'
       - '.github/workflows/full-migration-replay.yml'
   workflow_dispatch:
@@ -34,7 +36,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U postgres -d tensor_full_migration_replay_ci" --health-interval 10s --health-timeout 5s --health-retries 10
     env:
       PYTHONPATH: .:backend
       DATABASE_URL: postgresql+psycopg2://postgres:disposable_ci_only@127.0.0.1:5432/tensor_full_migration_replay_ci
@@ -45,7 +47,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install 'SQLAlchemy==2.0.23' 'psycopg2-binary==2.9.9' pytest
-      - run: python -m pytest --noconftest -q backend/tests/test_migration_checksum.py
+      - run: python -m pytest --noconftest -q backend/tests/test_migration_checksum.py backend/tests/test_migration_order.py
       - name: Actual full forward migration replay
         run: |
           set -o pipefail

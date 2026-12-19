@@ -70,7 +70,12 @@ def main():
     assert expected, "No migrations discovered"
     print(f"Replaying {len(expected)} actual forward migrations", flush=True)
     applied = runner.run_pending_migrations()
-    assert applied == sorted(expected)
+    # Independently state the one reviewed historical dependency; do not
+    # derive the oracle from the runner's own ordering helper.
+    order = sorted(expected)
+    order.remove("999_tensorphysics_run_registry.sql")
+    order.insert(order.index("084_tensor_eco_console.sql"), "999_tensorphysics_run_registry.sql")
+    assert applied == order
     with engine.connect() as conn:
         actual = dict(conn.execute(text("SELECT version, checksum FROM schema_migrations")).fetchall())
         assert actual == expected, "Version or SHA256 ledger mismatch"

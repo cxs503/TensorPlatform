@@ -24,11 +24,21 @@ MIGRATION_GLOB = "[0-9][0-9][0-9]_*.sql"
 def _migration_files() -> list[Path]:
     # Rollbacks are operator-only scripts, never forward migrations or baseline
     # entries. Preserve the files and any existing migration history intact.
-    return sorted(
+    files = sorted(
         (path for path in MIGRATIONS_DIR.glob(MIGRATION_GLOB)
          if not path.name.endswith("_rollback.sql")),
         key=lambda path: path.name,
     )
+    # 084 seeds from the run registry. Its historical 999 filename cannot
+    # be renamed: the filename and original bytes are ledger identities.
+    registry = MIGRATIONS_DIR / "999_tensorphysics_run_registry.sql"
+    console = MIGRATIONS_DIR / "084_tensor_eco_console.sql"
+    if console in files:
+        if registry not in files:
+            raise RuntimeError("084_tensor_eco_console.sql requires 999_tensorphysics_run_registry.sql")
+        files.remove(registry)
+        files.insert(files.index(console), registry)
+    return files
 
 
 def _checksum(path: Path) -> str:
