@@ -490,3 +490,61 @@ def test_nonclean_mergeability_blocks_even_green_head(tmp_path, oracle_state):
 
 def test_clean_mergeability_oracle_positive_control():
     assert G.gate_conflict(mk_pr(902)).ok
+
+
+def test_plan_does_not_count_as_executed_merge(tmp_path):
+    pr = mk_pr(1201)
+    missions = {pr.key: mission(11201, pr=pr.number)}
+    merger = FakeMerger()
+    plan, ledger, _ = make(tmp_path, [pr], missions, merger=merger,
+                           dry_run=True)
+    assert Reason.DRY_RUN in plan.run_cycle().decisions[0].reasons
+    assert not merger.calls and not ledger.writes
+    live, live_ledger, _ = make(tmp_path, [pr], missions, merger=merger)
+    decision = live.run_cycle().decisions[0]
+    assert decision.action == ACTION_MERGE
+    assert decision.merge_commit
+    assert len(merger.calls) == len(live_ledger.writes) == 1
+
+
+def test_plan_does_not_hide_new_ci_failure(tmp_path):
+    pr = mk_pr(1202)
+    missions = {pr.key: mission(11202, pr=pr.number)}
+    merger = FakeMerger()
+    plan, _, _ = make(tmp_path, [pr], missions, merger=merger, dry_run=True)
+    assert Reason.DRY_RUN in plan.run_cycle().decisions[0].reasons
+    live, ledger, _ = make(tmp_path, [pr], missions, merger=merger,
+                           checks={(REPO, pr.head_sha): [
+                               {"name": "pytest", "head_sha": pr.head_sha,
+                                "status": "completed", "conclusion": "failure"}
+                           ]})
+    decision = live.run_cycle().decisions[0]
+    assert decision.action == ACTION_LEAVE
+    assert Reason.QUALITY_RED in decision.reasons
+    assert not merger.calls and not ledger.writes
+
+
+@pytest.mark.parametrize("disabled", [G.G1, G.G2, G.G3, G.G4, G.G5])
+def test_live_engine_refuses_disabled_gate(tmp_path, disabled):
+    pr = mk_pr(1203)
+    merger = FakeMerger()
+    rec, ledger, _ = make(tmp_path, [pr],
+                          {pr.key: mission(11203, pr=pr.number)}, merger=merger)
+    rec.gates.disabled.add(disabled)
+    decision = rec.run_cycle().decisions[0]
+    assert decision.action == ACTION_LEAVE
+    assert Reason.QUALITY_MISSING in decision.reasons
+    assert disabled in decision.detail
+    assert not merger.calls and not ledger.writes
+
+
+def test_plan_can_still_ablate_without_mutating_remote(tmp_path):
+    pr = mk_pr(1204)
+    merger = FakeMerger()
+    rec, ledger, _ = make(tmp_path, [pr],
+                          {pr.key: mission(11204, pr=pr.number)}, merger=merger,
+                          dry_run=True)
+    rec.gates.disabled.add(G.G5)
+    decision = rec.run_cycle().decisions[0]
+    assert Reason.DRY_RUN in decision.reasons
+    assert not merger.calls and not ledger.writes
