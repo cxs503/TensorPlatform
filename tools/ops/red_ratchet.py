@@ -150,6 +150,12 @@ _PYTEST_BANNER = re.compile(
     r"|no tests ran",
 )
 _NO_TESTS = "no tests ran"
+_STAT_KIND = r"passed|failed|errors?|skipped|xfailed|xpassed|deselected|warnings?"
+_STAT_COUNT = re.compile(rf"(\d+) ({_STAT_KIND})\b")
+_ZERO_RC_STATS = re.compile(
+    rf"(?:=+\s*)?(?P<counts>\d+ (?:{_STAT_KIND})(?:, \d+ (?:{_STAT_KIND}))*)"
+    r" in \d+(?:\.\d+)?s(?: \([^)]*\))?(?:\s*=+)?"
+)
 
 
 def parse_log(log_text: str, rc: int | None = None) -> set[str]:
@@ -194,6 +200,21 @@ def parse_log(log_text: str, rc: int | None = None) -> set[str]:
         m = _SUMMARY.match(_CI_LINE_PREFIX.sub("", line))
         if m:
             found.add(m.group(2))
+    if rc == 0:
+        # A zero exit code alone cannot establish that the captured log is
+        # complete. Require an actual stats line and reject contradictory reds.
+        stats = []
+        for line in log_text.splitlines():
+            match = _ZERO_RC_STATS.fullmatch(_CI_LINE_PREFIX.sub("", line).strip())
+            if match:
+                stats.extend((int(n), kind) for n, kind in
+                             _STAT_COUNT.findall(match.group("counts")))
+        if found or any(n and kind in {"failed", "error", "errors"}
+                        for n, kind in stats):
+            raise ValueError("exit code 0 contradicts FAILED/ERROR log evidence")
+        if not any(n and kind in {"passed", "skipped", "xfailed", "xpassed"}
+                   for n, kind in stats):
+            raise ValueError("exit code 0 lacks a completed pytest terminal summary")
     if rc == 1 and not found:
         raise ValueError(
             "exit code 1 but no FAILED/ERROR summary lines captured — the "
@@ -202,23 +223,17 @@ def parse_log(log_text: str, rc: int | None = None) -> set[str]:
 
 
 def _read_rc(rc_path: str | None) -> int | None:
-    """Pytest's exit code from the file CI writes next to the log.
+    """Read required exit evidence when explicitly supplied.
 
-    Absent/unparseable file -> None (fall back to the terminal-stats-line
-    check; legacy wiring must keep working).
+    Only callers that omit --rc-file may use legacy summary-only mode.
+    A requested but missing or unreadable file is an infrastructure error.
     """
     if rc_path is None:
         return None
-    p = Path(rc_path)
-    if not p.exists():
-        print(f"[ratchet] rc file {rc_path} not found — falling back to the "
-              f"terminal-stats-line check")
-        return None
     try:
-        return int(p.read_text().strip())
-    except ValueError:
-        print(f"[ratchet] rc file {rc_path} is not an integer — ignoring")
-        return None
+        return int(Path(rc_path).read_text(encoding="utf-8").strip())
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"invalid required pytest rc file: {rc_path}") from exc
 
 
 def _normalize(nodes: set[str], suite: str) -> set[str]:
@@ -270,7 +285,11 @@ def check_from_log(suites: list[str], log_paths: list[str], baseline_path: Path,
         return 2
     base = json.loads(baseline_path.read_text())
     rc = 0
-    pytest_rc = _read_rc(rc_path)
+    try:
+        pytest_rc = _read_rc(rc_path)
+    except ValueError as exc:
+        print(f"[ratchet] {exc}", file=sys.stderr)
+        return 2
     for suite, log_path in zip(suites, log_paths):
         log = Path(log_path)
         if not log.exists():
@@ -315,7 +334,11 @@ def measure_from_log(suites: list[str], log_paths: list[str], baseline_path: Pat
     doc: dict = {"generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
                  "suites": {}}
     total = 0
-    pytest_rc = _read_rc(rc_path)
+    try:
+        pytest_rc = _read_rc(rc_path)
+    except ValueError as exc:
+        print(f"[ratchet] {exc}", file=sys.stderr)
+        return 2
     for suite, log_path in zip(suites, log_paths):
         log = Path(log_path)
         if not log.exists():
