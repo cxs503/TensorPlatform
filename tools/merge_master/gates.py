@@ -176,7 +176,9 @@ def gate_tests(mission: Optional[MissionRecord],
                *, min_passed: int = 1, head_sha: str = "") -> GateOutcome:
     text = (mission.checks_text if mission else "") or ""
     passed = _int_first(_PASSED_RE, text)
-    failed = _int_first(_FAILED_RE, text)
+    # Any reported nonzero failure count is blocking, even after a zero summary.
+    # Do not sum repeated summaries of the same run.
+    failed = max((int(m.group(1)) for m in _FAILED_RE.finditer(text)), default=None)
     test_checks = [c for c in (checks or [])
                    if TEST_CHECK_RE.search(str(c.get("name", "")))]
     green = [str(c.get("name")) for c in test_checks
