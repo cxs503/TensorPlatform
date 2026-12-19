@@ -220,9 +220,18 @@ class Reconciler:
             self._remember(d, prev)
             return self._finish(d)
 
+        # Execution cannot inherit ablation settings from a plan or direct caller.
+        if not self.dry_run and self.gates.disabled:
+            d.reasons = [Reason.QUALITY_MISSING]
+            d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
+            self._remember(d, prev)
+            return self._finish(d)
+
         # 2) 幂等：同 head SHA 已判过并执行过 → 不再动远端
-        if prev.get("action") == ACTION_MERGE and prev.get("sha") == pr.head_sha \
-                and not self.dry_run:
+        # A plan records MERGE as a recommendation, not as a remote mutation.
+        if (prev.get("action") == ACTION_MERGE and prev.get("sha") == pr.head_sha
+                and not self.dry_run and prev.get("merge_commit")
+                and Reason.DRY_RUN not in (prev.get("reasons") or [])):
             d.action = ACTION_SKIP
             d.reasons = [Reason.ALREADY_DECIDED]
             d.detail = "同 head SHA 已合并（决策账本）"
