@@ -223,23 +223,17 @@ def parse_log(log_text: str, rc: int | None = None) -> set[str]:
 
 
 def _read_rc(rc_path: str | None) -> int | None:
-    """Pytest's exit code from the file CI writes next to the log.
+    """Read required exit evidence when explicitly supplied.
 
-    Absent/unparseable file -> None (fall back to the terminal-stats-line
-    check; legacy wiring must keep working).
+    Only callers that omit --rc-file may use legacy summary-only mode.
+    A requested but missing or unreadable file is an infrastructure error.
     """
     if rc_path is None:
         return None
-    p = Path(rc_path)
-    if not p.exists():
-        print(f"[ratchet] rc file {rc_path} not found — falling back to the "
-              f"terminal-stats-line check")
-        return None
     try:
-        return int(p.read_text().strip())
-    except ValueError:
-        print(f"[ratchet] rc file {rc_path} is not an integer — ignoring")
-        return None
+        return int(Path(rc_path).read_text(encoding="utf-8").strip())
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"invalid required pytest rc file: {rc_path}") from exc
 
 
 def _normalize(nodes: set[str], suite: str) -> set[str]:
@@ -291,7 +285,11 @@ def check_from_log(suites: list[str], log_paths: list[str], baseline_path: Path,
         return 2
     base = json.loads(baseline_path.read_text())
     rc = 0
-    pytest_rc = _read_rc(rc_path)
+    try:
+        pytest_rc = _read_rc(rc_path)
+    except ValueError as exc:
+        print(f"[ratchet] {exc}", file=sys.stderr)
+        return 2
     for suite, log_path in zip(suites, log_paths):
         log = Path(log_path)
         if not log.exists():
@@ -336,7 +334,11 @@ def measure_from_log(suites: list[str], log_paths: list[str], baseline_path: Pat
     doc: dict = {"generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
                  "suites": {}}
     total = 0
-    pytest_rc = _read_rc(rc_path)
+    try:
+        pytest_rc = _read_rc(rc_path)
+    except ValueError as exc:
+        print(f"[ratchet] {exc}", file=sys.stderr)
+        return 2
     for suite, log_path in zip(suites, log_paths):
         log = Path(log_path)
         if not log.exists():

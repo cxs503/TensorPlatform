@@ -142,14 +142,24 @@ class TestCompletionEvidence:
         assert R.check_from_log([SUITE], [str(clean_log)], base, str(rc)) == 2
         assert "not a completed run" in capsys.readouterr().out
 
-    def test_missing_rc_file_falls_back_to_banner(self, base, clean_log,
-                                                  tmp_path):
-        assert R.check_from_log([SUITE], [str(clean_log)], base,
-                                str(tmp_path / "absent.rc")) == 0
-
-    def test_rc_file_non_integer_ignored(self, base, clean_log, tmp_path):
-        rc = _write(tmp_path / "pytest.rc", "killed?\n")
-        assert R.check_from_log([SUITE], [str(clean_log)], base, str(rc)) == 0
+    @pytest.mark.parametrize("kind", ["missing", "non_integer", "empty", "directory", "invalid_utf8"])
+    def test_required_rc_file_invalid_rejected(self, base, clean_log, tmp_path, kind):
+        rc = tmp_path / "pytest.rc"
+        if kind == "non_integer":
+            rc.write_text("killed?\n")
+        elif kind == "empty":
+            rc.write_text("")
+        elif kind == "directory":
+            rc.mkdir()
+        elif kind == "invalid_utf8":
+            rc.write_bytes(bytes([255]))
+        before = base.read_bytes()
+        assert R.check_from_log([SUITE], [str(clean_log)], base, str(rc)) == 2
+        assert R.measure_from_log([SUITE], [str(clean_log)], base, False, None,
+                                  str(rc)) == 2
+        assert base.read_bytes() == before
+        # Omission is intentionally distinct from broken explicit evidence.
+        assert R.check_from_log([SUITE], [str(clean_log)], base) == 0
 
     def test_measure_from_log_with_rc(self, tmp_path):
         log = _write(tmp_path / "dropped.log",
