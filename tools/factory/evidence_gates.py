@@ -11,6 +11,23 @@ from pathlib import Path
 
 PLOT_PYTHON=os.environ.get('FACTORY_PLOT_PYTHON',sys.executable)
 
+MAX_JSON_DEPTH = 128
+
+def _check_json_depth(data):
+    """Bound object/array depth independently of Python recursion settings."""
+    stack = [iter((data,))]
+    while stack:
+        try:
+            value = next(stack[-1])
+        except StopIteration:
+            stack.pop()
+            continue
+        if isinstance(value, (dict, list)):
+            if len(stack) > MAX_JSON_DEPTH:
+                raise ValueError('JSON nesting exceeds evidence limit')
+            stack.append(iter(value.values() if isinstance(value, dict) else value))
+
+
 def strict_json_loads(raw):
     """Decode evidence without silently discarding conflicting measurements."""
     def unique_object(pairs):
@@ -31,10 +48,12 @@ def strict_json_loads(raw):
         return value
 
     try:
-        return json.loads(raw, object_pairs_hook=unique_object,
+        decoded = json.loads(raw, object_pairs_hook=unique_object,
                           parse_constant=reject_constant, parse_float=finite_float)
     except RecursionError as error:
         raise ValueError('JSON nesting exceeds decoder limit') from error
+    _check_json_depth(decoded)
+    return decoded
 
 
 def attachment(folder, ref):
