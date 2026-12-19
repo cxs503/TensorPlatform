@@ -10,6 +10,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from database.config import engine
+from migrations.transaction_envelopes import execution_sql
 
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,9 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
     """Apply every unrecorded numbered SQL migration in one transaction.
 
     PostgreSQL executes each complete SQL file without splitting on semicolons,
-    so DO blocks and functions remain valid. A transaction-scoped advisory lock
+    so DO blocks and functions remain valid. Reviewed historical outer transaction
+    envelopes are removed in memory, without changing the ledger checksum.
+    A transaction-scoped advisory lock
     prevents two backend replicas from migrating concurrently.
 
     ``baseline=True`` only records the current files. It is intentionally a CLI
@@ -85,7 +88,8 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
             if version in replaced_migrations:
                 logger.warning("Skipping superseded migration %s: %s", version, replaced_migrations[version])
                 continue
-            checksum = _checksum(path)
+            raw = path.read_bytes()
+            checksum = hashlib.sha256(raw).hexdigest()
             recorded_checksum = existing.get(version)
             if recorded_checksum:
                 if recorded_checksum != checksum:
@@ -102,7 +106,7 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
                 # DBAPI cursor with no parameters so "%" passes untouched.
                 dbapi_cursor = connection.connection.cursor()
                 try:
-                    dbapi_cursor.execute(path.read_text(encoding="utf-8"))
+                    dbapi_cursor.execute(execution_sql(version, raw))
                 finally:
                     dbapi_cursor.close()
 
