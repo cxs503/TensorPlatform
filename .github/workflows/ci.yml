@@ -45,6 +45,8 @@ jobs:
           python -m pytest -q \
             tests/test_research_loop_contract.py \
             tests/test_maturity_gate.py
+      - name: Tools package import paths
+        run: python -m pytest -q tests/test_tools_package_paths.py
       - name: Ledger pin negative controls
         run: python -m pytest -q tests/test_ledger_pin_validation.py
       - name: Root tests/ collection inventory (baseline, non-blocking)
