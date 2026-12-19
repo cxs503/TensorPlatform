@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import psycopg2
 from sqlalchemy import event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
@@ -69,8 +70,8 @@ def main():
 
         try:
             runner.run_pending_migrations()
-        except DBAPIError as exc:
-            assert getattr(exc.orig, "pgcode", None) == "22012"
+        except (DBAPIError, psycopg2.Error) as exc:
+            assert getattr(getattr(exc, "orig", exc), "pgcode", None) == "22012"
         else:
             raise AssertionError("Intentional SQL failure did not occur")
         with engine.connect() as conn:
