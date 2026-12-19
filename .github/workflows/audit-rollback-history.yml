@@ -1,0 +1,42 @@
+name: Audit rollback history PostgreSQL
+on:
+  pull_request:
+    paths:
+      - 'tools/audit/audit_rollback_history.py'
+      - 'tools/audit/rollback_history_postgres_ci.py'
+      - 'tests/test_audit_rollback_history.py'
+      - '.github/workflows/audit-rollback-history.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/audit/audit_rollback_history.py'
+      - 'tools/audit/rollback_history_postgres_ci.py'
+      - 'tests/test_audit_rollback_history.py'
+      - '.github/workflows/audit-rollback-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres-audit:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: tensor_rollback_audit_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      TENSOR_AUDIT_DATABASE_URL: postgresql+psycopg2://postgres:disposable_ci_only@127.0.0.1:5432/tensor_rollback_audit_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'SQLAlchemy>=2,<3' psycopg2-binary pytest
+      - run: python -m pytest -q tests/test_audit_rollback_history.py
+      - run: python -m tools.audit.rollback_history_postgres_ci
