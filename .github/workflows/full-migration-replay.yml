@@ -7,6 +7,7 @@ on:
       - 'backend/database/**'
       - 'backend/tests/test_migration_checksum.py'
       - 'backend/tests/test_migration_order.py'
+      - 'backend/tests/test_migration_missing.py'
       - 'tools/audit/full_migration_postgres_ci.py'
       - '.github/workflows/full-migration-replay.yml'
   push:
@@ -17,6 +18,7 @@ on:
       - 'backend/database/**'
       - 'backend/tests/test_migration_checksum.py'
       - 'backend/tests/test_migration_order.py'
+      - 'backend/tests/test_migration_missing.py'
       - 'tools/audit/full_migration_postgres_ci.py'
       - '.github/workflows/full-migration-replay.yml'
   workflow_dispatch:
@@ -47,7 +49,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install 'SQLAlchemy==2.0.23' 'psycopg2-binary==2.9.9' pytest
-      - run: python -m pytest --noconftest -q backend/tests/test_migration_checksum.py backend/tests/test_migration_order.py
+      - run: python -m pytest --noconftest -q backend/tests/test_migration_checksum.py backend/tests/test_migration_order.py backend/tests/test_migration_missing.py
       - name: Actual full forward migration replay
         run: |
           set -o pipefail

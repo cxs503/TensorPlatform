@@ -54,6 +54,16 @@ def main():
             else:
                 raise AssertionError("Superseded recorded checksum mismatch was not rejected")
             print("PASS: actual PostgreSQL runner rejects superseded recorded checksum mismatch", flush=True)
+            # Keep the ledger row but remove only the temporary copy of its
+            # historical file. Missing history must also block execution.
+            (probe / version).unlink()
+            try:
+                runner.run_pending_migrations()
+            except RuntimeError as exc:
+                assert f"Applied migration files missing: {version}" in str(exc)
+            else:
+                raise AssertionError("Missing recorded migration was not rejected")
+            print("PASS: actual PostgreSQL runner rejects missing recorded migration", flush=True)
         finally:
             runner.MIGRATIONS_DIR = original_dir
         with engine.begin() as conn:

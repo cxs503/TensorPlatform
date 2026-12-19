@@ -56,6 +56,12 @@ def _recorded_checksum_matches(version: str, checksum: str, existing: dict[str, 
     return True
 
 
+def _reject_missing_recorded_migrations(files: list[Path], existing: dict[str, str]) -> None:
+    missing = sorted(set(existing) - {path.name for path in files})
+    if missing:
+        raise RuntimeError("Applied migration files missing: " + ", ".join(missing))
+
+
 def _ensure_version_table(connection) -> None:
     connection.execute(text("""
         CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -93,6 +99,8 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
                 text("SELECT version, checksum FROM schema_migrations")
             ).fetchall()
         }
+
+        _reject_missing_recorded_migrations(files, existing)
 
         replaced_migrations = {
             "099_capability_evidence_sql.sql": (
