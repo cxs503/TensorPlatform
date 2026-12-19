@@ -11,6 +11,32 @@ from pathlib import Path
 
 PLOT_PYTHON=os.environ.get('FACTORY_PLOT_PYTHON',sys.executable)
 
+def strict_json_loads(raw):
+    """Decode evidence without silently discarding conflicting measurements."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('duplicate JSON object member')
+            result[key] = value
+        return result
+
+    def reject_constant(token):
+        raise ValueError('nonfinite JSON number')
+
+    def finite_float(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError('nonfinite JSON number')
+        return value
+
+    try:
+        return json.loads(raw, object_pairs_hook=unique_object,
+                          parse_constant=reject_constant, parse_float=finite_float)
+    except RecursionError as error:
+        raise ValueError('JSON nesting exceeds decoder limit') from error
+
+
 def attachment(folder, ref):
     name=ref['name']
     if not isinstance(name,str) or Path(name).name!=name or name in {'.','..'}:raise ValueError('invalid artifact name')
@@ -37,7 +63,7 @@ def pointer(data,path):
     return data
 
 def check_claim(folder,claim):
-    value=pointer(json.loads(attachment(folder,claim['artifact'])),claim['pointer'])
+    value=pointer(strict_json_loads(attachment(folder,claim['artifact'])),claim['pointer'])
     expected=claim['expected']
     if type(expected) not in (int,float,bool,str) or type(value)!=type(expected):raise ValueError('scalar type mismatch')
     if isinstance(expected,float) and (not math.isfinite(expected) or not math.isfinite(value)):raise ValueError('nonfinite measurement')
@@ -57,9 +83,9 @@ def check_figure(folder,figure):
     if figure.get('rendering')=='fixed-matplotlib-test-chart-v1':
         trusted=Path(__file__).with_name('plot_test_results.py')
         if figure['script']['sha256']!=hashlib.sha256(trusted.read_bytes()).hexdigest():raise ValueError('unknown fixed renderer')
-        measurements=json.loads(attachment(folder,figure['data']))
+        measurements=strict_json_loads(attachment(folder,figure['data']))
         source=measurements['source']
-        if pointer(json.loads(attachment(folder,source['artifact'])),source['pointer'])!=measurements['counts']:raise ValueError('plot measurements differ from raw test counters')
+        if pointer(strict_json_loads(attachment(folder,source['artifact'])),source['pointer'])!=measurements['counts']:raise ValueError('plot measurements differ from raw test counters')
         with tempfile.TemporaryDirectory(prefix='tensorplatform-figure-') as temp:
             target=Path(temp)/'rerender.png'
             subprocess.run([PLOT_PYTHON,'-I',str(trusted),str(folder/figure['data']['name']),str(target)],check=True,capture_output=True,timeout=30)
