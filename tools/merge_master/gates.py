@@ -31,6 +31,7 @@ G5 = "G2b_boundary"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _PASSED_RE = re.compile(r"(\d+)\s+passed")
 _FAILED_RE = re.compile(r"(\d+)\s+failed")
+_ERROR_RE = re.compile(r"\b(\d+)\s+errors?\b", re.I)
 TEST_CHECK_RE = re.compile(r"(pytest|test|suite|spec)", re.I)
 
 
@@ -179,23 +180,25 @@ def gate_tests(mission: Optional[MissionRecord],
     # Any reported nonzero failure count is blocking, even after a zero summary.
     # Do not sum repeated summaries of the same run.
     failed = max((int(m.group(1)) for m in _FAILED_RE.finditer(text)), default=None)
+    errors = max((int(m.group(1)) for m in _ERROR_RE.finditer(text)), default=None)
     test_checks = [c for c in (checks or [])
                    if TEST_CHECK_RE.search(str(c.get("name", "")))]
     green = [str(c.get("name")) for c in test_checks
              if head_sha and c.get("head_sha") == head_sha
              and c.get("status") == "completed" and _conclusion(c) == "success"]
     evidence = {"pytest_passed": passed, "pytest_failed": failed,
+                "pytest_errors": errors,
                 "head_sha": head_sha,
                 "test_checks_green": green,
                 "test_checks_total": len(test_checks)}
     # 文本不能独立放行；存在失败数或低于显式门槛时仍保守拒绝。
-    ok = bool(green) and not failed and (passed is None or passed >= min_passed)
+    ok = bool(green) and not failed and not errors and (passed is None or passed >= min_passed)
     if ok:
         return GateOutcome(G3, True, "测试证据在案（passed=%s, ci_green=%d）"
                            % (passed, len(green)), evidence)
     return GateOutcome(G3, False,
-                       "无可用测试证据（passed=%s failed=%s ci_green=%d）"
-                       % (passed, failed, len(green)),
+                       "无可用测试证据（passed=%s failed=%s errors=%s ci_green=%d）"
+                       % (passed, failed, errors, len(green)),
                        dict(evidence, reason=Reason.TESTS_MISSING))
 
 
