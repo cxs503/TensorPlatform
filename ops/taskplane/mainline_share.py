@@ -29,7 +29,7 @@ import sys
 import time
 
 PGENV = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}
-LOG = os.environ.get("MAINLINE_SHARE_LOG", "/var/log/tp-mainline-share.log")
+LOG = os.environ.get("MAINLINE_SHARE_LOG") or "/var/log/tp-mainline-share.log"
 
 # 顺序敏感：先认锚点族，再认自驱/知识工厂，最后兜底 other
 CAT_RULES = (

@@ -62,7 +62,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 
 UTC = timezone.utc
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TP_ROOT = Path(os.environ.get("TP_ROOT", "/srv/tensor/agent"))
+TP_ROOT = Path(os.environ.get("TP_ROOT") or "/srv/tensor/agent")
 
 RULE_STARVED = "R1_STARVED"
 RULE_FLEET = "R2_FLEET_HEARTBEAT_LOSS"
@@ -130,7 +130,8 @@ class Thresholds:
         base = cls()
         kwargs: Dict[str, Any] = {}
         for f in fields(cls):
-            raw = os.environ.get("TP_STALL_" + f.name.upper())
+            key = f"TP_STALL_{f.name.upper()}"
+            raw = os.environ.get(key)
             if raw not in (None, ""):
                 kwargs[f.name] = type(getattr(base, f.name))(raw)
         return cls(**kwargs)

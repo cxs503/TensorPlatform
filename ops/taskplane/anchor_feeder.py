@@ -40,11 +40,11 @@ INTERVAL = 1800
 MAX_PER_CYCLE = 8
 IDLE_FLOOR = 8
 MAINLINE_FLOOR = 0.5           # 本轮配额里主线锚（repro/xval）最低占比
-LOG = os.environ.get("ANCHOR_FEEDER_LOG", "/var/log/tp-anchor-feeder.log")
-STATE = os.environ.get("ANCHOR_FEEDER_STATE", "/srv/tensor/agent/anchor_feeder_state.json")
-LOCK = os.environ.get("ANCHOR_FEEDER_LOCK", "/srv/tensor/agent/anchor_feeder.lock")
-ENV_FILE = os.environ.get("ANCHOR_FEEDER_ENV", "/srv/tensor/agent/agent.env")
-API_BASE = os.environ.get("TENSOR_API_BASE_INTERNAL", "http://127.0.0.1:8010/api/v1")
+LOG = os.environ.get("ANCHOR_FEEDER_LOG") or "/var/log/tp-anchor-feeder.log"
+STATE = os.environ.get("ANCHOR_FEEDER_STATE") or "/srv/tensor/agent/anchor_feeder_state.json"
+LOCK = os.environ.get("ANCHOR_FEEDER_LOCK") or "/srv/tensor/agent/anchor_feeder.lock"
+ENV_FILE = os.environ.get("ANCHOR_FEEDER_ENV") or "/srv/tensor/agent/agent.env"
+API_BASE = os.environ.get("TENSOR_API_BASE_INTERNAL") or "http://127.0.0.1:8010/api/v1"
 PGENV = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}
 
 REPOS = ("TensorLBM", "TensorFVM", "TensorFEM", "TensorDEM", "TensorBEM", "TensorSPH")

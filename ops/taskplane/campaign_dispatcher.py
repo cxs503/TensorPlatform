@@ -214,12 +214,12 @@ def build_goal(ext, name, meta, deps_done, deps_live, attempt):
 # 模式（env TP_JUDGEABILITY_GATE）：off 旁路 / advisory 只记录（默认）/
 #   enforce 缺 P1或P2 → 追加「证据槽位」建议块后照常派发 / block 硬拦。
 # 铁律：任何异常一律 fail-open（门坏了不许误伤派发）；只追加结构槽位，不改任务语义。
-JUDGEABILITY_MODE = os.getenv("TP_JUDGEABILITY_GATE", "advisory")
+JUDGEABILITY_MODE = os.getenv("TP_JUDGEABILITY_GATE") or "advisory"
 
 
 def judgeability_gate(goal, meta=None):
     """返回 (goal, decision_dict|None)。decision 为 None = 门未生效（导入失败/异常/off）。"""
-    mode = os.getenv("TP_JUDGEABILITY_GATE", JUDGEABILITY_MODE)
+    mode = os.getenv("TP_JUDGEABILITY_GATE") or JUDGEABILITY_MODE
     if mode == "off":
         return goal, None
     try:
@@ -241,12 +241,12 @@ def judgeability_gate(goal, meta=None):
 # 可消费节点 metadata.acceptance_criteria 结构化判据（口径更硬）。
 # 模式（env TP_CRITERIA_LINT_GATE）：off 旁路 / advisory 只记录（默认）/ enforce 追加
 # 回填槽位（只追加、可剥离）/ block 硬拦。铁律：任何异常一律 fail-open。
-CRITERIA_LINT_MODE = os.getenv("TP_CRITERIA_LINT_GATE", "advisory")
+CRITERIA_LINT_MODE = os.getenv("TP_CRITERIA_LINT_GATE") or "advisory"
 
 
 def criteria_lint_gate(goal, meta=None):
     """返回 (goal, decision|None)。decision 为 None = 门未生效（off/导入失败/异常）。"""
-    mode = os.getenv("TP_CRITERIA_LINT_GATE", CRITERIA_LINT_MODE)
+    mode = os.getenv("TP_CRITERIA_LINT_GATE") or CRITERIA_LINT_MODE
     if mode == "off":
         return goal, None
     try:
