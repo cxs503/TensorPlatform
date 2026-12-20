@@ -653,3 +653,51 @@ def test_merge_receipt_exact_public_object_identity():
     assert not prior_execution_matches(dict(receipt, action="MERGE", reasons=["dry_run_eligible"]), **ident)
     assert not prior_execution_matches(dict(receipt, action="SKIP"), **ident)
     assert prior_execution_matches(dict(receipt, action="MERGE", reasons=[]), **ident)
+
+
+@pytest.mark.parametrize("payload,expected", [
+    ({"merged": True, "sha": "6f568c95f45aa96042837c326c0fe962d8ad5e09"}, True),
+    ({"merged": True}, False),
+    ({"merged": True, "sha": "deadbeef"}, False),
+    ({"merged": True, "sha": "0" * 40}, False),
+    ({"merged": "false", "sha": "6f568c95f45aa96042837c326c0fe962d8ad5e09"}, False),
+    ({"merged": False, "sha": "6f568c95f45aa96042837c326c0fe962d8ad5e09"}, False),
+    (["unexpected response"], False),
+])
+def test_live_http_merge_adapter_requires_execution_receipt(payload, expected):
+    """Real loopback HTTP transport; no live GitHub mutation."""
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+    from tools.merge_master.providers import GitHub, GitHubMerger
+
+    requests = []
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_PUT(self):
+            requests.append((self.path, json.loads(self.rfile.read(
+                int(self.headers["Content-Length"])))))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode("utf-8"))
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            gh = GitHub(token="")
+            gh.API = "http://127.0.0.1:%d" % server.server_port
+            result = GitHubMerger(gh).merge("TensorPhysics", 685, head)
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+    assert requests == [("/repos/%s/TensorPhysics/pulls/685/merge" % gh.OWNER,
+                         {"sha": head, "merge_method": "merge"})]
+    assert result["ok"] is expected
+    assert result["merge_commit"] == (payload["sha"] if expected else None)
+    if not expected:
+        assert "unconfirmed" in result["message"]
