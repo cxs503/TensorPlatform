@@ -24,28 +24,23 @@ from __future__ import annotations
 import json
 import logging
 import time
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass, field
+from tempfile import NamedTemporaryFile
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Callable, Optional
+from urllib.parse import quote
 
-from .gh_client import GitHubClient, APICallResult
+from .gh_client import GitHubClient
 from .protocol import (
     WorkPackage,
     WorkPackageStatus,
     VerificationResult,
     StateMachine,
-    compute_event_key,
-    compute_comment_digest,
     extract_exchange_issue_number,
-    extract_verify_command,
     parse_pr_associations,
-    WP_COMMENT_START,
-    WP_COMMENT_END,
-    WP_RESULT_COMMENT_START,
-    WP_RESULT_COMMENT_END,
 )
-from .redact import redact
+from .redact import redact, scan
+from .pending import Pending, authorized_verify, digest, scope
 
 logger = logging.getLogger(__name__)
 
@@ -68,9 +63,18 @@ class LocalMapping:
     wp_to_pr: dict[str, int] = field(default_factory=dict)  # work_package_id → pr_number
     verified_shas: dict[str, set[str]] = field(default_factory=dict)  # repo → set of verified head_shas
 
+    pending_runs: dict[str, Pending] = field(default_factory=dict)
+    scopes: dict[str, str] = field(default_factory=dict)
+    completed: dict[str, str] = field(default_factory=dict)
+    superseded: list[dict] = field(default_factory=list)
+
     def save(self, path: str):
         """持久化到文件。"""
         data = {
+            "pending_runs": {k: asdict(v) for k, v in self.pending_runs.items()},
+            "scopes": self.scopes,
+            "completed": self.completed,
+            "superseded": self.superseded,
             "issue_to_wp": self.issue_to_wp,
             "pr_to_wp": self.pr_to_wp,
             "wp_to_issue": self.wp_to_issue,
@@ -78,7 +82,9 @@ class LocalMapping:
             "verified_shas": {k: list(v) for k, v in self.verified_shas.items()},
         }
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        with NamedTemporaryFile("w", encoding="utf-8", dir=Path(path).parent, delete=False) as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        Path(f.name).replace(path)
 
     @classmethod
     def load(cls, path: str) -> "LocalMapping":
@@ -91,6 +97,10 @@ class LocalMapping:
         issue_to_wp = {int(k): v for k, v in data.get("issue_to_wp", {}).items()}
         pr_to_wp = {int(k): v for k, v in data.get("pr_to_wp", {}).items()}
         obj = cls(
+            pending_runs={k: Pending(**v) for k, v in data.get("pending_runs", {}).items()},
+            scopes=data.get("scopes", {}),
+            completed=data.get("completed", {}),
+            superseded=data.get("superseded", []),
             issue_to_wp=issue_to_wp,
             pr_to_wp=pr_to_wp,
             wp_to_issue=data.get("wp_to_issue", {}),
@@ -118,6 +128,8 @@ class ReconcilerConfig:
     on_verify_submit: Optional[Callable] = None  # (repo, pr_number, head_sha, repro_command) → run_id
     on_verify_complete: Optional[Callable] = None  # (wp_id, result) → None
     on_verified: Optional[Callable] = None  # (wp_id, pr_number) → None
+    # Trusted reader of publishable v1 receipts. No anonymous polling or GitHub token forwarding.
+    read_verification: Optional[Callable] = None  # (run_id) → dict or None
 
 
 class GitHubReconciler:
@@ -132,15 +144,10 @@ class GitHubReconciler:
             quota_threshold=config.quota_threshold,
             base_url=config.github_api_base,
         )
-        # TP API client (no auth, no ETag)
-        self.tp_client = GitHubClient(
-            base_url=config.tensor_api_base,
-            quota_threshold=999999,  # No rate limit for TP API
-        )
         self.mapping = LocalMapping.load(config.mapping_path)
-        self._processed_events: set[str] = set()  # 内存去重
+        self._processed_events: set[str] = set()  # legacy diagnostics only
         self._processed_comments: set[str] = set()  # 评论去重
-        self._pending_runs: dict[str, str] = {}  # wp_id -> run_id
+        self._pending_runs = self.mapping.pending_runs
 
     def _ensure_labels(self) -> list[str]:
         """确保所需标签存在。"""
@@ -198,10 +205,12 @@ class GitHubReconciler:
                 logger.warning("Failed to remove label %s from issue #%d: %s", label, issue_number, result.error)
 
     def _transition_issue_labels(self, issue_number: int, new_state: str):
-        """切换 Issue 标签（先加新再摘旧，保证唯一）。"""
+        """替换 Exchange 状态，保留最近读取的其他标签。"""
+        if self.config.dry_run:
+            return False
         # 获取当前标签
         repo = self.config.github_repo
-        result = self.client.get(f"repos/{repo}/issues/{issue_number}")
+        result = self.client.get(f"repos/{repo}/issues/{issue_number}", use_cache=False)
         if not result.is_success:
             logger.error("Failed to get issue #%d: %s", issue_number, result.error)
             return
@@ -211,8 +220,7 @@ class GitHubReconciler:
         current_state = StateMachine.extract_status_from_labels(current_labels)
 
         if current_state == new_state:
-            logger.debug("Issue #%d already in state %s", issue_number, new_state)
-            return
+            return True
 
         # 验证迁移
         ok, msg = StateMachine.validate_transition(current_state or "unknown", new_state)
@@ -221,13 +229,10 @@ class GitHubReconciler:
                          issue_number, current_state, new_state, msg)
             return
 
-        # 先加新标签
-        self._add_labels_to_issue(issue_number, [new_state])
-        # 再摘旧标签
-        if current_state:
-            self._remove_labels_from_issue(issue_number, [current_state])
-
-        logger.info("Issue #%d: %s → %s", issue_number, current_state, new_state)
+        # PUT replaces the entire set. Retain labels outside this protocol.
+        labels = [label for label in current_labels if label != current_state]
+        return self.client.put(f"repos/{repo}/issues/{issue_number}/labels",
+                               {"labels": labels + [new_state]}).is_success
 
     def escalate_work_package(self, wp: WorkPackage, issue_number: Optional[int] = None) -> int:
         """出站：创建工作包 Issue。"""
@@ -277,6 +282,7 @@ class GitHubReconciler:
                 logger.error("Failed to create issue: %s", result.error)
                 return 0
 
+        self.mapping.scopes[wp.work_package_id] = scope(wp)
         # 持久化映射
         self.mapping.save(self.config.mapping_path)
         return issue_number
@@ -366,19 +372,24 @@ This PR addresses the work package defined in the linked Issue.
             if result.next_steps:
                 human_summary += f"\n**Next Steps**:\n" + "\n".join(f"- {s}" for s in result.next_steps) + "\n"
 
-        # 回贴到 PR
+        # 回贴到 PR 和 Issue，各自保留已完成写入。
         comment_body = human_summary + "\n\n" + result_block
-        self.client.post(
-            f"repos/{repo}/issues/{pr_number}/comments",
-            {"body": comment_body},
-        )
-
-        # 回贴到关联 Issue
-        if issue_number and issue_number != pr_number:
-            self.client.post(
-                f"repos/{repo}/issues/{issue_number}/comments",
-                {"body": comment_body},
-            )
+        if scan(comment_body):
+            raise ValueError("verification contains unpublishable fields")
+        pending = self._pending_runs[self.mapping.issue_to_wp[issue_number]]
+        pending.receipt_hash = digest(result.to_dict())
+        for number, flag in ((pr_number, "posted_pr"), (issue_number, "posted_issue")):
+            if getattr(pending, flag):
+                continue
+            if not self._current(self.mapping.issue_to_wp[issue_number], pending):
+                return False
+            response = self.client.post(f"repos/{repo}/issues/{number}/comments",
+                                        {"body": comment_body})
+            if not response.is_success:
+                return False
+            setattr(pending, flag, True)
+            self.mapping.save(self.config.mapping_path)
+        return True
 
     def _check_sha_verified(self, repo: str, head_sha: str) -> bool:
         """检查 SHA 是否已验证。"""
@@ -409,104 +420,53 @@ This PR addresses the work package defined in the linked Issue.
         try:
             # 1. 扫描带 exchange:* 标签的 Issue
             issues_result = self.client.get(
-                f"repos/{repo}/issues?labels=exchange:needs-strong-model&state=open&per_page=100"
+                f"repos/{repo}/issues?labels=exchange:pr-ready&state=open&per_page=100"
             )
-            if issues_result.is_success and issues_result.body:
+            if (issues_result.is_success or issues_result.is_not_modified) and issues_result.body:
                 issues = json.loads(issues_result.body)
                 results["issues_scanned"] = len(issues)
 
                 for issue in issues:
-                    issue_number = issue["number"]
-                    issue_body = issue.get("body", "")
+                    issue_body = issue.get("body") or ""
 
-                    # 解析工作包
-                    try:
-                        wp = self._extract_work_package(issue_body)
-                        if not wp:
-                            continue
-                    except Exception as e:
-                        logger.warning("Failed to parse WP from issue #%d: %s", issue_number, e)
+                    wp = self._extract_work_package(issue_body)
+                    if not self._trusted(issue, wp, WorkPackageStatus.PR_READY):
                         continue
+                    for pr_num in parse_pr_associations(issue_body):
+                        _, pr = self.client.get_json(f"repos/{repo}/pulls/{pr_num}")
+                        results["prs_scanned"] += 1
+                        if pr and self._from_issue(issue, pr):
+                            results["new_verifications"] += 1
 
-                    # 检查关联 PR
-                    pr_numbers = parse_pr_associations(issue_body)
-                    for pr_num in pr_numbers:
-                        pr_result = self.client.get(f"repos/{repo}/pulls/{pr_num}")
-                        if pr_result.is_success and pr_result.body:
-                            pr_data = json.loads(pr_result.body)
-                            head_sha = pr_data.get("head", {}).get("sha")
-                            base_sha = pr_data.get("base", {}).get("sha")
-
-                            if head_sha:
-                                event_key = compute_event_key(repo, pr_num, head_sha)
-                                if event_key in self._processed_events:
-                                    logger.debug("Duplicate event skipped: %s", event_key)
-                                    continue
-                                self._processed_events.add(event_key)
-
-                                # 检查 SHA 是否已验证
-                                if self._check_sha_verified(repo, head_sha):
-                                    logger.debug("SHA already verified: %s", head_sha)
-                                    continue
-
-                                # 提交验证
-                                if wp.status == WorkPackageStatus.PR_READY.value:
-                                    run_id = self._submit_verification(
-                                        repo, pr_num, head_sha, base_sha, wp
-                                    )
-                                    if run_id:
-                                        results["new_verifications"] += 1
-                                        # 切标签
-                                        self._transition_issue_labels(issue_number,
-                                                                      WorkPackageStatus.VERIFYING.value)
-
-            # 2. 扫描新评论（/verify 指令）
-            comments_result = self.client.get(
-                f"repos/{repo}/issues/comments?since={datetime.now(timezone.utc).isoformat()}"
+            # Commands must reference a locally admitted issue. Never use a PR-supplied command.
+            _, comments = self.client.get_json(
+                f"repos/{repo}/issues/comments?sort=updated&direction=desc&per_page=100"
             )
-            if comments_result.is_success and comments_result.body:
-                comments = json.loads(comments_result.body)
-                for comment in comments:
-                    comment_body = comment.get("body", "")
-                    if not extract_verify_command(comment_body):
-                        continue
-
-                    comment_digest = compute_comment_digest(comment_body)
-                    if comment_digest in self._processed_comments:
-                        continue
-                    self._processed_comments.add(comment_digest)
-
-                    # 获取关联 Issue/PR
-                    issue_num = comment.get("issue_url", "").split("/")[-1]
-                    try:
-                        issue_num = int(issue_num)
-                    except (ValueError, TypeError):
-                        continue
-
-                    # 检查权限（简化：只处理协作者评论）
-                    # 实际应检查 comment.author_association
-
-                    # 找到关联的 PR
-                    pr_result = self.client.get(f"repos/{repo}/issues/{issue_num}")
-                    if pr_result.is_success and pr_result.body:
-                        pr_data = json.loads(pr_result.body)
-                        if pr_data.get("pull_request"):
-                            pr_num = issue_num
-                            head_sha = pr_data["pull_request"].get("head", {}).get("sha")
-                            if head_sha and not self._check_sha_verified(repo, head_sha):
-                                # 从 Issue 正文提取 WP
-                                issue_body = pr_data.get("body", "")
-                                try:
-                                    wp = self._extract_work_package(issue_body)
-                                    if wp:
-                                        run_id = self._submit_verification(
-                                            repo, pr_num, head_sha,
-                                            pr_data.get("base", {}).get("sha"), wp
-                                        )
-                                        if run_id:
-                                            results["new_verifications"] += 1
-                                except Exception as e:
-                                    logger.warning("Error processing /verify: %s", e)
+            for comment in comments or []:
+                if not authorized_verify(comment):
+                    continue
+                login = (comment.get("user") or {}).get("login")
+                if not login:
+                    continue
+                _, access = self.client.get_json(
+                    f"repos/{repo}/collaborators/{quote(login, safe='')}/permission", use_cache=False)
+                if not access or access.get("permission") not in ("write", "admin", "maintain"):
+                    continue
+                number = comment.get("issue_url", "").split("/")[-1]
+                if not number.isdigit():
+                    continue
+                _, pr = self.client.get_json(f"repos/{repo}/pulls/{number}", use_cache=False)
+                if not pr:
+                    continue
+                results["prs_scanned"] += 1
+                linked = extract_exchange_issue_number(pr.get("body") or "")
+                if linked not in self.mapping.issue_to_wp:
+                    continue
+                _, issue = self.client.get_json(f"repos/{repo}/issues/{linked}", use_cache=False)
+                # An old comment must not authorize a new commit. Commands require both pins.
+                wp = self._extract_work_package(issue.get("body") or "") if issue else None
+                if wp and wp.head_sha and wp.base_sha and self._from_issue(issue, pr):
+                    results["new_verifications"] += 1
 
             # 3. 检查已完成的验证单
             completed = self._check_completed_verifications()
@@ -515,12 +475,22 @@ This PR addresses the work package defined in the linked Issue.
                     issue_num = self.mapping.wp_to_issue[wp_id]
                     pr_num = self.mapping.wp_to_pr.get(wp_id)
                     if pr_num:
-                        self._post_verification_result(pr_num, result, issue_num)
-                        # 切标签
-                        new_state = (WorkPackageStatus.VERIFIED.value
-                                     if result.verdict == "passed"
+                        if not self._post_verification_result(pr_num, result, issue_num):
+                            continue
+                        pending = self._pending_runs[wp_id]
+                        if not self._current(wp_id, pending):
+                            continue
+                        new_state = (WorkPackageStatus.VERIFIED.value if result.verdict == "passed"
                                      else WorkPackageStatus.CHANGES_REQUESTED.value)
-                        self._transition_issue_labels(issue_num, new_state)
+                        if not self._transition_issue_labels(issue_num, new_state):
+                            continue
+                        passed = result.verdict == "passed"
+                        if passed:
+                            self._mark_sha_verified(repo, result.head_sha)
+                        self.mapping.completed[wp_id] = digest([
+                            self.mapping.scopes[wp_id], pr_num, result.base_sha, result.head_sha])
+                        del self._pending_runs[wp_id]
+                        self.mapping.save(self.config.mapping_path)
                         results["results_posted"] += 1
 
                         # 回调
@@ -530,7 +500,7 @@ This PR addresses the work package defined in the linked Issue.
                             except Exception as e:
                                 logger.error("on_verify_complete callback failed: %s", e)
 
-                        if result.verdict == "passed" and self.config.on_verified:
+                        if passed and self.config.on_verified:
                             try:
                                 self.config.on_verified(wp_id, pr_num)
                             except Exception as e:
@@ -550,59 +520,95 @@ This PR addresses the work package defined in the linked Issue.
         except Exception:
             return None
 
-    def _submit_verification(self, repo: str, pr_number: int, head_sha: str,
-                              base_sha: Optional[str], wp: WorkPackage) -> Optional[str]:
-        """提交本地验证单。"""
-        if not self.config.on_verify_submit:
-            logger.warning("No on_verify_submit callback configured")
-            return None
+    def _trusted(self, issue, wp, status):
+        if not wp or not wp.exchange_id or wp.repo != self.config.github_repo:
+            return False
+        states = [item["name"] for item in issue.get("labels", [])
+                  if item["name"].startswith("exchange:")]
+        return (issue.get("state") == "open" and states == [status.value]
+                and self.mapping.issue_to_wp.get(issue["number"]) == wp.work_package_id
+                and self.mapping.wp_to_issue.get(wp.work_package_id) == issue["number"]
+                and self.mapping.scopes.get(wp.work_package_id) == scope(wp))
 
+    def _from_issue(self, issue, pr):
+        wp = self._extract_work_package(issue.get("body") or "")
+        if (not self._trusted(issue, wp, WorkPackageStatus.PR_READY)
+                or not wp.base_sha or not wp.head_sha
+                or pr.get("state") != "open" or pr["base"]["ref"] != wp.target_branch
+                or (wp.head_sha and wp.head_sha != pr["head"]["sha"])
+                or (wp.base_sha and wp.base_sha != pr["base"]["sha"])
+                or issue["number"] not in parse_pr_associations(pr.get("body") or "")):
+            return False
+        key = wp.work_package_id
+        previous = self._pending_runs.get(key)
+        if previous:
+            if (previous.repo != wp.repo or previous.issue != issue["number"]
+                    or previous.pr != pr["number"]):
+                return False
+            if (previous.matches_pr(pr["number"], pr["base"]["sha"], pr["head"]["sha"])
+                    and previous.scope_hash == scope(wp)):
+                # A saved submission survived a crash or failed label write.
+                self._transition_issue_labels(issue["number"], WorkPackageStatus.VERIFYING.value)
+                return False
+            # Only a locally trusted issue returned to PR_READY may retire a stale run.
+            self.mapping.superseded.append(asdict(self._pending_runs.pop(key)))
+            self.mapping.save(self.config.mapping_path)
+        if self._submit_verification(wp.repo, pr["number"], pr["head"]["sha"], pr["base"]["sha"], wp):
+            self._transition_issue_labels(issue["number"], WorkPackageStatus.VERIFYING.value)
+            return True
+        return False
+
+    def _submit_verification(self, repo, pr_number, head_sha, base_sha, wp):
+        key = wp.work_package_id
+        issue = self.mapping.wp_to_issue.get(key)
+        if (self.config.dry_run or not self.config.on_verify_submit or not issue or key in self._pending_runs
+                or self.mapping.pr_to_wp.get(pr_number, key) != key
+                or not head_sha or not base_sha or repo != wp.repo or repo != self.config.github_repo
+                or (wp.base_sha and wp.base_sha != base_sha) or (wp.head_sha and wp.head_sha != head_sha)
+                or self.mapping.completed.get(key) == digest([scope(wp), pr_number, base_sha, head_sha])):
+            return None
         try:
-            run_id = self.config.on_verify_submit(
-                repo, pr_number, head_sha, wp.repro_command
-            )
-            if run_id:
-                self._mark_sha_verified(repo, head_sha)
-                logger.info("Submitted verification for PR #%d, SHA %s: run_id=%s",
-                             pr_number, head_sha[:8], run_id)
-            return run_id
-        except Exception as e:
-            logger.error("Failed to submit verification: %s", e)
+            run = self.config.on_verify_submit(repo, pr_number, head_sha, wp.repro_command)
+        except Exception as exc:
+            logger.error("Verification submission failed (%s)", type(exc).__name__)
             return None
+        if not run:
+            return None
+        self.mapping.wp_to_pr[key] = pr_number
+        self.mapping.pr_to_wp[pr_number] = key
+        self._pending_runs[key] = Pending(repo, issue, pr_number, head_sha, base_sha,
+                                          wp.exchange_id, wp.attempt, digest(wp.repro_command), run, scope(wp))
+        self.mapping.save(self.config.mapping_path)
+        return run
 
-    def _check_completed_verifications(self) -> list[tuple[str, VerificationResult]]:
-        """检查已完成的验证单。"""
+    def _current(self, key, pending):
+        repo = self.config.github_repo
+        if (pending.repo != repo or self.mapping.wp_to_issue.get(key) != pending.issue
+                or self.mapping.wp_to_pr.get(key) != pending.pr
+                or self.mapping.pr_to_wp.get(pending.pr) != key):
+            return False
+        _, issue = self.client.get_json(f"repos/{repo}/issues/{pending.issue}", use_cache=False)
+        if not issue:
+            return False
+        wp = self._extract_work_package(issue.get("body") or "")
+        if (not self._trusted(issue, wp, WorkPackageStatus.VERIFYING)
+                or scope(wp) != pending.scope_hash):
+            return False
+        _, pr = self.client.get_json(f"repos/{repo}/pulls/{pending.pr}", use_cache=False)
+        return (pr and pr.get("state") == "open" and pr["base"]["ref"] == wp.target_branch
+                and pending.issue in parse_pr_associations(pr.get("body") or "")
+                and pending.matches_pr(pr["number"], pr["base"]["sha"], pr["head"]["sha"]))
+
+    def _check_completed_verifications(self):
         results = []
-        # 查询 TensorPlatform API 获取已完成的验证单
-        if self.config.tensor_api_base:
-            try:
-                # 从本地映射中获取待检查的 run_id
-                for wp_id, run_id in self._pending_runs.items():
-                    # 查询验证结果 - 使用 TP API client
-                    result = self.tp_client.get(f"api/v1/verification/{run_id}/result")
-                    if result.is_success and result.body:
-                        data = json.loads(result.body)
-                        vr = VerificationResult(
-                            exchange_id=data.get("exchange_id", ""),
-                            pr_number=data.get("pr_number", 0),
-                            head_sha=data.get("head_sha", ""),
-                            base_sha=data.get("base_sha", ""),
-                            source_tree_id=data.get("source_tree_id", ""),
-                            run_id=run_id,
-                            attempt=data.get("attempt", 1),
-                            environment=data.get("environment", {}),
-                            command=data.get("command", ""),
-                            exit_code=data.get("exit_code", -1),
-                            tests_passed=data.get("tests_passed", 0),
-                            tests_failed=data.get("tests_failed", 0),
-                            tests_skipped=data.get("tests_skipped", 0),
-                            verdict=data.get("verdict", "failed"),
-                            failure_reason=data.get("failure_reason"),
-                            next_steps=data.get("next_steps"),
-                        )
-                        results.append((wp_id, vr))
-            except Exception as e:
-                logger.warning("Error checking completed verifications: %s", e)
+        if self.config.read_verification:
+            for key, pending in self._pending_runs.items():
+                try:
+                    result = pending.receipt(self.config.read_verification(pending.run))
+                    if result and self._current(key, pending):
+                        results.append((key, result))
+                except Exception as exc:
+                    logger.warning("Rejected receipt for %s (%s)", key, type(exc).__name__)
         return results
 
     def run_loop(self, interval_s: Optional[int] = None, max_cycles: Optional[int] = None):
@@ -639,7 +645,6 @@ This PR addresses the work package defined in the linked Issue.
     def close(self):
         """关闭资源。"""
         self.client.close()
-        self.tp_client.close()
 
     def __enter__(self):
         return self
