@@ -194,18 +194,12 @@ def _setup_db():
         db.commit()
 
 
-# ── 导入被测模块（在 DB 就绪后） ──────────────────────────────────────
-# 需要 patch database.config 的 engine 指向我们的测试引擎
-import database.config as db_config
-db_config.engine = ENGINE
-
-
 def _get_test_db():
     """返回测试用 DB session。"""
     return SessionLocal()
 
 
-# 现在导入 KPI 模块（它会使用我们 patch 过的 engine）
+# KPI 查询显式接收上方会话，不能在收集阶段替换全局 engine。
 from api.kpi import _compute_kpis, _get_cached, _set_cached, KPI_TARGETS, CACHE_TTL
 
 
@@ -438,3 +432,14 @@ def test_kpi_targets_match_definition():
         "integrity_events": 5,
     }
     assert KPI_TARGETS == expected_targets, f"KPI targets mismatch: {KPI_TARGETS}"
+
+
+def test_kpi_sqlite_session_is_local_to_this_module():
+    """KPI queries accept a session and must never rebind the application's engine."""
+    from database import config
+
+    with _get_test_db() as session, config.SessionLocal() as application:
+        assert session.get_bind() is ENGINE
+        assert ENGINE.dialect.name == "sqlite"
+        assert config.engine is not ENGINE
+        assert application.get_bind() is config.engine
