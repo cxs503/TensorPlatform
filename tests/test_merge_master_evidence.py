@@ -428,3 +428,59 @@ def test_failed_repo_does_not_hide_healthy_repo_or_admit_stale_supplement():
         "Healthy#2": "pr_detail_unavailable_or_wrong_identity",
         "Healthy#3": "pr_detail_unavailable_or_wrong_identity",
     }
+
+
+
+def test_runtime_identity_real_checkout_and_changed_bytes(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(tmp_path), *args],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    git("init", "-q")
+    package = tmp_path / "merge_master"
+    package.mkdir()
+    source = package / "engine.py"
+    source.write_text("value = 1\n", encoding="utf-8")
+    git("add", ".")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+        "commit", "-qm", "baseline")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text('{"TensorPlatform":[1]}', encoding="utf-8")
+    args = SimpleNamespace(execute=False, repos=["TensorPlatform"],
+                           required_check=["unit-tests"], workflow_manifest=str(manifest))
+    first = startup_identity(args, package)
+    assert first["checkout_revision"] == git("rev-parse", "HEAD")
+    assert first["startup_package_file_count"] == 1
+    assert first["source_error"] is None and first["manifest_error"] is None
+    assert first["mode"] == "plan"
+    assert first["configured_repos"] == ["TensorPlatform"]
+    assert first["configured_required_checks"] == ["unit-tests"]
+    assert first == startup_identity(args, package)
+
+    source.write_text("value = 2\n", encoding="utf-8")
+    manifest.write_text('{"TensorPlatform":[2]}', encoding="utf-8")
+    args.execute = True
+    second = startup_identity(args, package)
+    assert second["checkout_revision"] == first["checkout_revision"]
+    assert second["startup_package_source_sha256"] != first["startup_package_source_sha256"]
+    assert second["startup_workflow_manifest_sha256"] != first["startup_workflow_manifest_sha256"]
+    assert second["mode"] == "execute" and first["mode"] == "plan"
+
+
+def test_runtime_identity_missing_evidence_is_explicit(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity
+
+    package = tmp_path / "empty"
+    package.mkdir()
+    args = SimpleNamespace(execute=False, repos=[], required_check=[],
+                           workflow_manifest=str(tmp_path / "missing.json"))
+    result = startup_identity(args, package)
+    assert result["startup_package_source_sha256"] is None
+    assert result["startup_package_file_count"] == 0
+    assert result["source_error"] == "ValueError"
+    assert result["startup_workflow_manifest_sha256"] is None
+    assert result["manifest_error"] == "FileNotFoundError"

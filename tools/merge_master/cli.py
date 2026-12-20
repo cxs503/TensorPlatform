@@ -208,6 +208,8 @@ def cmd_cycle(args) -> int:
 
 def cmd_daemon(args) -> int:
     _guard(args)
+    from .runtime_identity import startup_identity
+    identity = startup_identity(args)
     hb = os.path.join(args.outdir, "heartbeat.json")
     n = 0
     while True:
@@ -227,10 +229,12 @@ def cmd_daemon(args) -> int:
             _write(hb, {"pid": os.getpid(), "cycle": rep.cycle,
                         "at": rep.generated_at, "counts": rep.counts(),
                         "dry_run": rep.dry_run,
-                        "audit_seq": rep.audit.get("seq", 0)})
+                        "audit_seq": rep.audit.get("seq", 0),
+                        "startup_identity": identity})
         except Exception as exc:  # 常驻进程不得被单轮异常打死
             _write(hb, {"pid": os.getpid(), "at": time.time(),
-                        "error": repr(exc)[:300]})
+                        "error": repr(exc)[:300],
+                        "startup_identity": identity})
         n += 1
         if args.max_cycles and n >= args.max_cycles:
             return 0
