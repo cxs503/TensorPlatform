@@ -373,11 +373,21 @@ class GitHubMerger:
     def merge(self, repo: str, pr: int, sha: str,
               method: str = "") -> Dict[str, Any]:
         r = self.gh.merge(repo, pr, sha, method or self.method)
-        ok = r.get("status") == 200 and bool((r.get("json") or {}).get("merged"))
+        body = r.get("json")
+        body = body if isinstance(body, dict) else {}
+        commit = body.get("sha")
+        # A success flag without an actual Git object cannot certify execution.
+        # The remote may already have merged; leave it for normal reconciliation.
+        valid_commit = (isinstance(commit, str)
+                        and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit)
+                        and any(ch != "0" for ch in commit))
+        ok = r.get("status") == 200 and body.get("merged") is True and bool(valid_commit)
+        if r.get("status") == 200 and not ok:
+            message = "merge outcome unconfirmed: missing or invalid execution receipt"
+        else:
+            message = str(body.get("message") or r.get("error") or "")[:300]
         return {"ok": ok, "status": r.get("status"),
-                "merge_commit": ((r.get("json") or {}).get("sha")),
-                "message": ((r.get("json") or {}).get("message")
-                            or r.get("error") or "")[:300]}
+                "merge_commit": commit if ok else None, "message": message}
 
 
 # --------------------------------------------------------------------------- #
