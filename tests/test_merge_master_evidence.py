@@ -357,3 +357,74 @@ def test_later_report_failure_blocks_live_reconciler(tmp_path, summary):
     assert decision.action == ACTION_LEAVE
     assert Reason.TESTS_MISSING in decision.reasons
     assert not rec.merger.calls and not ledger.writes
+
+
+class OpenPRPages:
+    def __init__(self, *responses):
+        self.responses = iter(responses)
+        self.urls = []
+
+    def request(self, url, **kwargs):
+        self.urls.append(url)
+        return next(self.responses)
+
+
+def open_pr_page(*numbers):
+    return {"status": 200, "json": [{"number": n} for n in numbers]}
+
+
+def test_open_prs_reads_all_pages():
+    http = OpenPRPages(open_pr_page(1, 2), open_pr_page(3))
+    result = GitHub(http=http, token="").open_prs("TensorPlatform", limit=2)
+    assert [p["number"] for p in result] == [1, 2, 3]
+    assert "page=2" in http.urls[1]
+
+
+def test_full_last_page_requires_empty_confirmation():
+    http = OpenPRPages(open_pr_page(1, 2), open_pr_page())
+    assert len(GitHub(http=http, token="").open_prs("TensorPlatform", limit=2)) == 2
+    assert len(http.urls) == 2
+
+
+@pytest.mark.parametrize("second", [
+    {"status": 503}, {"status": 200, "json": {}},
+    open_pr_page(2, 3), open_pr_page(3, 3),
+    open_pr_page(0), open_pr_page(True),
+])
+def test_incomplete_open_prs_snapshot_is_not_an_empty_or_partial_queue(second):
+    with pytest.raises(RuntimeError):
+        GitHub(http=OpenPRPages(open_pr_page(1, 2), second), token="").open_prs(
+            "TensorPlatform", limit=2)
+
+
+def test_empty_repository_is_valid():
+    assert GitHub(http=OpenPRPages(open_pr_page()), token="").open_prs(
+        "TensorPlatform") == []
+
+
+def test_failed_repo_does_not_hide_healthy_repo_or_admit_stale_supplement():
+    from tools.merge_master.providers import GitHubQueue
+
+    class Source:
+        def open_prs(self, repo):
+            if repo == "Unavailable":
+                raise RuntimeError("private external error")
+            return [{"number": 1}, {"number": 2}, {"number": 3}]
+
+        def get_pr(self, repo, pr):
+            assert repo != "Unavailable"
+            if pr == 2:
+                return {"status": 503}
+            if pr == 3:
+                return {"status": 200, "json": {"number": 999}}
+            return {"status": 200, "json": {"number": pr, "state": "open",
+                    "head": {"sha": "b" * 40}, "base": {"sha": "a" * 40}}}
+
+    queue = GitHubQueue(Source(), ["Unavailable", "Healthy"],
+                        extra_prs=[("Unavailable", 4), ("Healthy", 1)])
+    assert [p.key for p in queue.list_awaiting()] == ["Healthy#1"]
+    assert queue.discovery_errors == {
+        "Unavailable": "open_pr_snapshot_unavailable",
+        "Healthy#2": "pr_detail_unavailable_or_wrong_identity",
+        "Healthy#3": "pr_detail_unavailable_or_wrong_identity",
+    }
