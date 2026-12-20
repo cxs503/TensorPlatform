@@ -401,6 +401,46 @@ def test_writeback_failure_is_retried_on_next_cycle(tmp_path):
     assert len(ledger.writes) == 2
 
 
+@pytest.mark.parametrize("failure", ["exception", "invalid_response", "false_string"])
+def test_writeback_transport_failure_preserves_actual_merge(tmp_path, failure):
+    class FaultLedger(FakeLedger):
+        def writeback(self, *args, **kwargs):
+            if not self.writeback_ok:
+                if failure == "exception":
+                    raise OSError("private transport detail")
+                if failure == "invalid_response":
+                    return ["invalid"]
+                return {"ok": "false", "status": 200}
+            return super().writeback(*args, **kwargs)
+
+    pr = mk_pr(802, sha="a" * 40)
+    missions = {pr.key: mission(9802, pr=802)}
+    ledger = FaultLedger(missions, writeback_ok=False)
+    merger = FakeMerger(commit="b" * 37)
+    rec, _, _ = make(tmp_path, [pr], missions, ledger=ledger, merger=merger)
+    report = rec.run_cycle()
+    d = report.decisions[0]
+    assert d.action == ACTION_MERGE
+    assert report.counts()["merged"] == 1
+    assert Reason.WRITEBACK_FAILED in d.reasons
+    persisted = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    receipt = persisted["writeback_pending"][pr.key]
+    assert receipt["merge_commit"] == d.merge_commit
+    assert receipt["sha"] == pr.head_sha and receipt["mission_id"] == 9802
+    assert "private transport detail" not in json.dumps(persisted)
+    assert len(merger.calls) == 1 and not ledger.writes
+
+    ledger.writeback_ok = True
+    merged = mk_pr(802, sha=pr.head_sha, state="closed", merged=True)
+    merged.merge_commit_sha = d.merge_commit
+    restarted, _, _ = make(tmp_path, [merged], missions, ledger=ledger, merger=merger)
+    recovered = restarted.run_cycle().decisions[0]
+    assert recovered.action == ACTION_SKIP and recovered.merge_commit == d.merge_commit
+    assert Reason.WRITEBACK_FAILED not in recovered.reasons
+    assert len(merger.calls) == len(ledger.writes) == 1
+    assert pr.key not in restarted.state["writeback_pending"]
+
+
 def test_merge_api_failure_leaves_pr_in_queue(tmp_path):
     pr = mk_pr(811)
     merger = FakeMerger(ok=False)

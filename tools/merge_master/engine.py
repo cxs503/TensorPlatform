@@ -331,10 +331,19 @@ class Reconciler:
             return
         if self.dry_run:
             return
-        res = self.ledger.writeback(mission.mission_id, "merged", d.pr.repo,
-                                   d.pr.number, d.pr.head_sha, note) or {}
+        # The merge already happened. A transport/decoding exception during
+        # task writeback must not turn that real merge into a failed merge
+        # decision or lose the durable retry receipt.
+        try:
+            res = self.ledger.writeback(mission.mission_id, "merged", d.pr.repo,
+                                       d.pr.number, d.pr.head_sha, note)
+        except Exception:
+            # Do not persist exception text: it may contain credentials.
+            res = {"ok": False, "status": None, "error": "writeback_exception"}
+        if not isinstance(res, dict):
+            res = {"ok": False, "status": None, "error": "invalid_writeback_response"}
         d.mission_status = str(res.get("mission_status") or d.mission_status)
-        if res.get("ok"):
+        if res.get("ok") is True:
             self.audit.append("writeback", {
                 "pr": d.pr.key, "mission_id": mission.mission_id,
                 "state": "merged", "status": d.mission_status})
