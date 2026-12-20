@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from . import gates as G
 from .audit import AuditLog, now_iso
+from .cycle_window import select_window
 from .model import (ACTION_LEAVE, ACTION_MERGE, ACTION_SKIP, Decision,
                     MissionRecord, PullRequest, Reason)
 
@@ -371,7 +372,14 @@ class Reconciler:
         cap = min(limit or self.budget.max_prs, self.budget.max_prs)
         rep = CycleReport(cycle=cycle, generated_at=now_iso(),
                           dry_run=self.dry_run, budget=self.budget.as_dict())
-        for pr in items[:cap]:
+        # Explicit snapshots retain caller order and cannot move live cursors.
+        # Plans and actual execution have independent scheduling state.
+        cursor_key = "live_window_cursor_plan" if self.dry_run else "live_window_cursor_execute"
+        if prs is None:
+            window, next_cursor = select_window(items, cap, self.state.get(cursor_key))
+        else:
+            window, next_cursor = items[:cap], None
+        for pr in window:
             try:
                 rep.decisions.append(self.reconcile_pr(pr))
             except Exception as exc:  # 单张异常不得中断整轮
@@ -386,6 +394,8 @@ class Reconciler:
         rep.audit = {"path": self.audit.path, "seq": seq, "head": head}
         if discovery_errors:
             rep.audit["queue_discovery_errors"] = discovery_errors
+        if prs is None:
+            self.state[cursor_key] = next_cursor
         self.state["last_cycle"] = rep.to_json()["counts"]
         self._save_state()
         self.audit.append("cycle_end", {
