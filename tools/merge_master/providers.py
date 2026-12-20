@@ -130,10 +130,29 @@ class GitHub:
         return r
 
     def open_prs(self, repo: str, limit: int = 100) -> List[Dict[str, Any]]:
-        r = self.http.request(
-            "%s/repos/%s/%s/pulls?state=open&per_page=%d"
-            % (self.API, self.OWNER, repo, limit), headers=self.headers)
-        return r.get("json") or [] if r.get("status") == 200 else []
+        """Read every page, or report a failed repository snapshot."""
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("invalid PR page size")
+        result, seen = [], set()
+        for page in range(1, 101):
+            r = self.http.request(
+                "%s/repos/%s/%s/pulls?state=open&sort=created&direction=asc&per_page=%d&page=%d"
+                % (self.API, self.OWNER, repo, limit, page), headers=self.headers)
+            if r.get("status") != 200:
+                raise RuntimeError("open_prs_http_status:%s:page=%d" % (r.get("status"), page))
+            batch = r.get("json")
+            if (not isinstance(batch, list) or len(batch) > limit or
+                    any(not isinstance(d, dict) or type(d.get("number")) is not int
+                        or d["number"] <= 0 for d in batch)):
+                raise RuntimeError("invalid_open_prs_page:%d" % page)
+            numbers = [d["number"] for d in batch]
+            if len(set(numbers)) != len(numbers) or seen.intersection(numbers):
+                raise RuntimeError("duplicate_open_prs_page:%d" % page)
+            seen.update(numbers)
+            result.extend(batch)
+            if len(batch) < limit:
+                return result
+        raise RuntimeError("open_prs_page_limit")
 
     def check_runs(self, repo: str, sha: str) -> List[Dict[str, Any]]:
         """Read all latest runs; a partial/error response must never look green."""
@@ -261,6 +280,7 @@ class GitHubQueue:
         self.gh = gh
         self.repos = list(repos)
         self.extra = [(str(r), int(n)) for r, n in (extra_prs or [])]
+        self.discovery_errors: Dict[str, str] = {}
 
     def _mk(self, repo: str, d: Dict[str, Any]) -> PullRequest:
         return PullRequest(
@@ -277,22 +297,39 @@ class GitHubQueue:
 
     def list_awaiting(self) -> List[PullRequest]:
         out: List[PullRequest] = []
-        for repo in self.repos:
-            for d in self.gh.open_prs(repo):
-                # 列表接口不含合并性字段 → 逐张取详情（合并性 oracle 是判据四）
-                full = self.gh.get_pr(repo, int(d["number"]))
-                out.append(self._mk(repo, full.get("json") or d))
-        for repo, num in self.extra:
-            r = self.gh.get_pr(repo, num)
-            if r.get("status") == 200:
-                out.append(self._mk(repo, r["json"]))
-        seen, uniq = set(), []
-        for pr in out:
-            if pr.key in seen:
+        self.discovery_errors = {}
+        failed_repos = set()
+        seen = set()
+
+        def add(repo: str, num: int) -> None:
+            key = "%s#%d" % (repo, num)
+            if key in seen or repo in failed_repos:
+                return
+            seen.add(key)
+            try:
+                full = self.gh.get_pr(repo, num)
+                body = full.get("json")
+                if (full.get("status") != 200 or not isinstance(body, dict)
+                        or body.get("number") != num):
+                    self.discovery_errors[key] = "pr_detail_unavailable_or_wrong_identity"
+                    return
+                out.append(self._mk(repo, body))
+            except Exception:
+                self.discovery_errors[key] = "pr_detail_exception"
+
+        for repo in dict.fromkeys(self.repos):
+            try:
+                entries = self.gh.open_prs(repo)
+            except Exception:
+                # Do not expose external exception bodies or admit partial lists.
+                self.discovery_errors[repo] = "open_pr_snapshot_unavailable"
+                failed_repos.add(repo)
                 continue
-            seen.add(pr.key)
-            uniq.append(pr)
-        return uniq
+            for d in entries:
+                add(repo, int(d["number"]))
+        for repo, num in self.extra:
+            add(repo, num)
+        return out
 
 
 class GitHubChecks:
