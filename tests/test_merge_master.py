@@ -741,7 +741,7 @@ def test_plan_observation_preserves_live_merge_receipt_across_restart(tmp_path):
 @pytest.mark.parametrize("change", [
     "none", "draft", "closed", "merged", "blocked", "head", "base",
     "target", "default", "base_repo", "branch_tip", "branch_error",
-    "missing_sha",
+    "missing_sha", "identical_tree", "tree_error", "wrong_commit", "invalid_tree",
 ])
 def test_checked_live_merge_rereads_pr_and_default_branch(change):
     """Actual loopback HTTP, including zero PUTs for stale evaluation."""
@@ -762,6 +762,16 @@ def test_checked_live_merge_rereads_pr_and_default_branch(change):
             "head": {"sha": head}, "base": {"sha": base, "ref": "main",
             "repo": {"full_name": full_name}}}
     tip = {"name": "main", "commit": {"sha": base}}
+    # R73 observed two distinct public commits with identical trees:
+    # LBM #3635 base ce83f2a... and head cdcc013e..., both a5086a5...
+    if change == "identical_tree":
+        base = "ce83f2a747e25813f677c6a7e5986f6a84aaed57"
+        head = "cdcc013e34bef5e504002f13cac7d4d48e53211c"
+        item["base"]["sha"] = base
+        item["head"]["sha"] = head
+        tip["commit"]["sha"] = base
+    base_tree = "a5086a5e6daf1ea4b1bfa167764aefbce8e587c6"
+    head_tree = base_tree if change == "identical_tree" else "d" * 40
     if change == "draft":
         item["draft"] = True
     elif change == "closed":
@@ -799,6 +809,12 @@ def test_checked_live_merge_rereads_pr_and_default_branch(change):
                 self.respond(meta)
             elif self.path == root + "/pulls/1513":
                 self.respond(item)
+            elif self.path == root + "/git/commits/" + base:
+                self.respond({"sha": base, "tree": {"sha": base_tree}})
+            elif self.path == root + "/git/commits/" + head:
+                self.respond({"sha": base if change == "wrong_commit" else head,
+                              "tree": {"sha": "0" * 40 if change == "invalid_tree" else head_tree}},
+                             503 if change == "tree_error" else 200)
             elif self.path == root + "/branches/main":
                 self.respond(tip, 503 if change == "branch_error" else 200)
             else:
@@ -826,6 +842,8 @@ def test_checked_live_merge_rereads_pr_and_default_branch(change):
         assert result["ok"] and result["merge_commit"] == sha
         assert requests == [
             ("GET", root), ("GET", root + "/pulls/1513"),
+            ("GET", root + "/git/commits/" + base),
+            ("GET", root + "/git/commits/" + head),
             ("GET", root + "/branches/main"),
             ("PUT", root + "/pulls/1513/merge", {"sha": head, "merge_method": "merge"}),
         ]

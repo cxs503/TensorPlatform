@@ -409,6 +409,24 @@ class GitHubMerger:
                 or base.get("ref") != pr.base_ref or not isinstance(base_repo, dict)
                 or str(base_repo.get("full_name") or "").lower() != expected_repo.lower()):
             return refused("PR eligibility or evaluated identity changed")
+        # Distinct commits can carry the exact same tree (e.g. a prior
+        # squash merge of the same task). An ancestry comparison alone
+        # does not detect this case. Do not execute a zero-content merge.
+        trees = []
+        for sha in (pr.base_sha, pr.head_sha):
+            obj = self.gh.http.request(root + "/git/commits/" + sha,
+                                       headers=self.gh.headers)
+            payload = obj.get("json")
+            tree = payload.get("tree") if isinstance(payload, dict) else None
+            tree_sha = tree.get("sha") if isinstance(tree, dict) else None
+            if (obj.get("status") != 200 or not isinstance(payload, dict)
+                    or payload.get("sha") != sha or not isinstance(tree_sha, str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", tree_sha)
+                    or tree_sha == "0" * 40):
+                return refused("commit tree identity unavailable")
+            trees.append(tree_sha)
+        if trees[0] == trees[1]:
+            return refused("identical base/head trees; no new content")
         branch = self.gh.http.request(
             root + "/branches/" + quote(pr.base_ref, safe=""), headers=self.gh.headers)
         data = branch.get("json")
