@@ -90,7 +90,7 @@
     },
     {
       "path": "backend/api/domain/holtrop_mennen.py",
-      "sha256": "015bfa565511d1645a8ab3b2bb2639247d3dabe602913fabee2009b565b6a20e",
+      "sha256": "a9f1c51a6f4b1e843ebb7a1d1e75036923b0e1fe6d180dc9f360d786b19e8494",
       "owner_repo": "ship-performance-platform",
       "target_layer": "domains/ship_performance",
       "status": "DECLARED-exempt",
@@ -310,7 +310,7 @@
     },
     {
       "path": "backend/api/domain/ship_benchmark.py",
-      "sha256": "ff8f2aea40d50050f307cc597600eb7533a91ab5596ffbf604256e7b58d45ece",
+      "sha256": "ac318c7daa2f23c3e0ac657056e7b805d55fae695a85d1c5686ca7b2d0ef6cc0",
       "owner_repo": "ship-performance-platform",
       "target_layer": "domains/ship_performance",
       "status": "DECLARED-exempt",
@@ -340,7 +340,7 @@
     },
     {
       "path": "backend/api/domain/ship_resistance.py",
-      "sha256": "b78a30016e1c705eb9b932db6227c0441ab159d8b69c39f7e0062a9b15b9ccd9",
+      "sha256": "2744e117789c1b79a650cb84c58dbb8ccfc58e84fc300d1c671b032732b057c6",
       "owner_repo": "ship-performance-platform",
       "target_layer": "domains/ship_performance",
       "status": "DECLARED-exempt",
@@ -360,7 +360,7 @@
     },
     {
       "path": "backend/api/domain/ship_seakeeping.py",
-      "sha256": "2969ce330ae964982dff10ecda138b4a030c04967572ad3d932e7c7a27cbccd1",
+      "sha256": "65d64c9f39849417b1d83dca5f54ab3b81ad67693f9043a44d83d906b9095abf",
       "owner_repo": "ship-performance-platform",
       "target_layer": "domains/ship_performance",
       "status": "DECLARED-exempt",
@@ -1109,7 +1109,7 @@
     }
   ],
   "integrity": {
-    "content_sha256": "91ef985ef5c5a5ff393bdd54896eff3281584c3e263e10469ee7b5fb82b776b3",
+    "content_sha256": "b226c50657de114aab338373e90354840fa00e9effcbb832ee670cd5234b69b5",
     "algorithm": "sha256/canonical-json"
   }
 }

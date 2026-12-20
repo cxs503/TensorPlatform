@@ -1,7 +1,7 @@
 """Maturation tests for P92W3-N10: terminal-state layering + 70% budget gate.
 
-Acceptance criteria machine-checked here (numbers come from the frozen runs
-under ``runs/p92w3-n10/`` — this file never recomputes a threshold):
+Acceptance criteria machine-checked here (numbers come from the frozen evidence
+under ``docs/p92w3-n10/evidence/`` — this file never recomputes a threshold):
 
   a) adjudicated 60-unit macro-F1 >= 0.90 for the artifact judge
   b) weak-label recall >= 0.85 / precision >= 0.90 — *and* the measured bound that
@@ -32,7 +32,7 @@ from api.domain.delivery_state import (
 )
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
-RUN = REPO_ROOT / "runs" / "p92w3-n10"
+RUN = REPO_ROOT / "docs" / "p92w3-n10" / "evidence"
 GATE_PATH = REPO_ROOT / "ops" / "taskplane" / "mvd_gate.py"
 WORKER_PATH = REPO_ROOT / "ops" / "taskplane" / "tp_worker.py"
 
@@ -302,7 +302,7 @@ def _metrics(name: str) -> dict:
     path = RUN / name
     assert path.exists(), (
         f"frozen evidence artifact missing: {path} — the acceptance criteria would "
-        "silently skip; commit runs/p92w3-n10/ with the change"
+        "silently skip; commit docs/p92w3-n10/evidence/ with the change"
     )
     return json.loads(path.read_text(encoding="utf-8"))
 

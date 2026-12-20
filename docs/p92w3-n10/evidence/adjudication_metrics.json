@@ -1,0 +1,145 @@
+{
+  "n": 60,
+  "artifact_only": {
+    "per_class": {
+      "delivered_complete": {
+        "support": 13,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "delivered_partial": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "suspect_undeclared": {
+        "support": 46,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "n": 60,
+    "confusion": {
+      "suspect_undeclared->suspect_undeclared": 46,
+      "delivered_complete->delivered_complete": 13,
+      "delivered_partial->delivered_partial": 1
+    }
+  },
+  "artifact_only_prefix_replay": {
+    "per_class": {
+      "delivered_complete": {
+        "support": 13,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "delivered_partial": {
+        "support": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "suspect_undeclared": {
+        "support": 46,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "n": 60,
+    "confusion": {
+      "suspect_undeclared->suspect_undeclared": 46,
+      "delivered_complete->delivered_complete": 13,
+      "delivered_partial->delivered_partial": 1
+    }
+  },
+  "attested": {
+    "per_class": {
+      "delivered_complete": {
+        "support": 13,
+        "tp": 0,
+        "fp": 0,
+        "fn": 13,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "delivered_partial": {
+        "support": 1,
+        "tp": 1,
+        "fp": 13,
+        "fn": 0,
+        "precision": 0.0714,
+        "recall": 1.0,
+        "f1": 0.1333
+      },
+      "suspect_undeclared": {
+        "support": 46,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "macro_f1": 0.3778,
+    "accuracy": 0.7833,
+    "n": 60,
+    "confusion": {
+      "suspect_undeclared->suspect_undeclared": 46,
+      "delivered_complete->delivered_partial": 13,
+      "delivered_partial->delivered_partial": 1
+    }
+  },
+  "label_quality": {
+    "forced_stratum_n": 30,
+    "forced_under_delivered": 17,
+    "forced_label_ppv_under_delivery": 0.5667,
+    "forced_label_ppv_ci": [
+      0.392,
+      0.7262
+    ],
+    "non_forced_stratum_n": 30,
+    "non_forced_not_complete": 30,
+    "non_forced_not_complete_rate": 1.0,
+    "non_forced_not_complete_ci": [
+      0.8865,
+      1.0
+    ]
+  },
+  "disagreements_artifact_only": [],
+  "verdict": {
+    "artifact_only_ok": true,
+    "artifact_only_prefix_replay_ok": true,
+    "attested_ok": false
+  },
+  "thresholds": {
+    "macro_f1_min": 0.9
+  }
+}

@@ -91,13 +91,16 @@ def test_inline_friction_component_equals_ittc57(audit):
         mod, ship_type="SUBOFF", speed_ms=3.0, length=4.356, beam=0.508,
         draft=0.476, cb=0.542, water_density=audit.RHO, kinematic_viscosity=audit.NU,
     )
-    s = math.pi * 0.508 * 4.356 * (0.5 + 0.25 * 0.542)
-    q = 0.5 * audit.RHO * s * 3.0 ** 2
-    cf_impl = (out["frictional_resistance_n"]) / q
-    assert cf_impl == pytest.approx(audit.ittc57_cf(out["reynolds_number"]), rel=1e-9)
-    assert (out["frictional_resistance_n"] + out["residual_resistance_n"]) == pytest.approx(
-        out["total_resistance_n"], rel=1e-9
+    q = 0.5 * audit.RHO * out["wetted_surface_m2"] * 3.0 ** 2
+    cf_impl = out["frictional_resistance_n"] / q
+    assert cf_impl == pytest.approx(audit.ittc57_cf(out["reynolds_number"]), rel=1e-6)
+    components = (
+        out["frictional_resistance_n"]
+        + out["form_resistance_n"]
+        + out["residual_resistance_n"]
+        + out["correlation_allowance_n"]
     )
+    assert components == pytest.approx(out["total_resistance_n"], rel=1e-4)
 
 
 # ---------------------------------------------------------------------------

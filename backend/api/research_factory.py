@@ -36,6 +36,8 @@ class TaskCreate(BaseModel):
     backend: Literal["local-cpu"] = "local-cpu"
     parameters: dict[str, Any] = Field(default_factory=dict)
 
+TaskCreate.model_rebuild()
+
 def serialize(row):
     item = dict(row)
     item["parameters"] = json.loads(item.pop("parameters_json"))

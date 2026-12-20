@@ -134,7 +134,8 @@ class PipelineOrchestratorContractTest(unittest.TestCase):
             captured["config"] = config
             return "job-1"
 
-        with patch("tasks.pipeline_tasks._validated_dataset", return_value=object()), patch(
+        dataset = SimpleNamespace(id=51, name="source")
+        with patch("tasks.pipeline_tasks._validated_dataset", return_value=dataset), patch(
             "services.real_training_service.TrainingService.create_job",
             side_effect=create_job,
         ), patch("tasks.training_tasks.train_model.apply_async", return_value=None):
@@ -186,6 +187,10 @@ class PipelineOrchestratorContractTest(unittest.TestCase):
 
         with patch("tasks.pipeline_tasks._validated_dataset", return_value=dataset), patch(
             "tasks.pipeline_tasks._validated_model", return_value=model
+        ), patch(
+            "tasks.pipeline_tasks._model_version_path", return_value=None
+        ), patch(
+            "tasks.pipeline_tasks._model_evaluation_contract", return_value={}
         ), patch(
             "services.pipeline_node_executor.execute_pipeline_node",
             side_effect=fake_execute,

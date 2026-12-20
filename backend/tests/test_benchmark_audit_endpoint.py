@@ -102,7 +102,7 @@ def test_resistance_endpoint_publishes_ct_and_method():
     assert resp.total_resistance_coefficient > 0
     assert resp.total_resistance_coefficient == pytest.approx(
         resp.total_resistance_n / (0.5 * 998.0 * resp.wetted_surface_m2 * 9.0), rel=1e-6)
-    assert "ITTC-1957" in resp.method
+    assert "ITTC-57" in resp.method
 
 
 # ---------------------------------------------------------------------------

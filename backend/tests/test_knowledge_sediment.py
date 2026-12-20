@@ -464,7 +464,7 @@ def test_pipeline_attributes_shared_artifacts(tmp_path: Path):
 
 
 def test_pipeline_reference_labels_file_is_loadable():
-    labels = load_labels(ROOT / "artifacts" / "knowledge_sediment" / "reference_labels.json")
+    labels = load_labels(ROOT / "docs" / "knowledge_sediment" / "evidence" / "reference_labels.json")
     assert len(labels) == 10
     for mid, row in labels.items():
         assert set(row["present"]) <= set(CONTRACT_FIELDS), mid

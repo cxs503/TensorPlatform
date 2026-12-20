@@ -1,0 +1,222 @@
+{
+ "applies_to_ledger_sha256": "618d37ff38a162da385c05e84e23c04c9f761fc3f8355f4e37d5b4316b58ac89",
+ "patch_count": 7,
+ "patch_sha256": "72db3b2e39078d77fd9f9289a75b328f3039e9aed38a27871a2d04c2bc3b9db1",
+ "patches": [
+  {
+   "basis": {
+    "code_files": 33,
+    "endpoint_count": 13,
+    "numeric_asserts": 426,
+    "sample_paths": [
+     "backend/api/cascade_scorer.py",
+     "backend/api/digital_twin.py",
+     "backend/api/ice_optimization.py",
+     "backend/services/cascade_scorer.py",
+     "backend/services/digital_twin/__init__.py"
+    ],
+    "test_files": 23,
+    "verified_files": 15
+   },
+   "basis_sha256": "a723cee439570b6ba84ab47328a1140920431bef0c83e53ba2f5323591d608b6",
+   "capability_id": "ai.predict",
+   "evidence_sha256": [
+    "6f286e13a96f589ee2fc6d4aedcaf82d43f872bf46998c18ec8c291743b99313",
+    "06b9bd8c482eb93bb809628720cf5cbc45047efac9278ee376c94802dbd26467",
+    "24f7030381798c301cc69b838301d1fd7be2fc202e2331119aac260d21fda4b1",
+    "33fef10dccb459610d3e960140358fe8b02d189c9980e067a2cce4930be12d2f",
+    "165eec2d2afd2fee7b99c8071aa53c2dd4e15fbf96b6f155a2f5003eaf0480a9"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNDERCLAIM_NOT_SUPPORTED",
+   "repair_actions": [
+    "ADD_INDEPENDENT_BENCHMARK",
+    "SET_DECLARED_LEVEL",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "MOCK"
+  },
+  {
+   "basis": {
+    "endpoint_count": 2,
+    "modules": 1,
+    "path": "backend/api/domain/coupling_clock_sync.py",
+    "sha256": "be9dc7db8a0691b18d804a940477c4d04abc0d1256ba9d637dc4db2c6025bb62",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   "basis_sha256": "e7ef613bd6dd17c7cb32189e5cd821b74a05acf1f92ec2cef7a407dee4de0e5b",
+   "capability_id": "unregistered.coupling_clock_sync",
+   "delivery_paths": [
+    "backend/api/domain/coupling_clock_sync.py"
+   ],
+   "domain": "unregistered",
+   "evidence_sha256": [
+    "be9dc7db8a0691b18d804a940477c4d04abc0d1256ba9d637dc4db2c6025bb62"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNREGISTERED_DELIVERY",
+   "label": "coupling_clock_sync",
+   "repair_actions": [
+    "REGISTER_CAPABILITY_ENTRY",
+    "ADD_NUMERIC_ASSERT_TEST",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "STUB"
+  },
+  {
+   "basis": {
+    "endpoint_count": 4,
+    "modules": 1,
+    "path": "backend/api/domain/ice_uq.py",
+    "sha256": "c0e248498d1c351e2a991f1703d1904529e33921e4e609b70a6569dc6d412372",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   "basis_sha256": "aac44479a555d5603867848942f99fa51f5f374397a4abca3711566d66f02fab",
+   "capability_id": "unregistered.ice_uq",
+   "delivery_paths": [
+    "backend/api/domain/ice_uq.py"
+   ],
+   "domain": "unregistered",
+   "evidence_sha256": [
+    "c0e248498d1c351e2a991f1703d1904529e33921e4e609b70a6569dc6d412372"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNREGISTERED_DELIVERY",
+   "label": "ice_uq",
+   "repair_actions": [
+    "REGISTER_CAPABILITY_ENTRY",
+    "ADD_NUMERIC_ASSERT_TEST",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "STUB"
+  },
+  {
+   "basis": {
+    "endpoint_count": 1,
+    "modules": 1,
+    "path": "backend/api/domain/ship_batch.py",
+    "sha256": "b187219dc428ff6ae0ddd4caf79c1b09e796765a41f6f249a75d527a3ab83d8c",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   "basis_sha256": "a7256a8a2b47f85f8e171fb2aaedf88a9beea0640b08af806bdc818f33e82f45",
+   "capability_id": "unregistered.ship_batch",
+   "delivery_paths": [
+    "backend/api/domain/ship_batch.py"
+   ],
+   "domain": "unregistered",
+   "evidence_sha256": [
+    "b187219dc428ff6ae0ddd4caf79c1b09e796765a41f6f249a75d527a3ab83d8c"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNREGISTERED_DELIVERY",
+   "label": "ship_batch",
+   "repair_actions": [
+    "REGISTER_CAPABILITY_ENTRY",
+    "ADD_NUMERIC_ASSERT_TEST",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "STUB"
+  },
+  {
+   "basis": {
+    "endpoint_count": 6,
+    "modules": 1,
+    "path": "backend/api/domain/ship_green.py",
+    "sha256": "8d91c80cb6df82c2aae2e76d1cd011431f02b0833317a7255dcaf24a3b417562",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   "basis_sha256": "02111390ee4ea77bc6329368a18c4188c59dd3975e137921f996e67ca9d20769",
+   "capability_id": "unregistered.ship_green",
+   "delivery_paths": [
+    "backend/api/domain/ship_green.py"
+   ],
+   "domain": "unregistered",
+   "evidence_sha256": [
+    "8d91c80cb6df82c2aae2e76d1cd011431f02b0833317a7255dcaf24a3b417562"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNREGISTERED_DELIVERY",
+   "label": "ship_green",
+   "repair_actions": [
+    "REGISTER_CAPABILITY_ENTRY",
+    "ADD_NUMERIC_ASSERT_TEST",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "STUB"
+  },
+  {
+   "basis": {
+    "endpoint_count": 5,
+    "modules": 1,
+    "path": "backend/api/domain/ship_samples.py",
+    "sha256": "70daf3ca5cf2f7a8abfa409ebbdf184147408c1b89230614b08613ff137c7036",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   "basis_sha256": "70e28748bda2df2cf9c48d3444068ffc3506a62b4be57441a824f7fa73c8c14e",
+   "capability_id": "unregistered.ship_samples",
+   "delivery_paths": [
+    "backend/api/domain/ship_samples.py"
+   ],
+   "domain": "unregistered",
+   "evidence_sha256": [
+    "70daf3ca5cf2f7a8abfa409ebbdf184147408c1b89230614b08613ff137c7036"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNREGISTERED_DELIVERY",
+   "label": "ship_samples",
+   "repair_actions": [
+    "REGISTER_CAPABILITY_ENTRY",
+    "ADD_NUMERIC_ASSERT_TEST",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "STUB"
+  },
+  {
+   "basis": {
+    "endpoint_count": 6,
+    "modules": 1,
+    "path": "backend/api/domain/ship_vibration.py",
+    "sha256": "601d97cbce56c2283d1d5a79f778f003dcdf5b7376d531e2344274d46b04f0e4",
+    "verbs": [
+     "POST"
+    ]
+   },
+   "basis_sha256": "c1383db4c82a4da6f45f2e5b2a5fb4dd74eba3ad0f20ab2781518ed52eeb261a",
+   "capability_id": "unregistered.ship_vibration",
+   "delivery_paths": [
+    "backend/api/domain/ship_vibration.py"
+   ],
+   "domain": "unregistered",
+   "evidence_sha256": [
+    "601d97cbce56c2283d1d5a79f778f003dcdf5b7376d531e2344274d46b04f0e4"
+   ],
+   "from_level": "NOT_SUPPORTED",
+   "kind": "UNREGISTERED_DELIVERY",
+   "label": "ship_vibration",
+   "repair_actions": [
+    "REGISTER_CAPABILITY_ENTRY",
+    "ADD_NUMERIC_ASSERT_TEST",
+    "LEDGER_UNCHANGED_THIS_NODE"
+   ],
+   "to_level": "STUB"
+  }
+ ],
+ "policy": "补丁只提交复核；规范台账本体由本节点之外的流程改写（LEDGER_UNCHANGED_THIS_NODE）",
+ "schema_version": "1.0",
+ "threshold_numeric_pass_pct": 3.0
+}

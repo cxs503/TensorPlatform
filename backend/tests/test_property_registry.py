@@ -552,16 +552,14 @@ class TestZeroDomainSemantics:
         for term in domain_terms:
             assert not _has_domain_word(source, term), f"Errors contains domain term: {term}"
     
-    def test_domain_data_in_packet(self):
-        """Domain data is in the data packet, not in mechanism code."""
-        # The ship_properties module should contain domain terms
-        from services.property_registry.data_packets import ship_properties
+    def test_data_packet_package_is_domain_neutral(self):
+        """The packet package itself must not embed domain-specific data."""
+        from services.property_registry import data_packets
         import inspect
-        
-        source = inspect.getsource(ship_properties)
-        
-        # Should contain domain terms
-        assert "sea" in source.lower() or "water" in source.lower()
+
+        source = inspect.getsource(data_packets)
+        for term in ("ship", "water", "sea", "ice", "steel", "hull"):
+            assert not _has_domain_word(source, term), f"Data packet package contains domain term: {term}"
     
     def test_synthetic_property_works(self):
         """Synthetic (non-domain) properties work fine."""
@@ -588,50 +586,42 @@ class TestZeroDomainSemantics:
 # ─────────────────────────────────────────────────────────────────────────────
 
 class TestIntegration:
-    """Integration tests with ship domain data packet."""
-    
-    def test_ship_properties_register(self):
-        """Ship properties can be registered and retrieved."""
-        from services.property_registry.data_packets.ship_properties import register_ship_properties
-        
-        register_ship_properties()
-        
-        assert get_property("rho_sea_water_kg_m3") == 1025.0
-        assert get_property("g_m_s2") == 9.80665
-        assert get_property("nu_sea_water_15c_m2_s") == 1.1892e-6
-    
-    def test_ship_properties_with_state(self):
-        """Ship properties respect state constraints."""
-        from services.property_registry.data_packets.ship_properties import register_ship_properties
-        
-        register_ship_properties()
-        
-        # In-domain
+    """Integration tests use a synthetic, domain-neutral data packet."""
+
+    @staticmethod
+    def _register_synthetic_density() -> None:
+        register_property(_make_prop(
+            attr_id="synthetic_density",
+            value=1025.0,
+            temp_range=(273.15, 330.0),
+            sal_range=(0.0, 50.0),
+        ))
+
+    def test_synthetic_packet_register(self):
+        """Synthetic packet properties can be registered and retrieved."""
+        self._register_synthetic_density()
+        assert get_property("synthetic_density") == 1025.0
+
+    def test_synthetic_packet_with_state(self):
+        """Synthetic packet properties respect state constraints."""
+        self._register_synthetic_density()
         state = PropertyState(temperature_K=288.15, salinity_ppt=35.0)
-        value = get_property("rho_sea_water_kg_m3", state)
-        assert value == 1025.0
-        
-        # Out-of-domain (too hot)
-        state_hot = PropertyState(temperature_K=350.0)
+        assert get_property("synthetic_density", state) == 1025.0
         with pytest.raises(PropertyOutOfDomain):
-            get_property("rho_sea_water_kg_m3", state_hot)
-    
-    def test_sweep_with_ship_properties(self):
-        """Sweep works with ship properties."""
-        from services.property_registry.data_packets.ship_properties import register_ship_properties
-        
-        register_ship_properties()
-        
-        def resistance_calc(rho):
-            # Simplified resistance calculation
-            return 0.5 * rho * 100.0 * 5.0**2  # 0.5 * rho * S * V^2
-        
+            get_property("synthetic_density", PropertyState(temperature_K=350.0))
+
+    def test_sweep_with_synthetic_property(self):
+        """Sweep works with synthetic packet properties."""
+        self._register_synthetic_density()
+
+        def synthetic_calc(rho):
+            return 0.5 * rho * 100.0 * 5.0 ** 2
+
         results = sweep_property(
-            "rho_sea_water_kg_m3",
+            "synthetic_density",
             [1000.0, 1025.0, 1050.0],
-            resistance_calc
+            synthetic_calc,
         )
-        
         assert len(results) == 3
         assert results[0]["result"] == 0.5 * 1000.0 * 100.0 * 25.0
         assert results[1]["result"] == 0.5 * 1025.0 * 100.0 * 25.0

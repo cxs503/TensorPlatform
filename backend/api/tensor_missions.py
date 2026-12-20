@@ -340,7 +340,7 @@ def create_mission(
                  acceptance_criteria_freeze_source)
             VALUES (:org, :goal, :repo, :ref, :corepos, CAST(:budget AS jsonb),
                     :runner, :origin, :model, :uid, :worker_role, :task_key, :agent_session_id,
-                    CAST(:criteria AS jsonb), :criteria_sha256,
+                    CAST(:criteria AS jsonb), CAST(:criteria_sha256 AS CHAR(64)),
                     CASE WHEN CAST(:criteria_sha256 AS text) IS NULL THEN NULL ELSE now() END,
                     :freeze_source)
             RETURNING id

@@ -1,0 +1,199 @@
+{
+  "corpus": {
+    "path": "runs/p92w3-n10/corpus/missions_succeeded.json",
+    "sha256": "dcf006d1883add1491d05f48d4026f53f7d7f5b40eb442b2bc475a7543fb5f0e",
+    "n_succeeded": 1000,
+    "n_forced_finish": 57,
+    "forced_finish_share_pct": 5.7,
+    "n_non_forced": 943
+  },
+  "rules": {
+    "R3_marker_replay_tautology": {
+      "tp": 57,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "precision_ci": [
+        1.0,
+        1.0
+      ],
+      "f1_ci_bootstrap": [
+        1.0,
+        1.0
+      ],
+      "tautological": true
+    },
+    "R1_artifacts_only_not_complete": {
+      "tp": 37,
+      "fp": 242,
+      "fn": 20,
+      "precision": 0.1326,
+      "recall": 0.6491,
+      "f1": 0.2202,
+      "recall_ci": [
+        0.5194,
+        0.76
+      ],
+      "precision_ci": [
+        0.0978,
+        0.1774
+      ],
+      "f1_ci_bootstrap": [
+        0.1598,
+        0.2776
+      ]
+    },
+    "R1_artifacts_only_suspect_only": {
+      "tp": 33,
+      "fp": 191,
+      "fn": 24,
+      "precision": 0.1473,
+      "recall": 0.5789,
+      "f1": 0.2349,
+      "recall_ci": [
+        0.4498,
+        0.6981
+      ],
+      "precision_ci": [
+        0.1069,
+        0.1997
+      ],
+      "f1_ci_bootstrap": [
+        0.1667,
+        0.2989
+      ]
+    },
+    "R2_attested_not_complete": {
+      "tp": 57,
+      "fp": 242,
+      "fn": 0,
+      "precision": 0.1906,
+      "recall": 1.0,
+      "f1": 0.3202,
+      "recall_ci": [
+        0.9369,
+        1.0
+      ],
+      "precision_ci": [
+        0.1501,
+        0.239
+      ],
+      "f1_ci_bootstrap": [
+        0.2553,
+        0.3815
+      ]
+    },
+    "R2_attested_suspect_only": {
+      "tp": 33,
+      "fp": 191,
+      "fn": 24,
+      "precision": 0.1473,
+      "recall": 0.5789,
+      "f1": 0.2349,
+      "recall_ci": [
+        0.4498,
+        0.6981
+      ],
+      "precision_ci": [
+        0.1069,
+        0.1997
+      ],
+      "f1_ci_bootstrap": [
+        0.1667,
+        0.2989
+      ]
+    }
+  },
+  "predeclared_thresholds": {
+    "recall_min": 0.85,
+    "precision_min": 0.9
+  },
+  "threshold_verdicts": {
+    "R3_marker_replay_tautology": {
+      "recall_ok": true,
+      "precision_ok": true
+    },
+    "R1_artifacts_only_not_complete": {
+      "recall_ok": false,
+      "precision_ok": false
+    },
+    "R1_artifacts_only_suspect_only": {
+      "recall_ok": false,
+      "precision_ok": false
+    },
+    "R2_attested_not_complete": {
+      "recall_ok": true,
+      "precision_ok": false
+    },
+    "R2_attested_suspect_only": {
+      "recall_ok": false,
+      "precision_ok": false
+    }
+  },
+  "label_noise": {
+    "n_non_forced_suspect_undeclared": 191,
+    "precision_upper_bound": 0.2298,
+    "note": "any rule catching all forced_finish cases plus these zero-artifact missions scores precision <= this bound against the weak label"
+  },
+  "artifact_vs_attested_confusion": {
+    "delivered_complete->delivered_complete": 701,
+    "delivered_complete->delivered_partial": 20,
+    "delivered_partial->delivered_partial": 55,
+    "suspect_undeclared->suspect_undeclared": 224
+  },
+  "state_distribution": {
+    "artifact_only": {
+      "delivered_complete": 721,
+      "delivered_partial": 55,
+      "suspect_undeclared": 224
+    },
+    "attested": {
+      "delivered_complete": 701,
+      "delivered_partial": 75,
+      "suspect_undeclared": 224
+    }
+  },
+  "closure_coverage": {
+    "clean": 923,
+    "forced": 57,
+    "unknown": 20
+  },
+  "forced_finish_strata": {
+    "budget_exhausted+forced_finish": {
+      "n": 19,
+      "complete": 13,
+      "partial": 0,
+      "suspect": 6
+    },
+    "no_progress+forced_finish": {
+      "n": 38,
+      "complete": 7,
+      "partial": 4,
+      "suspect": 27
+    }
+  },
+  "missing_items_top": [
+    {
+      "item": "checks",
+      "count": 221
+    },
+    {
+      "item": "closure_integrity",
+      "count": 57
+    },
+    {
+      "item": "verification_machine_checkable",
+      "count": 56
+    },
+    {
+      "item": "changed_files",
+      "count": 19
+    }
+  ]
+}

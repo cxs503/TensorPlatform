@@ -1,0 +1,152 @@
+{
+ "edges": [
+  {
+   "dep": "calc.resistance",
+   "dependent": "ai.predict"
+  },
+  {
+   "dep": "calc.resistance",
+   "dependent": "propeller.open_water"
+  },
+  {
+   "dep": "geometry.generate",
+   "dependent": "geometry.hydro_curves"
+  },
+  {
+   "dep": "geometry.generate",
+   "dependent": "geometry.list_models"
+  },
+  {
+   "dep": "geometry.generate",
+   "dependent": "geometry.verify_official"
+  },
+  {
+   "dep": "geometry.generate",
+   "dependent": "shiphull.generate"
+  },
+  {
+   "dep": "geometry.hydro_curves",
+   "dependent": "calc.resistance"
+  },
+  {
+   "dep": "geometry.hydro_curves",
+   "dependent": "calc.stability"
+  },
+  {
+   "dep": "geometry.list_models",
+   "dependent": "stdmodels.lookup"
+  },
+  {
+   "dep": "geometry.verify_official",
+   "dependent": "dev.gate_5415"
+  },
+  {
+   "dep": "methods.computation",
+   "dependent": "calc.resistance"
+  },
+  {
+   "dep": "methods.computation",
+   "dependent": "calc.stability"
+  },
+  {
+   "dep": "stdmodels.lookup",
+   "dependent": "geometry.verify_official"
+  }
+ ],
+ "nodes": [
+  "ai.predict",
+  "calc.resistance",
+  "calc.stability",
+  "dev.gate_5415",
+  "dev.git",
+  "dev.logs",
+  "dev.nginx_audit",
+  "dev.probe",
+  "dev.restart",
+  "dev.services",
+  "geometry.generate",
+  "geometry.hydro_curves",
+  "geometry.list_models",
+  "geometry.verify_official",
+  "gov.stats",
+  "knowledge.docs",
+  "methods.computation",
+  "misc.stubs",
+  "propeller.open_water",
+  "shiphull.generate",
+  "stdmodels.lookup"
+ ],
+ "roles": {
+  "ai.predict": "domain",
+  "calc.resistance": "domain",
+  "calc.stability": "domain",
+  "dev.gate_5415": "tooling",
+  "dev.git": "tooling",
+  "dev.logs": "tooling",
+  "dev.nginx_audit": "tooling",
+  "dev.probe": "tooling",
+  "dev.restart": "tooling",
+  "dev.services": "tooling",
+  "geometry.generate": "domain",
+  "geometry.hydro_curves": "domain",
+  "geometry.list_models": "domain",
+  "geometry.verify_official": "domain",
+  "gov.stats": "tooling",
+  "knowledge.docs": "tooling",
+  "methods.computation": "domain",
+  "misc.stubs": "tooling",
+  "propeller.open_water": "domain",
+  "shiphull.generate": "domain",
+  "stdmodels.lookup": "domain"
+ },
+ "summary": {
+  "criterion_no_cycle_ok": true,
+  "criterion_orphan_ok": true,
+  "cycle_count": 0,
+  "cycles": [],
+  "domain_node_count": 11,
+  "edge_count": 13,
+  "missing_targets": [],
+  "node_count": 21,
+  "orphan_all": [
+   "dev.git",
+   "dev.logs",
+   "dev.nginx_audit",
+   "dev.probe",
+   "dev.restart",
+   "dev.services",
+   "gov.stats",
+   "knowledge.docs",
+   "misc.stubs"
+  ],
+  "orphan_domain": [],
+  "orphan_ratio_all_disclosed": 0.4286,
+  "orphan_ratio_domain": 0.0,
+  "orphan_ratio_max": 0.05,
+  "self_loops": [],
+  "tooling_node_count": 10,
+  "topological_order": [
+   "dev.git",
+   "dev.logs",
+   "dev.nginx_audit",
+   "dev.probe",
+   "dev.restart",
+   "dev.services",
+   "geometry.generate",
+   "geometry.hydro_curves",
+   "geometry.list_models",
+   "gov.stats",
+   "knowledge.docs",
+   "methods.computation",
+   "calc.resistance",
+   "ai.predict",
+   "calc.stability",
+   "misc.stubs",
+   "propeller.open_water",
+   "shiphull.generate",
+   "stdmodels.lookup",
+   "geometry.verify_official",
+   "dev.gate_5415"
+  ]
+ }
+}
