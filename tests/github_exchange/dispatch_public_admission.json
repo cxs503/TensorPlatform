@@ -1,0 +1,18 @@
+{
+  "schema": "tensor.reuse-admission/1",
+  "target_repo": "cxs503/TensorDEM",
+  "project": "TensorDEM",
+  "problem_tree": [
+    "Verify the pinned source and benchmark input.",
+    "Integrate rigid vertical motion from rest for the declared step count.",
+    "Compare the settled draft, freeboard and density ratio to the reference."
+  ],
+  "baseline_summary": "The upstream benchmark contains a prior result and a 5% relative tolerance.",
+  "baseline_gap": "Prior archived results do not establish a fresh solve on this dispatched attempt.",
+  "metrics": [
+    {"metric": "draft_relative_error", "target": 0, "tolerance": 0.05},
+    {"metric": "freeboard_relative_error", "target": 0, "tolerance": 0.05},
+    {"metric": "density_ratio_relative_error", "target": 0, "tolerance": 0.05}
+  ],
+  "budget": {"max_tool_calls": 32, "max_wall_seconds": 300, "max_tokens": 32000}
+}
