@@ -16,6 +16,7 @@ from services.mission_acceptance import (
     canonicalize_acceptance_criteria,
     verify_frozen_acceptance_criteria,
 )
+from services.resident_binding import resident_binding
 from .reuse_preflight import prepare_work_package
 
 MISSIONS = "/api/v1/tensor/missions"
@@ -75,6 +76,11 @@ def build_mission(request, receipt, heads, admission):
         "reuse_receipt_sha256": wp.verification_profile["reuse_receipt_sha256"],
         "admission_sha256": _digest(admission),
     }
+    executor = {}
+    if "resident_binding" in admission:
+        pair = resident_binding([{"resident_binding": admission["resident_binding"]}])
+        criteria[0]["resident_binding"] = pair
+        executor = pair["executor"]
     admission_fields = dict(task_class="research", difficulty=3, problem_tree=tree,
                             baseline_summary=admission["baseline_summary"],
                             baseline_gap=admission["baseline_gap"], acceptance_criteria=criteria)
@@ -89,11 +95,19 @@ def build_mission(request, receipt, heads, admission):
         raise ValueError("mission goal exceeds the API limit")
     return dict(repo=project, goal=goal, runner="native", origin="agent",
                 task_key="exchange:" + wp.exchange_id, base_ref=wp.base_sha,
-                budget=budget, **admission_fields)
+                budget=budget, **executor, **admission_fields)
 
 
 def enqueue(client, body, headers):
     """Submit once, then require a matching readback. Replay the same key on uncertainty."""
+    pair = resident_binding(body["acceptance_criteria"])
+    if pair:
+        if any(body.get(k) != v for k, v in pair["executor"].items()):
+            raise ValueError("executor does not match frozen binding")
+        routing = client.get(f"{MISSIONS}/resident-routing", headers=headers)
+        routing.raise_for_status()
+        if routing.json().get("schema") != "tensor.resident-routing/1":
+            raise ValueError("factory does not support resident routing")
     creation = client.post(MISSIONS, json=body, headers=headers)
     creation.raise_for_status()
     created = creation.json()
@@ -104,6 +118,8 @@ def enqueue(client, body, headers):
     readback.raise_for_status()
     row = readback.json()
     fields = ("repo", "base_ref", "task_key", "runner", "origin", "goal", "budget")
+    if pair:
+        fields += tuple(pair["executor"])
     digest = acceptance_criteria_sha256(body["acceptance_criteria"])
     if (row["id"] != mission_id or row["session_id"] != created["session_id"]
             or any(row[field] != body[field] for field in fields)
