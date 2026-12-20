@@ -476,7 +476,15 @@ def source_ref_status(ref: str, root: Optional[Path | str] = None) -> Dict[str, 
     parts = source_ref_parts(ref)
     if parts is None:
         return {"status": "MALFORMED", "detail": "需要 <path>#sha256:<hex>#<pointer>"}
-    target = Path(root) / parts["path"]
+    relative = Path(parts["path"])
+    if relative.is_absolute() or ".." in relative.parts:
+        return {"status": "MALFORMED", "detail": "source path must stay inside repository root"}
+    try:
+        resolved_root = Path(root).resolve()
+        target = (resolved_root / relative).resolve()
+        target.relative_to(resolved_root)
+    except (OSError, RuntimeError, ValueError):
+        return {"status": "MALFORMED", "detail": "source path cannot be resolved inside repository root"}
     if not target.is_file():
         return {"status": "MISSING_FILE", "detail": str(parts["path"])}
     actual = sha256_file(target)
