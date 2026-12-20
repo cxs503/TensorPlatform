@@ -1,0 +1,39 @@
+{
+  "environment": "temporary PostgreSQL + in-process production factory API",
+  "dispatch": {
+    "schema": "tensor.reuse-dispatch/1",
+    "id": 1,
+    "session_id": 1,
+    "task_key": "exchange:3f1d3e6963580832",
+    "status": "queued",
+    "acceptance_criteria_sha256": "74d54aff617fdb4b980daf36b29103a2539f29557920e8bcb298f0dd0a8f28d7",
+    "idempotent": false
+  },
+  "replay_idempotent": true,
+  "collision_status": 409,
+  "viewer_status": 403,
+  "result": {
+    "status": "awaiting_acceptance",
+    "report_id": 1,
+    "attempt_id": "906710f0-213c-4b4a-8ae7-3b4e32748b39",
+    "approval_status": "pending",
+    "solver": {
+      "steps": 10000,
+      "relative_errors": {
+        "draft_analytic_m": 1.1624894380446449e-09,
+        "freeboard_analytic_m": 9.870396278088833e-09,
+        "density_ratio": 1.1624894380446449e-09
+      },
+      "source": "e60c638e3583fef10b1d39419dc4847612b06aee",
+      "sha256": "178e0fb96b031b0ca5e8e449e436c57f3b90ececde9ab35d5fa7f7bdee3ad13a",
+      "tolerance": 0.05
+    },
+    "observed": {
+      "draft_analytic_m": 0.8946341453014607,
+      "freeboard_analytic_m": 0.10536585469853932,
+      "density_ratio": 0.8946341453014607,
+      "settled_center_height_m": -0.3946341453014607,
+      "static_force_residual": -1.1624894924657476e-09
+    }
+  }
+}
