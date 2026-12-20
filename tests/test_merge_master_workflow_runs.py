@@ -1,0 +1,58 @@
+"""A green job must not hide a queued or failed PR workflow."""
+import pytest
+from tools.merge_master.providers import GitHub, GitHubChecks
+
+SHA = "e99b0a1a84d4e7520597262c96e2774040e4299e"
+JOB = {"id": 1, "name": "unit-tests", "head_sha": SHA,
+       "status": "completed", "conclusion": "success"}
+
+
+def run(id=50563765946, **changes):
+    return dict({"id": id, "head_sha": SHA, "event": "pull_request",
+                 "status": "completed", "conclusion": "success"}, **changes)
+
+
+def response(runs, count=None):
+    return {"status": 200, "json": {"workflow_runs": runs,
+                                    "total_count": len(runs) if count is None else count}}
+
+
+class ScriptedHttp:
+    def __init__(self, workflows):
+        self.workflows = workflows
+        self.urls = []
+
+    def request(self, url, **kwargs):
+        self.urls.append(url)
+        if "/check-runs?" in url:
+            return {"status": 200, "json": {"check_runs": [JOB], "total_count": 1}}
+        assert f"/actions/runs?event=pull_request&head_sha={SHA}&per_page=100" in url
+        return self.workflows
+
+
+@pytest.mark.parametrize("workflows", [
+    response([run(), run(50563765992, status="queued", conclusion=None)]),
+    response([run(), run(50563765992, status="in_progress", conclusion=None)]),
+    response([run(), run(50563765992, conclusion="failure")]),
+    response([run(), run(50563765992, conclusion="cancelled")]),
+    response([]),
+    response([run()], 2),
+    response([run(head_sha="b" * 40)]),
+    response([run(event="push")]),
+    response([run(), run()]),
+    {"status": 503},
+    {"status": 200, "json": {}},
+])
+def test_green_job_cannot_hide_bad_workflow_evidence(workflows):
+    http = ScriptedHttp(workflows)
+    checks = GitHubChecks(GitHub(http=http, token="")).for_sha("TensorPlatform", SHA)
+    assert JOB in checks
+    assert any(c.get("name") == "workflow-run-evidence" and
+               c.get("conclusion") == "failure" and c.get("head_sha") == SHA
+               for c in checks)
+
+
+def test_green_workflows_do_not_supply_extra_green_job_evidence():
+    http = ScriptedHttp(response([run(), run(50563765992)]))
+    checks = GitHubChecks(GitHub(http=http, token="")).for_sha("TensorPlatform", SHA)
+    assert checks == [JOB]
