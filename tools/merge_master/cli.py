@@ -99,7 +99,9 @@ def _ledger_and_audit(args) -> Dict[str, Any]:
 def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
                       entries: Sequence[Dict[str, Any]]) -> Reconciler:
     gh = env["gh"]
-    queue = FileQueue(entries, gh) if entries else GitHubQueue(
+    # A recent ledger entry is a supplement, not a replacement for live PR discovery.
+    # Only an explicitly supplied snapshot selects the offline queue.
+    queue = FileQueue(entries, gh) if args.queue else GitHubQueue(
         gh, args.repos, extra_prs=[(e["repo"], e["number"])
                                    for e in entries] or None)
     budget = Budget(max_merges=args.max_merges,
@@ -145,6 +147,8 @@ def _summarize(rep, path: str) -> Dict[str, Any]:
 
 def _guard(args) -> None:
     """执行路径不接受「关掉判据」：消融只允许在 plan/排练里跑。"""
+    if args.cmd == "daemon" and args.queue:
+        raise SystemExit("refused: daemon requires live PR discovery; use plan/cycle for --queue")
     if args.execute and args.disable_gate:
         raise SystemExit("refused: --execute 与 --disable-gate 不能同时使用")
     if args.execute and getattr(args, "rehearse", False):
@@ -194,11 +198,13 @@ def cmd_cycle(args) -> int:
 
 def cmd_daemon(args) -> int:
     _guard(args)
-    env = _ledger_and_audit(args)
     hb = os.path.join(args.outdir, "heartbeat.json")
     n = 0
     while True:
         try:
+            # The ledger caches its index. A new provider per cycle makes newly
+            # accepted missions visible and avoids reusing revoked acceptance.
+            env = _ledger_and_audit(args)
             entries = []
             if args.include_recent:
                 for r in _recent_prs(env["ledger"], args.repos,
