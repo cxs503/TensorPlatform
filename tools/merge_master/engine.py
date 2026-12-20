@@ -20,6 +20,8 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from . import gates as G
 from .audit import AuditLog, now_iso
+from .cycle_window import select_window
+from .merge_receipt import matching_receipt, prior_execution_matches
 from .model import (ACTION_LEAVE, ACTION_MERGE, ACTION_SKIP, Decision,
                     MissionRecord, PullRequest, Reason)
 
@@ -41,6 +43,7 @@ REASON_ZH = {
     Reason.ALREADY_DECIDED: "同 head SHA 已处理",
     Reason.BUDGET: "本轮治理预算用尽",
     Reason.MERGE_FAILED: "合并动作失败",
+    Reason.MERGE_EVIDENCE_MISSING: "外部合并缺本地执行凭证，独立复核待完成",
     Reason.WRITEBACK_FAILED: "任务状态回写失败",
     Reason.DRY_RUN: "plan 模式（判据全绿，未执行合并）",
 }
@@ -71,10 +74,11 @@ class CycleReport:
 
     def counts(self) -> Dict[str, int]:
         c = {"total": len(self.decisions), "merged": 0, "left": 0,
-             "skipped": 0}
+             "skipped": 0, "planned": 0}
         for d in self.decisions:
             if d.action == ACTION_MERGE:
-                c["merged"] += 1
+                c["planned" if self.dry_run or Reason.DRY_RUN in d.reasons
+                  else "merged"] += 1
             elif d.action == ACTION_LEAVE:
                 c["left"] += 1
             else:
@@ -85,7 +89,12 @@ class CycleReport:
         return [d for d in self.decisions if d.action == ACTION_LEAVE]
 
     def merges(self) -> List[Decision]:
-        return [d for d in self.decisions if d.action == ACTION_MERGE]
+        return [d for d in self.decisions if d.action == ACTION_MERGE
+                and not self.dry_run and Reason.DRY_RUN not in d.reasons]
+
+    def plans(self) -> List[Decision]:
+        return [d for d in self.decisions if d.action == ACTION_MERGE
+                and (self.dry_run or Reason.DRY_RUN in d.reasons)]
 
     def to_json(self) -> Dict[str, Any]:
         return {
@@ -209,14 +218,31 @@ class Reconciler:
         d.mission_id = mission.mission_id if mission else None
         d.mission_status = mission.status if mission else ""
 
-        # 1) PR 已被合并（事实优先于账本）→ 只补回写：
-        #    覆盖「合并成功后崩溃」「别的合并器并了」「上一轮回写失败」三种情形
+        # 1) An external merge is a GitHub fact, not an acceptance receipt.
+        # Retry only the same locally executed merge; never substitute the PR head
+        # for the actual merge object or promote an unknown external merge.
         if pr.merged:
             d.action = ACTION_SKIP
             d.reasons = [Reason.ALREADY_MERGED]
             d.detail = "PR 已合并，无需再并"
-            d.merge_commit = prev.get("merge_commit") or pr.head_sha
-            self._writeback(d, mission, note="reconcile: PR already merged")
+            d.merge_commit = pr.merge_commit_sha or None
+            ident = {"head_sha": pr.head_sha, "merge_sha": d.merge_commit,
+                     "mission_id": d.mission_id}
+            pending = (self.state.get("writeback_pending") or {}).get(key)
+            observed = (self.state.get("observed_merge_receipts") or {}).get(key)
+            retry = (prior_execution_matches(prev, **ident)
+                     or matching_receipt(pending, **ident))
+            if retry:
+                self._writeback(d, mission, note="reconcile: local execution receipt; merge_sha="
+                                                + d.merge_commit)
+                if not self.dry_run:
+                    self.state.setdefault("observed_merge_receipts", {})[key] = {
+                        "sha": pr.head_sha, "merge_commit": d.merge_commit,
+                        "mission_id": d.mission_id,
+                    }
+            elif not matching_receipt(observed, **ident):
+                d.reasons.append(Reason.MERGE_EVIDENCE_MISSING)
+                d.detail += "；外部合并或历史执行凭证未核实，不回写任务成功"
             self._remember(d, prev)
             return self._finish(d)
 
@@ -271,8 +297,7 @@ class Reconciler:
             return self._finish(d)
 
         # 6) 执行合并
-        res = self.merger.merge(pr.repo, pr.number, pr.head_sha,
-                                self.method) or {}
+        res = self.merger.merge_checked(pr, self.method) or {}
         if not res.get("ok"):
             d.reasons = [Reason.MERGE_FAILED]
             d.detail = "merge API: status=%s %s" % (
@@ -306,10 +331,19 @@ class Reconciler:
             return
         if self.dry_run:
             return
-        res = self.ledger.writeback(mission.mission_id, "merged", d.pr.repo,
-                                   d.pr.number, d.pr.head_sha, note) or {}
+        # The merge already happened. A transport/decoding exception during
+        # task writeback must not turn that real merge into a failed merge
+        # decision or lose the durable retry receipt.
+        try:
+            res = self.ledger.writeback(mission.mission_id, "merged", d.pr.repo,
+                                       d.pr.number, d.pr.head_sha, note)
+        except Exception:
+            # Do not persist exception text: it may contain credentials.
+            res = {"ok": False, "status": None, "error": "writeback_exception"}
+        if not isinstance(res, dict):
+            res = {"ok": False, "status": None, "error": "invalid_writeback_response"}
         d.mission_status = str(res.get("mission_status") or d.mission_status)
-        if res.get("ok"):
+        if res.get("ok") is True:
             self.audit.append("writeback", {
                 "pr": d.pr.key, "mission_id": mission.mission_id,
                 "state": "merged", "status": d.mission_status})
@@ -320,6 +354,7 @@ class Reconciler:
             self.state.setdefault("writeback_pending", {})[d.pr.key] = {
                 "mission_id": mission.mission_id, "repo": d.pr.repo,
                 "pr": d.pr.number, "sha": d.pr.head_sha,
+                "merge_commit": d.merge_commit,
                 "at": now_iso(), "error": str(res.get("error"))[:200]}
             self.audit.append("writeback_failed", {
                 "pr": d.pr.key, "mission_id": mission.mission_id,
@@ -329,12 +364,19 @@ class Reconciler:
 
     # ---------------------------------------------------------------- 记账
     def _remember(self, d: Decision, prev: Dict[str, Any]) -> None:
-        decided = self.state.setdefault("decided", {})
+        # Planning must not replace a durable execution receipt. In particular,
+        # observing a merged PR during a plan must not destroy the evidence
+        # needed by the next live cycle to recover an interrupted writeback.
+        decided = self.state.setdefault(
+            "planned_decided" if self.dry_run else "decided", {})
+        if self.dry_run:
+            prev = decided.get(d.pr.key) or {}
         attempts = int(prev.get("attempts", 0)) + 1
         decided[d.pr.key] = {
             "sha": d.pr.head_sha, "action": d.action, "reasons": d.reasons,
             "at": d.decided_at, "attempts": attempts,
-            "merge_commit": d.merge_commit or prev.get("merge_commit"),
+            "merge_commit": (d.merge_commit if d.pr.merged else
+                             d.merge_commit or prev.get("merge_commit")),
             "mission_id": d.mission_id,
         }
         q = self.state.setdefault("queue", {})
@@ -371,7 +413,14 @@ class Reconciler:
         cap = min(limit or self.budget.max_prs, self.budget.max_prs)
         rep = CycleReport(cycle=cycle, generated_at=now_iso(),
                           dry_run=self.dry_run, budget=self.budget.as_dict())
-        for pr in items[:cap]:
+        # Explicit snapshots retain caller order and cannot move live cursors.
+        # Plans and actual execution have independent scheduling state.
+        cursor_key = "live_window_cursor_plan" if self.dry_run else "live_window_cursor_execute"
+        if prs is None:
+            window, next_cursor = select_window(items, cap, self.state.get(cursor_key))
+        else:
+            window, next_cursor = items[:cap], None
+        for pr in window:
             try:
                 rep.decisions.append(self.reconcile_pr(pr))
             except Exception as exc:  # 单张异常不得中断整轮
@@ -386,10 +435,13 @@ class Reconciler:
         rep.audit = {"path": self.audit.path, "seq": seq, "head": head}
         if discovery_errors:
             rep.audit["queue_discovery_errors"] = discovery_errors
+        if prs is None:
+            self.state[cursor_key] = next_cursor
         self.state["last_cycle"] = rep.to_json()["counts"]
         self._save_state()
         self.audit.append("cycle_end", {
             "cycle": cycle, "counts": rep.counts(),
             "merges": [d.pr.key for d in rep.merges()],
+            "planned": [d.pr.key for d in rep.plans()],
             "leaves": {d.pr.key: d.reasons for d in rep.leaves()}})
         return rep

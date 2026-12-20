@@ -21,6 +21,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 from typing import Any, Dict, List, Optional, Protocol, Sequence
 
 from .model import MissionRecord, PullRequest
@@ -48,8 +49,8 @@ class DiffSource(Protocol):
 
 
 class Merger(Protocol):
-    def merge(self, repo: str, pr: int, sha: str,
-              method: str = "merge") -> Dict[str, Any]: ...
+    def merge_checked(self, pr: PullRequest,
+                      method: str = "merge") -> Dict[str, Any]: ...
 
 
 # --------------------------------------------------------------------------- #
@@ -302,7 +303,9 @@ class GitHubQueue:
             mergeable_state=str(d.get("mergeable_state") or ""),
             base_ref=((d.get("base") or {}).get("ref") or "main"),
             base_sha=((d.get("base") or {}).get("sha") or ""),
-            title=str(d.get("title") or "")[:120])
+            title=str(d.get("title") or "")[:120],
+            merge_commit_sha=(d.get("merge_commit_sha") or "")
+            if bool(d.get("merged") or d.get("merged_at")) else "")
 
     def list_awaiting(self) -> List[PullRequest]:
         out: List[PullRequest] = []
@@ -386,14 +389,90 @@ class GitHubMerger:
         self.gh = gh
         self.method = method
 
+    def merge_checked(self, pr: PullRequest,
+                      method: str = "") -> Dict[str, Any]:
+        """Re-read the evaluated PR and default branch immediately before PUT.
+
+        GitHub's merge API atomically checks only the head SHA, not the base.
+        This preflight narrows (but cannot eliminate) a concurrent base race.
+        """
+        def refused(reason: str) -> Dict[str, Any]:
+            return {"ok": False, "status": 409, "merge_commit": None,
+                    "message": "merge preflight: " + reason}
+
+        if not all(isinstance(s, str) and re.fullmatch(r"[0-9a-f]{40}", s)
+                   and s != "0" * 40 for s in (pr.base_sha, pr.head_sha)):
+            return refused("missing immutable evaluated SHA")
+        root = "%s/repos/%s/%s" % (self.gh.API, self.gh.OWNER, pr.repo)
+        meta = self.gh.http.request(root, headers=self.gh.headers)
+        data = meta.get("json")
+        expected_repo = "%s/%s" % (self.gh.OWNER, pr.repo)
+        if (meta.get("status") != 200 or not isinstance(data, dict)
+                or str(data.get("full_name") or "").lower() != expected_repo.lower()
+                or not pr.base_ref or data.get("default_branch") != pr.base_ref):
+            return refused("default branch identity unavailable or changed")
+        latest = self.gh.get_pr(pr.repo, pr.number, retries=0)
+        item = latest.get("json")
+        if latest.get("status") != 200 or not isinstance(item, dict):
+            return refused("PR unavailable")
+        base = item.get("base")
+        head = item.get("head")
+        if not isinstance(base, dict) or not isinstance(head, dict):
+            return refused("PR refs unavailable")
+        base_repo = base.get("repo")
+        if (item.get("number") != pr.number or item.get("state") != "open"
+                or item.get("draft") is not False or item.get("merged") is not False
+                or item.get("mergeable") is not True or item.get("mergeable_state") != "clean"
+                or head.get("sha") != pr.head_sha or base.get("sha") != pr.base_sha
+                or base.get("ref") != pr.base_ref or not isinstance(base_repo, dict)
+                or str(base_repo.get("full_name") or "").lower() != expected_repo.lower()):
+            return refused("PR eligibility or evaluated identity changed")
+        # Distinct commits can carry the exact same tree (e.g. a prior
+        # squash merge of the same task). An ancestry comparison alone
+        # does not detect this case. Do not execute a zero-content merge.
+        trees = []
+        for sha in (pr.base_sha, pr.head_sha):
+            obj = self.gh.http.request(root + "/git/commits/" + sha,
+                                       headers=self.gh.headers)
+            payload = obj.get("json")
+            tree = payload.get("tree") if isinstance(payload, dict) else None
+            tree_sha = tree.get("sha") if isinstance(tree, dict) else None
+            if (obj.get("status") != 200 or not isinstance(payload, dict)
+                    or payload.get("sha") != sha or not isinstance(tree_sha, str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", tree_sha)
+                    or tree_sha == "0" * 40):
+                return refused("commit tree identity unavailable")
+            trees.append(tree_sha)
+        if trees[0] == trees[1]:
+            return refused("identical base/head trees; no new content")
+        branch = self.gh.http.request(
+            root + "/branches/" + quote(pr.base_ref, safe=""), headers=self.gh.headers)
+        data = branch.get("json")
+        commit = data.get("commit") if isinstance(data, dict) else None
+        if (branch.get("status") != 200 or not isinstance(data, dict)
+                or data.get("name") != pr.base_ref or not isinstance(commit, dict)
+                or commit.get("sha") != pr.base_sha):
+            return refused("default branch tip changed or unavailable")
+        return self.merge(pr.repo, pr.number, pr.head_sha, method)
+
     def merge(self, repo: str, pr: int, sha: str,
               method: str = "") -> Dict[str, Any]:
         r = self.gh.merge(repo, pr, sha, method or self.method)
-        ok = r.get("status") == 200 and bool((r.get("json") or {}).get("merged"))
+        body = r.get("json")
+        body = body if isinstance(body, dict) else {}
+        commit = body.get("sha")
+        # A success flag without an actual Git object cannot certify execution.
+        # The remote may already have merged; leave it for normal reconciliation.
+        valid_commit = (isinstance(commit, str)
+                        and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit)
+                        and any(ch != "0" for ch in commit))
+        ok = r.get("status") == 200 and body.get("merged") is True and bool(valid_commit)
+        if r.get("status") == 200 and not ok:
+            message = "merge outcome unconfirmed: missing or invalid execution receipt"
+        else:
+            message = str(body.get("message") or r.get("error") or "")[:300]
         return {"ok": ok, "status": r.get("status"),
-                "merge_commit": ((r.get("json") or {}).get("sha")),
-                "message": ((r.get("json") or {}).get("message")
-                            or r.get("error") or "")[:300]}
+                "merge_commit": commit if ok else None, "message": message}
 
 
 # --------------------------------------------------------------------------- #

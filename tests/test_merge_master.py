@@ -14,6 +14,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,6 +26,7 @@ from tools.merge_master import gates as G  # noqa: E402
 from tools.merge_master import rollback as RB  # noqa: E402
 from tools.merge_master.audit import AuditLog, verify  # noqa: E402
 from tools.merge_master.engine import Budget, Reconciler  # noqa: E402
+from tools.merge_master.cycle_window import select_window  # noqa: E402
 from tools.merge_master.model import (ACTION_LEAVE, ACTION_MERGE,  # noqa: E402
                                       ACTION_SKIP, MissionRecord, PullRequest,
                                       Reason)
@@ -83,6 +85,9 @@ class FakeDiffs:
 class FakeMerger:
     def __init__(self, ok=True, commit="deadbeef"):
         self.ok, self.commit, self.calls = ok, commit, []
+
+    def merge_checked(self, pr, method=""):
+        return self.merge(pr.repo, pr.number, pr.head_sha, method)
 
     def merge(self, repo, pr, sha, method=""):
         self.calls.append({"repo": repo, "pr": pr, "sha": sha,
@@ -176,7 +181,7 @@ def test_green_pr_merges_writes_back_and_records_rollback(tmp_path):
     pr = mk_pr(101)
     rec, ledger, audit = make(tmp_path, [pr], {"%s#101" % REPO: mission(9001)})
     rep = rec.run_cycle()
-    assert rep.counts() == {"total": 1, "merged": 1, "left": 0, "skipped": 0}
+    assert rep.counts() == {"total": 1, "merged": 1, "left": 0, "skipped": 0, "planned": 0}
     d = rep.decisions[0]
     assert d.action == ACTION_MERGE and d.merge_commit == "deadbeef101"
     assert ledger.writes and ledger.writes[0]["state"] == "merged"
@@ -343,6 +348,13 @@ def test_dry_run_never_merges_or_writes_back(tmp_path):
     d = rep.decisions[0]
     assert d.action == ACTION_MERGE and Reason.DRY_RUN in d.reasons
     assert merger.calls == [] and ledger.writes == []
+    assert rep.counts() == {"total": 1, "merged": 0, "left": 0,
+                            "skipped": 0, "planned": 1}
+    assert rep.to_json()["counts"]["merged"] == 0
+    assert rep.to_json()["counts"]["planned"] == 1
+    assert rec.state["last_cycle"] == rep.counts()
+    assert rep.merges() == []
+    assert rep.plans() == [d]
 
 
 # --------------------------------------------------------------------------- #
@@ -367,21 +379,66 @@ def test_second_cycle_is_idempotent(tmp_path):
 # 8. 崩溃恢复：回写失败 → 落 writeback_pending；下一轮按 merged 事实补写
 # --------------------------------------------------------------------------- #
 def test_writeback_failure_is_retried_on_next_cycle(tmp_path):
-    pr = mk_pr(801)
+    pr = mk_pr(801, sha="a" * 40)
     missions = {"%s#801" % REPO: mission(9801, pr=801)}
     ledger = FakeLedger(missions, writeback_ok=False)
-    rec, _l, _a = make(tmp_path, [pr], missions, ledger=ledger)
+    rec, _l, _a = make(tmp_path, [pr], missions, ledger=ledger,
+                       merger=FakeMerger(commit="b" * 37))
     d = rec.run_cycle().decisions[0]
     assert d.action == ACTION_MERGE
     assert Reason.WRITEBACK_FAILED in d.reasons
     assert "%s#801" % REPO in rec.state["writeback_pending"]
 
     ledger.writeback_ok = True
-    merged = mk_pr(801, state="closed", merged=True)
+    merged = mk_pr(801, sha=pr.head_sha, state="closed", merged=True)
+    merged.merge_commit_sha = d.merge_commit
     rec2, _l2, _a2 = make(tmp_path, [merged], missions, ledger=ledger)
     d2 = rec2.run_cycle().decisions[0]
     assert d2.action == ACTION_SKIP and Reason.ALREADY_MERGED in d2.reasons
     assert ledger.writes[-1]["state"] == "merged"
+    assert d2.merge_commit == d.merge_commit
+    assert rec2.run_cycle().decisions[0].merge_commit == d.merge_commit
+    assert len(ledger.writes) == 2
+
+
+@pytest.mark.parametrize("failure", ["exception", "invalid_response", "false_string"])
+def test_writeback_transport_failure_preserves_actual_merge(tmp_path, failure):
+    class FaultLedger(FakeLedger):
+        def writeback(self, *args, **kwargs):
+            if not self.writeback_ok:
+                if failure == "exception":
+                    raise OSError("private transport detail")
+                if failure == "invalid_response":
+                    return ["invalid"]
+                return {"ok": "false", "status": 200}
+            return super().writeback(*args, **kwargs)
+
+    pr = mk_pr(802, sha="a" * 40)
+    missions = {pr.key: mission(9802, pr=802)}
+    ledger = FaultLedger(missions, writeback_ok=False)
+    merger = FakeMerger(commit="b" * 37)
+    rec, _, _ = make(tmp_path, [pr], missions, ledger=ledger, merger=merger)
+    report = rec.run_cycle()
+    d = report.decisions[0]
+    assert d.action == ACTION_MERGE
+    assert report.counts()["merged"] == 1
+    assert Reason.WRITEBACK_FAILED in d.reasons
+    persisted = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    receipt = persisted["writeback_pending"][pr.key]
+    assert receipt["merge_commit"] == d.merge_commit
+    assert receipt["sha"] == pr.head_sha and receipt["mission_id"] == 9802
+    assert "private transport detail" not in json.dumps(persisted)
+    assert len(merger.calls) == 1 and not ledger.writes
+
+    ledger.writeback_ok = True
+    merged = mk_pr(802, sha=pr.head_sha, state="closed", merged=True)
+    merged.merge_commit_sha = d.merge_commit
+    restarted, _, _ = make(tmp_path, [merged], missions, ledger=ledger, merger=merger)
+    recovered = restarted.run_cycle().decisions[0]
+    assert recovered.action == ACTION_SKIP and recovered.merge_commit == d.merge_commit
+    assert Reason.WRITEBACK_FAILED not in recovered.reasons
+    assert len(merger.calls) == len(ledger.writes) == 1
+    assert pr.key not in restarted.state["writeback_pending"]
 
 
 def test_merge_api_failure_leaves_pr_in_queue(tmp_path):
@@ -548,3 +605,289 @@ def test_plan_can_still_ablate_without_mutating_remote(tmp_path):
     decision = rec.run_cycle().decisions[0]
     assert Reason.DRY_RUN in decision.reasons
     assert not merger.calls and not ledger.writes
+
+
+def test_live_queue_bounded_scan_rotates_across_restarts(tmp_path):
+    prs = [mk_pr(n) for n in (103, 101, 105, 102, 104)]
+    budget = Budget(max_prs=2)
+    rec, _, _ = make(tmp_path, prs, {}, budget=budget)
+    first = rec.run_cycle()
+    assert [d.pr.number for d in first.decisions] == [101, 102]
+    # The next process sees a reordered snapshot and a removed cursor key.
+    remaining = [pr for pr in reversed(prs) if pr.number != 102]
+    rec2, _, _ = make(tmp_path, remaining, {}, budget=budget)
+    second = rec2.run_cycle()
+    third = rec2.run_cycle()
+    assert [d.pr.number for d in second.decisions] == [103, 104]
+    assert [d.pr.number for d in third.decisions] == [105, 101]
+    assert all(d.action == ACTION_LEAVE for r in (first, second, third)
+               for d in r.decisions)
+
+
+def test_live_queue_plan_and_explicit_snapshot_do_not_move_execute_cursor(tmp_path):
+    prs = [mk_pr(n) for n in (101, 102, 103)]
+    budget = Budget(max_prs=1)
+    rec, _, _ = make(tmp_path, prs, {}, budget=budget)
+    assert rec.run_cycle().decisions[0].pr.number == 101
+    assert rec.run_cycle(prs=[prs[2], prs[0]]).decisions[0].pr.number == 103
+    assert rec.state["live_window_cursor_execute"] == prs[0].key
+    plan, _, _ = make(tmp_path, prs, {}, budget=budget, dry_run=True)
+    assert plan.run_cycle().decisions[0].pr.number == 101
+    assert plan.state["live_window_cursor_execute"] == prs[0].key
+    rec2, _, _ = make(tmp_path, prs, {}, budget=budget)
+    assert rec2.run_cycle().decisions[0].pr.number == 102
+
+
+def test_live_window_eventually_visits_every_key():
+    items = [SimpleNamespace(key=k) for k in ('C#1', 'A#2', 'A#1', 'B#1', 'C#2')]
+    cursor = None
+    seen = []
+    for _ in range(3):
+        window, cursor = select_window(items, 2, cursor)
+        assert len(window) == 2
+        seen.extend(p.key for p in window)
+        items.reverse()
+    assert seen == ['A#1', 'A#2', 'B#1', 'C#1', 'C#2', 'A#1']
+
+
+def test_live_window_resumes_after_removed_key():
+    items = [SimpleNamespace(key=k) for k in ('C#1', 'A#1', 'B#1')]
+    window, cursor = select_window(items, 2, 'A#2')
+    assert [p.key for p in window] == ['B#1', 'C#1']
+    assert cursor == 'C#1'
+    window, cursor = select_window(items, 8, cursor)
+    assert [p.key for p in window] == ['A#1', 'B#1', 'C#1']
+    assert cursor == 'C#1'
+
+
+def test_live_window_empty_keeps_cursor():
+    assert select_window([], 2, 'A#1') == ([], 'A#1')
+    assert select_window([SimpleNamespace(key='B#1')], 0, 'A#1') == ([], 'A#1')
+
+
+# Real observed public GitHub object identities, 2026-12-20 UTC.
+# Local state inputs are negative/positive test cases, not production receipts.
+def test_observed_external_merge_does_not_promote_task(tmp_path):
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+    merged_sha = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
+    pr = mk_pr(685, sha=head, state="closed", merged=True)
+    pr.merge_commit_sha = merged_sha
+    missions = {"%s#685" % REPO: mission(1, pr=685)}
+    rec, ledger, _ = make(tmp_path, [pr], missions)
+    d = rec.run_cycle().decisions[0]
+    assert d.merge_commit == merged_sha and d.merge_commit != head
+    assert Reason.MERGE_EVIDENCE_MISSING in d.reasons
+    assert not ledger.writes and not rec.merger.calls
+    assert not ledger.missions[pr.key].status == "succeeded"
+    assert rec.state["decided"][pr.key]["merge_commit"] == merged_sha
+    pr.merge_commit_sha = ""
+    d2 = rec.run_cycle().decisions[0]
+    assert d2.merge_commit is None
+    assert rec.state["decided"][pr.key]["merge_commit"] is None
+    assert not ledger.writes
+
+
+def test_merge_receipt_exact_public_object_identity():
+    from tools.merge_master.merge_receipt import matching_receipt, prior_execution_matches
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+    merged_sha = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
+    other = "9a605119b8090b86671902330461c64ec7865899"
+    ident = dict(head_sha=head, merge_sha=merged_sha, mission_id=1)
+    receipt = dict(sha=head, merge_commit=merged_sha, mission_id=1)
+    assert matching_receipt(receipt, **ident)
+    for wrong in (head, other, ""):
+        assert not matching_receipt(dict(receipt, merge_commit=wrong), **ident)
+    assert not matching_receipt(dict(receipt, mission_id=2), **ident)
+    assert not matching_receipt(dict(receipt, mission_id=True), **ident)
+    assert not matching_receipt({}, **ident)
+    assert not prior_execution_matches(dict(receipt, action="MERGE", reasons=["dry_run_eligible"]), **ident)
+    assert not prior_execution_matches(dict(receipt, action="SKIP"), **ident)
+    assert prior_execution_matches(dict(receipt, action="MERGE", reasons=[]), **ident)
+
+
+@pytest.mark.parametrize("payload,expected", [
+    ({"merged": True, "sha": "6f568c95f45aa96042837c326c0fe962d8ad5e09"}, True),
+    ({"merged": True}, False),
+    ({"merged": True, "sha": "deadbeef"}, False),
+    ({"merged": True, "sha": "0" * 40}, False),
+    ({"merged": "false", "sha": "6f568c95f45aa96042837c326c0fe962d8ad5e09"}, False),
+    ({"merged": False, "sha": "6f568c95f45aa96042837c326c0fe962d8ad5e09"}, False),
+    (["unexpected response"], False),
+])
+def test_live_http_merge_adapter_requires_execution_receipt(payload, expected):
+    """Real loopback HTTP transport; no live GitHub mutation."""
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+    from tools.merge_master.providers import GitHub, GitHubMerger
+
+    requests = []
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_PUT(self):
+            requests.append((self.path, json.loads(self.rfile.read(
+                int(self.headers["Content-Length"])))))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode("utf-8"))
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            gh = GitHub(token="")
+            gh.API = "http://127.0.0.1:%d" % server.server_port
+            result = GitHubMerger(gh).merge("TensorPhysics", 685, head)
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+    assert requests == [("/repos/%s/TensorPhysics/pulls/685/merge" % gh.OWNER,
+                         {"sha": head, "merge_method": "merge"})]
+    assert result["ok"] is expected
+    assert result["merge_commit"] == (payload["sha"] if expected else None)
+    if not expected:
+        assert "unconfirmed" in result["message"]
+
+
+def test_plan_observation_preserves_live_merge_receipt_across_restart(tmp_path):
+    # Existing public object identities are used only as software test inputs.
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+    merge = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
+    pr = mk_pr(685, sha=head, state="closed", merged=True)
+    pr.merge_commit_sha = merge
+    missions = {pr.key: mission(1, pr=685)}
+    receipt = {"sha": head, "merge_commit": merge, "mission_id": 1,
+               "action": ACTION_MERGE, "reasons": [], "attempts": 1}
+    (tmp_path / "state.json").write_text(
+        json.dumps({"decided": {pr.key: receipt}}), encoding="utf-8")
+    plan, plan_ledger, _ = make(tmp_path, [pr], missions, dry_run=True)
+    assert plan.run_cycle().decisions[0].action == ACTION_SKIP
+    assert not plan_ledger.writes and not plan.merger.calls
+    persisted = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    assert persisted["decided"][pr.key] == receipt
+    assert persisted["planned_decided"][pr.key]["action"] == ACTION_SKIP
+    # A new live process can still recover the exact interrupted writeback.
+    live, ledger, _ = make(tmp_path, [pr], missions)
+    result = live.run_cycle().decisions[0]
+    assert Reason.MERGE_EVIDENCE_MISSING not in result.reasons
+    assert len(ledger.writes) == 1 and not live.merger.calls
+    assert ledger.writes[0]["sha"] == head
+
+
+@pytest.mark.parametrize("change", [
+    "none", "draft", "closed", "merged", "blocked", "head", "base",
+    "target", "default", "base_repo", "branch_tip", "branch_error",
+    "missing_sha", "identical_tree", "tree_error", "wrong_commit", "invalid_tree",
+])
+def test_checked_live_merge_rereads_pr_and_default_branch(change):
+    """Actual loopback HTTP, including zero PUTs for stale evaluation."""
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+    from tools.merge_master.model import PullRequest
+    from tools.merge_master.providers import GitHub, GitHubMerger
+
+    repo = "TensorPlatform"
+    base = "435df9d3e6b9d404ddf71d454b9b3072e4df4695"
+    head = "fffd131cc75845a933c7c5192eb78acb941d59a9"
+    sha = "b" * 40
+    full_name = GitHub.OWNER + "/" + repo
+    root = "/repos/" + full_name
+    meta = {"full_name": full_name, "default_branch": "main"}
+    item = {"number": 1513, "state": "open", "draft": False, "merged": False,
+            "mergeable": True, "mergeable_state": "clean",
+            "head": {"sha": head}, "base": {"sha": base, "ref": "main",
+            "repo": {"full_name": full_name}}}
+    tip = {"name": "main", "commit": {"sha": base}}
+    # R73 observed two distinct public commits with identical trees:
+    # LBM #3635 base ce83f2a... and head cdcc013e..., both a5086a5...
+    if change == "identical_tree":
+        base = "ce83f2a747e25813f677c6a7e5986f6a84aaed57"
+        head = "cdcc013e34bef5e504002f13cac7d4d48e53211c"
+        item["base"]["sha"] = base
+        item["head"]["sha"] = head
+        tip["commit"]["sha"] = base
+    base_tree = "a5086a5e6daf1ea4b1bfa167764aefbce8e587c6"
+    head_tree = base_tree if change == "identical_tree" else "d" * 40
+    if change == "draft":
+        item["draft"] = True
+    elif change == "closed":
+        item["state"] = "closed"
+    elif change == "merged":
+        item["merged"] = True
+    elif change == "blocked":
+        item["mergeable_state"] = "blocked"
+    elif change == "head":
+        item["head"]["sha"] = sha
+    elif change == "base":
+        item["base"]["sha"] = sha
+    elif change == "target":
+        item["base"]["ref"] = "other"
+    elif change == "default":
+        meta["default_branch"] = "other"
+    elif change == "base_repo":
+        item["base"]["repo"]["full_name"] = "other/repo"
+    elif change == "branch_tip":
+        tip["commit"]["sha"] = sha
+    pr = PullRequest(repo, 1513, head, base_ref="main",
+                     base_sha="" if change == "missing_sha" else base)
+    requests = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def respond(self, data, status=200):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(data).encode("utf-8"))
+
+        def do_GET(self):
+            requests.append(("GET", self.path))
+            if self.path == root:
+                self.respond(meta)
+            elif self.path == root + "/pulls/1513":
+                self.respond(item)
+            elif self.path == root + "/git/commits/" + base:
+                self.respond({"sha": base, "tree": {"sha": base_tree}})
+            elif self.path == root + "/git/commits/" + head:
+                self.respond({"sha": base if change == "wrong_commit" else head,
+                              "tree": {"sha": "0" * 40 if change == "invalid_tree" else head_tree}},
+                             503 if change == "tree_error" else 200)
+            elif self.path == root + "/branches/main":
+                self.respond(tip, 503 if change == "branch_error" else 200)
+            else:
+                self.respond({}, 404)
+
+        def do_PUT(self):
+            requests.append(("PUT", self.path, json.loads(self.rfile.read(
+                int(self.headers["Content-Length"])))))
+            self.respond({"merged": True, "sha": sha})
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            gh = GitHub(token="")
+            gh.API = "http://127.0.0.1:%d" % server.server_port
+            result = GitHubMerger(gh).merge_checked(pr)
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+    if change == "none":
+        assert result["ok"] and result["merge_commit"] == sha
+        assert requests == [
+            ("GET", root), ("GET", root + "/pulls/1513"),
+            ("GET", root + "/git/commits/" + base),
+            ("GET", root + "/git/commits/" + head),
+            ("GET", root + "/branches/main"),
+            ("PUT", root + "/pulls/1513/merge", {"sha": head, "merge_method": "merge"}),
+        ]
+    else:
+        assert not result["ok"] and result["merge_commit"] is None
+        assert not any(req[0] == "PUT" for req in requests)
+        assert "preflight" in result["message"]
