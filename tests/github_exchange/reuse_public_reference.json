@@ -1,0 +1,49 @@
+{
+  "request": {
+    "work_package_id": "dem-ice-draft-reproduction",
+    "repo": "cxs503/TensorDEM",
+    "base_sha": "e60c638e3583fef10b1d39419dc4847612b06aee",
+    "goal": "Reproduce Archimedes draft benchmark",
+    "acceptance_criteria": [
+      "Retain original 5% draft and freeboard gate"
+    ],
+    "repro_command": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/run.py",
+    "allowed_paths": [
+      "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/verdict.json"
+    ],
+    "verification_profile": {
+      "kind": "scientific_reproduction",
+      "strict_nonzero_is_failure": true
+    }
+  },
+  "receipt": {
+    "schema": "tensor.reuse-receipt/1",
+    "catalog_sha256": "40bb4040032910cc05d316e211d590f4035424f7d2d24f4921a7e54b48a023a4",
+    "target_repo": "cxs503/TensorDEM",
+    "target_sha": "e60c638e3583fef10b1d39419dc4847612b06aee",
+    "findings": [
+      {
+        "repo": "cxs503/TensorFEM",
+        "path": "benchmarks/FEM-ICE-PLATE-FLEXURAL/verdict.json",
+        "snapshot_sha": "f38d6b9b094da52ca60033df6ed2482579a130be",
+        "observed_sha": "f38d6b9b094da52ca60033df6ed2482579a130be",
+        "state": "located"
+      },
+      {
+        "repo": "cxs503/TensorDEM",
+        "path": "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/verdict.json",
+        "snapshot_sha": "e60c638e3583fef10b1d39419dc4847612b06aee",
+        "observed_sha": "e60c638e3583fef10b1d39419dc4847612b06aee",
+        "state": "located"
+      }
+    ],
+    "decision": "review_required",
+    "blockers": [],
+    "scientific_verdict": null,
+    "authorization": false
+  },
+  "heads": {
+    "cxs503/TensorFEM": "f38d6b9b094da52ca60033df6ed2482579a130be",
+    "cxs503/TensorDEM": "e60c638e3583fef10b1d39419dc4847612b06aee"
+  }
+}
