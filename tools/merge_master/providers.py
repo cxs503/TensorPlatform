@@ -175,6 +175,41 @@ class GitHub:
                 return unavailable("incomplete_check_runs")
         return unavailable("check_runs_page_limit")
 
+    def pr_workflow_blockers(self, repo: str, sha: str) -> List[Dict[str, Any]]:
+        """A queued workflow may not have published any job check runs yet.
+
+        Return blocking evidence only; workflow success cannot substitute for
+        a successful job or satisfy a named required check. Refuse incomplete
+        snapshots rather than accepting the first page of a large response.
+        """
+        def block(error: str) -> List[Dict[str, Any]]:
+            return [{"name": "workflow-run-evidence", "head_sha": sha,
+                     "status": "completed", "conclusion": "failure",
+                     "error": error}]
+
+        r = self.http.request(
+            "%s/repos/%s/%s/actions/runs?event=pull_request&head_sha=%s&per_page=100"
+            % (self.API, self.OWNER, repo, sha), headers=self.headers)
+        if r.get("status") != 200:
+            return block("workflow_runs_unavailable")
+        body = r.get("json")
+        if not isinstance(body, dict):
+            return block("invalid_workflow_response")
+        runs, count = body.get("workflow_runs"), body.get("total_count")
+        if (not isinstance(runs, list) or not runs or type(count) is not int
+                or count != len(runs)):
+            return block("missing_or_incomplete_workflow_runs")
+        seen = set()
+        for run in runs:
+            if (not isinstance(run, dict) or type(run.get("id")) is not int
+                    or run["id"] in seen or run.get("head_sha") != sha
+                    or run.get("event") != "pull_request"):
+                return block("invalid_workflow_identity")
+            seen.add(run["id"])
+            if run.get("status") != "completed" or run.get("conclusion") != "success":
+                return block("workflow_not_successful:%d" % run["id"])
+        return []
+
     def main_sha(self, repo: str) -> Optional[str]:
         r = self.http.request(
             "%s/repos/%s/%s/branches/main" % (self.API, self.OWNER, repo),
@@ -266,7 +301,7 @@ class GitHubChecks:
         self._base: Dict[str, List[str]] = {}
 
     def for_sha(self, repo: str, sha: str) -> List[Dict[str, Any]]:
-        return self.gh.check_runs(repo, sha)
+        return self.gh.check_runs(repo, sha) + self.gh.pr_workflow_blockers(repo, sha)
 
     def main_failing(self, repo: str) -> List[str]:
         if repo in self._base:
