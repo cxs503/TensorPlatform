@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from . import gates as G
 from .audit import AuditLog, now_iso
 from .cycle_window import select_window
+from .merge_receipt import matching_receipt, prior_execution_matches
 from .model import (ACTION_LEAVE, ACTION_MERGE, ACTION_SKIP, Decision,
                     MissionRecord, PullRequest, Reason)
 
@@ -42,6 +43,7 @@ REASON_ZH = {
     Reason.ALREADY_DECIDED: "同 head SHA 已处理",
     Reason.BUDGET: "本轮治理预算用尽",
     Reason.MERGE_FAILED: "合并动作失败",
+    Reason.MERGE_EVIDENCE_MISSING: "外部合并缺本地执行凭证，独立复核待完成",
     Reason.WRITEBACK_FAILED: "任务状态回写失败",
     Reason.DRY_RUN: "plan 模式（判据全绿，未执行合并）",
 }
@@ -210,14 +212,31 @@ class Reconciler:
         d.mission_id = mission.mission_id if mission else None
         d.mission_status = mission.status if mission else ""
 
-        # 1) PR 已被合并（事实优先于账本）→ 只补回写：
-        #    覆盖「合并成功后崩溃」「别的合并器并了」「上一轮回写失败」三种情形
+        # 1) An external merge is a GitHub fact, not an acceptance receipt.
+        # Retry only the same locally executed merge; never substitute the PR head
+        # for the actual merge object or promote an unknown external merge.
         if pr.merged:
             d.action = ACTION_SKIP
             d.reasons = [Reason.ALREADY_MERGED]
             d.detail = "PR 已合并，无需再并"
-            d.merge_commit = prev.get("merge_commit") or pr.head_sha
-            self._writeback(d, mission, note="reconcile: PR already merged")
+            d.merge_commit = pr.merge_commit_sha or None
+            ident = {"head_sha": pr.head_sha, "merge_sha": d.merge_commit,
+                     "mission_id": d.mission_id}
+            pending = (self.state.get("writeback_pending") or {}).get(key)
+            observed = (self.state.get("observed_merge_receipts") or {}).get(key)
+            retry = (prior_execution_matches(prev, **ident)
+                     or matching_receipt(pending, **ident))
+            if retry:
+                self._writeback(d, mission, note="reconcile: local execution receipt; merge_sha="
+                                                + d.merge_commit)
+                if not self.dry_run:
+                    self.state.setdefault("observed_merge_receipts", {})[key] = {
+                        "sha": pr.head_sha, "merge_commit": d.merge_commit,
+                        "mission_id": d.mission_id,
+                    }
+            elif not matching_receipt(observed, **ident):
+                d.reasons.append(Reason.MERGE_EVIDENCE_MISSING)
+                d.detail += "；外部合并或历史执行凭证未核实，不回写任务成功"
             self._remember(d, prev)
             return self._finish(d)
 
@@ -321,6 +340,7 @@ class Reconciler:
             self.state.setdefault("writeback_pending", {})[d.pr.key] = {
                 "mission_id": mission.mission_id, "repo": d.pr.repo,
                 "pr": d.pr.number, "sha": d.pr.head_sha,
+                "merge_commit": d.merge_commit,
                 "at": now_iso(), "error": str(res.get("error"))[:200]}
             self.audit.append("writeback_failed", {
                 "pr": d.pr.key, "mission_id": mission.mission_id,
@@ -335,7 +355,8 @@ class Reconciler:
         decided[d.pr.key] = {
             "sha": d.pr.head_sha, "action": d.action, "reasons": d.reasons,
             "at": d.decided_at, "attempts": attempts,
-            "merge_commit": d.merge_commit or prev.get("merge_commit"),
+            "merge_commit": (d.merge_commit if d.pr.merged else
+                             d.merge_commit or prev.get("merge_commit")),
             "mission_id": d.mission_id,
         }
         q = self.state.setdefault("queue", {})

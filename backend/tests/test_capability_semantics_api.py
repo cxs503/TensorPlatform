@@ -236,7 +236,7 @@ def test_committed_artifacts_serve_all_endpoints(monkeypatch):
 
     这是 attempt-2 修的真缺陷：工件曾未随分支提交 → 服务侧恒 503（端点形同虚设）。
     """
-    art = ROOT / "artifacts/capability_semantics"
+    art = ROOT / "docs/capability_semantics/evidence"
     required = ["semantic_layers.json", "evidence_audit_after_patch.json",
                 "misuse_report.json", "registry_patch.json", "dependency_graph.json",
                 "dependency_graph.dot", "verification_debt.json", "acceptance.json",

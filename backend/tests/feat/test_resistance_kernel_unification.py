@@ -82,9 +82,9 @@ def _function_calls(path: Path, function_name: str, call_name: str) -> set[str]:
     return found
 
 
-def test_public_endpoint_delegates_physics_to_shared_kernel():
-    calls = _function_calls(BACKEND / "api" / "calculations.py", "calc_resistance", "resistance_breakdown")
-    assert {"length", "beam", "draft", "cb", "speed", "rho", "nu", "wetted_surface_m2", "form_factor"} <= calls
+def test_public_endpoint_delegates_physics_to_holtrop_kernel():
+    calls = _function_calls(BACKEND / "api" / "calculations.py", "calc_resistance", "hm_resistance")
+    assert {"length", "beam", "draft", "cb", "speed_ms", "rho", "nu", "wet_surface"} <= calls
 
 
 def test_benchmark_path_uses_the_same_shared_kernel():

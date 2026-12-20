@@ -293,7 +293,9 @@ class GitHubQueue:
             mergeable_state=str(d.get("mergeable_state") or ""),
             base_ref=((d.get("base") or {}).get("ref") or "main"),
             base_sha=((d.get("base") or {}).get("sha") or ""),
-            title=str(d.get("title") or "")[:120])
+            title=str(d.get("title") or "")[:120],
+            merge_commit_sha=(d.get("merge_commit_sha") or "")
+            if bool(d.get("merged") or d.get("merged_at")) else "")
 
     def list_awaiting(self) -> List[PullRequest]:
         out: List[PullRequest] = []

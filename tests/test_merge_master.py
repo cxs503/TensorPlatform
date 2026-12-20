@@ -369,21 +369,26 @@ def test_second_cycle_is_idempotent(tmp_path):
 # 8. 崩溃恢复：回写失败 → 落 writeback_pending；下一轮按 merged 事实补写
 # --------------------------------------------------------------------------- #
 def test_writeback_failure_is_retried_on_next_cycle(tmp_path):
-    pr = mk_pr(801)
+    pr = mk_pr(801, sha="a" * 40)
     missions = {"%s#801" % REPO: mission(9801, pr=801)}
     ledger = FakeLedger(missions, writeback_ok=False)
-    rec, _l, _a = make(tmp_path, [pr], missions, ledger=ledger)
+    rec, _l, _a = make(tmp_path, [pr], missions, ledger=ledger,
+                       merger=FakeMerger(commit="b" * 37))
     d = rec.run_cycle().decisions[0]
     assert d.action == ACTION_MERGE
     assert Reason.WRITEBACK_FAILED in d.reasons
     assert "%s#801" % REPO in rec.state["writeback_pending"]
 
     ledger.writeback_ok = True
-    merged = mk_pr(801, state="closed", merged=True)
+    merged = mk_pr(801, sha=pr.head_sha, state="closed", merged=True)
+    merged.merge_commit_sha = d.merge_commit
     rec2, _l2, _a2 = make(tmp_path, [merged], missions, ledger=ledger)
     d2 = rec2.run_cycle().decisions[0]
     assert d2.action == ACTION_SKIP and Reason.ALREADY_MERGED in d2.reasons
     assert ledger.writes[-1]["state"] == "merged"
+    assert d2.merge_commit == d.merge_commit
+    assert rec2.run_cycle().decisions[0].merge_commit == d.merge_commit
+    assert len(ledger.writes) == 2
 
 
 def test_merge_api_failure_leaves_pr_in_queue(tmp_path):
@@ -608,3 +613,43 @@ def test_live_window_resumes_after_removed_key():
 def test_live_window_empty_keeps_cursor():
     assert select_window([], 2, 'A#1') == ([], 'A#1')
     assert select_window([SimpleNamespace(key='B#1')], 0, 'A#1') == ([], 'A#1')
+
+
+# Real observed public GitHub object identities, 2026-12-20 UTC.
+# Local state inputs are negative/positive test cases, not production receipts.
+def test_observed_external_merge_does_not_promote_task(tmp_path):
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+    merged_sha = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
+    pr = mk_pr(685, sha=head, state="closed", merged=True)
+    pr.merge_commit_sha = merged_sha
+    missions = {"%s#685" % REPO: mission(1, pr=685)}
+    rec, ledger, _ = make(tmp_path, [pr], missions)
+    d = rec.run_cycle().decisions[0]
+    assert d.merge_commit == merged_sha and d.merge_commit != head
+    assert Reason.MERGE_EVIDENCE_MISSING in d.reasons
+    assert not ledger.writes and not rec.merger.calls
+    assert not ledger.missions[pr.key].status == "succeeded"
+    assert rec.state["decided"][pr.key]["merge_commit"] == merged_sha
+    pr.merge_commit_sha = ""
+    d2 = rec.run_cycle().decisions[0]
+    assert d2.merge_commit is None
+    assert rec.state["decided"][pr.key]["merge_commit"] is None
+    assert not ledger.writes
+
+
+def test_merge_receipt_exact_public_object_identity():
+    from tools.merge_master.merge_receipt import matching_receipt, prior_execution_matches
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+    merged_sha = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
+    other = "9a605119b8090b86671902330461c64ec7865899"
+    ident = dict(head_sha=head, merge_sha=merged_sha, mission_id=1)
+    receipt = dict(sha=head, merge_commit=merged_sha, mission_id=1)
+    assert matching_receipt(receipt, **ident)
+    for wrong in (head, other, ""):
+        assert not matching_receipt(dict(receipt, merge_commit=wrong), **ident)
+    assert not matching_receipt(dict(receipt, mission_id=2), **ident)
+    assert not matching_receipt(dict(receipt, mission_id=True), **ident)
+    assert not matching_receipt({}, **ident)
+    assert not prior_execution_matches(dict(receipt, action="MERGE", reasons=["dry_run_eligible"]), **ident)
+    assert not prior_execution_matches(dict(receipt, action="SKIP"), **ident)
+    assert prior_execution_matches(dict(receipt, action="MERGE", reasons=[]), **ident)

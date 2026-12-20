@@ -25,7 +25,8 @@ class Reason:
     ALREADY_MERGED = "already_merged"          # 幂等：无需再并
     ALREADY_DECIDED = "already_decided"        # 同 head SHA 已判过并合并
     BUDGET = "budget_exhausted"                # 本轮治理预算用尽
-    MERGE_FAILED = "merge_api_failed"          # 合并动作本身失败
+    MERGE_FAILED = "merge_api_failed"
+    MERGE_EVIDENCE_MISSING = "merge_execution_receipt_missing"          # 合并动作本身失败
     WRITEBACK_FAILED = "mission_writeback_failed"
     DRY_RUN = "dry_run_eligible"               # plan 模式：本来可并，未执行
 
@@ -48,6 +49,7 @@ class PullRequest:
     base_ref: str = "main"
     title: str = ""
     base_sha: str = ""
+    merge_commit_sha: str = ""
 
     @property
     def key(self) -> str:
@@ -59,6 +61,7 @@ class PullRequest:
             "branch": self.branch, "state": self.state, "merged": self.merged,
             "mergeable": self.mergeable, "mergeable_state": self.mergeable_state,
             "base_ref": self.base_ref, "base_sha": self.base_sha,
+            "merge_commit_sha": self.merge_commit_sha if self.merged else "",
         }
 
 

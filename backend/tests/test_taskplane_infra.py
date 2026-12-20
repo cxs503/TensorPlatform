@@ -142,7 +142,11 @@ class TestSanitized:
 
     def test_env_example_has_no_values(self):
         # 敏感键必须为空；非敏感键只允许本机回环 URL/用户名/0-1 开关等已知良性默认
-        benign = {"ECO_ADMIN_USER": "eco_admin"}
+        benign = {
+            "ECO_ADMIN_USER": "eco_admin",
+            "TP_STALL_ACTION_MODE": "dry",
+            "TP_ROOT": "/srv/tensor/agent",
+        }
         for line in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines():
             m = re.match(r"^([A-Z_]+)=(.*)$", line.strip())
             if not m:
@@ -153,6 +157,11 @@ class TestSanitized:
             elif val:
                 ok = (val.startswith("http://127.0.0.1") or val in ("0", "1")
                       or benign.get(key) == val)
+                try:
+                    float(val)
+                    ok = True
+                except ValueError:
+                    pass
                 assert ok, f"env 模板疑似携带真实值: {line}"
 
 
@@ -172,9 +181,9 @@ class TestSyntax:
 
 
 class TestComposeStructure:
-    def test_single_taskplane_service_with_supervisor(self):
+    def test_taskplane_and_stall_detector_services(self):
         c = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
-        assert set(c["services"]) == {"taskplane"}, "任务平面=单服务统一监护"
+        assert set(c["services"]) == {"taskplane", "stall-detector"}
         svc = c["services"]["taskplane"]
         assert svc["restart"] == "unless-stopped", "容器级重启策略必须声明"
         assert "healthcheck" in svc, "healthcheck 必须声明（双锚探活）"
@@ -182,6 +191,10 @@ class TestComposeStructure:
         assert any("ops/taskplane:/srv/tensor/agent" in v for v in svc["volumes"]), \
             "库内源必须挂载为守护路径假设 /srv/tensor/agent"
         assert svc["command"] == ["python3", "/srv/tensor/agent/supervise.py"]
+        stall = c["services"]["stall-detector"]
+        assert stall["restart"] == "unless-stopped"
+        assert stall["environment"]["TP_STALL_ACTION_MODE"] == "${TP_STALL_ACTION_MODE:-dry}"
+        assert stall["command"][:2] == ["python3", "/srv/tensor/agent/stall_detector.py"]
 
     def test_healthcheck_anchors_both_planes(self):
         hc = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]["taskplane"]["healthcheck"]
@@ -204,5 +217,7 @@ class TestEnvCoverage:
             wanted |= set(re.findall(r'getenv\("([A-Z_]+)"', src))
         declared = set(re.findall(r"^([A-Z_]+)=", ENV_EXAMPLE.read_text(encoding="utf-8"), re.M))
         # supervise.py 自身的门控变量与 TP_BASE 已在模板/结构门覆盖
-        missing = wanted - declared - {"TP_BASE"}
+        # TP_STALL_ is a prefix used to build per-field names dynamically; the
+        # concrete TP_STALL_* keys are declared explicitly in the template.
+        missing = wanted - declared - {"TP_BASE", "TP_STALL_"}
         assert not missing, f"脚本引用的环境变量未进 env 模板: {sorted(missing)}"

@@ -1,0 +1,36 @@
+{
+  "note": "合成语料压测；每档独立库，rounds=100，limit=20",
+  "scaling": [
+    {
+      "limit": 20,
+      "max_ms": 5.939,
+      "median_ms": 0.843,
+      "n_entries": 100,
+      "p95_ms": 2.371,
+      "pass": true,
+      "rounds": 100,
+      "threshold_ms": 100.0
+    },
+    {
+      "limit": 20,
+      "max_ms": 15.008,
+      "median_ms": 4.747,
+      "n_entries": 300,
+      "p95_ms": 9.23,
+      "pass": true,
+      "rounds": 100,
+      "threshold_ms": 100.0
+    },
+    {
+      "limit": 20,
+      "max_ms": 15.164,
+      "median_ms": 5.52,
+      "n_entries": 1000,
+      "p95_ms": 13.563,
+      "pass": true,
+      "rounds": 100,
+      "threshold_ms": 100.0
+    }
+  ],
+  "threshold_ms": 100.0
+}

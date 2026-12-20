@@ -177,7 +177,10 @@ def require_role(*allowed_roles: str):
     normalized_roles = {str(role).lower() for role in allowed_roles}
 
     async def role_checker(current_user: dict = Depends(require_auth)) -> dict:
-        current_role = str(current_user.get("role") or "").split(".")[-1].lower()
+        raw_role = current_user.get("role") or ""
+        if isinstance(raw_role, bytes):
+            raw_role = raw_role.decode("utf-8", errors="replace")
+        current_role = str(raw_role).split(".")[-1].lower()
         if (
             current_role not in normalized_roles
             and current_role != "admin"

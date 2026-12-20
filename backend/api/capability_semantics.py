@@ -1,6 +1,6 @@
 """能力台账语义三元分层 API — /api/v1/tensor/capabilities/semantics/*
 
-把 ``tools/capability_semantics`` 的产物（``artifacts/capability_semantics/``）暴露为
+把 ``tools/capability_semantics`` 的产物（``docs/capability_semantics/evidence/``）暴露为
 可调用端点，供前端能力中心与审计脚本机器复核：
 
 =========================================  ==========================================
@@ -39,7 +39,7 @@ from api.deps import require_auth  # noqa: E402
 router = APIRouter(prefix="/tensor/capabilities/semantics", tags=["能力台账语义分层"])
 logger = logging.getLogger(__name__)
 
-ARTIFACT_DIR = _API_ROOT / "artifacts" / "capability_semantics"
+ARTIFACT_DIR = _API_ROOT / "docs" / "capability_semantics" / "evidence"
 ENGINE_NAME = "tp_capability_semantics"  # 私有包名：避开 backend/tools 影子包
 
 
