@@ -178,7 +178,7 @@ def test_green_pr_merges_writes_back_and_records_rollback(tmp_path):
     pr = mk_pr(101)
     rec, ledger, audit = make(tmp_path, [pr], {"%s#101" % REPO: mission(9001)})
     rep = rec.run_cycle()
-    assert rep.counts() == {"total": 1, "merged": 1, "left": 0, "skipped": 0}
+    assert rep.counts() == {"total": 1, "merged": 1, "left": 0, "skipped": 0, "planned": 0}
     d = rep.decisions[0]
     assert d.action == ACTION_MERGE and d.merge_commit == "deadbeef101"
     assert ledger.writes and ledger.writes[0]["state"] == "merged"
@@ -345,6 +345,13 @@ def test_dry_run_never_merges_or_writes_back(tmp_path):
     d = rep.decisions[0]
     assert d.action == ACTION_MERGE and Reason.DRY_RUN in d.reasons
     assert merger.calls == [] and ledger.writes == []
+    assert rep.counts() == {"total": 1, "merged": 0, "left": 0,
+                            "skipped": 0, "planned": 1}
+    assert rep.to_json()["counts"]["merged"] == 0
+    assert rep.to_json()["counts"]["planned"] == 1
+    assert rec.state["last_cycle"] == rep.counts()
+    assert rep.merges() == []
+    assert rep.plans() == [d]
 
 
 # --------------------------------------------------------------------------- #

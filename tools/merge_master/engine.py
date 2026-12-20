@@ -74,10 +74,11 @@ class CycleReport:
 
     def counts(self) -> Dict[str, int]:
         c = {"total": len(self.decisions), "merged": 0, "left": 0,
-             "skipped": 0}
+             "skipped": 0, "planned": 0}
         for d in self.decisions:
             if d.action == ACTION_MERGE:
-                c["merged"] += 1
+                c["planned" if self.dry_run or Reason.DRY_RUN in d.reasons
+                  else "merged"] += 1
             elif d.action == ACTION_LEAVE:
                 c["left"] += 1
             else:
@@ -88,7 +89,12 @@ class CycleReport:
         return [d for d in self.decisions if d.action == ACTION_LEAVE]
 
     def merges(self) -> List[Decision]:
-        return [d for d in self.decisions if d.action == ACTION_MERGE]
+        return [d for d in self.decisions if d.action == ACTION_MERGE
+                and not self.dry_run and Reason.DRY_RUN not in d.reasons]
+
+    def plans(self) -> List[Decision]:
+        return [d for d in self.decisions if d.action == ACTION_MERGE
+                and (self.dry_run or Reason.DRY_RUN in d.reasons)]
 
     def to_json(self) -> Dict[str, Any]:
         return {
@@ -422,5 +428,6 @@ class Reconciler:
         self.audit.append("cycle_end", {
             "cycle": cycle, "counts": rep.counts(),
             "merges": [d.pr.key for d in rep.merges()],
+            "planned": [d.pr.key for d in rep.plans()],
             "leaves": {d.pr.key: d.reasons for d in rep.leaves()}})
         return rep
