@@ -98,10 +98,13 @@ def _engine_for(dsn: str):
     """Create an engine, tolerating psycopg/psycopg2 driver naming differences."""
     _pg_version_shim()
     url = make_url(dsn)
-    candidates = [url]
-    for drv in ("psycopg", "psycopg2"):
-        if url.drivername != drv:
-            candidates.append(url.set(drivername=drv))
+    candidates = []
+    for drv in ("psycopg2", "psycopg"):
+        candidate = url.set(drivername=f"postgresql+{drv}")
+        if candidate not in candidates:
+            candidates.append(candidate)
+    if url not in candidates:
+        candidates.append(url)
     last_err: Exception | None = None
     for cand in candidates:
         try:
@@ -149,8 +152,14 @@ def missions_env():
             )
         ).first()
     if not has_table:
+        schema_sql = "\n".join(
+            line for line in SCHEMA_ASSET.read_text(encoding="utf-8").splitlines()
+            if "TO foundation;" not in line
+        )
         with engine.connect() as conn:
-            conn.exec_driver_sql(SCHEMA_ASSET.read_text(encoding="utf-8"))
+            if conn.dialect.driver == "psycopg":
+                schema_sql = schema_sql.replace("%", "%%")
+            conn.exec_driver_sql(schema_sql)
             conn.commit()
 
     db = SessionLocal()
@@ -222,7 +231,10 @@ def missions_env():
         "eng2": _token(3, "m8578_eng2", "ENGINEER"),
     }
     client = TestClient(app)
-    yield client, headers
+    # Mission-boundary tests must not depend on the worker checkout layout.
+    from unittest.mock import patch
+    with patch("api.tensor_missions._repo_resolvable", side_effect=lambda name: name == GOOD_REPO):
+        yield client, headers
     app.dependency_overrides.pop(get_db, None)
     engine.dispose()
 
@@ -234,7 +246,7 @@ CLAIM = "/api/v1/tensor/missions/claim"
 
 
 def _create(client, headers, **overrides):
-    payload = {"goal": "boundary probe mission goal", "repo": GOOD_REPO}
+    payload = {"goal": "【锚点=NEW:mission boundary regression】 boundary probe mission goal", "repo": GOOD_REPO}
     payload.update(overrides)
     return client.post(CREATE, headers=headers, json=payload)
 
@@ -283,7 +295,7 @@ def test_b2_repo_outside_whitelist_rejected_422(missions_env):
 
 def test_b3_task_key_duplicate_create_is_idempotent(missions_env):
     client, headers = missions_env
-    payload = {"goal": "idempotent create probe", "repo": GOOD_REPO,
+    payload = {"goal": "【锚点=NEW:mission boundary regression】 idempotent create probe", "repo": GOOD_REPO,
                "task_key": "m8578.idem.key"}
     r1 = client.post(CREATE, headers=headers["eng1"], json=payload)
     assert r1.status_code == 200, r1.text
@@ -299,7 +311,7 @@ def test_b3_task_key_duplicate_create_is_idempotent(missions_env):
 
 def test_b3b_task_key_conflicting_fields_rejected_409(missions_env):
     client, headers = missions_env
-    payload = {"goal": "idempotent create probe", "repo": GOOD_REPO,
+    payload = {"goal": "【锚点=NEW:mission boundary regression】 idempotent create probe", "repo": GOOD_REPO,
                "task_key": "m8578.idem.key"}
     r = client.post(CREATE, headers=headers["eng1"],
                     json={**payload, "goal": "a different goal entirely"})

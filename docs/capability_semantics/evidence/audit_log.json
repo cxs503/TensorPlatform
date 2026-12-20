@@ -1,0 +1,56 @@
+[
+ {
+  "artifact": "semantic_layers.json",
+  "prev": "",
+  "record_sha256": "9814cb27fcaa76b70429cb9798a62f61e446f13e44ccaa7c5014031479527f86",
+  "sha256": "b4784ba59f28c23c6492cec94b0162a379ce8c2a2bf30a28ca65388bb9dbafb8"
+ },
+ {
+  "artifact": "evidence_audit.json",
+  "prev": "9814cb27fcaa76b70429cb9798a62f61e446f13e44ccaa7c5014031479527f86",
+  "record_sha256": "edbe0a4df69a837cc3a580e929888f57ca724c654884aaeb797e75186f0fc97a",
+  "sha256": "02ef4435a35bbf08c17f57093891e741d0b2f23134f262b6c8292ea6313a6394"
+ },
+ {
+  "artifact": "evidence_audit_after_patch.json",
+  "prev": "edbe0a4df69a837cc3a580e929888f57ca724c654884aaeb797e75186f0fc97a",
+  "record_sha256": "5c3f211e6060acfdf2a0dac37ef75b138461f2b969699ca43a6c338da501e70c",
+  "sha256": "6524ff9834c1752d35e64d9e784593c903219a76c09d1d90bf861a89c69bd68f"
+ },
+ {
+  "artifact": "misuse_report.json",
+  "prev": "5c3f211e6060acfdf2a0dac37ef75b138461f2b969699ca43a6c338da501e70c",
+  "record_sha256": "2967f50cd22f12be5147eccd849fc02035216044a87636ee7146f795e55f50cc",
+  "sha256": "6ea1de4d14ef15d00cdb63b4f528ae932379fcd015b75267bac2288b0175823c"
+ },
+ {
+  "artifact": "registry_patch.json",
+  "prev": "2967f50cd22f12be5147eccd849fc02035216044a87636ee7146f795e55f50cc",
+  "record_sha256": "827159fb6cedfd0a8e7d58dafb6a835ebbd9f3b2ff6c93da1bacefd1cbcec68b",
+  "sha256": "a05a5f3e0ea613a1b1b1a688db5af20f31e9abfcf4e68079c7a0c8dc778b6c12"
+ },
+ {
+  "artifact": "dependency_graph.json",
+  "prev": "827159fb6cedfd0a8e7d58dafb6a835ebbd9f3b2ff6c93da1bacefd1cbcec68b",
+  "record_sha256": "d480453680ca6db41dc7ff0a1749e8de3bbc37369f369aefcc06628a5b413303",
+  "sha256": "a3161aff30c611b0984b535a82e3dd22d82b9d2b813cf640d70a2557de4925ea"
+ },
+ {
+  "artifact": "dependency_graph.dot",
+  "prev": "d480453680ca6db41dc7ff0a1749e8de3bbc37369f369aefcc06628a5b413303",
+  "record_sha256": "50936003373c3e3ddc4555aef1d7a00265d00fff8642cf238113f224034f5de5",
+  "sha256": "aa8961a5f35cda3334b14353dcc557e58a688ec7a4c9e704bf7cca26e56d5f31"
+ },
+ {
+  "artifact": "figures.json",
+  "prev": "50936003373c3e3ddc4555aef1d7a00265d00fff8642cf238113f224034f5de5",
+  "record_sha256": "13dedc614603a2ed47c947d676f9eebf0ecf254d43f3545911c2e3e56d770962",
+  "sha256": "cc74fb87006ca7d17a7f93a18bbffc74d3969e2e67dce8d18a0a07f244e63f3d"
+ },
+ {
+  "artifact": "acceptance.json",
+  "prev": "13dedc614603a2ed47c947d676f9eebf0ecf254d43f3545911c2e3e56d770962",
+  "record_sha256": "cee45586783fb9373a4c271fbe6668a5930aa00ee5ad503262d37ce513f1bdc7",
+  "sha256": "4eb0544db3e7c8bab29e606953700eeef4979dadb0a39a360e81ed42ba303c04"
+ }
+]

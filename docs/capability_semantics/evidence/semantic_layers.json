@@ -1,0 +1,4925 @@
+{
+ "stats": {
+  "bound_endpoint_module_count": 1014,
+  "bound_endpoint_path_count": 1014,
+  "capability_entries": 21,
+  "capability_only_count": 2,
+  "class_assignment_ratio": 1.0,
+  "class_distribution": {
+   "capability+delivery": 4,
+   "capability+delivery+evidence": 15,
+   "capability_only": 2
+  },
+  "declaration_sources": {
+   "capability_config": "capability_config",
+   "ledger": "ledger"
+  },
+  "endpoint_module_count": 11,
+  "entry_loss_ratio": 0.0,
+  "ledger_entries": 21,
+  "lost_entries": 0,
+  "lost_ids": [],
+  "orphan_delivery_count": 6,
+  "orphan_delivery_ratio": 0.0059,
+  "orphan_modules": [
+   {
+    "endpoint_count": 2,
+    "path": "backend/api/domain/coupling_clock_sync.py",
+    "sha256": "be9dc7db8a0691b18d804a940477c4d04abc0d1256ba9d637dc4db2c6025bb62",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   {
+    "endpoint_count": 4,
+    "path": "backend/api/domain/ice_uq.py",
+    "sha256": "c0e248498d1c351e2a991f1703d1904529e33921e4e609b70a6569dc6d412372",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   {
+    "endpoint_count": 1,
+    "path": "backend/api/domain/ship_batch.py",
+    "sha256": "b187219dc428ff6ae0ddd4caf79c1b09e796765a41f6f249a75d527a3ab83d8c",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   {
+    "endpoint_count": 6,
+    "path": "backend/api/domain/ship_green.py",
+    "sha256": "8d91c80cb6df82c2aae2e76d1cd011431f02b0833317a7255dcaf24a3b417562",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   {
+    "endpoint_count": 5,
+    "path": "backend/api/domain/ship_samples.py",
+    "sha256": "70daf3ca5cf2f7a8abfa409ebbdf184147408c1b89230614b08613ff137c7036",
+    "verbs": [
+     "GET",
+     "POST"
+    ]
+   },
+   {
+    "endpoint_count": 6,
+    "path": "backend/api/domain/ship_vibration.py",
+    "sha256": "601d97cbce56c2283d1d5a79f778f003dcdf5b7376d531e2344274d46b04f0e4",
+    "verbs": [
+     "POST"
+    ]
+   }
+  ],
+  "tier_coverage_ratio": {
+   "both": 0.7143,
+   "capability": 1.0,
+   "delivery": 0.9048,
+   "evidence": 0.7143
+  },
+  "tier_node_counts": {
+   "capability": 21,
+   "delivery": 1589,
+   "evidence": 285
+  },
+  "tier_populated_capabilities": {
+   "capability": 21,
+   "delivery": 19,
+   "evidence": 15
+  },
+  "tier_populated_ratio": 0.9048,
+  "unclassified_capabilities": [
+   "dev.probe",
+   "dev.services"
+  ],
+  "unparsable_by_source": {},
+  "warnings": [
+   "excluded_globs: artifacts/capability_semantics/**|docs/reports/P266W2_N10_*|docs/reports/P266W1_N10_*|docs/reports/capability_semantics/**|tools/capability_semantics/**|docs/runbooks/capability_evidence_debt.md"
+  ]
+ },
+ "triples": [
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "ai.predict",
+   "declared_level": "NOT_SUPPORTED",
+   "declared_levels": {
+    "capability_config": "NOT_SUPPORTED",
+    "ledger": "NOT_SUPPORTED"
+   },
+   "derived_level": "REAL",
+   "domain": "AI",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NUMERIC_PASS_VERIFIED",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 33,
+      "doc": 22,
+      "endpoint": 0,
+      "test": 23,
+      "verified": 15
+     },
+     "count": 93,
+     "endpoints": 13,
+     "numeric_asserts": 426,
+     "sample": [
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 4,
+       "kind": "code",
+       "line": 49,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/cascade_scorer.py",
+       "quote": "0.0, description=\"Gaussian noise std (surrogate uncertainty)\"",
+       "sha256": "6f286e13a96f589ee2fc6d4aedcaf82d43f872bf46998c18ec8c291743b99313",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 6,
+       "kind": "code",
+       "line": 5,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/digital_twin.py",
+       "quote": "GET  /health                     orchestrator + surrogate health, latencies",
+       "sha256": "06b9bd8c482eb93bb809628720cf5cbc45047efac9278ee376c94802dbd26467",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 3,
+       "kind": "code",
+       "line": 23,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/ice_optimization.py",
+       "quote": "use_surrogate: bool = Field(default=True, description=\"Enable surrogate model acceleration\")",
+       "sha256": "24f7030381798c301cc69b838301d1fd7be2fc202e2331119aac260d21fda4b1",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 25,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/cascade_scorer.py",
+       "quote": "│  MEDIUM FIDELITY        │  reduced-order / surrogate model",
+       "sha256": "33fef10dccb459610d3e960140358fe8b02d189c9980e067a2cce4930be12d2f",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 5,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/__init__.py",
+       "quote": "``SurrogateRegistry``   five physics surrogates behind one ``predict`` contract",
+       "sha256": "165eec2d2afd2fee7b99c8071aa53c2dd4e15fbf96b6f155a2f5003eaf0480a9",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 5,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/bayesian_updater.py",
+       "quote": "→ prediction uncertainty quantification",
+       "sha256": "9c1ac985457145d708c8cd9315d584cb82d47e22b28a55a4ba77ec0d239ea450",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 6,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/dt_orchestrator.py",
+       "quote": "``API_VERSION`` / ``SCHEMA_VERSION`` and the surrogate contract fingerprint;",
+       "sha256": "7f6af4abc59c9523ac4c33e5bcc8c3c0fc293f2a5bb3b965f2143b84f710e7d0",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/models/__init__.py",
+       "quote": "\"\"\"Physics reference models behind the digital-twin surrogates.\"\"\"",
+       "sha256": "fe188ecd8b2fcc633d029595b93e386e3b0c972905c680d70039b765f813a0e7",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 46,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/models/fatigue.py",
+       "quote": "``(Hs/HS_IACS)**2`` law is *not* physical -- it under-predicts the stress (and",
+       "sha256": "edea1ac169a8a051cfb8a4c2d76edcc20374ef0a1efcdd4cf5872d3ed3d45b8e",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 54,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/models/seakeeping.py",
+       "quote": "#: Downstream consumers (digital-twin surrogate, speed loss / green-ship models) must",
+       "sha256": "e6266f6a04ce99890b3850bea09e1159e44e4ddd3b0cb8e94fd817368fb34f7e",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/online_predictor.py",
+       "quote": "\"\"\"Online performance prediction: current state + environment forecast + voyage plan.",
+       "sha256": "df5e93aacb87ede1dc177ab5d3149f8797ca1f343cf34d1962e9fc03f53a2250",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "ai.predict",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/pce.py",
+       "quote": "\"\"\"Polynomial chaos expansion (PCE) surrogate engine.",
+       "sha256": "217697bccf6a0b1b556ebfe22db8007e313f9f8bd908e391d1694c8a87ab1aba",
+       "stub_markers": [],
+       "subject_hit": true
+      }
+     ]
+    },
+    "evidence": {
+     "count": 15,
+     "min_error_pct": 0.0,
+     "numeric_pass_count": 5,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/audit/m1653_fatigue_astm_verification.md",
+       "ref": "docs/audit/m1653_fatigue_astm_verification.md",
+       "sha256": "209e8558643b800b7a948501ea19581132cc591584b5d461f34af543a532bc8f",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.2 fail_quote=True negative_verdict=False",
+       "path": "docs/audit/manoeuvring_verification_debt.md",
+       "ref": "docs/audit/manoeuvring_verification_debt.md",
+       "sha256": "a4a5799fdde84aebcce67f8c9890e02d6ef838dc9154c6ef8462a6283f8a8c79",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/m1692/FATIGUE_LOAD_PATH_VERIFICATION.md",
+       "ref": "docs/m1692/FATIGUE_LOAD_PATH_VERIFICATION.md",
+       "sha256": "196f31f385a4bcbc6e9c36876fe13aea915927c3f7086eb3a0d23dcb6f2ab639",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.1898 fail_quote=False negative_verdict=False",
+       "path": "docs/pce_analytic_verification/REPORT.md",
+       "ref": "docs/pce_analytic_verification/REPORT.md",
+       "sha256": "07b7771a75d04e638b14ce6509821362ddd1ab90a33b8a641f5511cb6cb09b0b",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1847_dt_seakeeping_surrogate_verification.md",
+       "ref": "docs/reports/m1847_dt_seakeeping_surrogate_verification.md",
+       "sha256": "04a0024302da5ef8ce036dc0f2614c56748ffea07c570b76011bd8fef27d1d72",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.1 fail_quote=True negative_verdict=False",
+       "path": "docs/ship_calc_verification_report.md",
+       "ref": "docs/ship_calc_verification_report.md",
+       "sha256": "737989646234a219b18af66a30e3bdf903f483f06656a6b4bc023066e87883f4",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=5.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/digital_twin_surrogate_accuracy.md",
+       "ref": "docs/verification/digital_twin_surrogate_accuracy.md",
+       "sha256": "ed44f5b9898cec0c3866de187fb2c21176a0a2b3950985a29d89bc45c33b9f37",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/ice_uq_aliasing_fix_m1892.md",
+       "ref": "docs/verification/ice_uq_aliasing_fix_m1892.md",
+       "sha256": "4a56da765995f3faf9d1de5f3c47bcb285219755c67af1ff340aeb6681a83ed6",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=3.0 fail_quote=False negative_verdict=False",
+       "path": "docs/verification/m1965_pce_uncertainty_channel.md",
+       "ref": "docs/verification/m1965_pce_uncertainty_channel.md",
+       "sha256": "478f74cd9af6b1a5b2bada59d20197c9879f48ba547a4741499b53f76730da6d",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.008 fail_quote=True negative_verdict=True",
+       "path": "docs/verification/pce_uq_framework_m9011/REPORT.md",
+       "ref": "docs/verification/pce_uq_framework_m9011/REPORT.md",
+       "sha256": "2d3c5608712c0dbdd1a413ad5de48f1439d220ed5fa349b247ce0d2c1cb9f303",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0004 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/surrogate_nondegeneracy_audit_m1752.md",
+       "ref": "docs/verification/surrogate_nondegeneracy_audit_m1752.md",
+       "sha256": "0780ad30eb18d9978889fba07b7442580e1a0787541d0608e422ec38c5245385",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=1.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/added_resistance_speed_loss/REPORT.md",
+       "ref": "docs/verification_debt/added_resistance_speed_loss/REPORT.md",
+       "sha256": "1c040c92b916eb78c3a59fe6ff82aa9ed503216e990c951a7e6167fe99c4ced9",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "calc.resistance",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "MOCK",
+   "domain": "阻力",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "CONTRADICTED_BY_AUDIT",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 40,
+      "doc": 84,
+      "endpoint": 0,
+      "test": 50,
+      "verified": 48
+     },
+     "count": 222,
+     "endpoints": 27,
+     "numeric_asserts": 550,
+     "sample": [
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 4,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/calculations.py",
+       "quote": "Provides resistance and stability calculation endpoints with timing instrumentation,",
+       "sha256": "532aa8d081eae4fda397b57d9f2ef2355d4573750740be9bbd9bd880747fc19d",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [
+        "hard-coded"
+       ],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/benchmark_audit.py",
+       "quote": "\"\"\"Consistency audit for the ship-resistance benchmark reference dataset.",
+       "sha256": "78f94b54aff9418dfecadbe71990fa7b2673e846b73930aa2d25771e684967c9",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/holtrop_mennen.py",
+       "quote": "\"\"\"Holtrop–Mennen (1982) + Holtrop (1984) ship resistance prediction.",
+       "sha256": "015bfa565511d1645a8ab3b2bb2639247d3dabe602913fabee2009b565b6a20e",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 6,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/hull_geometry.py",
+       "quote": "Platform rule: *geometry must be verified (Cb / L / B) before any resistance",
+       "sha256": "a1025bcdbf928076d6e6100af98ae6b02b5afc5bb2e557df4fe3dfbf737fb3a5",
+       "stub_markers": [
+        "placeholder"
+       ],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 4,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/physics_providers.py",
+       "quote": "(``api.domain.resistance_model`` / ``api.domain.holtrop_mennen`` /",
+       "sha256": "10728af7df144f632a69568538afcf0a2ec8e147654035298e5e90a99993bb3a",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 16,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/polar.py",
+       "quote": "\"\"\"Polar voyage performance API (ice resistance, escort spacing, CII, routing).",
+       "sha256": "870b4e0717e07db8e0545506a8b632ba00257987f6cf22ef720a4e2d80958916",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/resistance_core_service.py",
+       "quote": "Resistance physics core (single source of truth).",
+       "sha256": "ae43079a6c2f8ad3eb00b1e12bbcdae178de0910825b56a8a390622a389b907d",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/resistance_holtrop.py",
+       "quote": "Holtrop–Mennen (1982/1984) 静水阻力参考实现 —— 可复核、带假设声明的替代引擎。",
+       "sha256": "27ba0a9b26648e7cb16945581426d8ac4409dc060a4a54c1fe95fb4877e9cc21",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 12,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/resistance_model.py",
+       "quote": "* 摩擦系数 ``friction_coefficient``: ITTC-1957 平板公式 Cf = 0.075/(log10 Re − 2)²；",
+       "sha256": "05f0bd46cb1b0cb70749a83957832e2e16ea54ad784b21ab0343c166a8b2edd4",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 4,
+       "kind": "code",
+       "line": 8,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/ship_benchmark.py",
+       "quote": "Compares the platform resistance model against the experimental reference cases",
+       "sha256": "ff8f2aea40d50050f307cc597600eb7533a91ab5596ffbf604256e7b58d45ece",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 4,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/green_navigation/__init__.py",
+       "quote": "L4「CII A–E 等级」标为 NOT_SUPPORTED，且完全没有主机油耗图 / 船-机-桨匹配 /",
+       "sha256": "776907542e8d3936dac1a6ee3274f493224704ce79b055ee8dd69d454cc5aa62",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.resistance",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 7,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/green_navigation/chain.py",
+       "quote": "from __future__ import annotations",
+       "sha256": "0f2ebc553f044f312e499c70ed62127a40b2d13eb9fdc92898a4491640e71085",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 52,
+     "min_error_pct": 0.0,
+     "numeric_pass_count": 6,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=True negative_verdict=True",
+       "path": "backend/tests/feat/test_resistance_verification.py",
+       "ref": "backend/tests/feat/test_resistance_verification.py",
+       "sha256": "dfbab05cacb62d5f635d8e1398b2577980d919d92a7215f7b60faaf2d185fcd4",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=True negative_verdict=True",
+       "path": "backend/tests/feat/test_ship_benchmark_verification.py",
+       "ref": "backend/tests/feat/test_ship_benchmark_verification.py",
+       "sha256": "3ed2c5ce010252fe0d9e5901b5bb260c5d178fcbfbd2c1096abd692a6837d1a3",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "ref": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.2 fail_quote=True negative_verdict=False",
+       "path": "docs/audit/manoeuvring_verification_debt.md",
+       "ref": "docs/audit/manoeuvring_verification_debt.md",
+       "sha256": "a4a5799fdde84aebcce67f8c9890e02d6ef838dc9154c6ef8462a6283f8a8c79",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=True",
+       "path": "docs/benchmarks/benchmark_data_integrity.md",
+       "ref": "docs/benchmarks/benchmark_data_integrity.md",
+       "sha256": "a91d8dbb2db96f824ce5f2e478df956ab59e06e2bb54b54b5107c2498d4091a6",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=5.33 fail_quote=True negative_verdict=True",
+       "path": "docs/geometry_verification_m1609.md",
+       "ref": "docs/geometry_verification_m1609.md",
+       "sha256": "86a5ed0e60366b51ad65930dab92d911d0c0a125c62c80d4e0444f623f61a3d8",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "docs/m8498_nsga2_verification/REPORT.md",
+       "ref": "docs/m8498_nsga2_verification/REPORT.md",
+       "sha256": "df95118c6fbd4781e73f1c22248209a56e9ce3ccdcfbad13f65bb76f3a26b4f8",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1384_resistance_stability_verification.md",
+       "ref": "docs/reports/m1384_resistance_stability_verification.md",
+       "sha256": "d00e55c634c1560a7c8d407551cfbf903ef22fdaa1dc505e31bf4075a5433431",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1590_structure_verification_debt.md",
+       "ref": "docs/reports/m1590_structure_verification_debt.md",
+       "sha256": "c5020a360c597559dd816449175d5f4c53f3f50211c57359b7e90211ffd745ce",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=True",
+       "path": "docs/reports/m1772_residual_resistance_verification.md",
+       "ref": "docs/reports/m1772_residual_resistance_verification.md",
+       "sha256": "79285bda3a9dbeaeb502a8f5af7861ec2470cf00018633a3d8a2b446fd1f1e41",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=1.2 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1775_resistance_verification.md",
+       "ref": "docs/reports/m1775_resistance_verification.md",
+       "sha256": "b4da14a77c2dcc54bcd2030f4a56f73acfff55d7e4ceed75f58b50ec0c6e2902",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1821_hydrostatics_verification.md",
+       "ref": "docs/reports/m1821_hydrostatics_verification.md",
+       "sha256": "7aacf34a27cc29c1de88903a140ed9d7482afce29d155654022edb56532a93c6",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "calc.stability",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "MOCK",
+   "domain": "稳性",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "CONTRADICTED_BY_AUDIT",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 47,
+      "doc": 103,
+      "endpoint": 0,
+      "test": 87,
+      "verified": 66
+     },
+     "count": 303,
+     "endpoints": 131,
+     "numeric_asserts": 1069,
+     "sample": [
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 52,
+       "kind": "code",
+       "line": 394,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/algorithm_store.py",
+       "quote": "raise HTTPException(400, detail=\"foundation_algorithm.json 不能超过 128KB\")",
+       "sha256": "219eeaebf0368e0c296b748dccb4c0149c47cd36d72d6e8a4504cb1c7b25233c",
+       "stub_markers": [
+        "placeholder"
+       ],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 18,
+       "kind": "code",
+       "line": 58,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/backup.py",
+       "quote": "out = BACKUP_DIR / f\"backup_{ts}.tar.gz\"",
+       "sha256": "fd8e185f98cc6b105d56d5e514ae066f0e14464d15b860f0f6ad097915e74304",
+       "stub_markers": [
+        "placeholder"
+       ],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 4,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/calculations.py",
+       "quote": "Provides resistance and stability calculation endpoints with timing instrumentation,",
+       "sha256": "532aa8d081eae4fda397b57d9f2ef2355d4573750740be9bbd9bd880747fc19d",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 3,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/damage_stability.py",
+       "quote": "破舱稳性模块 (Damage Stability)",
+       "sha256": "64b86ff6cf894af15b0bc2cbe0c3c58ccf1c554bcfa65242311438890118460a",
+       "stub_markers": [
+        "NotImplementedError"
+       ],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 23,
+       "kind": "code",
+       "line": 306,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/deployment.py",
+       "quote": "fd, tar_name = tempfile.mkstemp(suffix=\".tar.gz\", prefix=\"foundation-docker-\")",
+       "sha256": "74f0e05f0d97972ee221032c31a5385dc99d201bdf73b35dc2320d99b248d591",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 2,
+       "kind": "code",
+       "line": 19,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/manoeuvring.py",
+       "quote": "IMO_LIMITS, HullParameters, MMGModel, ModelParameters,",
+       "sha256": "6de70fec00c5f10bfa68b45b1d701d0cb3f4ccadcca0a5b3390175d6ed2c9a58",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 5,
+       "kind": "code",
+       "line": 8,
+       "mock_markers": [
+        "hard-coded"
+       ],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/ship_icing.py",
+       "quote": "``POST /ship/icing/accumulate``   — full accretion + GM-loss + Polar Code run",
+       "sha256": "0d11dbb2358df701f33c03c97117972a3d34d021bbcab054dedaecb99d60b2ef",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 3,
+       "kind": "code",
+       "line": 5,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/ship_seakeeping.py",
+       "quote": "POST /api/v1/calculations/seakeeping_response   RAO x spectrum -> sigma / significant amplitudes",
+       "sha256": "2969ce330ae964982dff10ecda138b4a030c04967572ad3d932e7c7a27cbccd1",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 8,
+       "kind": "code",
+       "line": 39,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/file_upload.py",
+       "quote": "\"archive\": {\"zip\", \"tar\", \"gz\", \"rar\", \"7z\"},",
+       "sha256": "09d154d0f18802ea3be06d641ebf0d378e743ce5088be3973ba14947dfc1f733",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 316,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/model_artifacts.py",
+       "quote": "fd, raw_path = tempfile.mkstemp(suffix=\".tar.gz\", prefix=\"foundation-artifact-\")",
+       "sha256": "4796e14f9852007ae012a029d6fc68c5579195ac51f99d0b652324c28caa8d23",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 3,
+       "kind": "code",
+       "line": 41,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/seakeeping_physical_api.py",
+       "quote": "GM: float",
+       "sha256": "2efe840bf30b1e84ce66a57f692ec5739170faa2a3ea70634f4a10edfef63ca3",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "calc.stability",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 22,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/seakeeping_physics.py",
+       "quote": "(m·k_eff²)φ̈ + B44φ̇ + ρg∇·GM·φ = F4",
+       "sha256": "307afd4d2f655fd0fdc9d58df2bb0a32499a9807b595f3099b109346bf90944d",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 69,
+     "min_error_pct": 0.0,
+     "numeric_pass_count": 15,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "backend/tests/feat/test_verification_reference_invariants.py",
+       "ref": "backend/tests/feat/test_verification_reference_invariants.py",
+       "sha256": "fc80582aee818784b864c967a534136ce9ca1472593c7ecbbfc6275f7004209a",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "ref": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=3.0 fail_quote=False negative_verdict=False",
+       "path": "docs/audit/m1703_stability_criteria_verification.md",
+       "ref": "docs/audit/m1703_stability_criteria_verification.md",
+       "sha256": "8d5548bd27887b0c1690009f6f58f9ff46d4ddfff92c18702efe793aa5e854a5",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.2 fail_quote=True negative_verdict=False",
+       "path": "docs/audit/manoeuvring_verification_debt.md",
+       "ref": "docs/audit/manoeuvring_verification_debt.md",
+       "sha256": "a4a5799fdde84aebcce67f8c9890e02d6ef838dc9154c6ef8462a6283f8a8c79",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.12 fail_quote=False negative_verdict=False",
+       "path": "docs/audits/m1763_maneuvering_verification_comprehensive.md",
+       "ref": "docs/audits/m1763_maneuvering_verification_comprehensive.md",
+       "sha256": "8b46df9e7b024442d8ad0b446b864ff42d9217d5bff1d48ebfcc5be521cdead8",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=True",
+       "path": "docs/audits/maneuvering_verification_m1663.md",
+       "ref": "docs/audits/maneuvering_verification_m1663.md",
+       "sha256": "8040d2eeb988e130369ed04635c8b4ab291e6ac2eb3f9c14f6a1131a2d171748",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "docs/propulsion_verification_report.md",
+       "ref": "docs/propulsion_verification_report.md",
+       "sha256": "f8935e74e77a54eda437ac826b3ce434cf01eeb8303876d87368594b7f390e7e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1384_resistance_stability_verification.md",
+       "ref": "docs/reports/m1384_resistance_stability_verification.md",
+       "sha256": "d00e55c634c1560a7c8d407551cfbf903ef22fdaa1dc505e31bf4075a5433431",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1590_structure_verification_debt.md",
+       "ref": "docs/reports/m1590_structure_verification_debt.md",
+       "sha256": "c5020a360c597559dd816449175d5f4c53f3f50211c57359b7e90211ffd745ce",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=3.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1711_seakeeping_analytic_verification.md",
+       "ref": "docs/reports/m1711_seakeeping_analytic_verification.md",
+       "sha256": "90fa6ad8111a236dcebf421000a9c698f4b65250a4a43a6fc056d615e5c03535",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=1.2 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1775_resistance_verification.md",
+       "ref": "docs/reports/m1775_resistance_verification.md",
+       "sha256": "b4da14a77c2dcc54bcd2030f4a56f73acfff55d7e4ceed75f58b50ec0c6e2902",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1821_hydrostatics_verification.md",
+       "ref": "docs/reports/m1821_hydrostatics_verification.md",
+       "sha256": "7aacf34a27cc29c1de88903a140ed9d7482afce29d155654022edb56532a93c6",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "dev.gate_5415",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "REAL",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NUMERIC_PASS_VERIFIED",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 11,
+      "doc": 67,
+      "endpoint": 0,
+      "test": 37,
+      "verified": 32
+     },
+     "count": 147,
+     "endpoints": 4,
+     "numeric_asserts": 316,
+     "sample": [
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 11,
+       "mock_markers": [
+        "hard-coded"
+       ],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/benchmark_audit.py",
+       "quote": "* DTMB-5415 rows state Froude numbers that violate  Fn = V / sqrt(g L)  by",
+       "sha256": "78f94b54aff9418dfecadbe71990fa7b2673e846b73930aa2d25771e684967c9",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/hull_geometry.py",
+       "quote": "Verified hull geometry registry for benchmark hulls (KVLCC2 / DTMB-5415 / SUBOFF).",
+       "sha256": "a1025bcdbf928076d6e6100af98ae6b02b5afc5bb2e557df4fe3dfbf737fb3a5",
+       "stub_markers": [
+        "placeholder"
+       ],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 4,
+       "kind": "code",
+       "line": 25,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/ship_benchmark.py",
+       "quote": "the DTMB-5415 rows declare Froude numbers that belong to a hull ~30x longer",
+       "sha256": "ff8f2aea40d50050f307cc597600eb7533a91ab5596ffbf604256e7b58d45ece",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/data/benchmark_reference.json",
+       "quote": "\"description\": \"船舶阻力基准参考数据集（唯一正典 v3.0）。来源：Roddy 1990 DTRC-90/012（SUBOFF）、ITTC V&V Workshop 2010（DTMB-5415）、SIMMAN 2008（KVLCC2）。每个量由 backend/services/benchmark_c",
+       "sha256": "7ad6d6d34cc5e85b221ed5429948fd81b39248b7bf4f17651467ea12b578d00a",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/data/benchmark_reference_sources_v2.json",
+       "quote": "\"description\": \"Benchmark reference dataset for ship resistance validation. Sources: Roddy 1990 (SUBOFF), ITTC V&V Workshop (DTMB-5415), SIMMAN 2008 (KVLCC2).\",",
+       "sha256": "d53a4202f12c399ee9651ee645ee7583eb82231dc04dc1019c8e6dc3db31040b",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/data/benchmark_reference_v1_legacy.json",
+       "quote": "\"description\": \"Benchmark reference dataset for ship resistance validation. Sources: Roddy 1990 (SUBOFF), ITTC V&V Workshop (DTMB-5415), SIMMAN 2008 (KVLCC2).\",",
+       "sha256": "101a24e397405ced997a8222bf6c44bfff013f4e77371ab059e316a5cf6d0dfd",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 3,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/data/propulsion_benchmark_reference.json",
+       "quote": "\"purpose\": \"Machine-readable propulsion benchmark anchors. Before this file existed, backend/data held 12 benchmark cases and all of them were resistance cases ",
+       "sha256": "e81a31ea36ac199d0777394f04e44aa9f1ca74416b3c53c3e24d1724098a33c9",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 448,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/benchmark_canon.py",
+       "quote": "\"DTMB5415-01\": {",
+       "sha256": "512139b4aafedb41d73fbb326226fb519b78843647ac185344154b971e5a3ed3",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 59,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/benchmark_dataset_audit.py",
+       "quote": "\"DTMB-5415\": 5.720,",
+       "sha256": "f9c3b259fee28ba203b5e5a1cbe559c708683c03d605e6460a758e9a7b0d80e3",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 7,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/benchmark_ref_audit.py",
+       "quote": "（12 算例：SUBOFF ×4、DTMB-5415 ×4、KVLCC2 ×4）。该文件被",
+       "sha256": "7b22145743f41585a7e2f39f7ba68be687c999512873dc50e3f96170a250303c",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 27,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/reference_recovery.py",
+       "quote": "- **速度歧义鲁棒性**：DTMB-5415 的航速是「按 Fr 反算的条件值」，原文另有实测航速",
+       "sha256": "bad47f743c3a83e350de4fae2f3102f4f0b86dfee2d3d082645221079c898ce6",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.gate_5415",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 10,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/RESISTANCE_API_VALIDATION.md",
+       "quote": "| DTMB-5415 | ITTC V&V 2010 | 5.720 | 0.759 | 0.246 | 0.508 | 2.57–15.43 | 0.061–0.366 |",
+       "sha256": "832ad390150ef15bd52de07cf85189fad54785525670a6a23a16dc14f7d09088",
+       "stub_markers": [],
+       "subject_hit": true
+      }
+     ]
+    },
+    "evidence": {
+     "count": 32,
+     "min_error_pct": 0.0,
+     "numeric_pass_count": 4,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=True negative_verdict=True",
+       "path": "backend/tests/feat/test_resistance_verification.py",
+       "ref": "backend/tests/feat/test_resistance_verification.py",
+       "sha256": "dfbab05cacb62d5f635d8e1398b2577980d919d92a7215f7b60faaf2d185fcd4",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=True negative_verdict=True",
+       "path": "backend/tests/feat/test_ship_benchmark_verification.py",
+       "ref": "backend/tests/feat/test_ship_benchmark_verification.py",
+       "sha256": "3ed2c5ce010252fe0d9e5901b5bb260c5d178fcbfbd2c1096abd692a6837d1a3",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "backend/tests/test_resistance_benchmark_verification.py",
+       "ref": "backend/tests/test_resistance_benchmark_verification.py",
+       "sha256": "3d31bfcf3cc51c2f5cd94184dbd634d259fc3809594329eeee1d11ce03b21392",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "ref": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/audit/m1413_propulsion_verification_debt.md",
+       "ref": "docs/audit/m1413_propulsion_verification_debt.md",
+       "sha256": "d7487582793f7f6f7ea7c938e6d7e7f2f5df2f361eae657ddf8a919ac62d1a3f",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=True",
+       "path": "docs/benchmarks/benchmark_data_integrity.md",
+       "ref": "docs/benchmarks/benchmark_data_integrity.md",
+       "sha256": "a91d8dbb2db96f824ce5f2e478df956ab59e06e2bb54b54b5107c2498d4091a6",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=5.33 fail_quote=True negative_verdict=True",
+       "path": "docs/geometry_verification_m1609.md",
+       "ref": "docs/geometry_verification_m1609.md",
+       "sha256": "86a5ed0e60366b51ad65930dab92d911d0c0a125c62c80d4e0444f623f61a3d8",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1384_resistance_stability_verification.md",
+       "ref": "docs/reports/m1384_resistance_stability_verification.md",
+       "sha256": "d00e55c634c1560a7c8d407551cfbf903ef22fdaa1dc505e31bf4075a5433431",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=1.2 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1775_resistance_verification.md",
+       "ref": "docs/reports/m1775_resistance_verification.md",
+       "sha256": "b4da14a77c2dcc54bcd2030f4a56f73acfff55d7e4ceed75f58b50ec0c6e2902",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "docs/resistance_benchmark_verification.md",
+       "ref": "docs/resistance_benchmark_verification.md",
+       "sha256": "8dfc6db343ba53e8bd9c505def392d64962d2d3580f562abf84e44b977349642",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=True",
+       "path": "docs/verification/BENCHMARK_CHAIN_AUDIT.md",
+       "ref": "docs/verification/BENCHMARK_CHAIN_AUDIT.md",
+       "sha256": "cdcbf757b45461900dba77eb041e2863efc824092db5ae52fdc2d7a186a859a1",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "no_numeric",
+   "capability_id": "dev.git",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": false
+   },
+   "origin": "declared",
+   "reason_code": "NO_CODE_DELIVERY_WITH_TEST_REFERENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 0,
+      "endpoint": 0,
+      "test": 4,
+      "verified": 0
+     },
+     "count": 4,
+     "endpoints": 0,
+     "numeric_asserts": 58,
+     "sample": [
+      {
+       "capability_id": "dev.git",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 28,
+       "mock_markers": [],
+       "numeric_asserts": 5,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_eval_cross_model.py",
+       "quote": "result[\"git_status\"] = \"M a.py\"",
+       "sha256": "b913b34afc257999a5d1f5b5a05ba3fa29b3e9dd6f02005a26ba73dd7b3484d5",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.git",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 233,
+       "mock_markers": [],
+       "numeric_asserts": 2,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_eval_inflight.py",
+       "quote": "add_mission(conn, 1, result='{\"checks\": \"pytest 31 passed\", \"git_status\": \"M a.py\"}')",
+       "sha256": "4a7381cd48c31c813c4fb4d0642f5cb7d4149a948ac12272c255098caa256fee",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.git",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 181,
+       "mock_markers": [],
+       "numeric_asserts": 24,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_extval_calibration.py",
+       "quote": "\"git_status\": \"\"},",
+       "sha256": "6ba215edf56d12b5f6e2143bc7dac8816f311ece19abd7af22e3d15a1fa5d2b7",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.git",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 387,
+       "mock_markers": [],
+       "numeric_asserts": 27,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_sr_readiness.py",
+       "quote": "\"git_status\": \"M docs/report.md\",",
+       "sha256": "84b649cfa0b82542433991e44cb274b5ccff49c873469cb3771e53b567b00ce2",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 0,
+     "min_error_pct": null,
+     "numeric_pass_count": 0,
+     "sample": []
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "no_numeric",
+   "capability_id": "dev.logs",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "STUB",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": false
+   },
+   "origin": "declared",
+   "reason_code": "CODE_ONLY",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 5,
+      "doc": 0,
+      "endpoint": 0,
+      "test": 0,
+      "verified": 0
+     },
+     "count": 5,
+     "endpoints": 12,
+     "numeric_asserts": 0,
+     "sample": [
+      {
+       "capability_id": "dev.logs",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 18,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/tensor_common.py",
+       "quote": "LOG_TAIL_BYTES = 16 * 1024",
+       "sha256": "790706e1640aca5fa6c96fc9d428e4f08c9540ded57c05c1ee5d7ac221914102",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.logs",
+       "endpoint_count": 1,
+       "kind": "code",
+       "line": 109,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/tensor_activity.py",
+       "quote": "\"log_tail\": r[\"log_tail\"],",
+       "sha256": "6eefdfeb6b09f9f79c0707375e352222944577e5a04711fc1cb3aa1b189cedad",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.logs",
+       "endpoint_count": 9,
+       "kind": "code",
+       "line": 27,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/tensor_executions.py",
+       "quote": "truncate_log_tail,",
+       "sha256": "a9d7a4b7259c1936f7756d87516c790c0e4894ba0450e8e0305cedc3b35a2145",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.logs",
+       "endpoint_count": 2,
+       "kind": "code",
+       "line": 44,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/tensor_llm.py",
+       "quote": "e.registered_run_ids, e.result_summary, e.log_tail,",
+       "sha256": "779d99ed880331b485868536ca8af858c0e2441a768bdc7ec8e26ac53d108e15",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.logs",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 744,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/control_project_runtime.py",
+       "quote": "# Several SDK projects configure a rotating file handler at ../logs",
+       "sha256": "fbe083f580f634182bcd36402e068284cd6712d11fe1dd9267de7fc8800f08a7",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 0,
+     "min_error_pct": null,
+     "numeric_pass_count": 0,
+     "sample": []
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "dev.nginx_audit",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "TEST_WITHOUT_NUMERIC_ASSERT",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 1,
+      "doc": 4,
+      "endpoint": 0,
+      "test": 2,
+      "verified": 1
+     },
+     "count": 8,
+     "endpoints": 0,
+     "numeric_asserts": 0,
+     "sample": [
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 52,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/cors_config.py",
+       "quote": "# 添加不带端口的 HTTPS 来源（通过 Nginx 代理）",
+       "sha256": "c6c481e1ed60cf46e8ea4e9104a79d05e62671f9ddac739339a3444a15b13639",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 80,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/capability_ledger_auto/N02_capability_ledger_auto.md",
+       "quote": "| `dev.nginx_audit` | REAL | WITHHELD | WITHHELD | ✅ |",
+       "sha256": "1e68b5519490e39c4f2ce8e48bf5fd80a11115622a2a25c024b8eec720a0800c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 105,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| dev.nginx_audit | REAL | WITHHELD | 1 | held | below_target_assertion,metric:error_pct,min_matching,min_sources |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 130,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/skills_training/P03-1.md",
+       "quote": "未逐一核对代理配置（本单未读 nginx/ingress 全量配置）⇒ 停在推断。",
+       "sha256": "7071ab02d65045c3a7940473ad17569d1a592aba42b555cacd3b2cd002d18a90",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 146,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/skills_training/P07-2.md",
+       "quote": "| U-05 | 反代/网关层（`client_max_body_size`、超时）是否先于应用拒绝 | 不在本 worktree 配置内 | 低（查 nginx/ingress 配置） |",
+       "sha256": "15464dbf95a00ce01336f008e4ce310f6e8308218440da0dc4fb0b06a0f251b2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 80,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/tests/test_cicd_unit.py",
+       "quote": "mock_stage.config = {\"image\": \"nginx\"}",
+       "sha256": "c93a22b497f70d5024ab79b784361a0cb1720528a671f30b04e5edc77daf3c56",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 17,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/fixtures/capability_ledger/capabilities_snapshot.json",
+       "quote": "\"dev.nginx_audit\": \"REAL\",",
+       "sha256": "f09ae98785e6b17a67e8b230a469f1b42b3399affb9a8c255cc4bf1c0edead14",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "dev.nginx_audit",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 158,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "quote": "| `dev.nginx_audit` | 开发 | REAL | **WITHHELD** | UNVERIFIED | - | 无证据 |",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 1,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "no_numeric",
+   "capability_id": "dev.probe",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "NOT_SUPPORTED",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": false,
+    "evidence": false
+   },
+   "origin": "declared",
+   "reason_code": "NO_DELIVERY_NO_EVIDENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 0,
+      "endpoint": 0,
+      "test": 0,
+      "verified": 0
+     },
+     "count": 0,
+     "endpoints": 0,
+     "numeric_asserts": 0,
+     "sample": []
+    },
+    "evidence": {
+     "count": 0,
+     "min_error_pct": null,
+     "numeric_pass_count": 0,
+     "sample": []
+    }
+   },
+   "unclassified": true
+  },
+  {
+   "accuracy_flag": "no_numeric",
+   "capability_id": "dev.restart",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "NOT_SUPPORTED",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": false
+   },
+   "origin": "declared",
+   "reason_code": "NO_DELIVERY_NO_EVIDENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 1,
+      "endpoint": 0,
+      "test": 0,
+      "verified": 0
+     },
+     "count": 1,
+     "endpoints": 0,
+     "numeric_asserts": 0,
+     "sample": [
+      {
+       "capability_id": "dev.restart",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 310,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/REPORT_GATE.md",
+       "quote": "systemctl restart tensor-backend",
+       "sha256": "1ade3b841f6b7f2dcc2bb8ee44962cff78cfee49e709af07e1e4f3d2dc622109",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 0,
+     "min_error_pct": null,
+     "numeric_pass_count": 0,
+     "sample": []
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "no_numeric",
+   "capability_id": "dev.services",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "NOT_SUPPORTED",
+   "domain": "开发",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": false,
+    "evidence": false
+   },
+   "origin": "declared",
+   "reason_code": "NO_DELIVERY_NO_EVIDENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 0,
+      "endpoint": 0,
+      "test": 0,
+      "verified": 0
+     },
+     "count": 0,
+     "endpoints": 0,
+     "numeric_asserts": 0,
+     "sample": []
+    },
+    "evidence": {
+     "count": 0,
+     "min_error_pct": null,
+     "numeric_pass_count": 0,
+     "sample": []
+    }
+   },
+   "unclassified": true
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "geometry.generate",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "几何",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NO_CODE_DELIVERY_WITH_TEST_REFERENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 6,
+      "endpoint": 0,
+      "test": 3,
+      "verified": 3
+     },
+     "count": 12,
+     "endpoints": 0,
+     "numeric_asserts": 33,
+     "sample": [
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 84,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/capability_ledger_auto/N02_capability_ledger_auto.md",
+       "quote": "| `geometry.generate` | REAL | WITHHELD | WITHHELD | ✅ |",
+       "sha256": "1e68b5519490e39c4f2ce8e48bf5fd80a11115622a2a25c024b8eec720a0800c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 109,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| geometry.generate | REAL | WITHHELD | 1 | held | below_target_assertion,metric:error_pct,min_matching,min_sources |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 84,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/evidence_governance/P210W2_N01_REPORT.md",
+       "quote": "| `shiphull.generate` | P0 | 0.985 | unknown | 1.000 | 2 | physical_consistency |",
+       "sha256": "4ebb14653cfc9b1baecd9d12f19c0bc78044728756c4fe5a33aadbee17006be7",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 46,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 2.0,
+       "numeric_pass": true,
+       "path": "docs/reports/m796_marine_icing.md",
+       "quote": "* 上层建筑：由 `mesh.Block`（origin/size，即 `geometry` 能力给出的舱室/上层建筑",
+       "sha256": "5ccd1fc990358cf95f734194aaca191407ae16d837313ca254e1beb99e5e5b30",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 24,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/reports/p305w1_n09_capability_reconcile_engine.md",
+       "quote": "分词 → 在代码文件名词表上用 **idf 加权**匹配实现文件（抑制 `generate`/`models`",
+       "sha256": "d0290f8ded9a7301bdb45cefed859a0b507aec5bc8463d754664471111edf8d8",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 93,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/research/validation_debt_ledger.md",
+       "quote": "| `geometry.generate` | 14 | **3** | WITHHELD 3 · ASSUMPTION 4 · LIMIT 7 |",
+       "sha256": "e3876718c7350bcc022aebd4b1ff8560e0a58029523bb4cbc58f688a6bc28f2f",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 113,
+       "mock_markers": [],
+       "numeric_asserts": 4,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/tests/test_capability_evidence_chain.py",
+       "quote": "{\"id\": \"geometry.generate\", \"claimed_level\": \"REAL\", \"evidence\": []},",
+       "sha256": "93106ee8086770453d1574d139035a50978030101736e0e1084125ed80c8453d",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 21,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/fixtures/capability_ledger/capabilities_snapshot.json",
+       "quote": "\"geometry.generate\": \"REAL\",",
+       "sha256": "f09ae98785e6b17a67e8b230a469f1b42b3399affb9a8c255cc4bf1c0edead14",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 29,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_m1586_geometry_gate.py",
+       "quote": "\"\"\"Regression suite for the geometry capability audit (mission 1586, verifier seat).",
+       "sha256": "bba7ee9a082b6f12780444fe86edbcb8a3502e39dd76e19b9d3b895d34253948",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 147,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "quote": "| `geometry.hydro_curves` | 几何 | REAL | **WITHHELD** | UNVERIFIED | - | 无证据 |",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "quote": "# 几何/静水力域验证欠账核销（geometry & hydrostatics verification audit）",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "geometry.generate",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 45,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 22.9,
+       "numeric_pass": false,
+       "path": "docs/verification_debt/ledger_api_source/numbers.json",
+       "quote": "\"geometry.generate\": 1",
+       "sha256": "bf6e99621e5f3b9f5a5d9c780af63f534779e37bbc1cd6a1ecc76afd757111ee",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 3,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "ref": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=22.9 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/ledger_api_source/numbers.json",
+       "ref": "docs/verification_debt/ledger_api_source/numbers.json",
+       "sha256": "bf6e99621e5f3b9f5a5d9c780af63f534779e37bbc1cd6a1ecc76afd757111ee",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "geometry.hydro_curves",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "REAL",
+   "domain": "几何",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NUMERIC_PASS_VERIFIED",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 19,
+      "doc": 41,
+      "endpoint": 0,
+      "test": 49,
+      "verified": 36
+     },
+     "count": 145,
+     "endpoints": 10,
+     "numeric_asserts": 662,
+     "sample": [
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 41,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/calculations.py",
+       "quote": "from services.ship_hydrostatics import (",
+       "sha256": "532aa8d081eae4fda397b57d9f2ef2355d4573750740be9bbd9bd880747fc19d",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 3,
+       "kind": "code",
+       "line": 3,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/ship_seakeeping.py",
+       "quote": "POST /api/v1/calculations/seakeeping_rao        RAO curves + hydrostatics + natural periods",
+       "sha256": "2969ce330ae964982dff10ecda138b4a030c04967572ad3d932e7c7a27cbccd1",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 61,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/methods/manoeuvring/model.py",
+       "quote": "displacement is supplied, the hydrostatic identity ``Delta = rho*Cb*L*B*T``",
+       "sha256": "d416b382a9d7c28450ee2889491fe603f66adb95f75aea2f6273a0736fac335e",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 27,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/benchmark_integrity.py",
+       "quote": "- 矩形浮箱静水力学：KB=T/2、BM=B²/(12T) 为矩形水线面的精确解（可手算复核）",
+       "sha256": "610946d790c20d92075feb144b9e4f36901eba48e37f57d0ddda00deee8ae12b",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/box_hydrostatics.py",
+       "quote": "\"\"\"Exact hydrostatic reference for rectangular (wall-sided) barges.",
+       "sha256": "d78dc66ed828702c3758e2e04a8af0ced7028b93859ccd6f6eebaf479e60f03d",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 14,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/models/geometry.py",
+       "quote": "analytic verification case for the hydrostatics module (wall-sided formula).",
+       "sha256": "dd2b14f5787051c41712eb4331d04dc024a2ee57e3fdcbb62805c5060f2c763e",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 17,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/models/seakeeping.py",
+       "quote": "* hydrostatic stiffness ``C33 = rho g A_wp``, ``C55 = rho g vol GM_L``;",
+       "sha256": "e6266f6a04ce99890b3850bea09e1159e44e4ddd3b0cb8e94fd817368fb34f7e",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/models/stability.py",
+       "quote": "\"\"\"Intact stability hydrostatics (numerical KN / GZ) and GM.",
+       "sha256": "dcea4e76524344df2206cd512128acfb9dbf277a501eb5fa0be87d52832b41f0",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 11,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/digital_twin/surrogate_registry.py",
+       "quote": "stability      numerical KN/GZ hydrostatics               PCE (degree 2)",
+       "sha256": "589f0ad06ba77d18f3e0458d5251b25cd9386d0518ce1f06fddab958a8a02fce",
+       "stub_markers": [
+        "NotImplementedError"
+       ],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 296,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/hull_geometry.py",
+       "quote": "def box_hydrostatics(B: float, T: float, KG: float) -> Dict[str, float]:",
+       "sha256": "4c3f18fa7ab6035131ef6c41bb199dfef6adf4154d354193b60b367c61a5a5be",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 17,
+       "mock_markers": [
+        "hard-coded"
+       ],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/seakeeping.py",
+       "quote": "Single-degree-of-freedom linear response per mode with hydrostatic restoring and",
+       "sha256": "734ad1fc6f855570521a9a5c3630fc4af349fbf3988c33d21c0ff7385afbd3f6",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.hydro_curves",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/ship_hydrostatics.py",
+       "quote": "\"\"\"Ship hydrostatics from hull offset tables (waterplane / sectional integration).",
+       "sha256": "a0c8a7c25970d9712ef0e5dd7d91947752bf66646e8a8ed4a64c2bb1677f4587",
+       "stub_markers": [],
+       "subject_hit": true
+      }
+     ]
+    },
+    "evidence": {
+     "count": 36,
+     "min_error_pct": 0.0,
+     "numeric_pass_count": 7,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "backend/tests/feat/test_verification_reference_invariants.py",
+       "ref": "backend/tests/feat/test_verification_reference_invariants.py",
+       "sha256": "fc80582aee818784b864c967a534136ce9ca1472593c7ecbbfc6275f7004209a",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "docs/audits/verification_evidence_pointer_rot_m2055.md",
+       "ref": "docs/audits/verification_evidence_pointer_rot_m2055.md",
+       "sha256": "17ae7a622f18218c0a5029d898b25dacea24b866ccb229094f6e62b2da996796",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1384_resistance_stability_verification.md",
+       "ref": "docs/reports/m1384_resistance_stability_verification.md",
+       "sha256": "d00e55c634c1560a7c8d407551cfbf903ef22fdaa1dc505e31bf4075a5433431",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=3.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1711_seakeeping_analytic_verification.md",
+       "ref": "docs/reports/m1711_seakeeping_analytic_verification.md",
+       "sha256": "90fa6ad8111a236dcebf421000a9c698f4b65250a4a43a6fc056d615e5c03535",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1713_eedi_imo_verification.md",
+       "ref": "docs/reports/m1713_eedi_imo_verification.md",
+       "sha256": "336ce71fdf9d40b517ca588981b9f5e3fc8301278e66b1d0a5cadc8145902dbf",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1821_hydrostatics_verification.md",
+       "ref": "docs/reports/m1821_hydrostatics_verification.md",
+       "sha256": "7aacf34a27cc29c1de88903a140ed9d7482afce29d155654022edb56532a93c6",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1883_hydrostatics_verification.md",
+       "ref": "docs/reports/m1883_hydrostatics_verification.md",
+       "sha256": "a202533c0ded90797658897f2c4e5401e9f4a267549c16ace4c99d256f281367",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=2.7 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/stability_gz_verification.md",
+       "ref": "docs/reports/stability_gz_verification.md",
+       "sha256": "3ff15c2ca8d4428e0e6387cc2d68e95455c8741b72cbef401fd5d0152246e171",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.7 fail_quote=False negative_verdict=True",
+       "path": "docs/seakeeping_verification_report_m1822.md",
+       "ref": "docs/seakeeping_verification_report_m1822.md",
+       "sha256": "6743bedae07cc91cbdd0568998ad2781ed96d8da5c9c7d46abd9230f7059a850",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.1 fail_quote=True negative_verdict=False",
+       "path": "docs/ship_calc_verification_report.md",
+       "ref": "docs/ship_calc_verification_report.md",
+       "sha256": "737989646234a219b18af66a30e3bdf903f483f06656a6b4bc023066e87883f4",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=1.0 fail_quote=False negative_verdict=False",
+       "path": "docs/ship_hydrostatics_verification.md",
+       "ref": "docs/ship_hydrostatics_verification.md",
+       "sha256": "0992705b2086b8e28be13938844cca1a82736f10c4afc838c105558a985be447",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "ref": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "geometry.list_models",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "几何",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "UNVERIFIED_IMPLEMENTATION",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 13,
+      "doc": 7,
+      "endpoint": 0,
+      "test": 8,
+      "verified": 6
+     },
+     "count": 34,
+     "endpoints": 102,
+     "numeric_asserts": 33,
+     "sample": [
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 3,
+       "kind": "code",
+       "line": 37,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/agent.py",
+       "quote": "\"list_models\": \"read\",",
+       "sha256": "0d932c09843ef969c7f85d021a62863daad0527cfea875f221773781e9c61719",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 52,
+       "kind": "code",
+       "line": 906,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/algorithm_store.py",
+       "quote": "return get_algorithm_store().list_models(db, category=category, search=search, page=page, size=size)",
+       "sha256": "219eeaebf0368e0c296b748dccb4c0149c47cd36d72d6e8a4504cb1c7b25233c",
+       "stub_markers": [
+        "placeholder"
+       ],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 8,
+       "kind": "code",
+       "line": 228,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/code_generator.py",
+       "quote": "async def list_models():",
+       "sha256": "c1eee6f3221899847d902a92197a6bbec74e01fec5d7c527d9dabe2796f8d2d6",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 19,
+       "kind": "code",
+       "line": 106,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/mlops.py",
+       "quote": "def list_models(name: str = None, status: str = None):",
+       "sha256": "d67e78b3c1c058f55d1929d0c4b6af2cca8ab38f06de81463d063268d58676a3",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 8,
+       "kind": "code",
+       "line": 18,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/model_training.py",
+       "quote": "list_models,",
+       "sha256": "e78006708e0717ace83e44023eac97a15a7c9f0c30518800fb3f66f4983fdfc6",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 12,
+       "kind": "code",
+       "line": 80,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/models.py",
+       "quote": "def list_models(",
+       "sha256": "a6ac5d0639d15689b5ce91e36b7c91090bea047bcbdfd32532dadffdc3dda7ac",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 59,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/sdk/python/foundation_ai/models.py",
+       "quote": "def list_models(self) -> Dict:",
+       "sha256": "b602afd92208919eec709112cac4c24ca12808474a9a66562de0b7e7ba625ebb",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 31,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/algorithm_store_service.py",
+       "quote": "def list_models(self, db: Session, category=None, search=None, page=1, size=20):",
+       "sha256": "c454a6e9b76d015e71325b5d285b78f82791bd45fe41ba0296156b9ff48bf2ba",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 42,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/bentoml_service.py",
+       "quote": "def list_models(self):",
+       "sha256": "b96a6bfb869e34718be5959a53fdda75da771d831dfc72e59513debb478a2d92",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 107,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/dbt_service.py",
+       "quote": "def list_models(self):",
+       "sha256": "ef2b69879db28f9cbd8f3182b3185d1d396569969323fd3bc8fb8eee608fe23a",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 186,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/mlops_service.py",
+       "quote": "def list_models(name: str = None, status: str = None) -> List[Dict]:",
+       "sha256": "80de1dfe150031b10ba41416889b34841f7cf95d786ecaaf7f4f9ff469658e10",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.list_models",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 72,
+       "mock_markers": [
+        "np.random.rand"
+       ],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/model_training_service.py",
+       "quote": "def list_models(self) -> List[Dict[str, Any]]:",
+       "sha256": "6c438c6f16ef76f1c5ef5eddc607741f48ab0a565a532b2daaf832e5f211f9a1",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 6,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "ref": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "sha256": "0bae0452bd99ba535ed7c5a7fe969a229c5f7a0aca09a523de52848a826eda15",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "ref": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=22.9 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/ledger_api_source/numbers.json",
+       "ref": "docs/verification_debt/ledger_api_source/numbers.json",
+       "sha256": "bf6e99621e5f3b9f5a5d9c780af63f534779e37bbc1cd6a1ecc76afd757111ee",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/stdmodels_geometry/REPORT.md",
+       "ref": "docs/verification_debt/stdmodels_geometry/REPORT.md",
+       "sha256": "cd91b20db3ab68dc2b02213b8c53ccf55d062b7a80bb587a1d6aefdd904a1c18",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "tests/test_stdmodels_lookup_verification.py",
+       "ref": "tests/test_stdmodels_lookup_verification.py",
+       "sha256": "22c4511924bd56b9a3cc4c53d9245673b32041ffe9f1c1ee728366cd55c9eb5b",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "geometry.verify_official",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "几何",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NO_CODE_DELIVERY_WITH_TEST_REFERENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 11,
+      "endpoint": 0,
+      "test": 5,
+      "verified": 2
+     },
+     "count": 18,
+     "endpoints": 0,
+     "numeric_asserts": 37,
+     "sample": [
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 6,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/capability_ledger_auto/N02_capability_ledger_auto.md",
+       "quote": "- 注册表：`config/capabilities.json`（21 项，sha256 `2830c1cb7d73d56f…`）",
+       "sha256": "1e68b5519490e39c4f2ce8e48bf5fd80a11115622a2a25c024b8eec720a0800c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 112,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| geometry.verify_official | REAL | WITHHELD | 1 | held | below_target_assertion,metric:error_pct,min_matching,min_sources |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 87,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/evidence_governance/P210W2_N01_REPORT.md",
+       "quote": "| `geometry.verify_official` | P0 | 0.940 | experimental | 1.000 | 3 | experimental |",
+       "sha256": "4ebb14653cfc9b1baecd9d12f19c0bc78044728756c4fe5a33aadbee17006be7",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 71,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/m1085/outputs/e2e1_b1/make_report.py",
+       "quote": "故本报告不含船体几何/Cb 校验（该链路由阻力/耐波等学科任务负责）。",
+       "sha256": "eacf407d10c4be6c66172d0cd169252beb26d2d8ce88e04e816ceabcd9c9ea74",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 16,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 0.0001,
+       "numeric_pass": true,
+       "path": "docs/pce_m9833/REPORT.md",
+       "quote": "2. **工程应用（六参数船舶阻力不确定带）**：L/B/T/Cb/V/ν → R_T，Cb ~ N(0.65, 0.02)。95% 置信带、统计矩与 10⁴ 样本直接 Monte Carlo 对照，统计矩相对误差要求 < 3%；对 10⁴ 样本 Monte Carlo 的**模型评估次数加速比**要求 > 100×。",
+       "sha256": "ee81eb8ffed3870c340686280b3139eb8488bf1261905256215b2ca51d9654a1",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 16,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 1.7,
+       "numeric_pass": true,
+       "path": "docs/pce_m9833/report_prose.md",
+       "quote": "2. **工程应用（六参数船舶阻力不确定带）**：L/B/T/Cb/V/ν → R_T，Cb ~ N(0.65, 0.02)。95% 置信带、统计矩与 10⁴ 样本直接 Monte Carlo 对照，统计矩相对误差要求 < 3%；对 10⁴ 样本 Monte Carlo 的**模型评估次数加速比**要求 > 100×。",
+       "sha256": "6f66f89e734fd2073650e9bf5e48f36548855d723f88722136ca7a3dba839795",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 103,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/reports/p305w1_n09_capability_reconcile_engine.md",
+       "quote": "- `REAL->WITHHELD`：7 项（ai.predict, geometry.generate, geometry.hydro_curves, geometry.verify_official, misc.stubs, shiphull.generate, stdmodels.lookup）",
+       "sha256": "d0290f8ded9a7301bdb45cefed859a0b507aec5bc8463d754664471111edf8d8",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 20,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 0.0,
+       "numeric_pass": false,
+       "path": "docs/reports/reference_validation_m1545.md",
+       "quote": "输入主尺度 `L/B/T`、`Cb`、`Vs`、`ρ`、`ν`，输出 `R_T`、摩擦分量、剩余分量、`Re`、`Fn`。",
+       "sha256": "f3317776ce6020178819eb3f32007ac37957c58a7ce19ad23244b0a11da71a01",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 12,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 0.0,
+       "numeric_pass": false,
+       "path": "docs/validation/m1478_hull_geometry_validation.md",
+       "quote": "几何都不对应的经验式 `S = π·B·L·(0.5 + 0.25·Cb)`：它对四个**有闭式解**的规范形体给出 −37%~+20% 误差，",
+       "sha256": "8412a33cf41f5b8e71d1220bde70685272a0f20d7d1c76cce7a3db464cd58c28",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verif/geometry_hydrostatics/REPORT.md",
+       "quote": "# 船舶平台几何/静水力能力独立复核（geometry.hydro_curves / geometry.verify_official）",
+       "sha256": "9a77e8eb6df099a01582684cb34562c0d0a075314df85217accdfa15274146b9",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 92,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verif/geometry_hydrostatics/generate_report.py",
+       "quote": "names = [\"A1_box_bound\", \"A3_design_cb\", \"A4_fundamental_theorem\", \"A5_wall_sided_vcb\", \"A6_tpc_identity\"]",
+       "sha256": "5d19b0986af2d07491825d943842b3afde18ed88d60775a03b46a9b7c94f2cdb",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "geometry.verify_official",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 8,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/audit/audit_m1758_bem_surface.py",
+       "quote": "但该端点的请求体只有 8 个标量（length, beam, draft, speed, cb, wave_frequency,",
+       "sha256": "4b0f7a15a570721ef685f815127eafdc694c70b416c966a66ed1dab201549a42",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 2,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "ref": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "gov.stats",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "平台",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "UNVERIFIED_IMPLEMENTATION",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 38,
+      "doc": 40,
+      "endpoint": 0,
+      "test": 32,
+      "verified": 1
+     },
+     "count": 111,
+     "endpoints": 120,
+     "numeric_asserts": 110,
+     "sample": [
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 12,
+       "kind": "code",
+       "line": 33,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/data_cleaning.py",
+       "quote": "from services.data_governance_acceptance_service import evaluate_governance",
+       "sha256": "dd4d52453d51cf6003b89452ca413797ede8c34ad9b199190bb31dd2de7ff72d",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 9,
+       "kind": "code",
+       "line": 12,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/data_governance.py",
+       "quote": "router = APIRouter(prefix=\"/data-governance\", tags=[\"数据治理\"])",
+       "sha256": "3c0dae321bcb764d2f68b9d3034433bc6f4c8336431943392b4e3ce399c82b63",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/dataset_governance.py",
+       "quote": "\"\"\"Read-only governance acceptance and admission control.\"\"\"",
+       "sha256": "4fa7dd9dd58e38af68552a1f89342e5bd6d2cf28ba73b5511ce6d7884875d099",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 14,
+       "kind": "code",
+       "line": 385,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/datasets.py",
+       "quote": "# Create a distinct derived record first, so repeated governance runs never",
+       "sha256": "051c0695245dc277bfaf3effb7ec58ce7dc96432f95a21ad381a2f6ed135e807",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 18,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/data.py",
+       "quote": "# ── Data governance ──",
+       "sha256": "24943fe12dee9888f9868a7bde39a2ab13c94d27260d1f60c439c112a15d52f3",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 11,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/mission_state_machine.py",
+       "quote": "requires exactly those three things (independent governance actor, the original",
+       "sha256": "9968d36c8b0a47b800ed81c31f5ed55fee69b687fcf90b7fb2554be7fec84c50",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 35,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/model.py",
+       "quote": "from api.model_governance import router as model_governance_router  # prefix=\"/governance\"",
+       "sha256": "d25995cfab360123514dc1fb016d2b28c3de98b8ca8b7a73ad61389d7374baa1",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 10,
+       "kind": "code",
+       "line": 199,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/factory_residents.py",
+       "quote": "return {'topics':[dict(r) for r in rows],'governance':'Voluntary participation; positions are individual views, never automatic consensus or authorization.'}",
+       "sha256": "c05f31a9988e6b589622d5aea1b301452856b8890d086e911c2813cb991230f6",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 15,
+       "kind": "code",
+       "line": 206,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/frontend_compat.py",
+       "quote": "@router.post(\"/data-governance/scan\")",
+       "sha256": "9f9091ca9da1287cb8c1b893f2fb8121af8200eea0484db8e6d39636c4e8fee2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 6,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/governance_maturity.py",
+       "quote": "Platform Governance Maturity Module (M3 Self-Sustaining Level)",
+       "sha256": "440b897afdcc37428bb7734cc239d66d9bbf65dd68e73949caf32faefbcd4189",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 14,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/model_governance.py",
+       "quote": "router = APIRouter(prefix=\"/governance\", tags=[\"模型治理\"])",
+       "sha256": "9dcda1c459630dd1fa1815c30f0251c2a54d46e0364e6c18530a2c8f44a38eb7",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "gov.stats",
+       "endpoint_count": 12,
+       "kind": "code",
+       "line": 435,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/models.py",
+       "quote": "for table_name in (\"governance_audit\", \"inference_logs\", \"model_evaluation_results\"):",
+       "sha256": "a6ac5d0639d15689b5ce91e36b7c91090bea047bcbdfd32532dadffdc3dda7ac",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 1,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=True",
+       "path": "docs/verification/P9044W5_N08_CAMPAIGN_INTEGRATION_AUDIT.md",
+       "ref": "docs/verification/P9044W5_N08_CAMPAIGN_INTEGRATION_AUDIT.md",
+       "sha256": "4237ef8940f03e9c9ae61f21ef8ecad6386ff66be61e38f366d2d6b1968eac1d",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "knowledge.docs",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "REAL",
+   "domain": "平台",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NUMERIC_PASS_VERIFIED",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 2,
+      "doc": 5,
+      "endpoint": 0,
+      "test": 3,
+      "verified": 3
+     },
+     "count": 13,
+     "endpoints": 0,
+     "numeric_asserts": 51,
+     "sample": [
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 97,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/middleware/auth_guard.py",
+       "quote": "_KNOWLEDGE_SOURCE_PATH_RE = re.compile(",
+       "sha256": "a1bd91263cc6907d65158af014717766c3ddec25072cd74133574f77981079fb",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 10,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/services/knowledge_graph_service.py",
+       "quote": "from models.core import KnowledgeRule",
+       "sha256": "6122e9b82137b4f8a86bb5e39e76e125b1149c124548cfc365f1649845c85bfe",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 21,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/campaign_report_m6702.md",
+       "quote": "| knowledge.docs | REAL | 3 | 已更新 |",
+       "sha256": "6eccc26d34b98d8b38457983d03a712635d99f41c6cd2551e4c40a1ef733fb55",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 89,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/capability_ledger_auto/N02_capability_ledger_auto.md",
+       "quote": "| `knowledge.docs` | REAL | WITHHELD | WITHHELD | ✅ |",
+       "sha256": "1e68b5519490e39c4f2ce8e48bf5fd80a11115622a2a25c024b8eec720a0800c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 114,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| knowledge.docs | REAL | WITHHELD | 1 | held | below_target_assertion,metric:error_pct,min_matching,min_sources |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/knowledge/P187-W1-N09_capability_governance_lessons.md",
+       "quote": "# 知识蒸馏 — 能力治理三机制的六条可复用规则（P187-W1-N09）",
+       "sha256": "ae2f58612cab3bc8bbede25531969d718d004df0b8f8586ace0e329e05f32586",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/m8812/KNOWLEDGE_COLUMN.md",
+       "quote": "# 知识专栏（Knowledge Column）— FEAT-TK-ASSET-OPS / m8812",
+       "sha256": "f4234f162fca4500ff1066edc7140f998c9521c674e8e1ded86c3bc68c90df6c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 15,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/tests/test_knowledge_hub.py",
+       "quote": "cd backend && python -m pytest tests/test_knowledge_hub.py -q",
+       "sha256": "c765e765d3296c5695ca0e66aedad84d6dceafeda50f27c15fc9d966b509911a",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 8,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/fixtures/capability_ledger/capabilities_snapshot.json",
+       "quote": "\"note\": \"harness-side inventory echo; probed 6 candidate HTTP paths on :8001 (knowledge/capabilities, tensor/capabilities, platform/capabilities, tensor/audit/c",
+       "sha256": "f09ae98785e6b17a67e8b230a469f1b42b3399affb9a8c255cc4bf1c0edead14",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 204,
+       "mock_markers": [],
+       "numeric_asserts": 51,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_m1850_green_efficiency_audit.py",
+       "quote": "def test_g6_knowledge_base_diverges_from_imo(result):",
+       "sha256": "f95e1beea37a3b5ab0b6af1f6134d6e4f2d4154f89c173e26f5f91915f087069",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 28,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 2.0,
+       "numeric_pass": true,
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "quote": "| REAL | 16 | calc.resistance, calc.stability, propeller.open_water, geometry.*, dev.*, gov.stats, knowledge.docs |",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "knowledge.docs",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 22,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "quote": "`knowledge/capabilities`、`tensor/capabilities`、`platform/capabilities`、",
+       "sha256": "0bae0452bd99ba535ed7c5a7fe969a229c5f7a0aca09a523de52848a826eda15",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 3,
+     "min_error_pct": 2.0,
+     "numeric_pass_count": 1,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "ref": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "ref": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "sha256": "0bae0452bd99ba535ed7c5a7fe969a229c5f7a0aca09a523de52848a826eda15",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "no_numeric",
+   "capability_id": "methods.computation",
+   "declared_level": "NOT_SUPPORTED",
+   "declared_levels": {
+    "capability_config": "NOT_SUPPORTED",
+    "ledger": "NOT_SUPPORTED"
+   },
+   "derived_level": "NOT_SUPPORTED",
+   "domain": "方法",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": false
+   },
+   "origin": "declared",
+   "reason_code": "NO_DELIVERY_NO_EVIDENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 1,
+      "endpoint": 0,
+      "test": 0,
+      "verified": 0
+     },
+     "count": 1,
+     "endpoints": 0,
+     "numeric_asserts": 0,
+     "sample": [
+      {
+       "capability_id": "methods.computation",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 39,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 0.0004,
+       "numeric_pass": true,
+       "path": "docs/audits/scientific_calculation_inventory.md",
+       "quote": "`ship_performance/`、`extreme_ice_load/`）、`backend/api/**`、`backend/methods/**`、",
+       "sha256": "ba22f073430ad360d76aa30d29a863165e734da14944899efd733d766116b895",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 0,
+     "min_error_pct": null,
+     "numeric_pass_count": 0,
+     "sample": []
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "misc.stubs",
+   "declared_level": "STUB",
+   "declared_levels": {
+    "capability_config": "STUB",
+    "ledger": "STUB"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "杂项",
+   "graph_role": "tooling",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NO_CODE_DELIVERY_WITH_TEST_REFERENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 8,
+      "endpoint": 0,
+      "test": 3,
+      "verified": 4
+     },
+     "count": 15,
+     "endpoints": 0,
+     "numeric_asserts": 3,
+     "sample": [
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 4,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/audit/m1849_vibration_wiring.md",
+       "quote": "平台能力审计里 `misc.stubs` 长期为 STUB，而 m1820 已实锤：`backend/api/domain/ship_vibration.py`",
+       "sha256": "5c385f9740bb68c357cb79261bc3c3b15ff1e686a5c0af32ea423597913ce19a",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 59,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 15.0,
+       "numeric_pass": false,
+       "path": "docs/audits/capability_falsification_w18n09.md",
+       "quote": "| 数值能力但响应恒 0/空 | STUB |",
+       "sha256": "6a089f081f5ba2ad4bd866a66bdd1c3cbce3a5744360452fff9c5546b37952b1",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 25,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/campaign_report_m6702.md",
+       "quote": "| misc.stubs | STUB | 3 | 已更新 |",
+       "sha256": "6eccc26d34b98d8b38457983d03a712635d99f41c6cd2551e4c40a1ef733fb55",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 29,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| 等级序 | NOT_SUPPORTED<STUB<MOCK<WITHHELD<REAL | `model.LEVEL_RANK` |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 27,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/council/session-002/r1-proposal-solver.md",
+       "quote": "| D11 | 平台能力审计：`methods.computation` = **NOT_SUPPORTED**，`misc.stubs` = **STUB** | 2 项 | `audit_capabilities` |",
+       "sha256": "864642885538f3ec53fa7a88fc85ed9a929db06a93dd440e83310ab331b84c64",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 215,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/reports/m1682_level_ice_resistance_crosscheck.md",
+       "quote": "2. **`misc.stubs` 能力位仍为 STUB**：审计工具里 21 个能力位中 `misc.stubs` STUB、`methods.computation`/`ai.predict` NOT_SUPPORTED，可作下一轮平台侧清算对象。",
+       "sha256": "4216b58499c9c7e75197b462248405dd64372ed2fe102ae23f6eb50cd915f703",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 29,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/reports/p305w1_n09_capability_reconcile_engine.md",
+       "quote": "（docstring / 注释里的 \"placeholder\" 不算）、输入校验与边界检查密度；测试走 AST",
+       "sha256": "d0290f8ded9a7301bdb45cefed859a0b507aec5bc8463d754664471111edf8d8",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 47,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/research/validation_debt_ledger.md",
+       "quote": "| 严重度 | `STUB` > `MOCK` > `WITHHELD` > `ASSUMPTION` > `LIMIT`，取最硬命中 |",
+       "sha256": "e3876718c7350bcc022aebd4b1ff8560e0a58029523bb4cbc58f688a6bc28f2f",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 28,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/fixtures/capability_ledger/capabilities_snapshot.json",
+       "quote": "\"misc.stubs\": \"STUB\",",
+       "sha256": "f09ae98785e6b17a67e8b230a469f1b42b3399affb9a8c255cc4bf1c0edead14",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 156,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_capability_ledger.py",
+       "quote": "bad[\"capabilities\"] = [c for c in bad[\"capabilities\"] if c[\"id\"] != \"misc.stubs\"]",
+       "sha256": "36e3bed5b3003f30c8a2f34653fbbc196220341448bc915bde8df3013d81c382",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 26,
+       "mock_markers": [],
+       "numeric_asserts": 3,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_validation_debt_ledger.py",
+       "quote": "- 冰区阻力链路仍是 STUB：`backend/services/ice_resistance.py` 仅返回占位值。",
+       "sha256": "0547a2645849d5181a285993b8ef5fa3a9c2e0fa1276f991f623c030850b5985",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "misc.stubs",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 30,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 2.0,
+       "numeric_pass": true,
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "quote": "| STUB | 1 | misc.stubs |",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 4,
+     "min_error_pct": 2.0,
+     "numeric_pass_count": 1,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "ref": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "ref": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "sha256": "0bae0452bd99ba535ed7c5a7fe969a229c5f7a0aca09a523de52848a826eda15",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=22.9 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/ledger_api_source/numbers.json",
+       "ref": "docs/verification_debt/ledger_api_source/numbers.json",
+       "sha256": "bf6e99621e5f3b9f5a5d9c780af63f534779e37bbc1cd6a1ecc76afd757111ee",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "propeller.open_water",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "MOCK",
+   "domain": "推进",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "CONTRADICTED_BY_AUDIT",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 60,
+      "doc": 172,
+      "endpoint": 0,
+      "test": 138,
+      "verified": 49
+     },
+     "count": 419,
+     "endpoints": 97,
+     "numeric_asserts": 1176,
+     "sample": [
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 6,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/breakthrough_problems.py",
+       "quote": "\"\"\"breakthrough_problems 准入门 API —— 攻关问题准入 + 七环状态机 + 战役关联。",
+       "sha256": "7fd8eaca6d606237afc1fafd31a2822276d45fe449936e40327f76957323981d",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 56,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/calculations.py",
+       "quote": "def _propeller_curves(kt_coefficients, kq_coefficients):",
+       "sha256": "532aa8d081eae4fda397b57d9f2ef2355d4573750740be9bbd9bd880747fc19d",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 5,
+       "kind": "code",
+       "line": 29,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/data_pipeline_api.py",
+       "quote": "class QuickTrainRequest(BaseModel):",
+       "sha256": "70b8de4b1dfa26ee91047924949857c6be6001df77d51f00b8baa2c624058ae8",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 16,
+       "kind": "code",
+       "line": 194,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/polar.py",
+       "quote": "\"open_water\": \"Holtrop-Mennen (1984), simplified (no bulb/transom)\",",
+       "sha256": "870b4e0717e07db8e0545506a8b632ba00257987f6cf22ef720a4e2d80958916",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/propeller_open_water.py",
+       "quote": "\"\"\"Open-water (KT, KQ, eta0) kernel + invariant auditor for Wageningen-B propellers.",
+       "sha256": "cccf7f33faa29cea99059e2edf5354f8ff7720214abe057dcade1b0a4aab12a2",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 14,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/domain/scale_effect.py",
+       "quote": "* no propeller scale-effect correction (``Delta K_T``),",
+       "sha256": "de837c14306f6ba83385455ce3d36c84f56c0b81ecd63bfff529cac83d8dec80",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 14,
+       "kind": "code",
+       "line": 328,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/tensor_mission_lifecycle.py",
+       "quote": "- Marks worktree as recyclable",
+       "sha256": "44377fc1a15a190c36cc88c3e6f2ba3f8953749af3e7bbb8df8f8510e9b8dbab",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 18,
+       "kind": "code",
+       "line": 34,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/tensor_missions.py",
+       "quote": "from services.breakthrough_admission import (",
+       "sha256": "5ebc3e918df8f9f0c8ad68b5fc30319c371b301e9ef8630fd586b2b79cbf1168",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 11,
+       "kind": "code",
+       "line": 5,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/tensor_repro.py",
+       "quote": "- Reproduction agent is read-only on repo — fresh worktree from main or agent branch,",
+       "sha256": "b11477a70b73e639bb3af07da0a5fb611cb0394c6c6f069b3a3ed941abb18df9",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 9,
+       "kind": "code",
+       "line": 45,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/truth_gates.py",
+       "quote": "voter_worktree: str | None = None",
+       "sha256": "93cf120ab510491a6ce2a671dc3f8513f6b30ec132c58f16c36256ef65b57e1a",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 7,
+       "kind": "code",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/api/worktree_governance.py",
+       "quote": "Worktree Governance API",
+       "sha256": "55f2a35f15104a56b618901c5fde5ce637450ac3ce4ba07340bccdada3cfa6f3",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "propeller.open_water",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 3,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "backend/data/propulsion_benchmark_reference.json",
+       "quote": "\"purpose\": \"Machine-readable propulsion benchmark anchors. Before this file existed, backend/data held 12 benchmark cases and all of them were resistance cases ",
+       "sha256": "e81a31ea36ac199d0777394f04e44aa9f1ca74416b3c53c3e24d1724098a33c9",
+       "stub_markers": [],
+       "subject_hit": true
+      }
+     ]
+    },
+    "evidence": {
+     "count": 52,
+     "min_error_pct": 0.0,
+     "numeric_pass_count": 7,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "backend/tests/test_propulsion_open_water_verification.py",
+       "ref": "backend/tests/test_propulsion_open_water_verification.py",
+       "sha256": "dec977383b440b8099f0eaa3414459648ba69b12c3dcdc19986d12fea7ee3ccd",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "ref": "docs/PLATFORM_VERIFICATION_STATUS_M1671.md",
+       "sha256": "0fdf440ae6e13cb5f749687422f09d1e2636c6a51d42188342b26f23489b09b7",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/audit/m1413_propulsion_verification_debt.md",
+       "ref": "docs/audit/m1413_propulsion_verification_debt.md",
+       "sha256": "d7487582793f7f6f7ea7c938e6d7e7f2f5df2f361eae657ddf8a919ac62d1a3f",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=2.0 fail_quote=False negative_verdict=False",
+       "path": "docs/audit/m1664_propulsion_batch_path_verification.md",
+       "ref": "docs/audit/m1664_propulsion_batch_path_verification.md",
+       "sha256": "b8017e829c5f91c2d8d1e92b820159b95e1c2e4e04b4619dfadca842a0337df8",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/audit/m2032_roll_verification_debt.md",
+       "ref": "docs/audit/m2032_roll_verification_debt.md",
+       "sha256": "d7938fc66b20716545281b31ae440fe1829639cd422e32e29c90d34ae7e4d755",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=True",
+       "path": "docs/audits/maneuvering_verification_m1663.md",
+       "ref": "docs/audits/maneuvering_verification_m1663.md",
+       "sha256": "8040d2eeb988e130369ed04635c8b4ab291e6ac2eb3f9c14f6a1131a2d171748",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=0.0 fail_quote=False negative_verdict=False",
+       "path": "docs/m1692/FATIGUE_LOAD_PATH_VERIFICATION.md",
+       "ref": "docs/m1692/FATIGUE_LOAD_PATH_VERIFICATION.md",
+       "sha256": "196f31f385a4bcbc6e9c36876fe13aea915927c3f7086eb3a0d23dcb6f2ab639",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=None fail_quote=False negative_verdict=False",
+       "path": "docs/propulsion_verification_report.md",
+       "ref": "docs/propulsion_verification_report.md",
+       "sha256": "f8935e74e77a54eda437ac826b3ce434cf01eeb8303876d87368594b7f390e7e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1403-propeller-open-water-verification.md",
+       "ref": "docs/reports/m1403-propeller-open-water-verification.md",
+       "sha256": "72971f2c2526bf83dea30a6b5fdea24a28ecc41e2f595986454b7efa91856afd",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/reports/m1650-propeller-bem-vs-bseries-verification.md",
+       "ref": "docs/reports/m1650-propeller-bem-vs-bseries-verification.md",
+       "sha256": "6767c122352b8e14231a063d88294af9bfb822ad29bec6bbe600d816187805b8",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=0.203 fail_quote=True negative_verdict=True",
+       "path": "docs/reports/m1665-bem-vs-bseries-verification.md",
+       "ref": "docs/reports/m1665-bem-vs-bseries-verification.md",
+       "sha256": "a6af4f186c2c04c3ac5a23664298f9527513cbdce79836e442ff3f18d3cae03d",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": "REAL",
+       "note": "min_error_pct=3.0 fail_quote=False negative_verdict=False",
+       "path": "docs/reports/m1711_seakeeping_analytic_verification.md",
+       "ref": "docs/reports/m1711_seakeeping_analytic_verification.md",
+       "sha256": "90fa6ad8111a236dcebf421000a9c698f4b65250a4a43a6fc056d615e5c03535",
+       "source": "verified_artifact",
+       "stance": "supports_real"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "shiphull.generate",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "几何",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "UNVERIFIED_IMPLEMENTATION",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 2,
+      "doc": 10,
+      "endpoint": 0,
+      "test": 6,
+      "verified": 3
+     },
+     "count": 21,
+     "endpoints": 0,
+     "numeric_asserts": 96,
+     "sample": [
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 16,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "src/neural_operators/__init__.py",
+       "quote": "from .data_gen import generate_training_dataset, ShipHullDataset",
+       "sha256": "437fed9a9d6849aa442d882cc658583ba9d1106546bed9d1124bd6c5551b3720",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "code",
+       "line": 166,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "src/neural_operators/data_gen.py",
+       "quote": "class ShipHullParams:",
+       "sha256": "e4ffc976ee5dab6b645fc752f61c7211c63c7aefcf27f163040027b4f1d77a69",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 84,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 15.0,
+       "numeric_pass": false,
+       "path": "docs/audits/capability_falsification_w18n09.md",
+       "quote": "| `shiphull.generate` | A（Cb 驱动） | `hydrostatics.wetted_surface = 2920.0 m²` **与 Cb 完全无关**（Cb = 0.40/0.50/0.60/0.70/0.85 全同），`LCB = 52.0` 亦恒定。同一平台 `/calculation",
+       "sha256": "6a089f081f5ba2ad4bd866a66bdd1c3cbce3a5744360452fff9c5546b37952b1",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 130,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 0.0004,
+       "numeric_pass": true,
+       "path": "docs/audits/scientific_calculation_inventory.md",
+       "quote": "| HYD-03 | 请求几何；可选 offset 表 | R4 排水量恒等式、ITTC-57 摩擦线、Holtrop/Denny-Mumford 湿面积回归 |",
+       "sha256": "ba22f073430ad360d76aa30d29a863165e734da14944899efd733d766116b895",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 18,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/campaign_report_m6702.md",
+       "quote": "| shiphull.generate | REAL→MOCK | 3 | 已更新 |",
+       "sha256": "6eccc26d34b98d8b38457983d03a712635d99f41c6cd2551e4c40a1ef733fb55",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 91,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/capability_ledger_auto/N02_capability_ledger_auto.md",
+       "quote": "| `shiphull.generate` | REAL | WITHHELD | WITHHELD | ✅ |",
+       "sha256": "1e68b5519490e39c4f2ce8e48bf5fd80a11115622a2a25c024b8eec720a0800c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 118,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| shiphull.generate | REAL | WITHHELD | 1 | held | below_target_assertion,metric:error_pct,min_matching,min_sources |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 84,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/evidence_governance/P210W2_N01_REPORT.md",
+       "quote": "| `shiphull.generate` | P0 | 0.985 | unknown | 1.000 | 2 | physical_consistency |",
+       "sha256": "4ebb14653cfc9b1baecd9d12f19c0bc78044728756c4fe5a33aadbee17006be7",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 2,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/figures/hull_form_pareto/figures.json",
+       "quote": "\"pareto_front\": \"docs/figures/hull_form_pareto/pareto_front.png\",",
+       "sha256": "eee9f4e0a0c5906ef3dd85641c722e02fda3b3f69841c7827e4af568094b37c7",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 3,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/hull_form_pareto/PARETO_REPORT.md",
+       "quote": "> 本文件由 `python -m domains.hull_form_pareto.run_pareto` 程序化生成，全部数字来自 `artifacts/hull_form_pareto/*.json`（零手抄）。",
+       "sha256": "a1e13885681454c8ef6c70de5334d1e102b3d125b6807453991a6d023a222d04",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 103,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/reports/p305w1_n09_capability_reconcile_engine.md",
+       "quote": "- `REAL->WITHHELD`：7 项（ai.predict, geometry.generate, geometry.hydro_curves, geometry.verify_official, misc.stubs, shiphull.generate, stdmodels.lookup）",
+       "sha256": "d0290f8ded9a7301bdb45cefed859a0b507aec5bc8463d754664471111edf8d8",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "shiphull.generate",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 105,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 0.0,
+       "numeric_pass": false,
+       "path": "docs/validation/m1478_hull_geometry_validation.md",
+       "quote": "误差 10.7%。故仅在 `hull_form=ship` 启用并出域告警。",
+       "sha256": "8412a33cf41f5b8e71d1220bde70685272a0f20d7d1c76cce7a3db464cd58c28",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 3,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "ref": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/resistance_benchmark_v1_2_audit.md",
+       "ref": "docs/verification/resistance_benchmark_v1_2_audit.md",
+       "sha256": "7e7f2db9df100e2971507ebb7ad2b139447bc8b7c7c152e806f6e41d01aa4082",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  },
+  {
+   "accuracy_flag": "within_pass",
+   "capability_id": "stdmodels.lookup",
+   "declared_level": "REAL",
+   "declared_levels": {
+    "capability_config": "WITHHELD",
+    "ledger": "REAL"
+   },
+   "derived_level": "WITHHELD",
+   "domain": "数据",
+   "graph_role": "domain",
+   "label": "",
+   "layer_complete": {
+    "capability": true,
+    "delivery": true,
+    "evidence": true
+   },
+   "origin": "declared",
+   "reason_code": "NO_CODE_DELIVERY_WITH_TEST_REFERENCE",
+   "tiers": {
+    "capability": {
+     "declared": true
+    },
+    "delivery": {
+     "by_kind": {
+      "code": 0,
+      "doc": 7,
+      "endpoint": 0,
+      "test": 4,
+      "verified": 6
+     },
+     "count": 17,
+     "endpoints": 0,
+     "numeric_asserts": 32,
+     "sample": [
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 45,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/audit/boundary_gates_baseline.md",
+       "quote": "扫描文件 82 个；命中 136 处；按常数分布: `{\"SUBOFF\": 45, \"WATER_DENSITY\": 6, \"DTMB\": 27, \"KVLCC\": 57, \"KINEMATIC_VISCOSITY\": 1}`；按语境分布: `{\"string\": 122, \"code\": 10, \"comment\":",
+       "sha256": "703b4ebf9045df8fff7a9355fb37f991a00c9aedba609762ed574daf5183cc85",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 19,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": false,
+       "path": "docs/campaign_report_m6702.md",
+       "quote": "| stdmodels.lookup | REAL | 3 | 已更新 |",
+       "sha256": "6eccc26d34b98d8b38457983d03a712635d99f41c6cd2551e4c40a1ef733fb55",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 92,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/capability_ledger_auto/N02_capability_ledger_auto.md",
+       "quote": "| `stdmodels.lookup` | REAL | WITHHELD | WITHHELD | ✅ |",
+       "sha256": "1e68b5519490e39c4f2ce8e48bf5fd80a11115622a2a25c024b8eec720a0800c",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 119,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": true,
+       "path": "docs/capability_upgrade/P218-N01_report.md",
+       "quote": "| stdmodels.lookup | REAL | WITHHELD | 1 | held | below_target_assertion,metric:error_pct,min_matching,min_sources |",
+       "sha256": "fca05cd67dc50f3cb0dd9486da92cc8bbc7ed8cd5a3e7d66768b29b705883fb2",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 1,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 1.352,
+       "numeric_pass": false,
+       "path": "docs/reports/m1876_stdmodels_lookup_audit.md",
+       "quote": "# stdmodels.lookup 独立复核：真实机制 + 不可用的数据集（m1876）",
+       "sha256": "8905cba4c76340ba39897ffe1932fb4968a81a3de17dfa6cc83d149b5353f103",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 103,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/reports/p305w1_n09_capability_reconcile_engine.md",
+       "quote": "- `REAL->WITHHELD`：7 项（ai.predict, geometry.generate, geometry.hydro_curves, geometry.verify_official, misc.stubs, shiphull.generate, stdmodels.lookup）",
+       "sha256": "d0290f8ded9a7301bdb45cefed859a0b507aec5bc8463d754664471111edf8d8",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "doc",
+       "line": 89,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/research/validation_debt_ledger.md",
+       "quote": "| `stdmodels.lookup` | 193 | **29** | STUB 3 · MOCK 1 · WITHHELD 25 · ASSUMPTION 21 · LIMIT 143 |",
+       "sha256": "e3876718c7350bcc022aebd4b1ff8560e0a58029523bb4cbc58f688a6bc28f2f",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 31,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/fixtures/capability_ledger/capabilities_snapshot.json",
+       "quote": "\"stdmodels.lookup\": \"REAL\"",
+       "sha256": "f09ae98785e6b17a67e8b230a469f1b42b3399affb9a8c255cc4bf1c0edead14",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 156,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/fixtures/stdmodels/stdmodels_snapshot.json",
+       "quote": "\"name\": \"DTMB 4119\",",
+       "sha256": "af7be1b98e6ce4016f10ee59faf94df84fe271eb2cc6db8828559e5d2a10a4de",
+       "stub_markers": [],
+       "subject_hit": true
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 119,
+       "mock_markers": [],
+       "numeric_asserts": 29,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_m1586_geometry_gate.py",
+       "quote": "@pytest.mark.parametrize(\"name,lits\", [(\"KCS\", 0.985), (\"KVLCC2\", 0.995)])",
+       "sha256": "bba7ee9a082b6f12780444fe86edbcb8a3502e39dd76e19b9d3b895d34253948",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "test",
+       "line": 23,
+       "mock_markers": [],
+       "numeric_asserts": 3,
+       "numeric_error_pct": null,
+       "numeric_pass": null,
+       "path": "tests/test_validation_debt_ledger.py",
+       "quote": "KVLCC2 阻力复核。",
+       "sha256": "0547a2645849d5181a285993b8ef5fa3a9c2e0fa1276f991f623c030850b5985",
+       "stub_markers": [],
+       "subject_hit": false
+      },
+      {
+       "capability_id": "stdmodels.lookup",
+       "endpoint_count": 0,
+       "kind": "verified",
+       "line": 62,
+       "mock_markers": [],
+       "numeric_asserts": 0,
+       "numeric_error_pct": 3.0,
+       "numeric_pass": false,
+       "path": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "quote": "| UNVERIFIED（自述 REAL、零审计证据） | 15 | 几何 5 项、`stdmodels.lookup`、`gov.stats`、`knowledge.docs`、`dev.*` 7 项 |",
+       "sha256": "0bae0452bd99ba535ed7c5a7fe969a229c5f7a0aca09a523de52848a826eda15",
+       "stub_markers": [],
+       "subject_hit": false
+      }
+     ]
+    },
+    "evidence": {
+     "count": 6,
+     "min_error_pct": 3.0,
+     "numeric_pass_count": 0,
+     "sample": [
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "ref": "docs/verification/CAPABILITY_EVIDENCE_LEDGER.md",
+       "sha256": "0bae0452bd99ba535ed7c5a7fe969a229c5f7a0aca09a523de52848a826eda15",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "ref": "docs/verification/CAPABILITY_LEDGER_M1811.md",
+       "sha256": "2f7d7079aab7d2947d939287d4c8ce93e39f7b48606cb23e65f0acca5c1a7c96",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "ref": "docs/verification/GEOMETRY_HYDROSTATICS_AUDIT.md",
+       "sha256": "8307f81fe8e8137b2efebe91b482cc0c68fde72f1de4274e5cd9cd6ab178c56e",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=22.9 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/ledger_api_source/numbers.json",
+       "ref": "docs/verification_debt/ledger_api_source/numbers.json",
+       "sha256": "bf6e99621e5f3b9f5a5d9c780af63f534779e37bbc1cd6a1ecc76afd757111ee",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "docs/verification_debt/stdmodels_geometry/REPORT.md",
+       "ref": "docs/verification_debt/stdmodels_geometry/REPORT.md",
+       "sha256": "cd91b20db3ab68dc2b02213b8c53ccf55d062b7a80bb587a1d6aefdd904a1c18",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      },
+      {
+       "as_of": null,
+       "asserted_level": null,
+       "note": "min_error_pct=3.0 fail_quote=True negative_verdict=False",
+       "path": "tests/test_stdmodels_lookup_verification.py",
+       "ref": "tests/test_stdmodels_lookup_verification.py",
+       "sha256": "22c4511924bd56b9a3cc4c53d9245673b32041ffe9f1c1ee728366cd55c9eb5b",
+       "source": "verified_artifact",
+       "stance": "neutral"
+      }
+     ]
+    }
+   },
+   "unclassified": false
+  }
+ ]
+}

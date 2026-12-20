@@ -63,11 +63,12 @@ def _reject_missing_recorded_migrations(files: list[Path], existing: dict[str, s
 
 
 def _ensure_version_table(connection) -> None:
-    connection.execute(text("""
+    applied_at_type = "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP" if connection.dialect.name == "sqlite" else "TIMESTAMPTZ NOT NULL DEFAULT NOW()"
+    connection.execute(text(f"""
         CREATE TABLE IF NOT EXISTS schema_migrations (
             version VARCHAR(255) PRIMARY KEY,
             checksum CHAR(64) NOT NULL,
-            applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            applied_at {applied_at_type}
         )
     """))
 
@@ -85,6 +86,18 @@ def run_pending_migrations(*, baseline: bool = False) -> list[str]:
     operation for adopting the runner on a database whose schema was previously
     managed manually; application startup never enables it automatically.
     """
+
+    if engine.dialect.name == "sqlite":
+        logger.info("SQLite schema is managed by Base.metadata.create_all; skipping PostgreSQL migrations")
+        baseline_version = "sqlite_orm_baseline"
+        baseline_checksum = hashlib.sha256(baseline_version.encode("utf-8")).hexdigest()
+        with engine.begin() as connection:
+            _ensure_version_table(connection)
+            connection.execute(
+                text("INSERT OR IGNORE INTO schema_migrations (version, checksum) VALUES (:version, :checksum)"),
+                {"version": baseline_version, "checksum": baseline_checksum},
+            )
+        return []
 
     files = _migration_files()
     applied: list[str] = []

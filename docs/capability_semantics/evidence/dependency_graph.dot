@@ -1,0 +1,37 @@
+digraph capability_deps {
+  rankdir="LR";
+  "ai.predict" [shape=box];
+  "calc.resistance" [shape=box];
+  "calc.stability" [shape=box];
+  "dev.gate_5415" [shape=ellipse];
+  "dev.git" [shape=ellipse];
+  "dev.logs" [shape=ellipse];
+  "dev.nginx_audit" [shape=ellipse];
+  "dev.probe" [shape=ellipse];
+  "dev.restart" [shape=ellipse];
+  "dev.services" [shape=ellipse];
+  "geometry.generate" [shape=box];
+  "geometry.hydro_curves" [shape=box];
+  "geometry.list_models" [shape=box];
+  "geometry.verify_official" [shape=box];
+  "gov.stats" [shape=ellipse];
+  "knowledge.docs" [shape=ellipse];
+  "methods.computation" [shape=box];
+  "misc.stubs" [shape=ellipse];
+  "propeller.open_water" [shape=box];
+  "shiphull.generate" [shape=box];
+  "stdmodels.lookup" [shape=box];
+  "calc.resistance" -> "ai.predict";
+  "calc.resistance" -> "propeller.open_water";
+  "geometry.generate" -> "geometry.hydro_curves";
+  "geometry.generate" -> "geometry.list_models";
+  "geometry.generate" -> "geometry.verify_official";
+  "geometry.generate" -> "shiphull.generate";
+  "geometry.hydro_curves" -> "calc.resistance";
+  "geometry.hydro_curves" -> "calc.stability";
+  "geometry.list_models" -> "stdmodels.lookup";
+  "geometry.verify_official" -> "dev.gate_5415";
+  "methods.computation" -> "calc.resistance";
+  "methods.computation" -> "calc.stability";
+  "stdmodels.lookup" -> "geometry.verify_official";
+}

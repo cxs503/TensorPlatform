@@ -241,33 +241,36 @@ def test_end_to_end_cf_path_is_exact(dataset):
     assert resp.cf <= resp.ct <= 3.0 * resp.cf
 
 
-def test_merchant_hull_defaults_disclose_surrogate_applicability(dataset):
-    """端点默认路径对商船 hull 用回转体代理式（+50% 缺陷锚），必须随行披露
-    适用域（Cb 超出轴对称拟合范围），不得冒充已验证物性。"""
+def test_merchant_hull_defaults_use_published_surface_and_disclose_limits(dataset):
+    """Known merchant hulls use the published wetted surface; remaining HM
+    limitations (for example the missing secondary CA correction) stay visible."""
     case = _cases(dataset, "KVLCC2")[-1]
     req = ResistanceRequest(**build_resistance_payload("KVLCC2", case["speed_ms"], _geom_for(case)))
     resp = asyncio.run(calc_resistance(req))
-    assert resp.wetted_surface_source == "empirical_formula"
+    assert resp.wetted_surface_source == "published_table"
     assert resp.wetted_surface_m2 == pytest.approx(
-        body_of_revolution_wetted_surface(req.beam, req.length, req.cb))
-    assert resp.validity_status == "unvalidated_empirical_estimate"
-    assert any("Cb" in note for note in resp.validity_notes), "Cb 超范围警示必须随行"
+        hull_geom.PUBLISHED_GEOMETRY["KVLCC2"]["s_ref_m2"])
+    assert resp.validity_status == "validated_hm_regression"
+    assert resp.in_hm_domain is True
+    assert any("TF/LWL" in note for note in resp.validity_notes)
 
 
-def test_body_of_revolution_path_uses_surrogate(dataset):
+def test_published_and_caller_surface_paths_are_distinguished(dataset):
     case = _cases(dataset, "SUBOFF")[0]
     geom = _geom_for(case)
-    # 不带实测湿面积：回转体代理式路径
+    # No explicit surface: the known-hull published reference is selected.
     req = ResistanceRequest(**{**build_resistance_payload("SUBOFF", case["speed_ms"], geom),
                                "wetted_surface_m2": None})
     resp = asyncio.run(calc_resistance(req))
-    assert resp.wetted_surface_source == "empirical_formula"
+    assert resp.wetted_surface_source == "published_table"
     assert resp.wetted_surface_m2 == pytest.approx(
-        body_of_revolution_wetted_surface(req.beam, req.length, req.cb))
-    # 带数据集实测湿面积：caller_supplied 路径且数值原样透传
+        hull_geom.PUBLISHED_GEOMETRY["SUBOFF"]["s_ref_m2"])
+    assert resp.validity_status == "extrapolated_hm_regression"
+    assert any("Cb" in note for note in resp.validity_notes)
+    # Explicit dataset surface: caller_supplied path, value passed through.
     resp2 = asyncio.run(calc_resistance(ResistanceRequest(
         **build_resistance_payload("SUBOFF", case["speed_ms"], geom))))
-    assert resp2.wetted_surface_source == "caller_supplied_unverified"
+    assert resp2.wetted_surface_source == "caller_supplied"
     assert resp2.wetted_surface_m2 == pytest.approx(case["geometry"]["wetted_surface_m2"])
 
 

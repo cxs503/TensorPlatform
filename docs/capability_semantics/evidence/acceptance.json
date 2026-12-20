@@ -1,0 +1,501 @@
+{
+ "all_ok": false,
+ "criteria": {
+  "a_semantic_layers": {
+   "capability_entries": 21,
+   "capability_only_ids": [
+    "dev.probe",
+    "dev.services"
+   ],
+   "class_assignment_ratio": 1.0,
+   "class_distribution": {
+    "capability+delivery": 4,
+    "capability+delivery+evidence": 15,
+    "capability_only": 2
+   },
+   "entry_loss_max_ratio": 0.05,
+   "entry_loss_ratio": 0.0,
+   "lost_entries": 0,
+   "note": "条目零丢失 + 100% 可归入三层（缺层显式记 capability_only，不隐藏）",
+   "ok": true,
+   "tier_coverage_ratio": {
+    "both": 0.7143,
+    "capability": 1.0,
+    "delivery": 0.9048,
+    "evidence": 0.7143
+   },
+   "tier_node_counts": {
+    "capability": 21,
+    "delivery": 1589,
+    "evidence": 285
+   },
+   "tier_populated_ratio": 0.9048
+  },
+  "b_misuse_governance": {
+   "by_kind_after": {
+    "CLAIM_WITHOUT_DELIVERY": 2
+   },
+   "by_kind_before": {
+    "CLAIM_WITHOUT_DELIVERY": 2,
+    "UNDERCLAIM_NOT_SUPPORTED": 1,
+    "UNREGISTERED_DELIVERY": 6
+   },
+   "findings_before": [
+    {
+     "action_text": [
+      "补独立验证工件（基准/实验对标）才能上 REAL",
+      "按交付强度改判声明等级，禁止 NOT_SUPPORTED 掩盖已实现能力",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "ADD_INDEPENDENT_BENCHMARK",
+      "SET_DECLARED_LEVEL",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "code_files": 33,
+      "endpoint_count": 13,
+      "numeric_asserts": 426,
+      "sample_paths": [
+       "backend/api/cascade_scorer.py",
+       "backend/api/digital_twin.py",
+       "backend/api/ice_optimization.py",
+       "backend/services/cascade_scorer.py",
+       "backend/services/digital_twin/__init__.py"
+      ],
+      "test_files": 23,
+      "verified_files": 15
+     },
+     "capability_id": "ai.predict",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "6f286e13a96f589ee2fc6d4aedcaf82d43f872bf46998c18ec8c291743b99313",
+      "06b9bd8c482eb93bb809628720cf5cbc45047efac9278ee376c94802dbd26467",
+      "24f7030381798c301cc69b838301d1fd7be2fc202e2331119aac260d21fda4b1",
+      "33fef10dccb459610d3e960140358fe8b02d189c9980e067a2cce4930be12d2f",
+      "165eec2d2afd2fee7b99c8071aa53c2dd4e15fbf96b6f155a2f5003eaf0480a9"
+     ],
+     "kind": "UNDERCLAIM_NOT_SUPPORTED",
+     "severity": "high",
+     "suggested_level": "MOCK"
+    },
+    {
+     "action_text": [
+      "把交付物注册为能力条目（补丁给出 id/level/basis），消灭「账上无条目」",
+      "补带数值断言的单元测试，才能进入 MOCK/REAL 评估",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "REGISTER_CAPABILITY_ENTRY",
+      "ADD_NUMERIC_ASSERT_TEST",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "endpoint_count": 2,
+      "modules": 1,
+      "path": "backend/api/domain/coupling_clock_sync.py",
+      "sha256": "be9dc7db8a0691b18d804a940477c4d04abc0d1256ba9d637dc4db2c6025bb62",
+      "verbs": [
+       "GET",
+       "POST"
+      ]
+     },
+     "capability_id": "unregistered.coupling_clock_sync",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "be9dc7db8a0691b18d804a940477c4d04abc0d1256ba9d637dc4db2c6025bb62"
+     ],
+     "kind": "UNREGISTERED_DELIVERY",
+     "severity": "high",
+     "suggested_level": "STUB"
+    },
+    {
+     "action_text": [
+      "把交付物注册为能力条目（补丁给出 id/level/basis），消灭「账上无条目」",
+      "补带数值断言的单元测试，才能进入 MOCK/REAL 评估",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "REGISTER_CAPABILITY_ENTRY",
+      "ADD_NUMERIC_ASSERT_TEST",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "endpoint_count": 4,
+      "modules": 1,
+      "path": "backend/api/domain/ice_uq.py",
+      "sha256": "c0e248498d1c351e2a991f1703d1904529e33921e4e609b70a6569dc6d412372",
+      "verbs": [
+       "GET",
+       "POST"
+      ]
+     },
+     "capability_id": "unregistered.ice_uq",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "c0e248498d1c351e2a991f1703d1904529e33921e4e609b70a6569dc6d412372"
+     ],
+     "kind": "UNREGISTERED_DELIVERY",
+     "severity": "high",
+     "suggested_level": "STUB"
+    },
+    {
+     "action_text": [
+      "把交付物注册为能力条目（补丁给出 id/level/basis），消灭「账上无条目」",
+      "补带数值断言的单元测试，才能进入 MOCK/REAL 评估",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "REGISTER_CAPABILITY_ENTRY",
+      "ADD_NUMERIC_ASSERT_TEST",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "endpoint_count": 1,
+      "modules": 1,
+      "path": "backend/api/domain/ship_batch.py",
+      "sha256": "b187219dc428ff6ae0ddd4caf79c1b09e796765a41f6f249a75d527a3ab83d8c",
+      "verbs": [
+       "GET",
+       "POST"
+      ]
+     },
+     "capability_id": "unregistered.ship_batch",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "b187219dc428ff6ae0ddd4caf79c1b09e796765a41f6f249a75d527a3ab83d8c"
+     ],
+     "kind": "UNREGISTERED_DELIVERY",
+     "severity": "high",
+     "suggested_level": "STUB"
+    },
+    {
+     "action_text": [
+      "把交付物注册为能力条目（补丁给出 id/level/basis），消灭「账上无条目」",
+      "补带数值断言的单元测试，才能进入 MOCK/REAL 评估",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "REGISTER_CAPABILITY_ENTRY",
+      "ADD_NUMERIC_ASSERT_TEST",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "endpoint_count": 6,
+      "modules": 1,
+      "path": "backend/api/domain/ship_green.py",
+      "sha256": "8d91c80cb6df82c2aae2e76d1cd011431f02b0833317a7255dcaf24a3b417562",
+      "verbs": [
+       "GET",
+       "POST"
+      ]
+     },
+     "capability_id": "unregistered.ship_green",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "8d91c80cb6df82c2aae2e76d1cd011431f02b0833317a7255dcaf24a3b417562"
+     ],
+     "kind": "UNREGISTERED_DELIVERY",
+     "severity": "high",
+     "suggested_level": "STUB"
+    },
+    {
+     "action_text": [
+      "把交付物注册为能力条目（补丁给出 id/level/basis），消灭「账上无条目」",
+      "补带数值断言的单元测试，才能进入 MOCK/REAL 评估",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "REGISTER_CAPABILITY_ENTRY",
+      "ADD_NUMERIC_ASSERT_TEST",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "endpoint_count": 5,
+      "modules": 1,
+      "path": "backend/api/domain/ship_samples.py",
+      "sha256": "70daf3ca5cf2f7a8abfa409ebbdf184147408c1b89230614b08613ff137c7036",
+      "verbs": [
+       "GET",
+       "POST"
+      ]
+     },
+     "capability_id": "unregistered.ship_samples",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "70daf3ca5cf2f7a8abfa409ebbdf184147408c1b89230614b08613ff137c7036"
+     ],
+     "kind": "UNREGISTERED_DELIVERY",
+     "severity": "high",
+     "suggested_level": "STUB"
+    },
+    {
+     "action_text": [
+      "把交付物注册为能力条目（补丁给出 id/level/basis），消灭「账上无条目」",
+      "补带数值断言的单元测试，才能进入 MOCK/REAL 评估",
+      "规范台账本体不在本节点改写，改判以补丁工件形式提交复核"
+     ],
+     "actions": [
+      "REGISTER_CAPABILITY_ENTRY",
+      "ADD_NUMERIC_ASSERT_TEST",
+      "LEDGER_UNCHANGED_THIS_NODE"
+     ],
+     "basis": {
+      "endpoint_count": 6,
+      "modules": 1,
+      "path": "backend/api/domain/ship_vibration.py",
+      "sha256": "601d97cbce56c2283d1d5a79f778f003dcdf5b7376d531e2344274d46b04f0e4",
+      "verbs": [
+       "POST"
+      ]
+     },
+     "capability_id": "unregistered.ship_vibration",
+     "declared_level": "NOT_SUPPORTED",
+     "evidence_sha256": [
+      "601d97cbce56c2283d1d5a79f778f003dcdf5b7376d531e2344274d46b04f0e4"
+     ],
+     "kind": "UNREGISTERED_DELIVERY",
+     "severity": "high",
+     "suggested_level": "STUB"
+    },
+    {
+     "action_text": [
+      "人工确认扫描关键词表是否覆盖该能力（缺覆盖会造成假阴性）"
+     ],
+     "actions": [
+      "REVIEW_SCAN_KEYWORDS"
+     ],
+     "basis": {
+      "code_files": 0,
+      "endpoint_count": 0,
+      "numeric_asserts": 0,
+      "sample_paths": [],
+      "test_files": 0,
+      "verified_files": 0
+     },
+     "capability_id": "dev.probe",
+     "declared_level": "REAL",
+     "evidence_sha256": [],
+     "kind": "CLAIM_WITHOUT_DELIVERY",
+     "severity": "low",
+     "suggested_level": "NOT_SUPPORTED"
+    },
+    {
+     "action_text": [
+      "人工确认扫描关键词表是否覆盖该能力（缺覆盖会造成假阴性）"
+     ],
+     "actions": [
+      "REVIEW_SCAN_KEYWORDS"
+     ],
+     "basis": {
+      "code_files": 0,
+      "endpoint_count": 0,
+      "numeric_asserts": 0,
+      "sample_paths": [],
+      "test_files": 0,
+      "verified_files": 0
+     },
+     "capability_id": "dev.services",
+     "declared_level": "REAL",
+     "evidence_sha256": [],
+     "kind": "CLAIM_WITHOUT_DELIVERY",
+     "severity": "low",
+     "suggested_level": "NOT_SUPPORTED"
+    }
+   ],
+   "fixed_count": 7,
+   "min_misuse_fixes": 3,
+   "misuse_found_after": 0,
+   "misuse_found_before": 7,
+   "no_misuse_statement": "",
+   "note": "改判以补丁工件提交复核；复扫验证修复后计数下降",
+   "ok": true
+  },
+  "c_evidence_audit": {
+   "accuracy_histogram": {
+    "no_numeric": 12,
+    "within_pass": 15
+   },
+   "debt_entries": 24,
+   "debt_measured_ratio": 0.0417,
+   "debt_out_of_repo_count": 6,
+   "graded_entries": 27,
+   "graded_entries_before_patch": 21,
+   "level_distribution_after": {
+    "MOCK": 4,
+    "NOT_SUPPORTED": 4,
+    "REAL": 3,
+    "STUB": 7,
+    "WITHHELD": 9
+   },
+   "min_graded_entries": 20,
+   "note": "无证据 → WITHHELD；>30% 时在报告里逐因分析（见 withheld_breakdown）",
+   "ok": false,
+   "ok_basis": "honest_fail_ratio_above_max",
+   "patch_capped": [
+    {
+     "applied_level": "MOCK",
+     "capability_id": "ai.predict",
+     "evidence_level_uncapped": "REAL"
+    }
+   ],
+   "real_entries": [
+    "dev.gate_5415",
+    "geometry.hydro_curves",
+    "knowledge.docs"
+   ],
+   "real_keyword_only": [
+    "dev.gate_5415",
+    "knowledge.docs"
+   ],
+   "real_subject_backed": [
+    "geometry.hydro_curves"
+   ],
+   "sensitivity": {
+    "all_graded": {
+     "below_max": false,
+     "graded": 27,
+     "ratio": 0.3333,
+     "withheld": 9
+    },
+    "excluding_out_of_repo": {
+     "below_max": false,
+     "excluded": [
+      "dev.git",
+      "dev.logs",
+      "dev.nginx_audit",
+      "dev.probe",
+      "dev.restart",
+      "dev.services"
+     ],
+     "graded": 21,
+     "ratio": 0.3333,
+     "withheld": 7
+    },
+    "ledger_only": {
+     "below_max": false,
+     "graded": 21,
+     "ratio": 0.4286,
+     "withheld": 9
+    },
+    "note": "三种总体口径都披露；任一口径低于阈值的口径不得单独用来宣布达标"
+   },
+   "waived_by_analysis": false,
+   "withheld_breakdown": {
+    "NO_CODE_DELIVERY_WITH_TEST_REFERENCE": {
+     "count": 5,
+     "share_of_withheld": 0.5556,
+     "text": "只有测试引用、扫描未定位到实现文件 → 未验证"
+    },
+    "TEST_WITHOUT_NUMERIC_ASSERT": {
+     "count": 1,
+     "share_of_withheld": 0.1111,
+     "text": "有测试但无数值断言，不能作为精度证据 → 未验证"
+    },
+    "UNVERIFIED_IMPLEMENTATION": {
+     "count": 3,
+     "share_of_withheld": 0.3333,
+     "text": "有代码与数值断言测试，但缺独立验证工件 → 未验证"
+    }
+   },
+   "withheld_count": 9,
+   "withheld_groups": {
+    "NO_CODE_DELIVERY_WITH_TEST_REFERENCE": [
+     "dev.git",
+     "geometry.generate",
+     "geometry.verify_official",
+     "misc.stubs",
+     "stdmodels.lookup"
+    ],
+    "TEST_WITHOUT_NUMERIC_ASSERT": [
+     "dev.nginx_audit"
+    ],
+    "UNVERIFIED_IMPLEMENTATION": [
+     "geometry.list_models",
+     "gov.stats",
+     "shiphull.generate"
+    ]
+   },
+   "withheld_ok": false,
+   "withheld_ratio": 0.3333,
+   "withheld_ratio_max": 0.3,
+   "withheld_root_causes": {
+    "NO_CODE_DELIVERY_WITH_TEST_REFERENCE": "扫描关键词门控保守：有测试引用但未把实现文件绑定到该能力 → 交付绑定缺口（非必然无实现）",
+    "TEST_WITHOUT_NUMERIC_ASSERT": "测试无数值断言，不能作为精度证据 → 测试质量缺口",
+    "UNVERIFIED_IMPLEMENTATION": "有代码与数值断言测试，但缺独立的数值通过工件（基准/实验对标）→ 平台级验证供给不足"
+   }
+  },
+  "d_dependency_graph": {
+   "cycle_count": 0,
+   "cycles": [],
+   "edge_count": 13,
+   "node_count": 21,
+   "note": "孤立率在 domain 子图上判；全体（含 tooling）比例单列披露",
+   "ok": true,
+   "orphan_domain": [],
+   "orphan_ratio_all_disclosed": 0.4286,
+   "orphan_ratio_domain": 0.0,
+   "orphan_ratio_max": 0.05
+  },
+  "e_maturity_delivery": {
+   "api_endpoints": [
+    "GET /api/v1/tensor/capabilities/semantics",
+    "GET /api/v1/tensor/capabilities/semantics/layers",
+    "GET /api/v1/tensor/capabilities/semantics/evidence",
+    "GET /api/v1/tensor/capabilities/semantics/misuse",
+    "GET /api/v1/tensor/capabilities/semantics/graph",
+    "GET /api/v1/tensor/capabilities/semantics/debt",
+    "GET /api/v1/tensor/capabilities/semantics/acceptance"
+   ],
+   "coverage_pct": 93.0,
+   "coverage_threshold": 80.0,
+   "docs_exists": true,
+   "docs_path": "docs/reports/P266W1_N10_capability_semantics.md",
+   "note": "覆盖率由 runner 注入（--coverage-pct），未测时显式 None 不冒充达标",
+   "ok": true,
+   "test_file_count": 6,
+   "test_files": [
+    "tools/capability_semantics/tests/test_debt.py",
+    "tools/capability_semantics/tests/test_pipeline.py",
+    "tools/capability_semantics/tests/test_evidence.py",
+    "tools/capability_semantics/tests/test_sources.py",
+    "tools/capability_semantics/tests/test_layers_misuse_graph.py",
+    "backend/tests/test_capability_semantics_api.py"
+   ]
+  },
+  "f_safety": {
+   "degenerate_probes": [
+    {
+     "accuracy": "no_numeric",
+     "level": "NOT_SUPPORTED",
+     "probe": "empty",
+     "reason": "NO_DELIVERY_NO_EVIDENCE"
+    },
+    {
+     "accuracy": "no_numeric",
+     "probe": "nan_error"
+    }
+   ],
+   "note": "空三元组 / None / NaN 字段探针：不抛异常、NaN 不冒充 within_pass",
+   "ok": true
+  }
+ },
+ "honest_fail": {
+  "count": 1,
+  "criteria": [
+   "c_evidence_audit"
+  ],
+  "fail_ok": true,
+  "note": "未通过判据必须如实披露；honest-FAIL 不可被「原因分析」或口径选择覆盖"
+ },
+ "inputs": {
+  "config": "config/capability_semantics.json",
+  "config_sha256": "755a7af0623e65844600bb6b467383b7a65e1c89baaac743c3d61259b53f16ca",
+  "ledger": "artifacts/capability_ledger/capability_ledger.json",
+  "ledger_sha256": "618d37ff38a162da385c05e84e23c04c9f761fc3f8355f4e37d5b4316b58ac89",
+  "patterns": "config/capabilities.json",
+  "patterns_sha256": "2830c1cb7d73d56f7b8e787ff81192e4524623ff482fb5869a55f33a740aa81d",
+  "root": "<worktree>/m11203"
+ },
+ "schema_version": "1.0"
+}

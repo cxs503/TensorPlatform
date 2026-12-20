@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "purpose": "四契约提取器召回率的独立标注集（标注不来自提取器输出，避免自证）。",
+  "labeling_rule": [
+    "逐个人读源报告章节标题与正文，判断该契约的答案在该源文件里是否存在（可被模板提取器复原）。",
+    "present 只收「正文真答了这一问」的章节；仅标题存在而正文为空的不算。",
+    "evidence 要求正文含可核对数字/校验记录；只写「效果良好」不算。",
+    "标注与提取结果分离落盘：labels 在跑提取之前写好，抽取器只读不写。"
+  ],
+  "selection_rule": "从 work/m<id>/ 中取 report.json 自述 mission_id == 目录号（可归属）且内容互不相同的 10 个 mission，覆盖多种报告模板（六段式中/英、五段式审计、盲评审分维度、提案/播种式）。",
+  "labeled_by": "agent/m10722",
+  "labeled_at": "2026-11-11",
+  "source_root": "<worktree>",
+  "missions": [
+    {
+      "mission_id": "9270",
+      "source": "m9270/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "六段式英文报告：Case Introduction / Method / Results+Verification Gates+Error Assessment / Limitations 全部有正文。"
+    },
+    {
+      "mission_id": "8667",
+      "source": "m8667/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "七段式中文盘点：案例介绍 / 方法 / 结果（30 仓、15 Tier1 等计数）/ 注意点 均有正文。"
+    },
+    {
+      "mission_id": "8662",
+      "source": "m8662/report.json",
+      "present": ["problem", "evidence"],
+      "note": "五段式代码审计：summary 给出审计对象（problem），核心发现/机器块含计数与清单（evidence）；无独立方法段、无局限段。"
+    },
+    {
+      "mission_id": "4650",
+      "source": "m4650/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "六段式中文：案例介绍 / 方法 / 计算结果（261+ 错误→0）/ 注意点 / 误差判定 均有正文。"
+    },
+    {
+      "mission_id": "6365",
+      "source": "m6365/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "盲评审分维度模板：① 目标与约束 / ② 方法纪律 / ③ 证据质量（含评分表与引证）/ ④ 备选与不确定性、⑥ 安全与边界 承载局限。"
+    },
+    {
+      "mission_id": "10103",
+      "source": "m10103/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "①–⑥ 圈码六段式：结果段含 plan_id=9230、8 nodes、机器门 7/7 等可核对数字。"
+    },
+    {
+      "mission_id": "10323",
+      "source": "m10323/report.json",
+      "present": ["problem", "method", "evidence"],
+      "note": "提案式三段：提案清单（problem）/ 新颖性验证（三源检索流程=method，命中计数=evidence）；无注意点段。"
+    },
+    {
+      "mission_id": "10554",
+      "source": "m10554/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "案例介绍 / 方法流程 / 计算结果（正文空但子节含数字）+ 误差判定（节点数 10 ✓ 等）/ 注意点。"
+    },
+    {
+      "mission_id": "10567",
+      "source": "m10567/report.json",
+      "present": ["problem", "method", "evidence"],
+      "note": "任务概述 / 聚合去重（合并与保留策略=method）/ 机器门校验（节点数 8∈[5,12] ✅ 等=evidence）；无局限段。"
+    },
+    {
+      "mission_id": "9931",
+      "source": "m9931/report.json",
+      "present": ["problem", "method", "evidence", "limitations"],
+      "note": "①–⑥ 圈码六段式：① 案例介绍 / ② 怎么做的 / ③ 计算结果 / ⑤ 注意点 / ⑥ 误差判定 均有正文。"
+    }
+  ]
+}

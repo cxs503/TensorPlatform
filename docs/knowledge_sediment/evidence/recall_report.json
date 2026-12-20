@@ -1,0 +1,201 @@
+{
+  "contamination": {
+    "distinct_contents": 105,
+    "files_indexed": 3460,
+    "shared_contents": 7,
+    "shared_mission_dirs": 3362
+  },
+  "expected_slots": 36,
+  "fabricated_slots": 0,
+  "hit_slots": 34,
+  "missions": 10,
+  "missions_scanned": 2223,
+  "per_mission": [
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "9270",
+      "recall": 1.0,
+      "status": "would_insert"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "8667",
+      "recall": 1.0,
+      "status": "would_insert"
+    },
+    {
+      "expected": [
+        "problem",
+        "evidence"
+      ],
+      "extracted": [
+        "evidence",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "8662",
+      "recall": 1.0,
+      "status": "would_reject"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "4650",
+      "recall": 1.0,
+      "status": "would_insert"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "6365",
+      "recall": 1.0,
+      "status": "would_insert"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "10103",
+      "recall": 1.0,
+      "status": "would_insert"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence"
+      ],
+      "extracted": [
+        "evidence",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [
+        "method"
+      ],
+      "mission_id": "10323",
+      "recall": 0.6667,
+      "status": "would_reject"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "10554",
+      "recall": 1.0,
+      "status": "would_insert"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence"
+      ],
+      "extracted": [
+        "evidence",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [
+        "method"
+      ],
+      "mission_id": "10567",
+      "recall": 0.6667,
+      "status": "would_reject"
+    },
+    {
+      "expected": [
+        "problem",
+        "method",
+        "evidence",
+        "limitations"
+      ],
+      "extracted": [
+        "evidence",
+        "limitations",
+        "method",
+        "problem"
+      ],
+      "fabricated": [],
+      "missed": [],
+      "mission_id": "9931",
+      "recall": 1.0,
+      "status": "would_insert"
+    }
+  ],
+  "recall": 0.9444,
+  "root": "<worktree>"
+}

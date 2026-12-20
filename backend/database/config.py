@@ -68,11 +68,15 @@ if engine.dialect.name == "sqlite":
             raw = hashlib.blake2b(f"{seed}:{value}".encode("utf-8"), digest_size=8).digest()
             return int.from_bytes(raw, "big", signed=True)
 
+        def _hashtext(value):
+            return _hashtextextended(value, 0)
+
         for _name, _fn, _nargs in (
             ("pg_advisory_xact_lock", _advisory_lock, -1),
             ("pg_advisory_lock", _advisory_lock, -1),
             ("pg_advisory_unlock", _advisory_lock, -1),
             ("hashtextextended", _hashtextextended, 2),
+            ("hashtext", _hashtext, 1),
         ):
             try:
                 dbapi_connection.create_function(_name, _nargs, _fn)

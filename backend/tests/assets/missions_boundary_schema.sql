@@ -7158,8 +7158,39 @@ CREATE TABLE public.tensor_dev_missions (
     worktree_recyclable boolean DEFAULT false NOT NULL,
     write_off_at timestamp with time zone,
     report_id integer,
+    acceptance_criteria jsonb,
+    acceptance_criteria_sha256 char(64),
+    acceptance_criteria_frozen_at timestamp with time zone,
+    acceptance_criteria_version integer DEFAULT 1 NOT NULL,
+    acceptance_criteria_freeze_source character varying(32) DEFAULT 'legacy_unfrozen'::character varying NOT NULL,
     CONSTRAINT tensor_dev_missions_origin_check CHECK (((origin)::text = ANY ((ARRAY['owner'::character varying, 'agent'::character varying])::text[]))),
     CONSTRAINT tensor_dev_missions_status_check CHECK (((status)::text = ANY ((ARRAY['queued'::character varying, 'claimed'::character varying, 'running'::character varying, 'awaiting_acceptance'::character varying, 'awaiting_pr_merge'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'stopped'::character varying, 'revoked'::character varying, 'suspended'::character varying, 'orphan'::character varying])::text[])))
+);
+
+CREATE TABLE public.tensor_mission_execution_attempts (
+    attempt_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    mission_id bigint NOT NULL REFERENCES public.tensor_dev_missions(id) ON DELETE CASCADE,
+    organization_id bigint NOT NULL REFERENCES public.organizations(id),
+    attempt_number integer NOT NULL CHECK (attempt_number > 0),
+    worker_id text,
+    claimed_user_id bigint,
+    runner text NOT NULL,
+    model text,
+    session_id bigint,
+    agent_session_id uuid,
+    status text NOT NULL,
+    source text NOT NULL CHECK (source IN ('claim', 'reclaim', 'ownership_change', 'legacy_observed')),
+    observed_at timestamp with time zone NOT NULL,
+    claimed_at timestamp with time zone,
+    started_at timestamp with time zone,
+    heartbeat_at timestamp with time zone,
+    finished_at timestamp with time zone,
+    end_reason text,
+    fail_stage text,
+    mission_budget_used jsonb DEFAULT '{}'::jsonb NOT NULL,
+    UNIQUE (mission_id, attempt_number),
+    CHECK ((finished_at IS NULL AND end_reason IS NULL AND status IN ('claimed', 'running'))
+        OR (finished_at IS NOT NULL AND end_reason IS NOT NULL))
 );
 
 

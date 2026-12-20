@@ -1,0 +1,66 @@
+{
+  "mission_id": 33574,
+  "repo": "TensorPlatform",
+  "base_commit": "c4047c1ab4801b776928c6498d9b4187536d991f",
+  "branch": "agent/m33574",
+  "generated_at": "2026-12-20T11:07:41.565136+00:00",
+  "checks": [
+    {
+      "name": "contract_pytest",
+      "passed": 30,
+      "failed": 0,
+      "rc": 0
+    },
+    {
+      "name": "targeted_regression_group_1",
+      "passed": 226,
+      "failed": 0,
+      "rc": 0
+    },
+    {
+      "name": "targeted_regression_group_2",
+      "passed": 145,
+      "failed": 0,
+      "rc": 0
+    },
+    {
+      "name": "domain_surface_gate",
+      "rc": 0,
+      "modules": 40,
+      "on_disk": 40,
+      "deps": "61/56",
+      "word_scan_hits": 0
+    },
+    {
+      "name": "ledger_contract_gate",
+      "rc": 0,
+      "sha256": "618d37ff38a162da385c05e84e23c04c9f761fc3f8355f4e37d5b4316b58ac89"
+    }
+  ],
+  "full_suite": {
+    "method": "8 local pytest chunks with --timeout=60; compared with tools/ops/red_baseline.json",
+    "baseline_red": 374,
+    "new_reds_before_fix": 43,
+    "new_reds_after_code_fixes": 14,
+    "remaining_local_env_failures": [
+      "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_valid_register_not_500",
+      "backend/tests/test_model_explain_shap.py::ModelExplainShapTest::test_bare_tree_model_keeps_tree_explainer",
+      "backend/tests/test_model_explain_shap.py::ModelExplainShapTest::test_non_tree_wrapper_uses_model_agnostic_shap",
+      "backend/tests/test_new_modules.py::test_organizations_require_authentication",
+      "backend/tests/test_new_modules.py::test_viewer_cannot_create_organization"
+    ],
+    "environment_notes": [
+      "Sandbox has bcrypt 5.0.0; CI pins bcrypt 4.0.1, so passlib 1.7.4 backend detection is compatible in CI.",
+      "Sandbox lacks shap; CI pins shap 0.46.0.",
+      "Remote GitHub Actions was not directly observable from this sandbox; remote CI remains the final gate."
+    ],
+    "new_reds_after_targeted_reverification": 5
+  },
+  "key_regressions": {
+    "holtrop_c7": "corrected piecewise branches; DTMB-5415 benchmark 4/4 PASS",
+    "resistance_decomposition": "public API now separates pure RF and form contribution without double counting",
+    "sqlite_startup": "PostgreSQL migration runner records an explicit ORM baseline on SQLite; health tests PASS",
+    "mission_contract": "schema fixture, driver handling, repo resolution, ledger anchors, and criteria cast repaired",
+    "evidence_location": "frozen evidence moved from runtime artifacts/runs to docs/ with provenance READMEs"
+  }
+}

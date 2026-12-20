@@ -435,12 +435,16 @@ async def calc_resistance(req: ResistanceRequest):
 
     validity = "validated_hm_regression" if hm_in_domain else "extrapolated_hm_regression"
 
+    # HoltropResult.rf_n stores RF*(1+k1).  The public API exposes pure RF and
+    # the form contribution separately so the force decomposition is not
+    # double-counted.
+    pure_rf = r.rf_n / r.form_factor
     return ResistanceResponse(
         ship_type=req.ship_type,
         speed_ms=req.speed_ms,
         total_resistance_n=round(float(r.rt_n), 4),
-        frictional_resistance_n=round(float(r.rf_n), 4),
-        form_resistance_n=round(float(r.rf_n * (r.form_factor - 1.0)), 4),
+        frictional_resistance_n=round(float(pure_rf), 4),
+        form_resistance_n=round(float(r.rf_n - pure_rf), 4),
         residual_resistance_n=round(float(r.rw_n + r.rbulb_n + r.rtr_n), 4),
         reynolds_number=round(float(r.re), 2),
         friction_coefficient_cf=round(float(r.cf), 10),

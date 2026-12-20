@@ -48,6 +48,7 @@ from api.domain.ship_benchmark import (  # noqa: E402
     benchmark_validate,
 )
 from api.calculations import ResistanceRequest, calc_resistance  # noqa: E402
+from api.domain.hull_geometry import PUBLISHED_GEOMETRY  # noqa: E402
 from services.benchmark_integrity import total_resistance_coefficient  # noqa: E402
 from api.domain.resistance_core_service import (  # noqa: E402
     axisym_wetted_surface,
@@ -139,8 +140,9 @@ class TestPhysicsCoreRefactor:
             draft=0.476, cb=0.542)))
         assert resp.total_resistance_n > 0
         assert resp.total_resistance_coefficient > 0
+        assert resp.wetted_surface_source == "published_table"
         assert resp.wetted_surface_m2 == pytest.approx(
-            axisym_wetted_surface(4.356, 0.508, 0.542), rel=1e-6)
+            PUBLISHED_GEOMETRY["SUBOFF"]["s_ref_m2"], rel=1e-6)
         # Ct must reproduce the legacy total: Rt = Ct * 0.5 rho S V^2
         rt_back = ct_from_rt(resp.total_resistance_n, 998.0, resp.wetted_surface_m2, 3.0)
         assert rt_back == pytest.approx(resp.total_resistance_coefficient, rel=1e-6)

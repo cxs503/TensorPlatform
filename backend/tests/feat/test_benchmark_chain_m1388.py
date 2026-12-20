@@ -72,7 +72,8 @@ class TestResistanceCore:
         )
         # endpoint rounds to 4 decimals (N) / 8 decimals (Ct)
         assert resp.total_resistance_n == pytest.approx(core.rt_n, abs=1e-3)
-        assert resp.frictional_resistance_n == pytest.approx(core.rf_n, abs=1e-3)
+        assert resp.frictional_resistance_n == pytest.approx(
+            core.rf_n / core.form_factor, abs=1e-3)
         assert resp.total_resistance_coefficient == pytest.approx(core.ct, abs=1e-8)
 
     def test_friction_line_cross_check_schoenherr(self):
