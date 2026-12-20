@@ -1,0 +1,20 @@
+{
+  "artifact_id": 17349300430,
+  "artifact_sha256": "8a75dd3aea4f29d6500fadc2002f7e45643ea5546e99d323beb4e57ded2df58a",
+  "solver_steps": 10000,
+  "result_differences": [
+    "generated",
+    "runtime_s"
+  ],
+  "verdict_and_both_png_identical": true,
+  "observed": {
+    "draft_analytic_m": 0.8946341453014607,
+    "freeboard_analytic_m": 0.10536585469853932,
+    "density_ratio": 0.8946341453014607,
+    "settled_center_height_m": -0.3946341453014607,
+    "static_force_residual": -1.1624894924657476e-09
+  },
+  "pending_capability_http_local": 404,
+  "awaiting_acceptance": true,
+  "engineering_release": false
+}

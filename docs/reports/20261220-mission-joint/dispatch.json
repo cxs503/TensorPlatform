@@ -1,0 +1,49 @@
+{
+  "environment": "temporary PostgreSQL + in-process production factory API",
+  "dispatch": {
+    "schema": "tensor.reuse-dispatch/1",
+    "id": 1,
+    "session_id": 1,
+    "task_key": "exchange:3f1d3e6963580832",
+    "status": "queued",
+    "acceptance_criteria_sha256": "74d54aff617fdb4b980daf36b29103a2539f29557920e8bcb298f0dd0a8f28d7",
+    "idempotent": false
+  },
+  "replay_idempotent": true,
+  "collision_status": 409,
+  "criteria_change_status": 409,
+  "viewer_status": 403,
+  "result": {
+    "status": "awaiting_acceptance",
+    "report_id": 1,
+    "pending_delta_status": 404,
+    "stale_lease_status": 403,
+    "missing_evidence_status": 422,
+    "attempt_id": "6f889c49-3626-45de-abf0-d2c2c205c228",
+    "approval_status": "pending",
+    "solver": {
+      "steps": 10000,
+      "relative_errors": {
+        "draft_analytic_m": 1.1624894380446449e-09,
+        "freeboard_analytic_m": 9.870396278088833e-09,
+        "density_ratio": 1.1624894380446449e-09
+      },
+      "source": "e60c638e3583fef10b1d39419dc4847612b06aee",
+      "upstream_case_mission_id": 31811,
+      "metrics": {
+        "draft_relative_error": 1.1624894380446449e-09,
+        "freeboard_relative_error": 9.870396278088833e-09,
+        "density_ratio_relative_error": 1.1624894380446449e-09
+      },
+      "sha256": "d68d239aabed7937f808ce2b6c348787edc9e688ebef50c8b3ee03c174794fa2",
+      "tolerance": 0.05
+    },
+    "observed": {
+      "draft_analytic_m": 0.8946341453014607,
+      "freeboard_analytic_m": 0.10536585469853932,
+      "density_ratio": 0.8946341453014607,
+      "settled_center_height_m": -0.3946341453014607,
+      "static_force_residual": -1.1624894924657476e-09
+    }
+  }
+}

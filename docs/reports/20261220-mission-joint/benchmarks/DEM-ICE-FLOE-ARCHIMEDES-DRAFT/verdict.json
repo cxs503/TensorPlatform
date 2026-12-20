@@ -1,0 +1,33 @@
+{
+ "mission_id": 31811,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "draft_analytic_m": 0.8946341463414634,
+  "freeboard_analytic_m": 0.10536585365853657,
+  "density_ratio": 0.8946341463414634
+ },
+ "got": {
+  "draft_analytic_m": 0.8946341453014607,
+  "freeboard_analytic_m": 0.10536585469853932,
+  "density_ratio": 0.8946341453014607,
+  "settled_center_height_m": -0.3946341453014607,
+  "static_force_residual": -1.1624894924657476e-09
+ },
+ "rel_error": {
+  "draft_analytic": 1.1624894431296358e-09,
+  "freeboard_analytic": 9.870396475461817e-09,
+  "density_ratio": 1.1624894431296358e-09
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_and_freeboard"
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/run.py",
+ "artifacts": [
+  "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/artifacts/results.json",
+  "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/artifacts/fig_settling.png",
+  "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/artifacts/fig_convergence.png"
+ ],
+ "notes": "Spec 'physics' sentence has draft/freeboard swapped; the ref values (draft=0.8946=h*rho_i/rho_w, freeboard=0.1054=h*(1-rho_i/rho_w)) are the correct Archimedes values and were used as the gate (verified independently, see case.json ref_verification). Spec dt was null: dt=0.002 s chosen (RK4, ~10.5 heave periods in 10000 steps). Wet drag zeta~0.3 damps the transient only; the equilibrium is drag-independent. Spec suggested_command (python -m tensordem.floe_buoyancy) does not exist (module has no CLI); this run.py follows the repo benchmark paradigm (cf. DEM-ICE-FLOE-ARCHIMEDES-SWEEP)."
+}
