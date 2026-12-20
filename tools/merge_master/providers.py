@@ -24,6 +24,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Protocol, Sequence
 
 from .model import MissionRecord, PullRequest
+from .workflow_manifest import missing_workflows
 
 
 class Queue(Protocol):
@@ -194,7 +195,8 @@ class GitHub:
                 return unavailable("incomplete_check_runs")
         return unavailable("check_runs_page_limit")
 
-    def pr_workflow_blockers(self, repo: str, sha: str) -> List[Dict[str, Any]]:
+    def pr_workflow_blockers(self, repo: str, sha: str,
+                             required_workflow_ids: Sequence[int] = ()) -> List[Dict[str, Any]]:
         """A queued workflow may not have published any job check runs yet.
 
         Return blocking evidence only; workflow success cannot substitute for
@@ -227,6 +229,13 @@ class GitHub:
             seen.add(run["id"])
             if run.get("status") != "completed" or run.get("conclusion") != "success":
                 return block("workflow_not_successful:%d" % run["id"])
+        if required_workflow_ids:
+            try:
+                missing = missing_workflows(runs, required_workflow_ids)
+            except ValueError:
+                return block("invalid_required_workflow_identity")
+            if missing:
+                return block("missing_required_workflows:" + ",".join(map(str, missing)))
         return []
 
     def main_sha(self, repo: str) -> Optional[str]:
@@ -333,12 +342,21 @@ class GitHubQueue:
 
 
 class GitHubChecks:
-    def __init__(self, gh: GitHub):
+    def __init__(self, gh: GitHub, required_workflows=None):
         self.gh = gh
+        self._required_workflows = required_workflows
         self._base: Dict[str, List[str]] = {}
 
     def for_sha(self, repo: str, sha: str) -> List[Dict[str, Any]]:
-        return self.gh.check_runs(repo, sha) + self.gh.pr_workflow_blockers(repo, sha)
+        checks = self.gh.check_runs(repo, sha)
+        if self._required_workflows is None:
+            return checks + self.gh.pr_workflow_blockers(repo, sha)
+        ids = self._required_workflows.get(repo)
+        if not ids:
+            return checks + [{"name": "workflow-run-evidence", "head_sha": sha,
+                              "status": "completed", "conclusion": "failure",
+                              "error": "missing_repository_workflow_manifest"}]
+        return checks + self.gh.pr_workflow_blockers(repo, sha, ids)
 
     def main_failing(self, repo: str) -> List[str]:
         if repo in self._base:

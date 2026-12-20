@@ -27,6 +27,7 @@ from .model import PullRequest
 from .providers import (GitHub, GitHubChecks, GitHubDiffs, GitHubMerger,
                         GitHubQueue, PlatformLedger, platform_from_env)
 from .rehearsal import RecordingLedger, RecordingMerger
+from .workflow_manifest import load_required_workflows
 
 DEFAULT_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts",
                             "merge_master")
@@ -117,8 +118,10 @@ def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
         ledger = RecordingLedger(ledger)
         merger = RecordingMerger(method=args.method)
         state_name = "state_rehearsal.json"
+    manifest = getattr(args, "workflow_manifest", "")
+    required_workflows = load_required_workflows(manifest, args.repos) if manifest else None
     return Reconciler(
-        queue=queue, ledger=ledger, checks=GitHubChecks(gh),
+        queue=queue, ledger=ledger, checks=GitHubChecks(gh, required_workflows),
         diffs=GitHubDiffs(gh), merger=merger,
         audit=env["audit"],
         state_path=os.path.join(args.outdir, state_name),
@@ -149,6 +152,11 @@ def _guard(args) -> None:
     """执行路径不接受「关掉判据」：消融只允许在 plan/排练里跑。"""
     if args.cmd == "daemon" and args.queue:
         raise SystemExit("refused: daemon requires live PR discovery; use plan/cycle for --queue")
+    if getattr(args, "workflow_manifest", ""):
+        try:
+            load_required_workflows(args.workflow_manifest, args.repos)
+        except (ValueError, OSError) as exc:
+            raise SystemExit("refused: invalid workflow manifest: " + str(exc)) from exc
     if args.execute and args.disable_gate:
         raise SystemExit("refused: --execute 与 --disable-gate 不能同时使用")
     if args.execute and getattr(args, "rehearse", False):
@@ -271,6 +279,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--min-tests", type=int, default=1)
         p.add_argument("--required-check", action="append", default=[],
                        help="必须在当前 head 成功的检查名（精确匹配，可重复；多仓需同名）")
+        p.add_argument("--workflow-manifest", default="",
+                       help="JSON repository to required PR workflow ID map; additive to job checks")
         p.add_argument("--lexicon", default="")
         p.add_argument("--method", default="merge",
                        choices=["merge", "squash", "rebase"])
