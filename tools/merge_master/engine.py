@@ -297,8 +297,7 @@ class Reconciler:
             return self._finish(d)
 
         # 6) 执行合并
-        res = self.merger.merge(pr.repo, pr.number, pr.head_sha,
-                                self.method) or {}
+        res = self.merger.merge_checked(pr, self.method) or {}
         if not res.get("ok"):
             d.reasons = [Reason.MERGE_FAILED]
             d.detail = "merge API: status=%s %s" % (

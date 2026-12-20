@@ -86,6 +86,9 @@ class FakeMerger:
     def __init__(self, ok=True, commit="deadbeef"):
         self.ok, self.commit, self.calls = ok, commit, []
 
+    def merge_checked(self, pr, method=""):
+        return self.merge(pr.repo, pr.number, pr.head_sha, method)
+
     def merge(self, repo, pr, sha, method=""):
         self.calls.append({"repo": repo, "pr": pr, "sha": sha,
                            "method": method})
@@ -733,3 +736,100 @@ def test_plan_observation_preserves_live_merge_receipt_across_restart(tmp_path):
     assert Reason.MERGE_EVIDENCE_MISSING not in result.reasons
     assert len(ledger.writes) == 1 and not live.merger.calls
     assert ledger.writes[0]["sha"] == head
+
+
+@pytest.mark.parametrize("change", [
+    "none", "draft", "closed", "merged", "blocked", "head", "base",
+    "target", "default", "base_repo", "branch_tip", "branch_error",
+    "missing_sha",
+])
+def test_checked_live_merge_rereads_pr_and_default_branch(change):
+    """Actual loopback HTTP, including zero PUTs for stale evaluation."""
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+    from tools.merge_master.model import PullRequest
+    from tools.merge_master.providers import GitHub, GitHubMerger
+
+    repo = "TensorPlatform"
+    base = "435df9d3e6b9d404ddf71d454b9b3072e4df4695"
+    head = "fffd131cc75845a933c7c5192eb78acb941d59a9"
+    sha = "b" * 40
+    full_name = GitHub.OWNER + "/" + repo
+    root = "/repos/" + full_name
+    meta = {"full_name": full_name, "default_branch": "main"}
+    item = {"number": 1513, "state": "open", "draft": False, "merged": False,
+            "mergeable": True, "mergeable_state": "clean",
+            "head": {"sha": head}, "base": {"sha": base, "ref": "main",
+            "repo": {"full_name": full_name}}}
+    tip = {"name": "main", "commit": {"sha": base}}
+    if change == "draft":
+        item["draft"] = True
+    elif change == "closed":
+        item["state"] = "closed"
+    elif change == "merged":
+        item["merged"] = True
+    elif change == "blocked":
+        item["mergeable_state"] = "blocked"
+    elif change == "head":
+        item["head"]["sha"] = sha
+    elif change == "base":
+        item["base"]["sha"] = sha
+    elif change == "target":
+        item["base"]["ref"] = "other"
+    elif change == "default":
+        meta["default_branch"] = "other"
+    elif change == "base_repo":
+        item["base"]["repo"]["full_name"] = "other/repo"
+    elif change == "branch_tip":
+        tip["commit"]["sha"] = sha
+    pr = PullRequest(repo, 1513, head, base_ref="main",
+                     base_sha="" if change == "missing_sha" else base)
+    requests = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def respond(self, data, status=200):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(data).encode("utf-8"))
+
+        def do_GET(self):
+            requests.append(("GET", self.path))
+            if self.path == root:
+                self.respond(meta)
+            elif self.path == root + "/pulls/1513":
+                self.respond(item)
+            elif self.path == root + "/branches/main":
+                self.respond(tip, 503 if change == "branch_error" else 200)
+            else:
+                self.respond({}, 404)
+
+        def do_PUT(self):
+            requests.append(("PUT", self.path, json.loads(self.rfile.read(
+                int(self.headers["Content-Length"])))))
+            self.respond({"merged": True, "sha": sha})
+
+        def log_message(self, *args):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            gh = GitHub(token="")
+            gh.API = "http://127.0.0.1:%d" % server.server_port
+            result = GitHubMerger(gh).merge_checked(pr)
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+    if change == "none":
+        assert result["ok"] and result["merge_commit"] == sha
+        assert requests == [
+            ("GET", root), ("GET", root + "/pulls/1513"),
+            ("GET", root + "/branches/main"),
+            ("PUT", root + "/pulls/1513/merge", {"sha": head, "merge_method": "merge"}),
+        ]
+    else:
+        assert not result["ok"] and result["merge_commit"] is None
+        assert not any(req[0] == "PUT" for req in requests)
+        assert "preflight" in result["message"]

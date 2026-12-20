@@ -21,6 +21,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 from typing import Any, Dict, List, Optional, Protocol, Sequence
 
 from .model import MissionRecord, PullRequest
@@ -47,8 +48,8 @@ class DiffSource(Protocol):
 
 
 class Merger(Protocol):
-    def merge(self, repo: str, pr: int, sha: str,
-              method: str = "merge") -> Dict[str, Any]: ...
+    def merge_checked(self, pr: PullRequest,
+                      method: str = "merge") -> Dict[str, Any]: ...
 
 
 # --------------------------------------------------------------------------- #
@@ -369,6 +370,54 @@ class GitHubMerger:
     def __init__(self, gh: GitHub, method: str = "merge"):
         self.gh = gh
         self.method = method
+
+    def merge_checked(self, pr: PullRequest,
+                      method: str = "") -> Dict[str, Any]:
+        """Re-read the evaluated PR and default branch immediately before PUT.
+
+        GitHub's merge API atomically checks only the head SHA, not the base.
+        This preflight narrows (but cannot eliminate) a concurrent base race.
+        """
+        def refused(reason: str) -> Dict[str, Any]:
+            return {"ok": False, "status": 409, "merge_commit": None,
+                    "message": "merge preflight: " + reason}
+
+        if not all(isinstance(s, str) and re.fullmatch(r"[0-9a-f]{40}", s)
+                   and s != "0" * 40 for s in (pr.base_sha, pr.head_sha)):
+            return refused("missing immutable evaluated SHA")
+        root = "%s/repos/%s/%s" % (self.gh.API, self.gh.OWNER, pr.repo)
+        meta = self.gh.http.request(root, headers=self.gh.headers)
+        data = meta.get("json")
+        expected_repo = "%s/%s" % (self.gh.OWNER, pr.repo)
+        if (meta.get("status") != 200 or not isinstance(data, dict)
+                or str(data.get("full_name") or "").lower() != expected_repo.lower()
+                or not pr.base_ref or data.get("default_branch") != pr.base_ref):
+            return refused("default branch identity unavailable or changed")
+        latest = self.gh.get_pr(pr.repo, pr.number, retries=0)
+        item = latest.get("json")
+        if latest.get("status") != 200 or not isinstance(item, dict):
+            return refused("PR unavailable")
+        base = item.get("base")
+        head = item.get("head")
+        if not isinstance(base, dict) or not isinstance(head, dict):
+            return refused("PR refs unavailable")
+        base_repo = base.get("repo")
+        if (item.get("number") != pr.number or item.get("state") != "open"
+                or item.get("draft") is not False or item.get("merged") is not False
+                or item.get("mergeable") is not True or item.get("mergeable_state") != "clean"
+                or head.get("sha") != pr.head_sha or base.get("sha") != pr.base_sha
+                or base.get("ref") != pr.base_ref or not isinstance(base_repo, dict)
+                or str(base_repo.get("full_name") or "").lower() != expected_repo.lower()):
+            return refused("PR eligibility or evaluated identity changed")
+        branch = self.gh.http.request(
+            root + "/branches/" + quote(pr.base_ref, safe=""), headers=self.gh.headers)
+        data = branch.get("json")
+        commit = data.get("commit") if isinstance(data, dict) else None
+        if (branch.get("status") != 200 or not isinstance(data, dict)
+                or data.get("name") != pr.base_ref or not isinstance(commit, dict)
+                or commit.get("sha") != pr.base_sha):
+            return refused("default branch tip changed or unavailable")
+        return self.merge(pr.repo, pr.number, pr.head_sha, method)
 
     def merge(self, repo: str, pr: int, sha: str,
               method: str = "") -> Dict[str, Any]:

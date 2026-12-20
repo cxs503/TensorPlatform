@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from .model import MissionRecord
+from .model import MissionRecord, PullRequest
 
 
 class RecordingMerger:
@@ -22,6 +22,10 @@ class RecordingMerger:
     def __init__(self, method: str = "merge"):
         self.method = method
         self.calls: List[Dict[str, Any]] = []
+
+    def merge_checked(self, pr: PullRequest,
+                      method: str = "") -> Dict[str, Any]:
+        return self.merge(pr.repo, pr.number, pr.head_sha, method)
 
     def merge(self, repo: str, pr: int, sha: str,
               method: str = "") -> Dict[str, Any]:
