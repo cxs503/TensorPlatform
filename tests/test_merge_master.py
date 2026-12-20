@@ -708,3 +708,28 @@ def test_live_http_merge_adapter_requires_execution_receipt(payload, expected):
     assert result["merge_commit"] == (payload["sha"] if expected else None)
     if not expected:
         assert "unconfirmed" in result["message"]
+
+
+def test_plan_observation_preserves_live_merge_receipt_across_restart(tmp_path):
+    # Existing public object identities are used only as software test inputs.
+    head = "b2b08ca288c0c7439d676ddea260db2bb97a145d"
+    merge = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
+    pr = mk_pr(685, sha=head, state="closed", merged=True)
+    pr.merge_commit_sha = merge
+    missions = {pr.key: mission(1, pr=685)}
+    receipt = {"sha": head, "merge_commit": merge, "mission_id": 1,
+               "action": ACTION_MERGE, "reasons": [], "attempts": 1}
+    (tmp_path / "state.json").write_text(
+        json.dumps({"decided": {pr.key: receipt}}), encoding="utf-8")
+    plan, plan_ledger, _ = make(tmp_path, [pr], missions, dry_run=True)
+    assert plan.run_cycle().decisions[0].action == ACTION_SKIP
+    assert not plan_ledger.writes and not plan.merger.calls
+    persisted = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    assert persisted["decided"][pr.key] == receipt
+    assert persisted["planned_decided"][pr.key]["action"] == ACTION_SKIP
+    # A new live process can still recover the exact interrupted writeback.
+    live, ledger, _ = make(tmp_path, [pr], missions)
+    result = live.run_cycle().decisions[0]
+    assert Reason.MERGE_EVIDENCE_MISSING not in result.reasons
+    assert len(ledger.writes) == 1 and not live.merger.calls
+    assert ledger.writes[0]["sha"] == head

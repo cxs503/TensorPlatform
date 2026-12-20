@@ -356,7 +356,13 @@ class Reconciler:
 
     # ---------------------------------------------------------------- 记账
     def _remember(self, d: Decision, prev: Dict[str, Any]) -> None:
-        decided = self.state.setdefault("decided", {})
+        # Planning must not replace a durable execution receipt. In particular,
+        # observing a merged PR during a plan must not destroy the evidence
+        # needed by the next live cycle to recover an interrupted writeback.
+        decided = self.state.setdefault(
+            "planned_decided" if self.dry_run else "decided", {})
+        if self.dry_run:
+            prev = decided.get(d.pr.key) or {}
         attempts = int(prev.get("attempts", 0)) + 1
         decided[d.pr.key] = {
             "sha": d.pr.head_sha, "action": d.action, "reasons": d.reasons,
