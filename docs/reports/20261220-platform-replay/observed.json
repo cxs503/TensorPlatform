@@ -1,0 +1,46 @@
+{
+  "scope": "five backend suites on a partial GitHub checkout",
+  "manifest_sha256": "1786ebdbf0eb55e8d88a53883253135cfe78533eccf831527d13cd51efc253c6",
+  "verified_blobs": 270,
+  "python": "3.12.16",
+  "sqlalchemy": "2.0.51",
+  "postgresql": "16.2",
+  "migration_checks": [
+    "PASS: actual PostgreSQL runner rejects superseded recorded checksum mismatch",
+    "PASS: actual PostgreSQL runner rejects missing recorded migration",
+    "PASS: 99 forward SQL files applied, exact SHA256 ledger, users schema, idempotent replay"
+  ],
+  "pytest": {
+    "files": [
+      "backend/tests/test_capability_delta.py",
+      "backend/tests/test_delivery_semantics_eval.py",
+      "backend/tests/test_delivery_state.py",
+      "backend/tests/test_kpi_api.py",
+      "backend/tests/test_taskplane_infra.py"
+    ],
+    "passed": 97,
+    "failed": [
+      "backend/tests/test_taskplane_infra.py::TestComposeStructure::test_single_taskplane_service_with_supervisor"
+    ],
+    "skipped": [],
+    "exit_code": 1
+  },
+  "readiness": {
+    "before": {
+      "status": "degraded",
+      "services": {
+        "api": "up",
+        "database": "up",
+        "database_schema": "unverified"
+      }
+    },
+    "after": {
+      "status": "healthy",
+      "services": {
+        "api": "up",
+        "database": "up",
+        "database_schema": "ready"
+      }
+    }
+  }
+}
