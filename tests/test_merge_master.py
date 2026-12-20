@@ -548,3 +548,34 @@ def test_plan_can_still_ablate_without_mutating_remote(tmp_path):
     decision = rec.run_cycle().decisions[0]
     assert Reason.DRY_RUN in decision.reasons
     assert not merger.calls and not ledger.writes
+
+
+def test_live_queue_bounded_scan_rotates_across_restarts(tmp_path):
+    prs = [mk_pr(n) for n in (103, 101, 105, 102, 104)]
+    budget = Budget(max_prs=2)
+    rec, _, _ = make(tmp_path, prs, {}, budget=budget)
+    first = rec.run_cycle()
+    assert [d.pr.number for d in first.decisions] == [101, 102]
+    # The next process sees a reordered snapshot and a removed cursor key.
+    remaining = [pr for pr in reversed(prs) if pr.number != 102]
+    rec2, _, _ = make(tmp_path, remaining, {}, budget=budget)
+    second = rec2.run_cycle()
+    third = rec2.run_cycle()
+    assert [d.pr.number for d in second.decisions] == [103, 104]
+    assert [d.pr.number for d in third.decisions] == [105, 101]
+    assert all(d.action == ACTION_LEAVE for r in (first, second, third)
+               for d in r.decisions)
+
+
+def test_live_queue_plan_and_explicit_snapshot_do_not_move_execute_cursor(tmp_path):
+    prs = [mk_pr(n) for n in (101, 102, 103)]
+    budget = Budget(max_prs=1)
+    rec, _, _ = make(tmp_path, prs, {}, budget=budget)
+    assert rec.run_cycle().decisions[0].pr.number == 101
+    assert rec.run_cycle(prs=[prs[2], prs[0]]).decisions[0].pr.number == 103
+    assert rec.state["live_window_cursor_execute"] == prs[0].key
+    plan, _, _ = make(tmp_path, prs, {}, budget=budget, dry_run=True)
+    assert plan.run_cycle().decisions[0].pr.number == 101
+    assert plan.state["live_window_cursor_execute"] == prs[0].key
+    rec2, _, _ = make(tmp_path, prs, {}, budget=budget)
+    assert rec2.run_cycle().decisions[0].pr.number == 102
