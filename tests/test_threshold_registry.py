@@ -308,6 +308,36 @@ def test_source_ref_rot_detected_on_file_byte_change(tmp_path):
     )
 
 
+@pytest.mark.parametrize("kind", ["absolute", "parent", "symlink"])
+def test_source_ref_rejects_external_evidence(tmp_path, kind):
+    root = tmp_path / "repo"
+    root.mkdir()
+    external = tmp_path / "other.txt"
+    external.write_text("unrelated evidence\n", encoding="utf-8")
+    digest = reg.sha256_file(external)
+    if kind == "absolute":
+        path = str(external)
+    elif kind == "parent":
+        path = "../other.txt"
+    else:
+        (root / "link").symlink_to(external)
+        path = "link"
+    assert reg.source_ref_status(f"{path}#sha256:{digest}#fixture", root)["status"] == "MALFORMED"
+
+
+def test_source_ref_keeps_internal_evidence_and_drift(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    target = root / "inside.txt"
+    target.write_text("original\n", encoding="utf-8")
+    (root / "link").symlink_to(target)
+    ref = f"link#sha256:{reg.sha256_file(target)}#fixture"
+    assert reg.source_ref_status(ref, root)["status"] == "OK"
+    target.write_text("changed\n", encoding="utf-8")
+    assert reg.source_ref_status(ref, root)["status"] == "SHA_DRIFT"
+    assert reg.source_ref_status("missing#sha256:deadbeef#fixture", root)["status"] == "MISSING_FILE"
+
+
 class _RootPatch:
     """把 drift_check 的 root 指到临时树（合成夹具的出处都在临时树里）。"""
 
