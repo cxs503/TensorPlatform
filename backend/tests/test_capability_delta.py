@@ -81,6 +81,16 @@ SCHEMA = [
         budget TEXT DEFAULT '{}',
         runner TEXT DEFAULT 'openhands',
         origin TEXT DEFAULT 'owner',
+        task_key TEXT,
+        budget_used TEXT NOT NULL DEFAULT '{}',
+        fail_stage TEXT,
+        report_id INTEGER,
+        report_owed BOOLEAN NOT NULL DEFAULT FALSE,
+        acceptance_criteria TEXT NOT NULL DEFAULT '[]',
+        acceptance_criteria_sha256 TEXT,
+        acceptance_criteria_frozen_at TEXT,
+        acceptance_criteria_version INTEGER NOT NULL DEFAULT 1,
+        acceptance_criteria_freeze_source TEXT NOT NULL DEFAULT 'legacy_unfrozen',
         model TEXT,
         agent_session_id TEXT,
         worker_role TEXT,
@@ -251,10 +261,7 @@ class TestDeclaredDelta:
 
 
 class TestDecideHooks:
-    def test_approve_books_exactly_one_declared_row(self, db, monkeypatch):
-        from api import tensor_approvals
-
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
+    def test_approve_books_exactly_one_declared_row(self, db):
         _seed_mission(
             db,
             1,
@@ -278,10 +285,7 @@ class TestDecideHooks:
         assert rows[0]["category"] == "new_capability"
         assert rows[0]["reviewer"] == "decider"
 
-    def test_approve_without_declaration_books_honest_default(self, db, monkeypatch):
-        from api import tensor_approvals
-
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
+    def test_approve_without_declaration_books_honest_default(self, db):
         _seed_mission(db, 2, {"headline": "no delta declared"})
         _decide(db, 20)
         row = (
@@ -292,10 +296,7 @@ class TestDecideHooks:
         assert row["category"] == "no_substantive_delta"
         assert row["reason"]  # must say why, never fabricate
 
-    def test_reject_books_no_row(self, db, monkeypatch):
-        from api import tensor_approvals
-
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
+    def test_reject_books_no_row(self, db):
         _seed_mission(db, 3, {})
         out = _decide(db, 30, decision="rejected")
         assert out["mission_status"] == "failed"
@@ -304,10 +305,7 @@ class TestDecideHooks:
             == 0
         )
 
-    def test_malformed_declaration_blocks_the_decision(self, db, monkeypatch):
-        from api import tensor_approvals
-
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
+    def test_malformed_declaration_blocks_the_decision(self, db):
         _seed_mission(db, 4, {"capability_delta": {"category": "magic"}})
         with pytest.raises(HTTPException) as e:
             _decide(db, 40)
@@ -327,10 +325,7 @@ class TestDecideHooks:
             == "awaiting_acceptance"
         )
 
-    def test_replayed_approve_stays_one_row(self, db, monkeypatch):
-        from api import tensor_approvals
-
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
+    def test_replayed_approve_stays_one_row(self, db):
         _seed_mission(
             db,
             5,
@@ -347,12 +342,9 @@ class TestDecideHooks:
             == 1
         )
 
-    def test_preexisting_row_survives_approve(self, db, monkeypatch):
+    def test_preexisting_row_survives_approve(self, db):
         # ON CONFLICT DO NOTHING: a row booked by an earlier (crashed) decide
         # is preserved verbatim, never overwritten or duplicated.
-        from api import tensor_approvals
-
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
         _seed_mission(db, 8, {})
         db.execute(
             text("""
@@ -379,11 +371,9 @@ class TestDecideHooks:
 
 
 class TestReadEndpoint:
-    def test_get_returns_booked_delta(self, db, monkeypatch):
-        from api import tensor_approvals, tensor_missions
+    def test_get_returns_booked_delta(self, db):
+        from api import tensor_missions
 
-        monkeypatch.setattr(tensor_approvals, "resolved_org", lambda *a, **k: 1)
-        monkeypatch.setattr(tensor_missions, "resolved_org", lambda *a, **k: 1)
         _seed_mission(
             db,
             6,
@@ -401,11 +391,26 @@ class TestReadEndpoint:
         assert out["category"] == "defect_fix"
         assert out["artifacts"] == ["a.py"] and out["evidence"] == {"ci": "green"}
 
-    def test_get_404_when_not_booked(self, db, monkeypatch):
+    def test_get_404_when_not_booked(self, db):
         from api import tensor_missions
 
-        monkeypatch.setattr(tensor_missions, "resolved_org", lambda *a, **k: 1)
         _seed_mission(db, 7, {})
         with pytest.raises(HTTPException) as e:
             tensor_missions.get_capability_delta(7, db=db, user=ADMIN)
         assert e.value.status_code == 404
+        assert e.value.detail == "capability delta not booked"
+
+    def test_other_tenant_cannot_read_booked_delta(self, db):
+        from api import tensor_missions
+
+        _seed_mission(db, 9, {"headline": "no delta declared"})
+        _decide(db, 90)
+        assert tensor_missions.get_capability_delta(9, db=db, user=ADMIN)["mission_id"] == 9
+        db.execute(text("INSERT INTO organizations (id, name) VALUES (2, 'OtherOrg')"))
+        db.execute(text("INSERT INTO users (id, username, role, organization_id) "
+                        "VALUES (10, 'other', 'ENGINEER', 2)"))
+        foreign = dict(db.execute(text("SELECT * FROM users WHERE id = 10")).mappings().one())
+        with pytest.raises(HTTPException) as error:
+            tensor_missions.get_capability_delta(9, db=db, user=foreign)
+        assert error.value.status_code == 404
+        assert error.value.detail == "mission not found"

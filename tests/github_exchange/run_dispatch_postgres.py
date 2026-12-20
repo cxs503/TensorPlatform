@@ -114,10 +114,14 @@ def run_worker(client, headers, mid, out, body):
     assert stale.status_code == 403 and stale.json()["detail"] == "invalid claim token"
     audit = client.get(f"{MISSIONS}/{mid}", headers=headers("ADMIN")).raise_for_status().json()
     assert audit["approval"]["status"] == "pending"
+    # A successful solver and a stored report cannot book an approved capability.
+    delta = client.get(f"{MISSIONS}/{mid}/capability-delta", headers=headers("ENGINEER"))
+    assert delta.status_code == 404 and delta.json()["detail"] == "capability delta not booked"
     evidence = audit["approval"]["evidence"]
     assert evidence["checks"] == checks and evidence["server_quality_audit"]["artifacts_ok"]
     assert evidence["acceptance_criteria_sha256"] == row["acceptance_criteria_sha256"]
     return dict(status=done["status"], report_id=done["report_id"],
+                pending_delta_status=delta.status_code,
                 stale_lease_status=stale.status_code, missing_evidence_status=missing.status_code,
                 attempt_id=row["attempt_id"], approval_status=audit["approval"]["status"],
                 solver=checks, observed=r["got"])
