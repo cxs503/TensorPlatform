@@ -196,10 +196,12 @@ def parse_log(log_text: str, rc: int | None = None) -> set[str]:
             "log reports 'no tests ran' — collection death is not a green "
             "state")
     found: set[str] = set()
+    red_entries: set[tuple[str, str]] = set()
     for line in log_text.splitlines():
         m = _SUMMARY.match(_CI_LINE_PREFIX.sub("", line))
         if m:
             found.add(m.group(2))
+            red_entries.add((m.group(1), m.group(2)))
     if rc == 0:
         # A zero exit code alone cannot establish that the captured log is
         # complete. Require an actual stats line and reject contradictory reds.
@@ -219,6 +221,19 @@ def parse_log(log_text: str, rc: int | None = None) -> set[str]:
         raise ValueError(
             "exit code 1 but no FAILED/ERROR summary lines captured — the "
             "log is truncated; refusing to judge")
+    if rc == 1:
+        # When terminal stats survived capture, reconcile each red category.
+        # Count status/node pairs, since a failed call can also error in teardown.
+        actual = (sum(kind == "FAILED" for kind, _ in red_entries),
+                  sum(kind == "ERROR" for kind, _ in red_entries))
+        for line in log_text.splitlines():
+            match = _ZERO_RC_STATS.fullmatch(_CI_LINE_PREFIX.sub("", line).strip())
+            if match:
+                counts = _STAT_COUNT.findall(match.group("counts"))
+                expected = (sum(int(n) for n, kind in counts if kind == "failed"),
+                            sum(int(n) for n, kind in counts if kind in {"error", "errors"}))
+                if actual != expected:
+                    raise ValueError("inconsistent FAILED/ERROR counts in pytest log")
     return found
 
 
