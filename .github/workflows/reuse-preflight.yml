@@ -44,6 +44,7 @@ jobs:
           PYTHONPATH: .:backend:tests
         run: |
           python -m unittest discover -s tests/github_exchange -p test_dispatch_reuse.py -v
+          python tests/github_exchange/run_resident_binding.py . dispatch-evidence/resident.json
           python tests/github_exchange/run_dispatch_postgres.py upstream-dem dispatch-evidence
       - uses: actions/upload-artifact@v4
         with:

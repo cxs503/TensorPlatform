@@ -54,3 +54,29 @@ The dispatch, attempt and report IDs in local_dispatch_run.json belong to
 a temporary database. The optional memory hook was unavailable locally.
 No production job or human approval is recorded. This benchmark covers a
 single component. Broader domain validation remains separate.
+
+## Optional dedicated executor and verifier
+
+Use an upgraded factory profile with two enabled sessions belonging to distinct
+active AGENT accounts in the submitting tenant. Pass `resident_binding` on
+the reviewed admission. Its keys are `executor` and `verifier`. Each value
+contains exactly `agent_session_id` (canonical UUID), `worker_role` and
+`model` from the registry. Reserve the verifier role for the latter.
+The exchange client checks `GET /api/v1/tensor/missions/resident-routing`
+for `tensor.resident-routing/1` before submitting. Upgrade every API replica
+before use. Older dispatch handlers can ignore the child session field.
+
+The native create body carries the pair on the first frozen acceptance criterion
+and repeats the executor fields at top level. A running executor dispatches
+one review with the authorized verifier's `agent_session_id`, `role` and
+`model`, the same project and full commit SHA, and explicit child criteria.
+Each claim uses its own AGENT token, mission ID, session ID, worker role and model.
+Omit the binding for legacy routing. This is a routing restriction only.
+The factory's normal lease, evidence, approval and release checks remain in force.
+Neither a verifier assignment nor its completion approves the parent.
+
+Run from the platform checkout in a fresh process with factory dev dependencies.
+
+```sh
+PYTHONPATH=.:backend:tests python tests/github_exchange/run_resident_binding.py . /tmp/resident.json
+```

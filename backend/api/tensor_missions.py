@@ -51,6 +51,7 @@ from services.mission_acceptance import (
     verify_frozen_acceptance_criteria,
 )
 from services.mission_attempts import attempt_history, latest_attempt
+from services.resident_binding import resident_binding
 from services.mission_supervision import reap_stale_missions
 
 
@@ -213,6 +214,41 @@ class MissionCreate(BaseModel):
     exemption_declared: bool = False
 
 
+@router.get("/resident-routing", dependencies=[Depends(require_role("ADMIN", "MANAGER", "ENGINEER"))])
+def resident_routing():
+    if not get_factory_profile():
+        raise HTTPException(403, "resident routing requires a factory profile")
+    return {"schema": "tensor.resident-routing/1"}
+
+
+def _resident_pair(db, org, criteria, sid, role, model, base_ref, co_repos):
+    try:
+        pair = resident_binding(criteria)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if not pair:
+        return None
+    if not get_factory_profile():
+        raise HTTPException(403, "resident routing requires a factory profile")
+    if (pair["executor"] != dict(agent_session_id=str(sid), worker_role=role, model=model)
+            or not re.fullmatch("[0-9a-f]{40}", base_ref) or co_repos):
+        raise HTTPException(422, "resident executor or pinned source mismatch")
+    residents = db.execute(text("""
+        SELECT r.user_id, r.agent_session_id, r.model, r.role
+        FROM factory_resident_workers r
+        JOIN users u ON u.id = r.user_id AND u.organization_id = r.organization_id
+        WHERE r.enabled AND r.organization_id = :org AND upper(u.role) = 'AGENT'
+          AND u.is_active = 1 AND r.agent_session_id IN (:executor, :verifier)
+        ORDER BY r.agent_session_id FOR UPDATE OF r
+    """), {"org": org, **{k: v["agent_session_id"] for k, v in pair.items()}}).mappings().all()
+    registered = {str(r["agent_session_id"]): (r["role"], r["model"]) for r in residents}
+    if (len({r["user_id"] for r in residents}) != 2 or
+            any(registered.get(v["agent_session_id"]) != (v["worker_role"], v["model"])
+                for v in pair.values())):
+        raise HTTPException(422, "two independent active registered residents required")
+    return pair
+
+
 @router.post("", dependencies=[Depends(require_role("ADMIN", "MANAGER", "ENGINEER"))])
 def create_mission(
     body: MissionCreate,
@@ -274,6 +310,8 @@ def create_mission(
                         "missing_elements": _decision["missing"],
                         "reason": _decision["reason"]},
             )
+    _resident_pair(db, org_id, frozen_criteria, body.agent_session_id, body.worker_role,
+                   body.model, body.base_ref, body.co_repos)
     if body.agent_session_id:
         resident = db.execute(text("SELECT role,model FROM factory_resident_workers WHERE agent_session_id=:sid AND organization_id=:org AND enabled FOR UPDATE"),
                               {"sid": str(body.agent_session_id), "org": org_id}).mappings().first()
@@ -438,6 +476,7 @@ DISPATCH_BUDGET_CAPS = {"max_tool_calls": 2000, "max_wall_seconds": 172800, "max
 
 
 class MissionDispatch(BaseModel):
+    agent_session_id: uuid.UUID | None = None
     parent_id: int = Field(ge=1)
     claim_token: str = Field(min_length=8)
     goal: str = Field(min_length=10, max_length=4000)
@@ -464,7 +503,8 @@ def dispatch_mission(
                             detail=f"parent mission is {parent['status']}, not running")
 
     prow = db.execute(
-        text("SELECT parent_mission_id FROM tensor_dev_missions WHERE id = :mid"),
+        text("SELECT parent_mission_id, agent_session_id, worker_role, model, base_ref, co_repos "
+             "FROM tensor_dev_missions WHERE id = :mid"),
         {"mid": body.parent_id},
     ).mappings().first()
     if prow["parent_mission_id"] is not None:
@@ -491,6 +531,24 @@ def dispatch_mission(
         # default daemon, which may be busy running this very orchestrator
         raise HTTPException(status_code=422, detail="dispatch requires an explicit model (role resolves to one)")
 
+    if any("resident_binding" in c for c in child_criteria):
+        raise HTTPException(422, "only the mission creator may assign a resident pair")
+    pair = _resident_pair(db, parent["organization_id"], parent["acceptance_criteria"],
+                          prow["agent_session_id"], prow["worker_role"], prow["model"],
+                          prow["base_ref"], prow["co_repos"])
+    if pair:
+        if (parent["acceptance_criteria_freeze_source"] != "mission_created"
+                or not verify_frozen_acceptance_criteria(parent["acceptance_criteria"],
+                                                         parent["acceptance_criteria_sha256"])):
+            raise HTTPException(409, "resident assignment not frozen at creation")
+        if (pair["verifier"] != dict(agent_session_id=str(body.agent_session_id),
+                                     worker_role=body.role, model=body.model)
+                or body.repo != parent["repo"] or body.base_ref != prow["base_ref"]
+                or body.co_repos or not child_criteria):
+            raise HTTPException(422, "verifier, pinned source and criteria required")
+    elif body.agent_session_id:
+        raise HTTPException(422, "no resident pair authorized at creation")
+
     budget = dict(DISPATCH_BUDGET_CAPS)
     for key in DISPATCH_BUDGET_CAPS:
         if key in body.budget:
@@ -503,6 +561,8 @@ def dispatch_mission(
         text("SELECT count(*) FROM tensor_dev_missions WHERE parent_mission_id = :p"),
         {"p": body.parent_id},
     ).scalar()
+    if pair and children:
+        raise HTTPException(409, "resident verifier already dispatched")
     if children >= DISPATCH_MAX_CHILDREN:
         raise HTTPException(status_code=422,
                             detail=f"parent already has {children} children (max {DISPATCH_MAX_CHILDREN})")
@@ -526,11 +586,11 @@ def dispatch_mission(
         text("""
             INSERT INTO tensor_dev_missions
                 (organization_id, goal, repo, base_ref, co_repos, budget, runner,
-                 origin, model, parent_mission_id, created_by, acceptance_criteria,
+                 origin, model, parent_mission_id, created_by, worker_role, agent_session_id, acceptance_criteria,
                  acceptance_criteria_sha256, acceptance_criteria_frozen_at,
                  acceptance_criteria_freeze_source)
             VALUES (:org, :goal, :repo, :ref, :corepos, CAST(:budget AS jsonb),
-                    :runner, 'agent', :model, :parent, :uid, CAST(:criteria AS jsonb),
+                    :runner, 'agent', :model, :parent, :uid, :worker_role, :agent_session_id, CAST(:criteria AS jsonb),
                     :criteria_sha256,
                     CASE WHEN CAST(:criteria_sha256 AS text) IS NULL THEN NULL ELSE now() END,
                     :freeze_source)
@@ -540,6 +600,8 @@ def dispatch_mission(
          "ref": body.base_ref, "corepos": body.co_repos or None,
          "budget": _dumps(budget), "model": body.model, "parent": body.parent_id,
          "uid": user.get("id"),
+         "worker_role": body.role if pair else None,
+         "agent_session_id": str(body.agent_session_id) if pair else None,
          "criteria": _dumps(child_criteria) if child_criteria else None,
          "criteria_sha256": child_criteria_digest if child_criteria else None,
          "freeze_source": "mission_created" if child_criteria else "not_declared"},
