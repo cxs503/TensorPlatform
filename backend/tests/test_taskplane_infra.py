@@ -14,9 +14,11 @@ P0 审计（报告 #3554）：任务平面宿主 cron/nohup 临时化，重装=�
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -206,3 +208,47 @@ class TestEnvCoverage:
         # supervise.py 自身的门控变量与 TP_BASE 已在模板/结构门覆盖
         missing = wanted - declared - {"TP_BASE"}
         assert not missing, f"脚本引用的环境变量未进 env 模板: {sorted(missing)}"
+
+    def test_template_preserves_defaults_and_covers_dynamic_thresholds(self):
+        """Run real module initialization in an isolated child, with no host credentials."""
+        template = dict(
+            line.split("=", 1) for line in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
+            if line and not line.startswith("#")
+        )
+
+        def read_settings(env):
+            source = """
+import json
+import anchor_feeder as feeder
+import campaign_dispatcher as dispatcher
+import mainline_share
+import stall_detector as detector
+print(json.dumps({
+    "paths": [feeder.LOG, feeder.LOCK, feeder.ENV_FILE, feeder.STATE, mainline_share.LOG],
+    "api": feeder.API_BASE,
+    "root": str(detector.TP_ROOT),
+    "modes": [dispatcher.JUDGEABILITY_MODE, dispatcher.CRITERIA_LINT_MODE],
+    "thresholds": detector.Thresholds.from_env().as_dict(),
+}))
+"""
+            return json.loads(subprocess.check_output(
+                [sys.executable, "-S", "-c", source], cwd=TASKPLANE, env=env, text=True,
+            ))
+
+        settings = read_settings(template)
+        assert settings == read_settings({})
+        assert all(settings["paths"]) and settings["api"]
+        assert settings["root"] == "/srv/tensor/agent"
+        assert settings["modes"] == ["advisory", "advisory"]
+        keys = {"TP_STALL_" + name.upper() for name in settings["thresholds"]}
+        assert keys == {key for key in template if key.startswith("TP_STALL_")} - {"TP_STALL_ACTION_MODE"}
+        assert all(template[k] == "" for k in keys)
+
+        configured = read_settings(dict(
+            template, TP_STALL_COOLDOWN_S="600", TP_STALL_FLEET_LOSS_RATIO="0.4",
+            TP_ROOT="/opt/taskplane", TP_JUDGEABILITY_GATE="block", TP_CRITERIA_LINT_GATE="enforce",
+        ))
+        assert configured["thresholds"]["cooldown_s"] == 600
+        assert configured["thresholds"]["fleet_loss_ratio"] == 0.4
+        assert configured["root"] == "/opt/taskplane"
+        assert configured["modes"] == ["block", "enforce"]
