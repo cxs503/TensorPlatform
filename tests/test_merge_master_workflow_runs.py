@@ -56,3 +56,36 @@ def test_green_workflows_do_not_supply_extra_green_job_evidence():
     http = ScriptedHttp(response([run(), run(50563765992)]))
     checks = GitHubChecks(GitHub(http=http, token="")).for_sha("TensorPlatform", SHA)
     assert checks == [JOB]
+
+
+def test_configured_workflow_must_appear_even_when_observed_jobs_green():
+    http = ScriptedHttp(response([run(workflow_id=1)]))
+    checks = GitHubChecks(GitHub(http=http, token=""),
+                          {"TensorPlatform": (1, 2)}).for_sha("TensorPlatform", SHA)
+    assert JOB in checks
+    assert any(c.get("error") == "missing_required_workflows:2" for c in checks)
+
+
+def test_configured_workflows_do_not_substitute_for_green_job():
+    http = ScriptedHttp(response([run(workflow_id=1), run(50563765992, workflow_id=2)]))
+    checks = GitHubChecks(GitHub(http=http, token=""),
+                          {"TensorPlatform": (1, 2)}).for_sha("TensorPlatform", SHA)
+    assert checks == [JOB]
+
+
+def test_unknown_repo_with_configured_manifest_fails_closed():
+    http = ScriptedHttp(response([run(workflow_id=1)]))
+    checks = GitHubChecks(GitHub(http=http, token=""),
+                          {"Other": (1,)}).for_sha("TensorPlatform", SHA)
+    assert any(c.get("error") == "missing_repository_workflow_manifest" for c in checks)
+
+
+def test_cli_rejects_unregistered_repo(tmp_path):
+    from tools.merge_master.cli import _guard, build_parser
+
+    p = tmp_path / "manifest.json"
+    p.write_text('{"TensorPlatform":[1]}', encoding="utf-8")
+    args = build_parser().parse_args(["plan", "--repos", "TensorPlatform", "Other",
+                                     "--workflow-manifest", str(p)])
+    with pytest.raises(SystemExit, match="missing required workflow manifest"):
+        _guard(args)
