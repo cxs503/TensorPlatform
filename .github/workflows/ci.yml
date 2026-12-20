@@ -93,6 +93,21 @@ jobs:
   backend-suite:
     name: backend suite
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable_ci_only
+          POSTGRES_DB: tensor_full_migration_replay_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tensor_full_migration_replay_ci" --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      # Keep the application lifespan on its actual migration dialect.
+      # Explicit SQLite unit fixtures continue to use their own engines.
+      DATABASE_URL: postgresql+psycopg2://postgres:disposable_ci_only@127.0.0.1:5432/tensor_full_migration_replay_ci
     defaults:
       run:
         working-directory: backend
@@ -139,6 +154,11 @@ jobs:
             /app/academy_readmes \
             /app/.keys
           sudo chown -R "$(id -u):$(id -g)" /app
+      - name: Verify the fresh application database before startup
+        working-directory: .
+        env:
+          PYTHONPATH: .:backend
+        run: TENSOR_FULL_REPLAY_DSN="$DATABASE_URL" python -m tools.audit.full_migration_postgres_ci
       - name: Run backend tests
         # Tee the run: the ratchet gate below parses this log instead of
         # re-running the suite (one run, one bill). pytest's own exit code is
