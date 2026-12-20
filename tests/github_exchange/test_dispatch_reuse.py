@@ -45,6 +45,21 @@ class DispatchContract(unittest.TestCase):
             with self.subTest(section=section, delta=delta), self.assertRaises(ValueError):
                 build_mission(**data)
 
+    def test_admission_rejects_ambiguous_or_unmeasurable_metrics(self):
+        original = self.data["admission"]["metrics"][0]
+        for delta in (
+            {"metric": None, "target": None, "tolerance": None, "statement": "qualitative only"},
+            {"metric": "  "}, {"target": None}, {"tolerance": -1}, {"target": True},
+            {"tolerance": float("nan")}, {"target": float("inf")}, {"tolerance": "0.05"},
+            {"required": False},
+        ):
+            self.data["admission"]["metrics"] = [{**original, **delta}]
+            with self.subTest(delta=delta), self.assertRaises(ValueError):
+                build_mission(**self.data)
+        self.data["admission"]["metrics"] = [original, {**original, "metric": original["metric"] + " "}]
+        with self.assertRaises(ValueError):
+            build_mission(**self.data)
+
 
 if __name__ == "__main__":
     unittest.main()

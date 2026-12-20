@@ -11,11 +11,14 @@
   },
   "replay_idempotent": true,
   "collision_status": 409,
+  "criteria_change_status": 409,
   "viewer_status": 403,
   "result": {
     "status": "awaiting_acceptance",
     "report_id": 1,
-    "attempt_id": "906710f0-213c-4b4a-8ae7-3b4e32748b39",
+    "stale_lease_status": 403,
+    "missing_evidence_status": 422,
+    "attempt_id": "756a381e-c59d-49b6-9d1a-4305a470c0d7",
     "approval_status": "pending",
     "solver": {
       "steps": 10000,
@@ -25,7 +28,13 @@
         "density_ratio": 1.1624894380446449e-09
       },
       "source": "e60c638e3583fef10b1d39419dc4847612b06aee",
-      "sha256": "178e0fb96b031b0ca5e8e449e436c57f3b90ececde9ab35d5fa7f7bdee3ad13a",
+      "upstream_case_mission_id": 31811,
+      "metrics": {
+        "draft_relative_error": 1.1624894380446449e-09,
+        "freeboard_relative_error": 9.870396278088833e-09,
+        "density_ratio_relative_error": 1.1624894380446449e-09
+      },
+      "sha256": "ce77ef9644724ded16729334f318140c69a52d71bfbea606a5a1e18f44fee606",
       "tolerance": 0.05
     },
     "observed": {
