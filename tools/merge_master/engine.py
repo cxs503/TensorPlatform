@@ -363,6 +363,11 @@ class Reconciler:
             "boundary_lexicon": G.lexicon_digest(self.gates.lexicon_path)})
 
         items = list(prs if prs is not None else self.queue.list_awaiting())
+        discovery_errors = (dict(getattr(self.queue, "discovery_errors", {}))
+                            if prs is None else {})
+        if discovery_errors:
+            self.audit.append("queue_discovery_errors", {
+                "cycle": cycle, "errors": discovery_errors})
         cap = min(limit or self.budget.max_prs, self.budget.max_prs)
         rep = CycleReport(cycle=cycle, generated_at=now_iso(),
                           dry_run=self.dry_run, budget=self.budget.as_dict())
@@ -379,6 +384,8 @@ class Reconciler:
                 rep.decisions.append(d)
         seq, head = self.audit.head
         rep.audit = {"path": self.audit.path, "seq": seq, "head": head}
+        if discovery_errors:
+            rep.audit["queue_discovery_errors"] = discovery_errors
         self.state["last_cycle"] = rep.to_json()["counts"]
         self._save_state()
         self.audit.append("cycle_end", {
