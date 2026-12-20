@@ -1,0 +1,104 @@
+{
+  "scope": "Each job ran on a separate head. The residual list compares failed node IDs against main. It is not a full-suite run on a merged commit.",
+  "jobs": [
+    {
+      "ref": "main",
+      "head": "6892a2196e8ee836ce7932a09b3f11336ecad839",
+      "job": "https://github.com/cxs503/TensorPlatform/actions/runs/50577524780/job/156063876580",
+      "red_count": 305,
+      "new_count": 35,
+      "removed": [],
+      "additional": []
+    },
+    {
+      "ref": "#1506",
+      "head": "8a1b205802d686f51aa1e4946e6419d8e6e3f7a3",
+      "job": "https://github.com/cxs503/TensorPlatform/actions/runs/50582166588/job/156077517307",
+      "red_count": 301,
+      "new_count": 33,
+      "removed": [
+        "backend/tests/test_capability_delta.py::TestReadEndpoint::test_get_404_when_not_booked",
+        "backend/tests/test_capability_delta.py::TestReadEndpoint::test_get_returns_booked_delta"
+      ],
+      "additional": []
+    },
+    {
+      "ref": "#1507",
+      "head": "c02181484ff7ae9ac341ec04163ea2d07f6a4a7b",
+      "job": "https://github.com/cxs503/TensorPlatform/actions/runs/50583132637/job/156080490182",
+      "red_count": 273,
+      "new_count": 30,
+      "removed": [
+        "backend/tests/test_api.py::test_health_endpoint",
+        "backend/tests/test_core.py::TestHealth::test_health",
+        "backend/tests/test_issue27_register_422.py::TestRegisterValidation422::test_valid_register_not_500",
+        "backend/tests/test_smoke.py::test_auth_required",
+        "backend/tests/test_smoke.py::test_health"
+      ],
+      "additional": []
+    },
+    {
+      "ref": "#1509",
+      "head": "2b172f59ffecbe073b43bb7322f4cf66ecd361d6",
+      "job": "https://github.com/cxs503/TensorPlatform/actions/runs/50583169072/job/156080602924",
+      "red_count": 303,
+      "new_count": 33,
+      "removed": [
+        "backend/tests/test_taskplane_infra.py::TestEnvCoverage::test_script_env_refs_covered_by_example",
+        "backend/tests/test_taskplane_infra.py::TestSanitized::test_env_example_has_no_values"
+      ],
+      "additional": []
+    },
+    {
+      "ref": "#1510",
+      "head": "cb32d0091e8be5291822f511e609ce22634a0aa0",
+      "job": "https://github.com/cxs503/TensorPlatform/actions/runs/50583481205/job/156081572826",
+      "red_count": 302,
+      "new_count": 34,
+      "removed": [
+        "backend/tests/test_delivery_semantics_eval.py::TestEvidenceIsCommitted::test_metrics_pins_match_committed_artifacts"
+      ],
+      "additional": []
+    }
+  ],
+  "base_new_red_count": 35,
+  "uniquely_addressed_on_individual_heads": 10,
+  "residual_new_red_ids": 25,
+  "residual_groups": {
+    "resistance_and_benchmarks": [
+      "backend/tests/feat/test_benchmark_integrity_audit.py::TestPhysicsCoreRefactor::test_api_endpoint_exposes_ct_and_surface",
+      "backend/tests/feat/test_resistance_kernel_unification.py::test_public_endpoint_delegates_physics_to_shared_kernel",
+      "backend/tests/test_benchmark_audit_endpoint.py::test_resistance_endpoint_publishes_ct_and_method",
+      "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_c7_in_linear_branch",
+      "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_design_point_resistance_within_5pct",
+      "backend/tests/test_dtmb5415_benchmark.py::test_dtmb5415_resistance_monotonic_in_speed",
+      "backend/tests/test_inline_resistance_audit.py::test_inline_friction_component_equals_ittc57",
+      "backend/tests/test_resistance_benchmark_contract.py::test_body_of_revolution_path_uses_surrogate",
+      "backend/tests/test_resistance_benchmark_contract.py::test_end_to_end_cf_path_is_exact",
+      "backend/tests/test_resistance_benchmark_contract.py::test_merchant_hull_defaults_disclose_surrogate_applicability"
+    ],
+    "contract_registry": [
+      "backend/tests/test_coupling_contracts.py::test_breaking_changes_with_migration_pass",
+      "backend/tests/test_coupling_contracts.py::test_registry_v1_is_clean",
+      "backend/tests/test_coupling_contracts.py::test_seakeeping_migration_converts_angle_units",
+      "backend/tests/test_coupling_contracts.py::test_v2_merged_registry_is_clean"
+    ],
+    "property_packet": [
+      "backend/tests/test_property_registry.py::TestIntegration::test_ship_properties_register",
+      "backend/tests/test_property_registry.py::TestIntegration::test_ship_properties_with_state",
+      "backend/tests/test_property_registry.py::TestIntegration::test_sweep_with_ship_properties",
+      "backend/tests/test_property_registry.py::TestZeroDomainSemantics::test_domain_data_in_packet"
+    ],
+    "evidence": [
+      "backend/tests/test_capability_semantics_api.py::test_committed_artifacts_serve_all_endpoints",
+      "backend/tests/test_knowledge_sediment.py::test_pipeline_reference_labels_file_is_loadable",
+      "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_corpus_sha_is_pinned",
+      "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_criterion_a_adjudicated_macro_f1",
+      "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_criterion_b_weak_label_numbers_are_recorded_honestly",
+      "backend/tests/test_p92w3_n10_layering.py::TestFrozenEvaluation::test_shadow_golden_regression"
+    ],
+    "taskplane_compose": [
+      "backend/tests/test_taskplane_infra.py::TestComposeStructure::test_single_taskplane_service_with_supervisor"
+    ]
+  }
+}
