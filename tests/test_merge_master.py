@@ -14,6 +14,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,6 +26,7 @@ from tools.merge_master import gates as G  # noqa: E402
 from tools.merge_master import rollback as RB  # noqa: E402
 from tools.merge_master.audit import AuditLog, verify  # noqa: E402
 from tools.merge_master.engine import Budget, Reconciler  # noqa: E402
+from tools.merge_master.cycle_window import select_window  # noqa: E402
 from tools.merge_master.model import (ACTION_LEAVE, ACTION_MERGE,  # noqa: E402
                                       ACTION_SKIP, MissionRecord, PullRequest,
                                       Reason)
@@ -579,3 +581,30 @@ def test_live_queue_plan_and_explicit_snapshot_do_not_move_execute_cursor(tmp_pa
     assert plan.state["live_window_cursor_execute"] == prs[0].key
     rec2, _, _ = make(tmp_path, prs, {}, budget=budget)
     assert rec2.run_cycle().decisions[0].pr.number == 102
+
+
+def test_live_window_eventually_visits_every_key():
+    items = [SimpleNamespace(key=k) for k in ('C#1', 'A#2', 'A#1', 'B#1', 'C#2')]
+    cursor = None
+    seen = []
+    for _ in range(3):
+        window, cursor = select_window(items, 2, cursor)
+        assert len(window) == 2
+        seen.extend(p.key for p in window)
+        items.reverse()
+    assert seen == ['A#1', 'A#2', 'B#1', 'C#1', 'C#2', 'A#1']
+
+
+def test_live_window_resumes_after_removed_key():
+    items = [SimpleNamespace(key=k) for k in ('C#1', 'A#1', 'B#1')]
+    window, cursor = select_window(items, 2, 'A#2')
+    assert [p.key for p in window] == ['B#1', 'C#1']
+    assert cursor == 'C#1'
+    window, cursor = select_window(items, 8, cursor)
+    assert [p.key for p in window] == ['A#1', 'B#1', 'C#1']
+    assert cursor == 'C#1'
+
+
+def test_live_window_empty_keeps_cursor():
+    assert select_window([], 2, 'A#1') == ([], 'A#1')
+    assert select_window([SimpleNamespace(key='B#1')], 0, 'A#1') == ([], 'A#1')
