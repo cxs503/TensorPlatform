@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -28,6 +29,10 @@ def _digest(value):
     return hashlib.sha256(raw).hexdigest()
 
 
+def _number(value):
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
 def build_mission(request, receipt, heads, admission):
     """Bind the reviewed package and admission to the existing task key and criteria."""
     wp = prepare_work_package(request, receipt, heads)
@@ -45,10 +50,16 @@ def build_mission(request, receipt, heads, admission):
                    for k, (low, high) in BUDGET_LIMITS.items())):
         raise ValueError("explicit bounded mission budget required")
     metrics = admission["metrics"]
-    if (not isinstance(metrics, list) or not metrics
-            or any(not isinstance(m, dict) or "metric" not in m or
-                   m.get("required", True) is not True for m in metrics)):
+    if not isinstance(metrics, list) or not metrics:
         raise ValueError("mandatory machine-checkable metrics required")
+    names = set()
+    for m in metrics:
+        if (not isinstance(m, dict) or not isinstance(m.get("metric"), str)
+                or not m["metric"].strip() or m["metric"].strip() in names
+                or not _number(m.get("target")) or not _number(m.get("tolerance"))
+                or m["tolerance"] < 0 or m.get("required", True) is not True):
+            raise ValueError("unique mandatory numeric metrics with non-negative tolerance required")
+        names.add(m["metric"].strip())
     tree = admission["problem_tree"]
     if not isinstance(tree, list) or any(not isinstance(x, str) or not x.strip() for x in tree):
         raise ValueError("invalid problem tree")

@@ -7,7 +7,8 @@ repository allowlist, role or approval changes.
 Obtain independent, current main SHA observations and a scoped Hub receipt.
 Keep both under the appropriate access controls. The trusted operator supplies
 a target binding, three or more concrete problems, baseline, gap, mandatory
-metrics and budget. See tests/github_exchange/dispatch_public_admission.json.
+metrics and budget. Metric names must be unique. Use finite numeric targets and
+finite non-negative numeric tolerances. See tests/github_exchange/dispatch_public_admission.json.
 The project must match the repository's bare name and exist in the factory
 workspace. V1 rejects unresolved work-package dependencies. Only submit trusted,
 reviewed files. Verify the sources and worker settings before submission.
@@ -43,8 +44,13 @@ This creates an isolated TCP PostgreSQL database and calls the FastAPI app
 in-process with separate roles. Checks cover authorization, replay, conflict,
 exclusive claim, heartbeat and frozen criteria. The runner stages Git source
 and case inputs into an empty scratch tree, runs the upstream benchmark,
-recomputes errors and asks for acceptance. It checks the report ID, attempt,
+generates both plots from the fresh result, recomputes errors against the
+frozen metrics and asks for acceptance. It verifies that changed criteria,
+missing artifacts and reuse of a released lease are rejected with 409, 422
+and 403 respectively. It checks the report ID, attempt,
 pending approval, server artifact audit and result. CI archives only public
-outputs. Local IDs in local_dispatch_run.json belong to a temporary database.
+outputs. The upstream case hardcodes its historical benchmark ID 31811.
+The dispatch, attempt and report IDs in local_dispatch_run.json belong to
+a temporary database. The optional memory hook was unavailable locally.
 No production job or human approval is recorded. This benchmark covers a
 single component. Broader domain validation remains separate.
