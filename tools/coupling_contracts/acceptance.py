@@ -278,6 +278,11 @@ def _load_migration_registry(path: Path) -> tuple[dict, list[dict]]:
                 or not isinstance(entry.get("migrations"), list)
                 or any(not isinstance(item, dict) for item in entry["migrations"])):
             errors.append({"code": "MIGRATION_ENTRY_SHAPE_ERROR", "contract_id": cid})
+            continue
+        # This registry explicitly describes v1 -> v2, not any monotonic pair.
+        if (type(entry.get("old_version")) is not int or entry["old_version"] != 1
+                or type(entry.get("new_version")) is not int or entry["new_version"] != 2):
+            errors.append({"code": "MIGRATION_VERSION_DECLARATION_ERROR", "contract_id": cid})
     return ({}, errors) if errors else (contracts, [])
 
 

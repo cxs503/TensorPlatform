@@ -146,3 +146,30 @@ def test_missing_migration_file_is_reported(acceptance, tmp_path):
     assert result["pass"] is False
     assert any(e["code"] == "MIGRATION_REGISTRY_PARSE_ERROR"
                for e in result["input_errors"])
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("old_version", None), ("old_version", True), ("old_version", 1.0),
+    ("old_version", "1"), ("old_version", 2), ("new_version", None),
+    ("new_version", 3), ("new_version", 2.0), ("new_version", "2"),
+])
+def test_migration_declaration_is_bound_to_v1_v2(acceptance, tmp_path, field, bad):
+    data = tmp_path / "coupling"
+    shutil.copytree(DATA, data)
+    path = data / "migrations.v1_to_v2.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    entry = raw["contracts"]["solver.resistance"]
+    if bad is None:
+        del entry[field]
+    else:
+        entry[field] = bad
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    registry, errors = acceptance._load_migration_registry(path)
+    expected = {"code": "MIGRATION_VERSION_DECLARATION_ERROR",
+                "contract_id": "solver.resistance"}
+    assert registry == {}
+    assert errors == [expected]
+    result = acceptance.criterion_d(data)
+    assert result["pass"] is False
+    assert result["contracts"] == []
+    assert expected in result["input_errors"]
