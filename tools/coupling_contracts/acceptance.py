@@ -236,12 +236,76 @@ PAYLOADS_V1 = {
 }
 
 
-def criterion_d() -> dict:
-    v1, _ = load_registry(DATA / "v1")
-    v2, _ = load_registry(DATA / "v2")
+def _versioning_input_errors(v1_ids, v2_ids, migration_ids, payload_ids) -> list[dict]:
+    """Require the declared migration coverage before executing any migration."""
+    v1_ids, v2_ids = list(v1_ids), list(v2_ids)
+    migration_ids, payload_ids = set(migration_ids), set(payload_ids)
+    errors = []
+    if not migration_ids:
+        errors.append({"code": "EMPTY_MIGRATION_REGISTRY"})
+    for layer, ids in (("v1", v1_ids), ("v2", v2_ids)):
+        if len(ids) != len(set(ids)):
+            errors.append({"code": "DUPLICATE_CONTRACT_ID", "layer": layer})
+        for cid in sorted((migration_ids | payload_ids) - set(ids)):
+            errors.append({"code": "MISSING_CONTRACT", "layer": layer, "contract_id": cid})
+    for cid in sorted(payload_ids - migration_ids):
+        errors.append({"code": "MISSING_MIGRATION", "contract_id": cid})
+    for cid in sorted(migration_ids - payload_ids):
+        errors.append({"code": "MISSING_EXECUTION_PAYLOAD", "contract_id": cid})
+    return errors
+
+
+def _load_migration_registry(path: Path) -> tuple[dict, list[dict]]:
+    """Read migration declarations without silently overwriting JSON keys."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, UnicodeError, ValueError) as exc:
+        return {}, [{"code": "MIGRATION_REGISTRY_PARSE_ERROR", "detail": str(exc)}]
+    if not isinstance(raw, dict) or not isinstance(raw.get("contracts"), dict):
+        return {}, [{"code": "MIGRATION_REGISTRY_SHAPE_ERROR"}]
+    contracts = raw["contracts"]
+    errors = []
+    for cid, entry in contracts.items():
+        if (not cid.strip() or not isinstance(entry, dict)
+                or not isinstance(entry.get("migrations"), list)
+                or any(not isinstance(item, dict) for item in entry["migrations"])):
+            errors.append({"code": "MIGRATION_ENTRY_SHAPE_ERROR", "contract_id": cid})
+            continue
+        # This registry explicitly describes v1 -> v2, not any monotonic pair.
+        if (type(entry.get("old_version")) is not int or entry["old_version"] != 1
+                or type(entry.get("new_version")) is not int or entry["new_version"] != 2):
+            errors.append({"code": "MIGRATION_VERSION_DECLARATION_ERROR", "contract_id": cid})
+    return ({}, errors) if errors else (contracts, [])
+
+
+def criterion_d(data: Path = DATA) -> dict:
+    v1, errors1 = load_registry(data / "v1")
+    v2, errors2 = load_registry(data / "v2")
     idx1 = {c.contract_id: c for c in v1}
     idx2 = {c.contract_id: c for c in v2}
-    mig = json.loads((DATA / "migrations.v1_to_v2.json").read_text(encoding="utf-8"))["contracts"]
+    mig, errors = _load_migration_registry(data / "migrations.v1_to_v2.json")
+    if not errors:
+        errors = _versioning_input_errors(
+            [c.contract_id for c in v1], [c.contract_id for c in v2], mig, PAYLOADS_V1)
+    errors.extend({"code": "REGISTRY_PARSE_ERROR", "layer": layer, "violation": v.to_dict()}
+                  for layer, violations in (("v1", errors1), ("v2", errors2)) for v in violations)
+    if errors:
+        return {
+            "contracts": [],
+            "input_errors": errors,
+            "all_breaking_covered": False,
+            "all_migrations_executable": False,
+            "no_field_loss": False,
+            "pass": False,
+        }
     rows = []
     for cid, entry in mig.items():
         rep = check_compatibility(idx1[cid], idx2[cid], entry["migrations"])
@@ -270,19 +334,20 @@ def criterion_d() -> dict:
             "removed_fields": lost,
             "migration_executed": migrated,
         })
-    d_ok = all(r["compatible_with_migrations"] and r["migration_executed"] is not None
-               and r["migration_executed"]["ok"] for r in rows if r["migration_executed"])
-    loss_ok = all(set(not r["compatible_with_migrations"] and []) == set() for r in [])
+    d_ok = bool(rows) and all(
+        r["compatible_with_migrations"] and r["migration_executed"] is not None
+        and r["migration_executed"]["ok"] for r in rows)
     return {
         "contracts": rows,
+        "input_errors": [],
         "all_breaking_covered": all(r["compatible_with_migrations"] for r in rows),
         "all_migrations_executable": all(
-            (r["migration_executed"] is None) or r["migration_executed"]["ok"] for r in rows),
+            r["migration_executed"] is not None and r["migration_executed"]["ok"] for r in rows),
         "no_field_loss": all(
             (r["removed_fields"] == []) or
             any(c["kind"] == "REMOVED_PORT" for c in r["breaking_changes"])
             for r in rows),
-        "pass": d_ok and loss_ok,
+        "pass": d_ok,
     }
 
 

@@ -25,6 +25,11 @@ def fmt(x: float, nd: int = 3) -> str:
 
 
 def build(res: dict) -> str:
+    required = {"a", "b", "c", "d", "e", "positive_control"}
+    gates = res.get("gates", {})
+    if (res.get("all_pass") is not True or not isinstance(gates, dict)
+            or set(gates) != required or any(gates[k] is not True for k in required)):
+        raise ValueError("Cannot render a passing acceptance report from incomplete or failed evidence")
     a = res["criteria"]["a_unit_roundtrip"]
     b = res["criteria"]["b_frame_transform"]
     c = res["criteria"]["c_dimension_check"]
