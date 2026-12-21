@@ -510,10 +510,12 @@ def test_rollback_spec_plan_and_validation(tmp_path):
         RB.load(str(bad))
 
 
-def test_acceptance_gate_accepts_report_only_record():
+@pytest.mark.parametrize("decider", ["", " ", "\t\n", None])
+def test_acceptance_gate_rejects_report_only_record(decider):
     m = MissionRecord(mission_id=1, status="succeeded", accepted=True,
-                      decided_by="", report_id=4242)
-    assert G.gate_acceptance(m).ok is True
+                      decided_by=decider, report_id=4242)
+    assert not G.gate_acceptance(m).ok
+    assert G.gate_acceptance(m).evidence["reason"] == Reason.ACCEPTANCE_MISSING
     m2 = MissionRecord(mission_id=2, status="succeeded", accepted=False,
                        decided_by="")
     assert G.gate_acceptance(m2).ok is False
@@ -948,4 +950,17 @@ def test_reconciler_enforces_repository_jobs_and_global_jobs(tmp_path, names, ex
     assert quality.evidence["missing_required"] == expected_missing
     assert quality.ok == (not expected_missing)
     assert decision.action == (ACTION_LEAVE if expected_missing else ACTION_MERGE)
+    assert not ledger.writes
+
+
+@pytest.mark.parametrize("decider", ["", "  ", None])
+def test_report_only_record_never_reaches_merge(tmp_path, decider):
+    pr = mk_pr(1102)
+    record = mission(11002, pr=1102, decided_by=decider)
+    record.report_id = 4242
+    rec, ledger, _ = make(tmp_path, [pr], {pr.key: record})
+    decision = rec.reconcile_pr(pr)
+    assert decision.action == ACTION_LEAVE
+    assert Reason.ACCEPTANCE_MISSING in decision.reasons
+    assert not rec.merger.calls
     assert not ledger.writes

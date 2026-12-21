@@ -56,8 +56,10 @@ def gate_acceptance(mission: Optional[MissionRecord]) -> GateOutcome:
     # Unknown or missing state is not proof of current acceptance.
     if mission.status not in ("awaiting_pr_merge", "succeeded"):
         problems.append("status=%s" % mission.status)
-    if not (mission.decided_by or mission.report_id):
-        problems.append("no_decider_and_no_report")
+    # A report identifies an artifact, not the person who approved it.
+    # A report-only or whitespace-only record is not acceptance evidence.
+    if not isinstance(mission.decided_by, str) or not mission.decided_by.strip():
+        problems.append("no_decider")
     ok = not problems
     return GateOutcome(
         G1, ok,
