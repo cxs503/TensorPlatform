@@ -166,6 +166,8 @@ def _guard(args) -> None:
     if args.execute and (not args.required_check or any(
             not name.strip() for name in args.required_check)):
         raise SystemExit("refused: --execute requires explicit nonempty --required-check names")
+    if args.execute and not getattr(args, "workflow_manifest", ""):
+        raise SystemExit("refused: --execute requires explicit --workflow-manifest covering configured repos")
 
 
 def cmd_plan(args) -> int:
