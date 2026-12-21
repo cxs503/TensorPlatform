@@ -93,9 +93,43 @@ def test_invalid_entrance_angle_is_rejected(ie):
         holtrop_resistance(**KVLCC2, speed_ms=7.5, ie_deg=ie)
 
 
-def test_c15_uses_length_over_nabla_cube_root():
-    assert c15_coefficient(12.5) == pytest.approx(-1.69385)
-    assert c15_coefficient(4.0) == pytest.approx(-1.69385 + (4.0 - 8.0) / 2.36)
+@pytest.mark.parametrize("ratio,expected", [
+    (4.0, -1.69385),
+    (7.99, -1.69385),
+    (8.0, -1.69385),
+    (9.0, -1.2701211864406779),
+    (10.0, -0.8463923728813559),
+    (11.99, -0.003172033898305),
+    (1727.0 ** (1.0 / 3.0), 0.0),
+    (11.999, 0.0),
+    (12.5, 0.0),
+])
+def test_c15_matches_published_three_branches(ratio, expected):
+    """Holtrop-Mennen 1982 p. 167; no fit to a resistance benchmark."""
+    assert c15_coefficient(ratio) == pytest.approx(expected, abs=1e-12)
+
+
+@pytest.mark.parametrize("ratio", [0.0, -1.0, float("nan"), float("inf")])
+def test_c15_invalid_ratio_is_rejected(ratio):
+    with pytest.raises(ValueError):
+        c15_coefficient(ratio)
+
+
+def test_full_hull_wave_term_uses_constant_c15():
+    """Isolate the c15 contribution in the production RW path (not tank validation)."""
+    L, B, T, cb, cm = 320.0, 58.0, 20.8, 0.8098, 0.9992
+    fn = 0.25
+    volume, cp = L * B * T * cb, cb / cm
+    assert L ** 3 / volume < 512.0
+    result = holtrop_resistance(L, B, T, cb, fn * math.sqrt(9.81 * L),
+                                cm=cm, cwp=0.8737, ie_deg=25.0)
+    m1 = (0.0140407 * L / T - 1.75254 * volume ** (1.0 / 3.0) / L
+          - 4.79323 * B / L - (1.73014 - 0.7067 * cp))
+    lam = 1.446 * cp - 0.03 * L / B
+    m2 = -1.69385 * cp ** 2 * math.exp(-0.1 / fn ** 2)
+    expected = (result.c1 * result.c2 * result.c5 * volume * 1025.0 * 9.81
+                * math.exp(m1 * fn ** -0.9 + m2 * math.cos(lam / fn ** 2)))
+    assert result.rw_n == pytest.approx(expected, rel=1e-12)
 
 
 def test_wetted_surface_box_limit_within_regression_scatter():

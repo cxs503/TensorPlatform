@@ -125,12 +125,13 @@ class TestCoefficientContinuity:
         rel_err = abs(right - left) / max(abs(left), 1e-12)
         assert rel_err < 0.01, f"c16 discontinuity at Cp=0.8: {rel_err*100:.2f}%"
 
-    def test_c15_bounded(self):
-        """c15: piecewise at L/∇^(1/3) = 12; check it doesn't blow up."""
-        left = c15_coefficient(11.99)
-        right = c15_coefficient(12.01)
-        assert -5.0 < left < 5.0
-        assert -5.0 < right < 5.0
+    def test_c15_published_endpoints(self):
+        """Printed 1982 constants are rounded; allow the small upper mismatch."""
+        edge = 1727.0 ** (1.0 / 3.0)
+        assert c15_coefficient(8.0 - 1e-8) == pytest.approx(-1.69385, abs=1e-12)
+        assert c15_coefficient(8.0 + 1e-8) == pytest.approx(-1.69385, abs=1e-7)
+        assert abs(c15_coefficient(edge - 1e-8)) < 1e-4
+        assert c15_coefficient(edge + 1e-8) == 0.0
 
     def test_c7_published_branch_boundaries(self):
         """Check one-sided limits, allowing published coefficient rounding."""

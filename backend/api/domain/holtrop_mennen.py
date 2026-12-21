@@ -31,7 +31,9 @@ Wave resistance::
     lambda = 1.446 CP - 0.03 L/B   (L/B < 12),  1.446 CP - 0.36  (L/B >= 12)
     m1 = 0.0140407 L/T - 1.75254 nabla^(1/3)/L - 4.79323 B/L - c16
     m2 = c15 CP^2 exp(-0.1 Fn^-2)
-    c15 = -1.69385 + (L/nabla^(1/3) - 8)/2.36 (L/nabla^(1/3) < 12) else -1.69385
+    c15 = -1.69385                            (L^3/nabla <= 512)
+        = -1.69385 + (L/nabla^(1/3) - 8)/2.36 (512 < L^3/nabla < 1727)
+        = 0.0                                 (L^3/nabla >= 1727)
     c16 = 8.07981 CP - 13.8673 CP^2 + 6.984388 CP^3 (CP < 0.8)
         = 1.73014 - 0.7067 CP                       (CP >= 0.8)
     c7  = 0.229577 (B/L)^(1/3)  (B/L < 0.11)
@@ -125,9 +127,19 @@ def c16_coefficient(cp: float) -> float:
 
 
 def c15_coefficient(l_over_nabla13: float) -> float:
-    if l_over_nabla13 < 12.0:
-        return -1.69385 + (l_over_nabla13 - 8.0) / 2.36
-    return -1.69385
+    """Holtrop-Mennen (1982), p. 167: three branches of c15.
+
+    The input is L / nabla**(1/3), not L**3 / nabla. The printed
+    upper cutoff is 1727 in the cubed variable; use the constant
+    outer branches at the two endpoints.
+    """
+    if not math.isfinite(l_over_nabla13) or l_over_nabla13 <= 0.0:
+        raise ValueError("L/nabla**(1/3) must be finite and positive")
+    if l_over_nabla13 <= 8.0:
+        return -1.69385
+    if l_over_nabla13 >= 1727.0 ** (1.0 / 3.0):
+        return 0.0
+    return -1.69385 + (l_over_nabla13 - 8.0) / 2.36
 
 
 def half_entrance_angle(length: float, beam: float, cwp: float, cp: float,
