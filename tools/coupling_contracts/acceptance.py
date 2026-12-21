@@ -255,14 +255,41 @@ def _versioning_input_errors(v1_ids, v2_ids, migration_ids, payload_ids) -> list
     return errors
 
 
+def _load_migration_registry(path: Path) -> tuple[dict, list[dict]]:
+    """Read migration declarations without silently overwriting JSON keys."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, UnicodeError, ValueError) as exc:
+        return {}, [{"code": "MIGRATION_REGISTRY_PARSE_ERROR", "detail": str(exc)}]
+    if not isinstance(raw, dict) or not isinstance(raw.get("contracts"), dict):
+        return {}, [{"code": "MIGRATION_REGISTRY_SHAPE_ERROR"}]
+    contracts = raw["contracts"]
+    errors = []
+    for cid, entry in contracts.items():
+        if (not cid.strip() or not isinstance(entry, dict)
+                or not isinstance(entry.get("migrations"), list)
+                or any(not isinstance(item, dict) for item in entry["migrations"])):
+            errors.append({"code": "MIGRATION_ENTRY_SHAPE_ERROR", "contract_id": cid})
+    return ({}, errors) if errors else (contracts, [])
+
+
 def criterion_d(data: Path = DATA) -> dict:
     v1, errors1 = load_registry(data / "v1")
     v2, errors2 = load_registry(data / "v2")
     idx1 = {c.contract_id: c for c in v1}
     idx2 = {c.contract_id: c for c in v2}
-    mig = json.loads((data / "migrations.v1_to_v2.json").read_text(encoding="utf-8"))["contracts"]
-    errors = _versioning_input_errors(
-        [c.contract_id for c in v1], [c.contract_id for c in v2], mig, PAYLOADS_V1)
+    mig, errors = _load_migration_registry(data / "migrations.v1_to_v2.json")
+    if not errors:
+        errors = _versioning_input_errors(
+            [c.contract_id for c in v1], [c.contract_id for c in v2], mig, PAYLOADS_V1)
     errors.extend({"code": "REGISTRY_PARSE_ERROR", "layer": layer, "violation": v.to_dict()}
                   for layer, violations in (("v1", errors1), ("v2", errors2)) for v in violations)
     if errors:
