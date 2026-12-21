@@ -132,15 +132,18 @@ class TestCoefficientContinuity:
         assert -5.0 < left < 5.0
         assert -5.0 < right < 5.0
 
-    def test_c7_discontinuity_documented(self):
-        """c7 is *known* to be discontinuous at B/L = 0.11 (published regression
-        artifact).  The implementation clips non-positive values; verify the
-        flag fires at the known problematic range."""
-        assert c7_flagged(0.11) is True
-        assert c7_flagged(0.10) is False
-        assert c7_flagged(0.12) is True
-        assert c7_flagged(0.20) is False
-        assert c7_flagged(0.26) is False
+    def test_c7_published_branch_boundaries(self):
+        """Check one-sided limits, allowing published coefficient rounding."""
+        eps = 1e-9
+        for boundary in (0.11, 0.25):
+            left = c7_coefficient(boundary - eps)
+            right = c7_coefficient(boundary + eps)
+            assert abs(left - right) < 1e-5
+        for bl in (0.10, 0.11, 0.12, 0.20, 0.25, 0.26):
+            assert c7_coefficient(bl) > 0.0
+            assert not c7_flagged(bl)
+        assert c7_coefficient(0.12) == pytest.approx(0.12, rel=1e-12)
+        assert c7_coefficient(0.30) == pytest.approx(0.5 - 0.0625 / 0.30, rel=1e-12)
 
 
 class TestScalingLaws:
