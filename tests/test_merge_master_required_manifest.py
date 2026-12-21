@@ -31,7 +31,7 @@ def test_read_only_without_manifest_remains_available(mode):
     _guard(build_parser().parse_args([mode]))
 
 
-def run_shell(tmp_path, names):
+def run_shell(tmp_path, names, manifest=None, mode="loop"):
     shim = tmp_path / "python3"
     shim.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n', encoding="utf-8")
     shim.chmod(0o755)
@@ -39,8 +39,10 @@ def run_shell(tmp_path, names):
     env.update(PATH=str(tmp_path) + os.pathsep + os.environ.get("PATH", ""),
                TP_REPO_ROOT=str(tmp_path), TP_MM_REQUIRED_CHECKS=names,
                TP_MM_ALLOW_EXECUTE="1")
+    if manifest is not None:
+        env["TP_MM_WORKFLOW_MANIFEST"] = manifest
     script = Path(__file__).resolve().parents[1] / "ops/merge_master/daemon.sh"
-    return subprocess.run(["bash", str(script), "loop"], env=env,
+    return subprocess.run(["bash", str(script), mode], env=env,
                           capture_output=True, text=True, timeout=10)
 
 
@@ -61,3 +63,37 @@ def test_shell_rejects_blank_or_cr_names(tmp_path, names):
     assert result.returncode == 2
     assert result.stdout == ""
     assert "refused" in result.stderr
+
+
+@pytest.mark.parametrize("mode", ["plan", "execute", "loop"])
+def test_shell_forwards_workflow_manifest(tmp_path, mode):
+    path = tmp_path / "required workflows.json"
+    path.write_text('{"TensorPlatform":[123]}', encoding="utf-8")
+    result = run_shell(tmp_path, "backend suite", str(path), mode)
+    assert result.returncode == 0
+    args = result.stdout.splitlines()
+    assert "--workflow-manifest=" + str(path) in args
+    assert "--required-check=backend suite" in args
+
+
+def test_shell_manifest_path_cannot_inject_option(tmp_path):
+    result = run_shell(tmp_path, "backend suite", "--disable-gate")
+    assert result.returncode == 0
+    args = result.stdout.splitlines()
+    assert "--workflow-manifest=--disable-gate" in args
+    assert "--disable-gate" not in args
+
+
+@pytest.mark.parametrize("path", ["one\ntwo", "one\rtwo"])
+def test_shell_rejects_multiline_manifest_path(tmp_path, path):
+    result = run_shell(tmp_path, "backend suite", path)
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "refused" in result.stderr
+
+
+def test_shell_without_workflow_manifest_preserves_existing_mode(tmp_path):
+    result = run_shell(tmp_path, "backend suite")
+    assert result.returncode == 0
+    assert not any(arg.startswith("--workflow-manifest")
+                   for arg in result.stdout.splitlines())
