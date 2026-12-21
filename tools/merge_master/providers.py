@@ -618,7 +618,12 @@ class PlatformLedger:
                 # GitHub repository names are case-insensitive; decimal PR
                 # strings and integer PR numbers identify the same PR. Index
                 # both consistently so a newer denial cannot be hidden by an alias.
-                key = "%s#%d" % (str(repo).lower(), int(pr))
+                if (not isinstance(repo, str) or
+                        not (type(pr) is int or
+                             isinstance(pr, str) and re.fullmatch(r"[0-9]+", pr)) or
+                        int(pr) <= 0):
+                    raise RuntimeError("invalid linked PR identity")
+                key = "%s#%d" % (repo.lower(), int(pr))
                 rec = self._record(row)
                 # API orders by id DESC. Never let an older accepted task
                 # overwrite a newer rejected/reopened task for the same PR.

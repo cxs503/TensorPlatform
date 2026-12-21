@@ -267,3 +267,14 @@ def test_ledger_aliases_do_not_merge_distinct_prs(ledger_http):
     ledger = make(page=1)
     assert ledger.find("TensorPlatform", 42).mission_id == 9
     assert ledger.find("TensorPlatform", 43).mission_id == 3
+
+
+@pytest.mark.parametrize("pr", [True, 42.5, "42.5", "-42", " 42"])
+def test_ledger_rejects_malformed_linked_pr_identity(ledger_http, pr):
+    rows, _, _, make = ledger_http
+    rows.extend([_linked_mission(9, pr, "revoked", False),
+                 _linked_mission(3, 42, "succeeded", True)])
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="invalid linked PR identity"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None
