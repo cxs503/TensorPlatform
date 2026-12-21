@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """merge_governor v1.0 — serial merge queue + main ratchet + optional dirty patrol.
 
-Owner authorization 2026-11-04 ("ABC都上吧"), recorded in
+Historical owner authorization 2026-11-04 ("ABC都上吧"), recorded in
 memory/merge-pipeline-governance-20261104.md:
   * Machine-merge authority is granted ONLY for PRs on agent/m<id> branches
     whose mid exists in tp_pusher_state.json (pusher's own records), passing
     all gates below. Manual/arbitration PRs (hold list, non-agent branches)
-    stay owner-merged. ONE merge per repo per cycle.
+    stay owner-merged. Historical policy only: the 2026-12-20 sole-executor
+    policy supersedes direct merges here. Merge Master performs independent
+    live discovery and acceptance; this governor only records advisory candidates.
 
 v1.0 (after DG campaign-2 review):
   * per-repo "order": domain-specific merge order (same-file chains MUST be
@@ -21,16 +23,17 @@ v1.0 (after DG campaign-2 review):
 Cycle per active repo:
   1. RATCHET: latest completed workflow runs on main must ALL be 'success'
      (run-level conclusion, so advisory jobs like FVM lint don't block).
-     Red main => freeze merges for that repo this cycle.
+     Red main => hold this legacy advisory queue (not Merge Master).
   2. QUEUE: open PRs on agent/m* (mid in pusher state, not on hold list),
      sorted by (order index, number); first with mergeable=True AND all
-     check-run conclusions 'success' (minus repo ignore list) => MERGE,
-     then stop for this repo this cycle.
+     check-run conclusions 'success' => record advisory candidate,
+     then stop for this repo this cycle. No direct merge or task success.
   3. PATROL (opt-in per repo, "overlay"): dirty agent/m* PRs get a
      mechanical re-apply via pr_rebuild --plan + --apply. CI is the safety
      net only for INDEPENDENT filesets (see silent-loss note above).
 
-Modes: dryrun (default) logs intended actions only; active executes.
+Modes: dryrun (default) logs intended actions only; active retains authorized
+patrol actions. Neither mode merges PRs or proves Merge Master delivery.
 Audit: /srv/tensor/agent/merge_governor.log + state json. Lockfile prevents
 concurrent runs. Config is re-read every cycle (no restart needed for
 config-only changes; code changes require daemon restart).
@@ -513,25 +516,14 @@ def one_repo(cfg, state, repo, pusher_mids):
             if strict:
                 break
             continue
-        # ready: merge (B) — one per repo per cycle
-        if mode == "active":
-            st, res = api("https://api.github.com/repos/cxs503/%s/pulls/%d/merge"
-                          % (repo, num), "PUT",
-                          {"merge_method": cfg["merge_method"], "sha": sha,
-                           "commit_title": "Merge #%d (m%s) via merge-governor" % (num, mid)})
-            log("%s #%d m%d MERGE api=%s %s" % (repo, num, mid, st, res.get("message", "")))
-            merged = st == 200 and res.get("merged") is True
-            record(state, repo=repo, pr=num, mid=mid, head_sha=sha,
-                   action="merged" if merged else "merge_failed",
-                   http=st, msg=res.get("message", "")[:200])
-            if merged:
-                merged_one = True
-            elif strict:
-                break
-        else:
-            log("%s #%d m%d READY (dryrun: would merge)" % (repo, num, mid))
-            record(state, repo=repo, pr=num, mid=mid, action="would_merge", head_sha=sha)
-            merged_one = True  # dry-run: still one decision per cycle
+        # Advisory only: Merge Master independently discovers and validates
+        # this PR. A pusher record is not independent acceptance or a lease.
+        # Do not call the GitHub merge API from this legacy entrypoint.
+        log("%s #%d m%d candidate (Merge Master must independently verify)" % (repo, num, mid))
+        record(state, repo=repo, pr=num, mid=mid, head_sha=sha,
+               base_sha=latest["base"]["sha"], action="merge_master_candidate",
+               mode=mode)
+        merged_one = True  # retain one advisory candidate per repo per cycle
 
 
 def acquire_lock():

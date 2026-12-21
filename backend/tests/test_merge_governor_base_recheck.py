@@ -67,18 +67,22 @@ def test_ordinary_queue_rejects_unproven_current_base(kwargs):
 
 
 @pytest.mark.parametrize("base", [A, B])
-def test_fresh_green_evidence_for_exact_base(base):
+def test_fresh_green_evidence_only_records_candidate_for_exact_base(base):
     puts, events, queried = run_queue(base=base, late=base)
     assert queried == [A, base]
-    assert puts[0]["sha"] == HEAD
-    assert events[-1]["action"] == "merged"
+    assert not puts
+    assert events[-1]["action"] == "merge_master_candidate"
+    assert events[-1]["head_sha"] == HEAD
+    assert events[-1]["base_sha"] == base
 
 
 def test_configured_healing_exception_is_not_expanded():
     puts, events, queried = run_queue(healing=True, conclusion="failure")
     assert queried == [A]
-    assert puts[0]["sha"] == HEAD
-    assert events[-1]["action"] == "merged"
+    assert not puts
+    assert events[-1]["action"] == "merge_master_candidate"
+    assert events[-1]["base_sha"] == B
+    assert events[-1]["head_sha"] == HEAD
 
 
 def test_pr_base_changes_after_evidence():

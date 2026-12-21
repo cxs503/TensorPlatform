@@ -48,12 +48,14 @@ def run_queue(*, detail_sha=OLD, mergeable=True, detail_status=200,
     return calls, events, checks
 
 
-def test_merge_uses_exact_checked_head():
+def test_active_queue_only_records_exact_checked_candidate():
     calls, events, checks = run_queue()
     assert checks == [OLD]
-    assert calls[0]["sha"] == OLD
-    assert events[-1]["action"] == "merged"
+    assert calls == []
+    assert events[-1]["action"] == "merge_master_candidate"
     assert events[-1]["head_sha"] == OLD
+    assert events[-1]["base_sha"] == NEW
+    assert events[-1]["mode"] == "active"
 
 
 @pytest.mark.parametrize("kwargs", [dict(detail_sha=NEW), dict(detail_sha=None),
@@ -64,17 +66,19 @@ def test_unknown_or_changed_candidate_holds(kwargs):
     assert events[-1]["action"] == ("pr_identity_hold" if "detail_sha" in kwargs else "head_or_mergeability_hold")
 
 
-def test_update_after_checks_is_rejected():
+def test_candidate_is_not_an_execution_receipt_even_if_head_changes():
     calls, events, checks = run_queue(live_sha=NEW)
     assert checks == [OLD]
-    assert calls[0]["sha"] == OLD
-    assert events[-1]["http"] == 409
-    assert events[-1]["action"] == "merge_failed"
+    assert calls == []
+    assert events[-1]["head_sha"] == OLD
+    assert events[-1]["action"] == "merge_master_candidate"
 
 
-def test_http_200_without_merge_is_not_success():
-    _, events, _ = run_queue(response_merged=False)
-    assert events[-1]["action"] == "merge_failed"
+def test_no_merge_response_consumed_or_success_reported():
+    calls, events, _ = run_queue(response_merged=False)
+    assert calls == []
+    assert events[-1]["action"] == "merge_master_candidate"
+    assert "http" not in events[-1]
 
 
 def test_failed_checks_do_not_merge():
@@ -86,8 +90,10 @@ def test_failed_checks_do_not_merge():
 def test_dryrun_preserves_checked_head_without_put():
     calls, events, checks = run_queue(mode="dryrun")
     assert calls == [] and checks == [OLD]
-    assert events[-1]["action"] == "would_merge"
+    assert events[-1]["action"] == "merge_master_candidate"
     assert events[-1]["head_sha"] == OLD
+    assert events[-1]["base_sha"] == NEW
+    assert events[-1]["mode"] == "dryrun"
 
 
 @pytest.mark.parametrize("record", [None, "CI 红，未开 PR（分支保留待修）",
@@ -105,8 +111,9 @@ def test_pusher_branch_must_be_in_owned_repository(repo):
 
 
 def test_existing_pusher_pr_record_is_accepted():
-    calls, _, checks = run_queue(pusher_record="PR 已开 https://github.com/cxs503/R/pull/7")
-    assert checks == [OLD] and calls[0]["sha"] == OLD
+    calls, events, checks = run_queue(pusher_record="PR 已开 https://github.com/cxs503/R/pull/7")
+    assert checks == [OLD] and not calls
+    assert events[-1]["action"] == "merge_master_candidate"
 
 
 @pytest.mark.parametrize("kwargs", [dict(head_ref="quality/test"), dict(hold=(1,))])
