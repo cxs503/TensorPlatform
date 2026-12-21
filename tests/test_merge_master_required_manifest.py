@@ -130,3 +130,52 @@ def test_compose_forwards_operator_config_with_safe_default(name, default):
     compose = Path(__file__).resolve().parents[1] / "deploy/merge_master/compose.yml"
     expected = '      ' + name + ': "${' + name + ':-' + default + '}"'
     assert expected in compose.read_text(encoding="utf-8").splitlines()
+
+
+@pytest.mark.parametrize("mode", ["plan", "cycle", "daemon"])
+def test_live_accepts_distinct_repo_job_names(mode, tmp_path):
+    manifest = tmp_path / "required.json"
+    manifest.write_text('{"TensorPlatform":{"workflow_ids":[123],"required_checks":["backend suite"]},'
+                        '"TensorLBM":{"workflow_ids":[456],"required_checks":["Numerical integrity"]}}',
+                        encoding="utf-8")
+    args = build_parser().parse_args([mode, "--execute", "--repos", "TensorPlatform",
+                                     "TensorLBM", "--workflow-manifest", str(manifest)])
+    _guard(args)
+
+
+def test_live_rejects_repo_without_job_names(tmp_path):
+    manifest = tmp_path / "required.json"
+    manifest.write_text('{"TensorPlatform":{"workflow_ids":[123],"required_checks":["backend suite"]},'
+                        '"TensorLBM":[456]}', encoding="utf-8")
+    args = build_parser().parse_args(["cycle", "--execute", "--repos", "TensorPlatform",
+                                     "TensorLBM", "--workflow-manifest", str(manifest)])
+    with pytest.raises(SystemExit, match="TensorLBM"):
+        _guard(args)
+
+
+@pytest.mark.parametrize("names", [[], [""], ["ok", "ok"], ["a\nb"], [1]])
+def test_manifest_rejects_invalid_repo_job_names(tmp_path, names):
+    import json
+    from tools.merge_master.workflow_manifest import load_required_policy
+    manifest = tmp_path / "required.json"
+    manifest.write_text(json.dumps({"TensorPlatform": {
+        "workflow_ids": [123], "required_checks": names}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid required check names"):
+        load_required_policy(manifest, ["TensorPlatform"])
+
+
+def test_gate_checks_only_target_repo_plus_global_names():
+    from tools.merge_master.gates import GateSuite, G2
+    from tools.merge_master.model import PullRequest
+    gates = GateSuite(required_checks=["common"], required_checks_by_repo={
+        "TensorPlatform": ["backend suite"], "TensorLBM": ["Numerical integrity"]})
+    pr = PullRequest(repo="TensorLBM", number=1, head_sha="abc", state="closed")
+    def check(name):
+        return {"name": name, "head_sha": "abc", "status": "completed",
+                "conclusion": "success"}
+    def quality(names):
+        return next(g for g in gates.evaluate(pr, None, [check(n) for n in names])
+                    if g.gate == G2)
+    assert quality(["common", "Numerical integrity"]).ok
+    assert not quality(["common", "backend suite"]).ok
+    assert not quality(["Numerical integrity"]).ok

@@ -27,7 +27,7 @@ from .model import PullRequest
 from .providers import (GitHub, GitHubChecks, GitHubDiffs, GitHubMerger,
                         GitHubQueue, PlatformLedger, platform_from_env)
 from .rehearsal import RecordingLedger, RecordingMerger
-from .workflow_manifest import load_required_workflows
+from .workflow_manifest import load_required_policy
 
 DEFAULT_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts",
                             "merge_master")
@@ -109,9 +109,15 @@ def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
                                    for e in entries] or None)
     budget = Budget(max_merges=args.max_merges,
                     max_mutations=args.max_mutations, max_prs=args.max_prs)
+    manifest = getattr(args, "workflow_manifest", "")
+    required_workflows, required_jobs = (load_required_policy(manifest, args.repos)
+                                         if manifest else (None, {}))
+    if args.execute:
+        _guard_job_coverage(args, required_jobs)
     gates = G.GateSuite(min_tests_passed=args.min_tests,
                         lexicon_path=args.lexicon or None,
                         required_checks=args.required_check,
+                        required_checks_by_repo=required_jobs,
                         disabled=tuple(args.disable_gate or ()))
     ledger = env["ledger"]
     merger = GitHubMerger(gh, method=args.method)
@@ -120,8 +126,6 @@ def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
         ledger = RecordingLedger(ledger)
         merger = RecordingMerger(method=args.method)
         state_name = "state_rehearsal.json"
-    manifest = getattr(args, "workflow_manifest", "")
-    required_workflows = load_required_workflows(manifest, args.repos) if manifest else None
     return Reconciler(
         queue=queue, ledger=ledger, checks=GitHubChecks(gh, required_workflows),
         diffs=GitHubDiffs(gh), merger=merger,
@@ -150,22 +154,32 @@ def _summarize(rep, path: str) -> Dict[str, Any]:
             "audit": rep.audit}
 
 
+def _guard_job_coverage(args, required_jobs):
+    if any(not name.strip() for name in args.required_check):
+        raise SystemExit("refused: --execute requires explicit nonempty --required-check names")
+    missing = [repo for repo in args.repos
+               if not args.required_check and not required_jobs.get(repo)]
+    if missing:
+        raise SystemExit("refused: --execute requires explicit nonempty --required-check names or repository required_checks for: "
+                         + ",".join(sorted(missing)))
+
+
 def _guard(args) -> None:
     """执行路径不接受「关掉判据」：消融只允许在 plan/排练里跑。"""
     if args.cmd == "daemon" and args.queue:
         raise SystemExit("refused: daemon requires live PR discovery; use plan/cycle for --queue")
+    required_jobs = {}
     if getattr(args, "workflow_manifest", ""):
         try:
-            load_required_workflows(args.workflow_manifest, args.repos)
+            _, required_jobs = load_required_policy(args.workflow_manifest, args.repos)
         except (ValueError, OSError) as exc:
             raise SystemExit("refused: invalid workflow manifest: " + str(exc)) from exc
     if args.execute and args.disable_gate:
         raise SystemExit("refused: --execute 与 --disable-gate 不能同时使用")
     if args.execute and getattr(args, "rehearse", False):
         raise SystemExit("refused: --execute 与 --rehearse 互斥")
-    if args.execute and (not args.required_check or any(
-            not name.strip() for name in args.required_check)):
-        raise SystemExit("refused: --execute requires explicit nonempty --required-check names")
+    if args.execute:
+        _guard_job_coverage(args, required_jobs)
     if args.execute and not getattr(args, "workflow_manifest", ""):
         raise SystemExit("refused: --execute requires explicit --workflow-manifest covering configured repos")
 
@@ -288,7 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--required-check", action="append", default=[],
                        help="必须在当前 head 成功的检查名（精确匹配，可重复；多仓需同名）")
         p.add_argument("--workflow-manifest", default="",
-                       help="JSON repository to required PR workflow ID map; additive to job checks")
+                       help="JSON repository map: workflow ID lists or objects with workflow_ids and required_checks; global job names remain additive")
         p.add_argument("--lexicon", default="")
         p.add_argument("--method", default="merge",
                        choices=["merge", "squash", "rebase"])
