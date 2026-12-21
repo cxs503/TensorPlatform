@@ -1,4 +1,5 @@
 """Explicit per-repository PR workflow identities (additional merge evidence)."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -13,10 +14,12 @@ def _unique_object(pairs):
     return result
 
 
-def load_required_policy(path, repos):
+def load_required_policy(path, repos, *, expected_sha256=None):
     """Reject invalid or incomplete configuration, never infer from green runs."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"),
-                      object_pairs_hook=_unique_object)
+    raw = Path(path).read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("workflow manifest changed since daemon startup; restart after review")
+    data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
     if not isinstance(data, dict) or not data:
         raise ValueError("workflow manifest must be a nonempty repository map")
     workflows, jobs = {}, {}
