@@ -486,12 +486,16 @@ class PlatformLedger:
     """
 
     def __init__(self, base: str, user: str, password: str,
-                 http: Optional[Http] = None, page: int = 500,
+                 http: Optional[Http] = None, page: int = 200,
                  max_pages: int = 8):
         self.base = base.rstrip("/")
         self.user, self.password = user, password
         self.http = http or Http()
-        self.page = page
+        # /tensor/missions clamps limit to 200. Match the server before
+        # calculating offsets or interpreting a short page as exhaustion.
+        if type(page) is not int or page <= 0:
+            raise ValueError("invalid mission page size")
+        self.page = min(page, 200)
         self.max_pages = max_pages
         self._token = ""
         self._index: Optional[Dict[str, Any]] = None
@@ -515,7 +519,9 @@ class PlatformLedger:
 
     def get(self, path: str) -> Dict[str, Any]:
         r = self.http.request(self.base + path, headers=self._h())
-        return r.get("json") or {}
+        if r.get("status") != 200 or not isinstance(r.get("json"), dict):
+            raise RuntimeError("task-system read failed (status=%s)" % r.get("status"))
+        return r["json"]
 
     def post(self, path: str, body: Dict[str, Any]) -> Dict[str, Any]:
         return self.http.request(self.base + path, method="POST",
@@ -560,7 +566,9 @@ class PlatformLedger:
         for p in range(self.max_pages):
             d = self.get("/tensor/missions?limit=%d&offset=%d"
                          % (self.page, p * self.page))
-            items = d.get("items") or []
+            items = d.get("items")
+            if not isinstance(items, list) or len(items) > self.page:
+                raise RuntimeError("invalid mission ledger page")
             if not items:
                 break
             for row in items:
@@ -576,15 +584,17 @@ class PlatformLedger:
                     continue
                 key = "%s#%s" % (repo, pr)
                 rec = self._record(row)
-                # 同一 PR 可能挂过多轮任务：优先「未了结」的那条
-                if key not in idx or rec.status in ("succeeded", "failed"):
-                    idx.setdefault(key, rec)
-                if str(row.get("status")) in ("succeeded", "awaiting_pr_merge"):
+                # API orders by id DESC. Never let an older accepted task
+                # overwrite a newer rejected/reopened task for the same PR.
+                if rec.mission_id is None:
+                    raise RuntimeError("linked mission missing id")
+                prev = idx.get(key)
+                if prev is None or rec.mission_id > prev.mission_id:
                     idx[key] = rec
-                elif key not in idx:
-                    idx[key] = rec
-                if str(row.get("status")) == "running":
-                    latest_running[(repo, int(pr))] = int(row["id"])
+                if rec.status == "running":
+                    running_key = (repo, int(pr))
+                    latest_running[running_key] = max(
+                        rec.mission_id, latest_running.get(running_key, 0))
             if len(items) < self.page:
                 break
         idx["__running__"] = latest_running
