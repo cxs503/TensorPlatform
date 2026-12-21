@@ -1,0 +1,181 @@
+{
+  "generated_at": "2026-12-21T12:00:00Z",
+  "repo": "TensorPlatform",
+  "group": "OSS-Audit",
+  "entries": [
+    {
+      "slug": "FEAT-OSS-INVENTORY-LBM",
+      "ledger_id": 43,
+      "verdict_level": "partial",
+      "clauses": [
+        {
+          "clause": "≥24 项目 oss_inventory 落档",
+          "status": "partial",
+          "evidence": "TensorPlatform/docs/oss_inventory/ 下 19 个 .md 文件（缺 5 个）"
+        },
+        {
+          "clause": "oss_solutions ≥40 条带文件:行指针",
+          "status": "partial",
+          "evidence": "TensorLBM/TensorDG 下有 oss_solutions.json，但 TensorPlatform 下无综合报告"
+        },
+        {
+          "clause": "综合对照报告 scenario_key=oss-solutions",
+          "status": "met",
+          "evidence": "TensorLBM/docs/oss_solutions/ 下存在"
+        }
+      ],
+      "verdict": "partial",
+      "proposal": "continue",
+      "remaining_work": [
+        "补齐 5 个 LBM 项目 oss_inventory",
+        "在 TensorPlatform 下生成综合 oss_solutions 报告"
+      ],
+      "compute_needed": "低",
+      "notes": "PR #783-#815 已合并，但文件数未达标"
+    },
+    {
+      "slug": "FEAT-OSS-PLAYBOOK",
+      "ledger_id": 47,
+      "verdict_level": "met",
+      "clauses": [
+        {
+          "clause": "docs/oss-to-tk-playbook.md 存在",
+          "status": "met",
+          "evidence": "TensorPlatform/docs/oss-to-tk-playbook.md 存在且内容完整"
+        },
+        {
+          "clause": "五步各带机器可校验判据",
+          "status": "met",
+          "evidence": "文档 §2 分步正典中每步均有「机器可校验判据」"
+        },
+        {
+          "clause": "已知坑 + 六域推广 checklist + 度量指标",
+          "status": "met",
+          "evidence": "文档 §3 已知坑、§4 度量指标、§5 推广 checklist"
+        }
+      ],
+      "verdict": "met",
+      "proposal": "close",
+      "remaining_work": [],
+      "compute_needed": "无",
+      "notes": "m8637 交付物完整"
+    },
+    {
+      "slug": "FEAT-OSS-INVENTORY-SPH",
+      "ledger_id": 48,
+      "verdict_level": "partial",
+      "clauses": [
+        {
+          "clause": "普查 ≥20 仓 registry JSON",
+          "status": "partial",
+          "evidence": "TensorSPH/docs/oss_inventory_sph/registry.json 仅 11 条"
+        },
+        {
+          "clause": "tier 分级",
+          "status": "met",
+          "evidence": "registry.json 含 tier 字段"
+        },
+        {
+          "clause": "GAP-SPH-* 锚点提议 ≥4",
+          "status": "met",
+          "evidence": "TensorSPH 下找到 10 个唯一 GAP-SPH-* 锚点"
+        },
+        {
+          "clause": "波 2 深盘按 LBM 协议接力",
+          "status": "met",
+          "evidence": "GAP-SPH-ISPH-PROJECTION 等已落地"
+        }
+      ],
+      "verdict": "partial",
+      "proposal": "continue",
+      "remaining_work": [
+        "补齐 SPH 普查至 ≥20 仓"
+      ],
+      "compute_needed": "低",
+      "notes": "PR #832, #917 等已合并，但 registry 条数不足"
+    },
+    {
+      "slug": "AUDIT-ASSET-12REPO",
+      "ledger_id": 60,
+      "verdict_level": "met",
+      "clauses": [
+        {
+          "clause": "13 仓全扫分类清单",
+          "status": "met",
+          "evidence": "TensorBEM, TensorBench, TensorCAD, TensorDEM, TensorDG, TensorData, TensorFEM, TensorFVM, TensorKnowledge, TensorLBM, TensorPhysics, TensorPlatform, TensorSPH 共 13 仓均有 audit_report.md"
+        },
+        {
+          "clause": "每核心功能六问",
+          "status": "met",
+          "evidence": "audit_report.md 结构包含六问"
+        },
+        {
+          "clause": "verdicts 落表",
+          "status": "met",
+          "evidence": "TensorDG#253 等 PR 包含 audit_verdicts.sql"
+        }
+      ],
+      "verdict": "met",
+      "proposal": "close",
+      "remaining_work": [],
+      "compute_needed": "无",
+      "notes": "TensorKnowledge#38 及各仓 PR 覆盖 13 仓"
+    },
+    {
+      "slug": "AUDIT-RUNTEST-6",
+      "ledger_id": 61,
+      "verdict_level": "partial",
+      "clauses": [
+        {
+          "clause": "6 仓各真跑核心测试",
+          "status": "partial",
+          "evidence": "仅 TensorSPH (#461, #500) 和 TensorDEM (#1223, #1302) 有 audit runtest PR，缺 4 仓"
+        },
+        {
+          "clause": "代表算例 + 负向 + 收敛/守恒",
+          "status": "partial",
+          "evidence": "SPH/DEM 有，其他仓无"
+        },
+        {
+          "clause": "实测 vs 文档声称对照表",
+          "status": "partial",
+          "evidence": "SPH/DEM 有，其他仓无"
+        }
+      ],
+      "verdict": "partial",
+      "proposal": "continue",
+      "remaining_work": [
+        "补齐其余 4 仓的 audit runtest PR"
+      ],
+      "compute_needed": "中",
+      "notes": "证据栏仅列 4 个 PR，实际仅覆盖 2 仓"
+    },
+    {
+      "slug": "AUDIT-RESTAT",
+      "ledger_id": 62,
+      "verdict_level": "met",
+      "clauses": [
+        {
+          "clause": "六类成果统计表",
+          "status": "met",
+          "evidence": "TensorBEM#756 (calibration.json), TensorFEM#1405 (restat_v3_rerun_20261202.json)"
+        },
+        {
+          "clause": "未达验收待完成名单",
+          "status": "met",
+          "evidence": "TensorBEM#756 (spotcheck.md)"
+        },
+        {
+          "clause": "成果膨胀量化",
+          "status": "met",
+          "evidence": "TensorBEM#756 (missions_calibrated.csv)"
+        }
+      ],
+      "verdict": "met",
+      "proposal": "close",
+      "remaining_work": [],
+      "compute_needed": "无",
+      "notes": "TensorCAD#378, TensorBEM#756, TensorFEM#1405 交付完整；TensorFEM#1406 为空 PR"
+    }
+  ]
+}
