@@ -215,3 +215,66 @@ def test_ledger_duplicate_ids_with_constant_total_are_not_accepted(ledger_http):
         ledger.find("TensorPlatform", 42)
     assert ledger._index is None
     assert requests == [(1, 0), (1, 1), (1, 0), (1, 1)]
+
+
+@pytest.mark.parametrize("decider", [True, 17, ["reviewer"], {"name": "reviewer"},
+                                     None, False, "", "  "])
+def test_live_ledger_invalid_decider_cannot_pass_acceptance(ledger_http, decider):
+    from tools.merge_master.gates import gate_acceptance
+
+    rows, _, _, make = ledger_http
+    row = _linked_mission(9, 42, "awaiting_pr_merge", True)
+    row["result"]["decided_by"] = decider
+    row["result"]["report_id"] = 123
+    rows.append(row)
+    record = make().find("TensorPlatform", 42)
+    assert record is not None
+    assert not gate_acceptance(record).ok
+
+
+def test_live_ledger_named_decider_preserved(ledger_http):
+    from tools.merge_master.gates import gate_acceptance
+
+    rows, _, _, make = ledger_http
+    rows.append(_linked_mission(9, 42, "awaiting_pr_merge", True))
+    record = make().find("TensorPlatform", 42)
+    assert record.decided_by == "local-review"
+    assert gate_acceptance(record).ok
+
+
+@pytest.mark.parametrize("repo,pr", [("TensorPlatform", "042"),
+                                    ("tensorplatform", 42),
+                                    ("TENSORPLATFORM", "0042")])
+def test_ledger_alias_cannot_hide_newer_denial(ledger_http, repo, pr):
+    from tools.merge_master.gates import gate_acceptance
+
+    rows, _, _, make = ledger_http
+    newer = _linked_mission(9, pr, "revoked", False)
+    newer["repo"] = repo
+    newer["result"]["pr_gate"]["repo"] = repo
+    rows.extend([newer, _linked_mission(3, 42, "succeeded", True)])
+    ledger = make(page=1)
+    for spelling in ("TensorPlatform", "tensorplatform"):
+        record = ledger.find(spelling, 42)
+        assert record.mission_id == 9
+        assert not gate_acceptance(record).ok
+
+
+def test_ledger_aliases_do_not_merge_distinct_prs(ledger_http):
+    rows, _, _, make = ledger_http
+    rows.extend([_linked_mission(9, "042", "revoked", False),
+                 _linked_mission(3, 43, "succeeded", True)])
+    ledger = make(page=1)
+    assert ledger.find("TensorPlatform", 42).mission_id == 9
+    assert ledger.find("TensorPlatform", 43).mission_id == 3
+
+
+@pytest.mark.parametrize("pr", [True, 42.5, "42.5", "-42", " 42"])
+def test_ledger_rejects_malformed_linked_pr_identity(ledger_http, pr):
+    rows, _, _, make = ledger_http
+    rows.extend([_linked_mission(9, pr, "revoked", False),
+                 _linked_mission(3, 42, "succeeded", True)])
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="invalid linked PR identity"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None

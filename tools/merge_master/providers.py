@@ -557,7 +557,10 @@ class PlatformLedger:
             status=str(row.get("status") or ""),
             accepted=bool(res.get("accepted") is True
                           or str(res.get("accepted")).lower() == "true"),
-            decided_by=str(res.get("decided_by") or ""),
+            # Preserve the type boundary: stringifying arbitrary JSON turns
+            # true, numbers, arrays and objects into apparent approvers.
+            decided_by=(res["decided_by"] if isinstance(res.get("decided_by"), str)
+                        else ""),
             checks_text=str(res.get("checks") or ""),
             report_id=report_id if isinstance(report_id, int) else None,
             pr_number=(int(gate["pr"]) if gate.get("pr") else None),
@@ -612,7 +615,15 @@ class PlatformLedger:
                 pr, repo = gate.get("pr"), gate.get("repo") or row.get("repo")
                 if not pr or not repo:
                     continue
-                key = "%s#%s" % (repo, pr)
+                # GitHub repository names are case-insensitive; decimal PR
+                # strings and integer PR numbers identify the same PR. Index
+                # both consistently so a newer denial cannot be hidden by an alias.
+                if (not isinstance(repo, str) or
+                        not (type(pr) is int or
+                             isinstance(pr, str) and re.fullmatch(r"[0-9]+", pr)) or
+                        int(pr) <= 0):
+                    raise RuntimeError("invalid linked PR identity")
+                key = "%s#%d" % (repo.lower(), int(pr))
                 rec = self._record(row)
                 # API orders by id DESC. Never let an older accepted task
                 # overwrite a newer rejected/reopened task for the same PR.
@@ -636,7 +647,7 @@ class PlatformLedger:
         return self._index
 
     def find(self, repo: str, pr: int) -> Optional[MissionRecord]:
-        return self.index().get("%s#%d" % (repo, int(pr)))
+        return self.index().get("%s#%d" % (repo.lower(), int(pr)))
 
     # -- 回写 -------------------------------------------------------------
     def writeback(self, mission_id: int, state: str, repo: str, pr: int,
