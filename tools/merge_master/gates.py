@@ -51,11 +51,15 @@ def gate_acceptance(mission: Optional[MissionRecord]) -> GateOutcome:
     problems = []
     if not mission.accepted:
         problems.append("accepted=false")
-    if mission.status and mission.status.lower() in (
-            "failed", "cancelled", "rejected", "blocked", "queued", "running"):
+    # Only the two post-acceptance states in the mission lifecycle contract
+    # are eligible. A reopened/revoked/stopped task can retain old evidence.
+    # Unknown or missing state is not proof of current acceptance.
+    if mission.status not in ("awaiting_pr_merge", "succeeded"):
         problems.append("status=%s" % mission.status)
-    if not (mission.decided_by or mission.report_id):
-        problems.append("no_decider_and_no_report")
+    # A report identifies an artifact, not the person who approved it.
+    # A report-only or whitespace-only record is not acceptance evidence.
+    if not isinstance(mission.decided_by, str) or not mission.decided_by.strip():
+        problems.append("no_decider")
     ok = not problems
     return GateOutcome(
         G1, ok,
@@ -266,6 +270,11 @@ class GateSuite:
         # 消融实验用：显式关掉某道门（只允许在 plan/排练里用，执行路径不开口子）
         self.disabled = set(disabled or ())
 
+    def required_checks_for(self, repo: str) -> tuple[str, ...]:
+        """Combine global and repository-specific requirements consistently."""
+        return tuple(dict.fromkeys(self.required_checks +
+                                   self.required_checks_by_repo.get(repo, ())))
+
     def evaluate(self, pr: PullRequest,
                  mission: Optional[MissionRecord],
                  checks: Sequence[Dict[str, Any]] = (),
@@ -273,9 +282,7 @@ class GateSuite:
                  diff_text: Optional[str] = None) -> List[GateOutcome]:
         out = [gate_acceptance(mission),
                gate_quality(checks, baseline_failing, head_sha=pr.head_sha,
-                            required_checks=tuple(dict.fromkeys(
-                                 self.required_checks +
-                                 self.required_checks_by_repo.get(pr.repo, ())))),
+                            required_checks=self.required_checks_for(pr.repo)),
                gate_tests(mission, checks, min_passed=self.min_tests_passed,
                           head_sha=pr.head_sha),
                gate_conflict(pr)]
