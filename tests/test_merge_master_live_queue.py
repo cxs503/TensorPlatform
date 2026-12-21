@@ -91,7 +91,7 @@ def ledger_http():
     from tools.merge_master.providers import PlatformLedger
 
     rows, requests = [], []
-    control = {"fail_offset": None}
+    control = {"fail_offset": None, "insert_at_offset": None, "repeat_insert": False}
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -116,6 +116,10 @@ def ledger_http():
             requests.append((limit, offset))
             if offset == control["fail_offset"]:
                 return self.reply(503, {"error": "test outage"})
+            if offset == control["insert_at_offset"]:
+                rows.insert(0, _linked_mission(rows[0]["id"] + 1, 42, "failed", False))
+                if not control["repeat_insert"]:
+                    control["insert_at_offset"] = None
             self.reply(200, {"items": rows[offset:offset + min(limit, 200)],
                              "total": len(rows)})
 
@@ -176,3 +180,38 @@ def test_ledger_page_failure_is_not_a_successful_snapshot(ledger_http):
     with pytest.raises(RuntimeError, match="task-system read failed"):
         ledger.find("TensorPlatform", 42)
     assert ledger._index is None
+
+
+def test_ledger_retries_offset_shift_and_sees_newer_rejection(ledger_http):
+    rows, requests, control, make = ledger_http
+    rows.extend([_linked_mission(9, 42, "succeeded", True),
+                 {"id": 3, "result": {}}])
+    control["insert_at_offset"] = 1
+    rec = make(page=1).find("TensorPlatform", 42)
+    assert rec.mission_id == 10
+    assert not rec.accepted
+    assert requests == [(1, 0), (1, 1), (1, 0), (1, 1), (1, 2), (1, 3)]
+
+
+def test_ledger_repeated_offset_shift_never_caches_mixed_snapshot(ledger_http):
+    rows, requests, control, make = ledger_http
+    rows.extend([_linked_mission(9, 42, "succeeded", True),
+                 {"id": 3, "result": {}}])
+    control["insert_at_offset"] = 1
+    control["repeat_insert"] = True
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="mission ledger pagination changed"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None
+    assert requests == [(1, 0), (1, 1), (1, 0), (1, 1)]
+
+
+def test_ledger_duplicate_ids_with_constant_total_are_not_accepted(ledger_http):
+    rows, requests, _, make = ledger_http
+    rows.extend([_linked_mission(9, 42, "succeeded", True),
+                 {"id": 9, "result": {}}])
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="mission ledger pagination changed"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None
+    assert requests == [(1, 0), (1, 1), (1, 0), (1, 1)]
