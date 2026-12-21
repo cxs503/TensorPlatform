@@ -222,6 +222,7 @@ class GitHub:
                 or count != len(runs)):
             return block("missing_or_incomplete_workflow_runs")
         seen = set()
+        blockers = []
         for run in runs:
             if (not isinstance(run, dict) or type(run.get("id")) is not int
                     or run["id"] in seen or run.get("head_sha") != sha
@@ -229,15 +230,28 @@ class GitHub:
                 return block("invalid_workflow_identity")
             seen.add(run["id"])
             if run.get("status") != "completed" or run.get("conclusion") != "success":
-                return block("workflow_not_successful:%d" % run["id"])
+                # Keep the synthetic failure (the merge gate stays closed), but
+                # retain the observed lifecycle to distinguish retryable waits
+                # from terminal failures. Do not stop at the first blocker.
+                status = run.get("status")
+                conclusion = run.get("conclusion")
+                if status not in ("queued", "requested", "waiting", "pending",
+                                   "in_progress", "completed"):
+                    status = "unknown"
+                if conclusion not in (None, "success", "failure", "cancelled",
+                                       "skipped", "neutral", "timed_out",
+                                       "action_required", "stale", "startup_failure"):
+                    conclusion = "unknown"
+                blockers.extend(block("workflow_not_successful:%d:status=%s:conclusion=%s"
+                                      % (run["id"], status, conclusion or "none")))
         if required_workflow_ids:
             try:
                 missing = missing_workflows(runs, required_workflow_ids)
             except ValueError:
                 return block("invalid_required_workflow_identity")
             if missing:
-                return block("missing_required_workflows:" + ",".join(map(str, missing)))
-        return []
+                blockers.extend(block("missing_required_workflows:" + ",".join(map(str, missing))))
+        return blockers
 
     def main_sha(self, repo: str) -> Optional[str]:
         r = self.http.request(

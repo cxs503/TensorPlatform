@@ -89,3 +89,37 @@ def test_cli_rejects_unregistered_repo(tmp_path):
                                      "--workflow-manifest", str(p)])
     with pytest.raises(SystemExit, match="missing required workflow manifest"):
         _guard(args)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_workflow_blockers_report_all_lifecycles_and_missing_required(reverse):
+    runs = [run(101, workflow_id=1, status="queued", conclusion=None),
+            run(102, workflow_id=2, conclusion="failure"),
+            run(103, workflow_id=3, conclusion="cancelled"),
+            run(104, workflow_id=4)]
+    if reverse:
+        runs.reverse()
+    checks = GitHubChecks(GitHub(http=ScriptedHttp(response(runs)), token=""),
+                          {"TensorPlatform": (1, 2, 3, 4, 5)}).for_sha("TensorPlatform", SHA)
+    blockers = [c for c in checks if c["name"] == "workflow-run-evidence"]
+    assert {c["error"] for c in blockers} == {
+        "workflow_not_successful:101:status=queued:conclusion=none",
+        "workflow_not_successful:102:status=completed:conclusion=failure",
+        "workflow_not_successful:103:status=completed:conclusion=cancelled",
+        "missing_required_workflows:5",
+    }
+    assert all(c["head_sha"] == SHA and c["conclusion"] == "failure" for c in blockers)
+    assert JOB in checks
+
+
+def test_late_invalid_workflow_identity_is_not_hidden_by_earlier_failure():
+    runs = [run(101, conclusion="failure"), run(102, head_sha="b" * 40)]
+    checks = GitHubChecks(GitHub(http=ScriptedHttp(response(runs)), token="")).for_sha("TensorPlatform", SHA)
+    assert [c["error"] for c in checks if c["name"] == "workflow-run-evidence"] == ["invalid_workflow_identity"]
+
+
+@pytest.mark.parametrize("status,conclusion", [("unknown-token", "secret-token"), ([], {})])
+def test_workflow_diagnostic_does_not_copy_unknown_metadata(status, conclusion):
+    checks = GitHubChecks(GitHub(http=ScriptedHttp(response([run(101, status=status, conclusion=conclusion)])), token="")).for_sha("TensorPlatform", SHA)
+    assert [c["error"] for c in checks if c["name"] == "workflow-run-evidence"] == [
+        "workflow_not_successful:101:status=unknown:conclusion=unknown"]
