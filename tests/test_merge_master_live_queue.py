@@ -78,3 +78,101 @@ def test_daemon_refreshes_ledger_before_each_recent_lookup(tmp_path, monkeypatch
     assert [row[0] for row in used] == looked_up
     assert [row[1][0]["number"] for row in used] == [1, 2]
     assert all(row[2] for row in used)
+
+
+# R77: exercise the real HTTP client and ledger, using an isolated local
+# endpoint that reproduces the documented 200-row server clamp and id DESC.
+@pytest.fixture
+def ledger_http():
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import parse_qs, urlsplit
+    from tools.merge_master.providers import PlatformLedger
+
+    rows, requests = [], []
+    control = {"fail_offset": None}
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+        def reply(self, status, payload):
+            raw = json.dumps(payload).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        def do_POST(self):
+            if self.path != "/auth/login":
+                return self.reply(404, {})
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            self.reply(200, {"access_token": "local-test-only"})
+        def do_GET(self):
+            u = urlsplit(self.path)
+            if u.path != "/tensor/missions":
+                return self.reply(404, {})
+            q = parse_qs(u.query)
+            limit, offset = int(q["limit"][0]), int(q["offset"][0])
+            requests.append((limit, offset))
+            if offset == control["fail_offset"]:
+                return self.reply(503, {"error": "test outage"})
+            self.reply(200, {"items": rows[offset:offset + min(limit, 200)],
+                             "total": len(rows)})
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        def make(**kwargs):
+            return PlatformLedger(
+                "http://127.0.0.1:%d" % server.server_port,
+                "local-user", "local-password", **kwargs)
+        yield rows, requests, control, make
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def _linked_mission(mid, pr, status, accepted):
+    return {"id": mid, "repo": "TensorPlatform", "status": status,
+            "result": {"accepted": accepted, "decided_by": "local-review",
+                       "pr_gate": {"repo": "TensorPlatform", "pr": pr}}}
+
+
+@pytest.mark.parametrize("page_args", [{}, {"page": 500}])
+def test_ledger_paginates_past_server_cap(ledger_http, page_args):
+    rows, requests, _, make = ledger_http
+    rows.extend({"id": mid, "result": {}} for mid in range(201, 1, -1))
+    rows.append(_linked_mission(1, 42, "awaiting_pr_merge", True))
+    record = make(**page_args).find("TensorPlatform", 42)
+    assert record is not None and record.mission_id == 1
+    assert requests == [(200, 0), (200, 200)]
+
+
+@pytest.mark.parametrize("new_status,new_accepted,old_status,old_accepted", [
+    ("failed", False, "succeeded", True),
+    ("awaiting_pr_merge", True, "succeeded", True),
+    ("running", False, "awaiting_pr_merge", True),
+])
+def test_ledger_never_replaces_newer_mission_with_old_acceptance(
+        ledger_http, new_status, new_accepted, old_status, old_accepted):
+    rows, _, _, make = ledger_http
+    rows.extend([
+        _linked_mission(9, 42, new_status, new_accepted),
+        _linked_mission(3, 42, old_status, old_accepted),
+    ])
+    record = make(page=1).find("TensorPlatform", 42)
+    assert record.mission_id == 9
+    assert record.status == new_status
+    assert record.accepted is new_accepted
+
+
+def test_ledger_page_failure_is_not_a_successful_snapshot(ledger_http):
+    rows, _, control, make = ledger_http
+    rows.append(_linked_mission(9, 42, "succeeded", True))
+    control["fail_offset"] = 1
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="task-system read failed"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None
