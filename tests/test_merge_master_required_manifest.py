@@ -97,3 +97,15 @@ def test_shell_without_workflow_manifest_preserves_existing_mode(tmp_path):
     assert result.returncode == 0
     assert not any(arg.startswith("--workflow-manifest")
                    for arg in result.stdout.splitlines())
+
+
+@pytest.mark.parametrize("name,default", [
+    ("TP_MM_REPOS", "TensorPlatform"),
+    ("TP_MM_ALLOW_EXECUTE", "0"),
+    ("TP_MM_REQUIRED_CHECKS", ""),
+    ("TP_MM_WORKFLOW_MANIFEST", ""),
+])
+def test_compose_forwards_operator_config_with_safe_default(name, default):
+    compose = Path(__file__).resolve().parents[1] / "deploy/merge_master/compose.yml"
+    expected = '      ' + name + ': "${' + name + ':-' + default + '}"'
+    assert expected in compose.read_text(encoding="utf-8").splitlines()
