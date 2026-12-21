@@ -891,3 +891,28 @@ def test_checked_live_merge_rereads_pr_and_default_branch(change):
         assert not result["ok"] and result["merge_commit"] is None
         assert not any(req[0] == "PUT" for req in requests)
         assert "preflight" in result["message"]
+
+
+@pytest.mark.parametrize("names,expected_missing", [
+    (["pytest main", "common"], ["repo suite"]),
+    (["pytest main", "repo suite"], ["common"]),
+    (["pytest main", "common", "other suite"], ["repo suite"]),
+    (["pytest main", "common", "repo suite"], []),
+])
+def test_reconciler_enforces_repository_jobs_and_global_jobs(tmp_path, names, expected_missing):
+    # Exercise the actual Reconciler, not just GateSuite.evaluate. The plan
+    # never calls the remote merge endpoint; checks are isolated test inputs.
+    pr = mk_pr(101)
+    checks = [{"name": name, "status": "completed", "conclusion": "success",
+               "head_sha": pr.head_sha} for name in names]
+    rec, ledger, _ = make(tmp_path, [pr], {pr.key: mission(9001, pr=101)},
+                          checks={(REPO, pr.head_sha): checks}, dry_run=True)
+    rec.gates = G.GateSuite(required_checks=["common"],
+                            required_checks_by_repo={REPO: ["repo suite"],
+                                                     "OtherRepo": ["other suite"]})
+    decision = rec.reconcile_pr(pr)
+    quality = next(g for g in decision.gates if g.gate == G.G2)
+    assert quality.evidence["missing_required"] == expected_missing
+    assert quality.ok == (not expected_missing)
+    assert decision.action == (ACTION_LEAVE if expected_missing else ACTION_MERGE)
+    assert not ledger.writes

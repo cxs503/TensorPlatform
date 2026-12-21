@@ -194,7 +194,7 @@ class Reconciler:
         baseline = self.checks.main_failing(pr.repo) if self.checks else []
         outs = [G.gate_acceptance(mission),
                 G.gate_quality(checks, baseline, head_sha=pr.head_sha,
-                               required_checks=self.gates.required_checks),
+                               required_checks=self.gates.required_checks_for(pr.repo)),
                 G.gate_tests(mission, checks,
                              min_passed=self.gates.min_tests_passed,
                              head_sha=pr.head_sha),

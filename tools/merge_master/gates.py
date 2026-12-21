@@ -266,6 +266,11 @@ class GateSuite:
         # 消融实验用：显式关掉某道门（只允许在 plan/排练里用，执行路径不开口子）
         self.disabled = set(disabled or ())
 
+    def required_checks_for(self, repo: str) -> tuple[str, ...]:
+        """Combine global and repository-specific requirements consistently."""
+        return tuple(dict.fromkeys(self.required_checks +
+                                   self.required_checks_by_repo.get(repo, ())))
+
     def evaluate(self, pr: PullRequest,
                  mission: Optional[MissionRecord],
                  checks: Sequence[Dict[str, Any]] = (),
@@ -273,9 +278,7 @@ class GateSuite:
                  diff_text: Optional[str] = None) -> List[GateOutcome]:
         out = [gate_acceptance(mission),
                gate_quality(checks, baseline_failing, head_sha=pr.head_sha,
-                            required_checks=tuple(dict.fromkeys(
-                                 self.required_checks +
-                                 self.required_checks_by_repo.get(pr.repo, ())))),
+                            required_checks=self.required_checks_for(pr.repo)),
                gate_tests(mission, checks, min_passed=self.min_tests_passed,
                           head_sha=pr.head_sha),
                gate_conflict(pr)]
