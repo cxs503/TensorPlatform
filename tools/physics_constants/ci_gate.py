@@ -10,31 +10,21 @@ import json
 import subprocess
 
 def check_unregistered_constants(yaml_path, json_path, scan_dirs):
-    # Load SSOT
-    with open(yaml_path, 'r') as f:
-        yaml_data = yaml.safe_load(f.read())
-    
-    with open(json_path, 'r') as f:
-        json_data = json.load(f)
-    
-    constants = yaml_data['constants']
-    
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+    from physics_constants.scan_drift import load_ssoT, scan_directory
+
+    constants, _ = load_ssoT(yaml_path, json_path)
+    if not scan_dirs or any(not os.path.isdir(path) for path in scan_dirs):
+        raise ValueError('SSOT scan requires existing directory roots')
     # Run drift scanner on each directory
     unregistered = []
     for scan_dir in scan_dirs:
-        if not os.path.exists(scan_dir):
-            continue
-        
-        # Import scanner
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-        from physics_constants.scan_drift import scan_directory
-        
         drifts = scan_directory(scan_dir, constants)
-        
+
         for d in drifts:
             if d['status'] == 'DRIFT':
                 unregistered.append(d)
-    
+
     if unregistered:
         print(f"Found {len(unregistered)} unregistered constants:")
         for d in unregistered:
@@ -47,6 +37,6 @@ def check_unregistered_constants(yaml_path, json_path, scan_dirs):
 if __name__ == '__main__':
     yaml_path = sys.argv[1] if len(sys.argv) > 1 else 'tools/physics_constants/constants.yaml'
     json_path = sys.argv[2] if len(sys.argv) > 2 else 'tools/physics_constants/constants.json'
-    scan_dirs = sys.argv[3:] if len(sys.argv) > 3 else ['.', 'tools', 'src', 'tests']
-    
+    scan_dirs = sys.argv[3:] if len(sys.argv) > 3 else ['.']
+
     check_unregistered_constants(yaml_path, json_path, scan_dirs)
