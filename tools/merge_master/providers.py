@@ -615,7 +615,10 @@ class PlatformLedger:
                 pr, repo = gate.get("pr"), gate.get("repo") or row.get("repo")
                 if not pr or not repo:
                     continue
-                key = "%s#%s" % (repo, pr)
+                # GitHub repository names are case-insensitive; decimal PR
+                # strings and integer PR numbers identify the same PR. Index
+                # both consistently so a newer denial cannot be hidden by an alias.
+                key = "%s#%d" % (str(repo).lower(), int(pr))
                 rec = self._record(row)
                 # API orders by id DESC. Never let an older accepted task
                 # overwrite a newer rejected/reopened task for the same PR.
@@ -639,7 +642,7 @@ class PlatformLedger:
         return self._index
 
     def find(self, repo: str, pr: int) -> Optional[MissionRecord]:
-        return self.index().get("%s#%d" % (repo, int(pr)))
+        return self.index().get("%s#%d" % (repo.lower(), int(pr)))
 
     # -- 回写 -------------------------------------------------------------
     def writeback(self, mission_id: int, state: str, repo: str, pr: int,

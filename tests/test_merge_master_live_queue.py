@@ -240,3 +240,30 @@ def test_live_ledger_named_decider_preserved(ledger_http):
     record = make().find("TensorPlatform", 42)
     assert record.decided_by == "local-review"
     assert gate_acceptance(record).ok
+
+
+@pytest.mark.parametrize("repo,pr", [("TensorPlatform", "042"),
+                                    ("tensorplatform", 42),
+                                    ("TENSORPLATFORM", "0042")])
+def test_ledger_alias_cannot_hide_newer_denial(ledger_http, repo, pr):
+    from tools.merge_master.gates import gate_acceptance
+
+    rows, _, _, make = ledger_http
+    newer = _linked_mission(9, pr, "revoked", False)
+    newer["repo"] = repo
+    newer["result"]["pr_gate"]["repo"] = repo
+    rows.extend([newer, _linked_mission(3, 42, "succeeded", True)])
+    ledger = make(page=1)
+    for spelling in ("TensorPlatform", "tensorplatform"):
+        record = ledger.find(spelling, 42)
+        assert record.mission_id == 9
+        assert not gate_acceptance(record).ok
+
+
+def test_ledger_aliases_do_not_merge_distinct_prs(ledger_http):
+    rows, _, _, make = ledger_http
+    rows.extend([_linked_mission(9, "042", "revoked", False),
+                 _linked_mission(3, 43, "succeeded", True)])
+    ledger = make(page=1)
+    assert ledger.find("TensorPlatform", 42).mission_id == 9
+    assert ledger.find("TensorPlatform", 43).mission_id == 3
