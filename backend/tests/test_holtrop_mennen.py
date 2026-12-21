@@ -52,15 +52,45 @@ def test_c16_branches_continuous_at_cp_08():
     assert low == pytest.approx(c16_coefficient(0.7999999), rel=2e-3)
 
 
-def test_c7_continuous_at_upper_boundary_and_clipped_below():
-    """B/L = 0.25 is where the linear and B/L branches must meet exactly."""
-    assert c7_coefficient(0.25) == pytest.approx(0.5 - 0.0625 * 4.0, rel=1e-12)
-    assert c7_coefficient(0.25) == pytest.approx(0.25, rel=1e-12)
-    # lower boundary is documented as discontinuous in the published regression
-    assert c7_coefficient(0.10) == pytest.approx(0.229577 * 0.10 ** (1 / 3), rel=1e-12)
-    assert c7_coefficient(0.11) == pytest.approx(max(0.5 - 0.0625 / 0.11, 1e-3))
-    assert c7_flagged(0.11) is True          # L/B = 9.1 -> negative branch
-    assert c7_flagged(0.18) is False         # KVLCC2-like ratio stays positive
+@pytest.mark.parametrize("bl,expected", [
+    (0.10, 0.229577 * 0.10 ** (1 / 3)),
+    (0.11, 0.11),
+    (0.12, 0.12),
+    (0.18, 0.18),
+    (0.25, 0.25),
+    (0.30, 0.5 - 0.0625 / 0.30),
+    (0.40, 0.5 - 0.0625 / 0.40),
+])
+def test_c7_matches_published_three_branches(bl, expected):
+    """Holtrop-Mennen 1982 p. 167, no fit to the DTMB reference."""
+    assert c7_coefficient(bl) == pytest.approx(expected, rel=1e-12)
+    assert not c7_flagged(bl)
+
+
+@pytest.mark.parametrize("bl", [0.0, -0.1, float("nan"), float("inf")])
+def test_c7_invalid_ratio_is_rejected(bl):
+    assert c7_flagged(bl)
+    with pytest.raises(ValueError):
+        c7_coefficient(bl)
+
+
+def test_explicit_entrance_angle_preserves_default_and_records_provenance():
+    default = holtrop_resistance(**KVLCC2, speed_ms=7.5)
+    replay = holtrop_resistance(**KVLCC2, speed_ms=7.5, ie_deg=default.ie_deg)
+    assert replay.rt_n == pytest.approx(default.rt_n, rel=1e-12)
+    assert "supplied by caller" in replay.derived["ie_deg"]
+    assert "ie_deg" not in default.derived
+    prescribed = holtrop_resistance(**KVLCC2, speed_ms=7.5, ie_deg=25.0)
+    assert prescribed.ie_deg == 25.0
+    assert prescribed.rf_n == pytest.approx(default.rf_n, rel=1e-12)
+    assert prescribed.rw_n / default.rw_n == pytest.approx(
+        ((90.0 - 25.0) / (90.0 - default.ie_deg)) ** -1.37565, rel=1e-12)
+
+
+@pytest.mark.parametrize("ie", [0.0, 90.0, -1.0, float("nan"), float("inf"), True])
+def test_invalid_entrance_angle_is_rejected(ie):
+    with pytest.raises(ValueError):
+        holtrop_resistance(**KVLCC2, speed_ms=7.5, ie_deg=ie)
 
 
 def test_c15_uses_length_over_nabla_cube_root():

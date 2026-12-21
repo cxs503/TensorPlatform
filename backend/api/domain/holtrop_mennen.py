@@ -35,8 +35,8 @@ Wave resistance::
     c16 = 8.07981 CP - 13.8673 CP^2 + 6.984388 CP^3 (CP < 0.8)
         = 1.73014 - 0.7067 CP                       (CP >= 0.8)
     c7  = 0.229577 (B/L)^(1/3)  (B/L < 0.11)
-        = 0.5 - 0.0625 L/B      (0.11 <= B/L <= 0.25)
-        = B/L                   (B/L > 0.25)
+        = B/L                   (0.11 <= B/L <= 0.25)
+        = 0.5 - 0.0625 L/B      (B/L > 0.25)
     iE  = 1 + 89 exp{-(L/B)^0.80856 (1-CWP)^0.30484 (1-CP-0.0225 lcb)^0.6367
                      (LR/B)^0.34574 (100 nabla/L^3)^0.16302}   [deg]
 
@@ -98,24 +98,24 @@ def wetted_surface(length: float, beam: float, draft: float, cb: float, cm: floa
 
 
 def c7_coefficient(bl_ratio: float) -> float:
-    """Holtrop-Mennen 1982 c7.
+    """Holtrop-Mennen (1982), p. 167, wave-resistance coefficient c7.
 
-    Note: the published piecewise form is *not* continuous at B/L = 0.11 (the
-    linear branch returns 0.5 - 0.0625 L/B, i.e. -0.068 at B/L = 0.11).  Because
-    c1 ~ c7^3.78613 a non-positive c7 is meaningless, so values <= 0 are clipped
-    to 1e-3 and flagged by :func:`c7_flagged`.  Ships with B/L >= 0.11 that the
-    caller uses here should be checked against the source table.
+    The middle branch is B/L; the inverse branch applies above 0.25.
+    The printed lower-branch coefficient is rounded, so do not force
+    exact continuity at 0.11 or fit it to any particular benchmark.
     """
+    if c7_flagged(bl_ratio):
+        raise ValueError("B/L must be finite and positive")
     if bl_ratio < 0.11:
         return 0.229577 * bl_ratio ** (1.0 / 3.0)
     if bl_ratio <= 0.25:
-        return max(0.5 - 0.0625 / bl_ratio, 1e-3)
-    return bl_ratio
+        return bl_ratio
+    return 0.5 - 0.0625 / bl_ratio
 
 
 def c7_flagged(bl_ratio: float) -> bool:
-    """True when the linear c7 branch is non-positive (out of regression sense)."""
-    return 0.11 <= bl_ratio <= 0.25 and 0.5 - 0.0625 / bl_ratio <= 0.0
+    """Flag invalid geometry; no positive finite B/L needs c7 clipping."""
+    return not math.isfinite(bl_ratio) or bl_ratio <= 0.0
 
 
 def c16_coefficient(cp: float) -> float:
@@ -204,13 +204,16 @@ def holtrop_resistance(
     rho: float = RHO_SEAWATER,
     nu: float = NU_SEAWATER,
     apply_correlation_allowance: bool = True,
+    ie_deg: Optional[float] = None,
 ) -> HoltropResult:
     """Total calm-water resistance by Holtrop-Mennen 1982 (+1984 addenda).
 
     ``cb`` is the block coefficient; ``cp = cb / cm``.  When ``cm``/``cwp`` are
     omitted sensible regressions are used and flagged in ``result.derived``
     (they are *not* silently trusted: a caller that has model-test particulars
-    should always pass them).
+    should always pass them). ``ie_deg`` is an optional caller-supplied
+    half entrance angle; otherwise the original regression is used. A supplied
+    angle is not presumed measured or independently validated.
     """
     _check(length > 0 and beam > 0 and draft > 0, "L, B, T must be positive")
     _check(0.20 < cb < 0.98, f"Cb out of physical range: {cb}")
@@ -260,12 +263,13 @@ def holtrop_resistance(
             * (1.0 - cp) ** (-0.604247))
 
     # --- wave resistance ----------------------------------------------------
-    ie = half_entrance_angle(length, beam, cwp, cp, lcb_frac, lr, nabla)
-    _check(0.0 < ie < 90.0, f"iE out of range: {ie}")
-    if c7_flagged(beam / length):
-        warnings.append(
-            "c7 linear branch non-positive for L/B >= 8 (published regression "
-            "discontinuity); c7 clipped and RW unreliable")
+    if ie_deg is None:
+        ie = half_entrance_angle(length, beam, cwp, cp, lcb_frac, lr, nabla)
+    else:
+        ie = ie_deg
+        derived["ie_deg"] = "supplied by caller; measurement not established"
+    _check(not isinstance(ie, bool) and math.isfinite(ie) and 0.0 < ie < 90.0,
+           f"iE out of range: {ie}")
     c1 = (2223105.0 * c7_coefficient(beam / length) ** 3.78613
           * (draft / beam) ** 1.07961 * (90.0 - ie) ** (-1.37565))
     if abt > 0.0:
