@@ -57,71 +57,7 @@ fi
 # Use a single quoted argument: paths may contain spaces or start with "-".
 # The CLI validates JSON, IDs and repository coverage before evaluation.
 if [[ -n "${TP_MM_WORKFLOW_MANIFEST:-}" ]]; then
-  if [[ "$TP_MM_WORKFLOW_MANIFEST" == *
-  plan)
-    exec python3 -m tools.merge_master.cli plan "${common[@]}" \
-         --include-recent "${TP_MM_RECENT:-10}" --out plan.json
-    ;;
-  execute)
-    if [ "${TP_MM_ALLOW_EXECUTE:-0}" != "1" ]; then
-      echo "refused: 执行合并需显式 TP_MM_ALLOW_EXECUTE=1（治理动作阈值）" >&2
-      exit 2
-    fi
-    exec python3 -m tools.merge_master.cli cycle "${common[@]}" --execute
-    ;;
-  loop)
-    execute_args=()
-    if [ "${TP_MM_ALLOW_EXECUTE:-0}" = "1" ]; then
-      execute_args=(--execute)
-    fi
-    exec python3 -m tools.merge_master.cli daemon "${common[@]}" \
-         --interval "$INTERVAL" "${execute_args[@]}"
-    ;;
-  selfcheck)
-    exec python3 -m tools.merge_master.cli selfcheck --repos "${repo_args[@]}" \
-         --audit "$OUT/audit.jsonl"
-    ;;
-  verify)
-    exec python3 -m tools.merge_master.cli verify-audit --audit "$OUT/audit.jsonl"
-    ;;
-  *)
-    echo "usage: $0 {plan|execute|loop|selfcheck|verify}" >&2
-    exit 14
-    ;;
-esac
-\n'* || "$TP_MM_WORKFLOW_MANIFEST" == *
-  plan)
-    exec python3 -m tools.merge_master.cli plan "${common[@]}" \
-         --include-recent "${TP_MM_RECENT:-10}" --out plan.json
-    ;;
-  execute)
-    if [ "${TP_MM_ALLOW_EXECUTE:-0}" != "1" ]; then
-      echo "refused: 执行合并需显式 TP_MM_ALLOW_EXECUTE=1（治理动作阈值）" >&2
-      exit 2
-    fi
-    exec python3 -m tools.merge_master.cli cycle "${common[@]}" --execute
-    ;;
-  loop)
-    execute_args=()
-    if [ "${TP_MM_ALLOW_EXECUTE:-0}" = "1" ]; then
-      execute_args=(--execute)
-    fi
-    exec python3 -m tools.merge_master.cli daemon "${common[@]}" \
-         --interval "$INTERVAL" "${execute_args[@]}"
-    ;;
-  selfcheck)
-    exec python3 -m tools.merge_master.cli selfcheck --repos "${repo_args[@]}" \
-         --audit "$OUT/audit.jsonl"
-    ;;
-  verify)
-    exec python3 -m tools.merge_master.cli verify-audit --audit "$OUT/audit.jsonl"
-    ;;
-  *)
-    echo "usage: $0 {plan|execute|loop|selfcheck|verify}" >&2
-    exit 14
-    ;;
-esac
-\r'* ]]; then
+  if [[ "$TP_MM_WORKFLOW_MANIFEST" == *$'\n'* || "$TP_MM_WORKFLOW_MANIFEST" == *$'\r'* ]]; then
     echo "refused: TP_MM_WORKFLOW_MANIFEST contains a line break" >&2
     exit 2
   fi
