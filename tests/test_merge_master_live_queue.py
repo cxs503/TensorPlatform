@@ -215,3 +215,28 @@ def test_ledger_duplicate_ids_with_constant_total_are_not_accepted(ledger_http):
         ledger.find("TensorPlatform", 42)
     assert ledger._index is None
     assert requests == [(1, 0), (1, 1), (1, 0), (1, 1)]
+
+
+@pytest.mark.parametrize("decider", [True, 17, ["reviewer"], {"name": "reviewer"},
+                                     None, False, "", "  "])
+def test_live_ledger_invalid_decider_cannot_pass_acceptance(ledger_http, decider):
+    from tools.merge_master.gates import gate_acceptance
+
+    rows, _, _, make = ledger_http
+    row = _linked_mission(9, 42, "awaiting_pr_merge", True)
+    row["result"]["decided_by"] = decider
+    row["result"]["report_id"] = 123
+    rows.append(row)
+    record = make().find("TensorPlatform", 42)
+    assert record is not None
+    assert not gate_acceptance(record).ok
+
+
+def test_live_ledger_named_decider_preserved(ledger_http):
+    from tools.merge_master.gates import gate_acceptance
+
+    rows, _, _, make = ledger_http
+    rows.append(_linked_mission(9, 42, "awaiting_pr_merge", True))
+    record = make().find("TensorPlatform", 42)
+    assert record.decided_by == "local-review"
+    assert gate_acceptance(record).ok

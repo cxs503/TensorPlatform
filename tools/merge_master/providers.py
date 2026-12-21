@@ -557,7 +557,10 @@ class PlatformLedger:
             status=str(row.get("status") or ""),
             accepted=bool(res.get("accepted") is True
                           or str(res.get("accepted")).lower() == "true"),
-            decided_by=str(res.get("decided_by") or ""),
+            # Preserve the type boundary: stringifying arbitrary JSON turns
+            # true, numbers, arrays and objects into apparent approvers.
+            decided_by=(res["decided_by"] if isinstance(res.get("decided_by"), str)
+                        else ""),
             checks_text=str(res.get("checks") or ""),
             report_id=report_id if isinstance(report_id, int) else None,
             pr_number=(int(gate["pr"]) if gate.get("pr") else None),
