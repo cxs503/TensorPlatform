@@ -51,8 +51,10 @@ def gate_acceptance(mission: Optional[MissionRecord]) -> GateOutcome:
     problems = []
     if not mission.accepted:
         problems.append("accepted=false")
-    if mission.status and mission.status.lower() in (
-            "failed", "cancelled", "rejected", "blocked", "queued", "running"):
+    # Only the two post-acceptance states in the mission lifecycle contract
+    # are eligible. A reopened/revoked/stopped task can retain old evidence.
+    # Unknown or missing state is not proof of current acceptance.
+    if mission.status not in ("awaiting_pr_merge", "succeeded"):
         problems.append("status=%s" % mission.status)
     if not (mission.decided_by or mission.report_id):
         problems.append("no_decider_and_no_report")

@@ -519,6 +519,39 @@ def test_acceptance_gate_accepts_report_only_record():
     assert G.gate_acceptance(m2).ok is False
 
 
+
+def test_acceptance_gate_matches_mission_status_contract():
+    contract = json.loads((REPO_ROOT / "backend" / "contracts" /
+                           "mission_status_vocab.v1.json").read_text(encoding="utf-8"))
+    for status in contract["statuses"]:
+        record = MissionRecord(mission_id=42, status=status, accepted=True,
+                               decided_by="reviewer", report_id=4242)
+        expected = status in {"awaiting_pr_merge", "succeeded"}
+        assert G.gate_acceptance(record).ok is expected, status
+
+
+@pytest.mark.parametrize("status", ["", "unknown", "SUCCEEDED", "cancelled",
+                                    "rejected", "blocked"])
+def test_acceptance_gate_rejects_unknown_or_noncanonical_status(status):
+    record = MissionRecord(mission_id=42, status=status, accepted=True,
+                           decided_by="reviewer", report_id=4242)
+    assert not G.gate_acceptance(record).ok
+
+
+@pytest.mark.parametrize("status", ["reopened", "revoked", "suspended",
+                                    "claimed", "awaiting_acceptance", "orphan",
+                                    "stopped"])
+def test_invalidated_mission_never_reaches_merge(tmp_path, status):
+    pr = mk_pr(1101)
+    rec, ledger, _a = make(tmp_path, [pr],
+                           {f"{REPO}#1101": mission(11001, pr=1101, status=status)})
+    decision = rec.run_cycle().decisions[0]
+    assert decision.action == ACTION_LEAVE
+    assert Reason.ACCEPTANCE_MISSING in decision.reasons
+    assert not rec.merger.calls
+    assert not ledger.writes
+
+
 def test_cycle_report_json_is_serializable(tmp_path):
     pr = mk_pr(1101)
     rec, _l, _a = make(tmp_path, [pr],
