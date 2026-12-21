@@ -233,13 +233,30 @@ class Reconciler:
             retry = (prior_execution_matches(prev, **ident)
                      or matching_receipt(pending, **ident))
             if retry:
-                self._writeback(d, mission, note="reconcile: local execution receipt; merge_sha="
-                                                + d.merge_commit)
-                if not self.dry_run:
-                    self.state.setdefault("observed_merge_receipts", {})[key] = {
-                        "sha": pr.head_sha, "merge_commit": d.merge_commit,
-                        "mission_id": d.mission_id,
-                    }
+                # A merge receipt proves a GitHub action, not continuing authority
+                # to mutate a task whose acceptance may have been withdrawn.
+                acceptance = G.gate_acceptance(mission)
+                if not acceptance.ok:
+                    d.gates = [acceptance]
+                    d.reasons.append(Reason.ACCEPTANCE_MISSING)
+                    d.detail += "；当前验收已失效，保留执行凭证，暂停任务回写"
+                    if not self.dry_run and not matching_receipt(pending, **ident):
+                        # _remember replaces the prior MERGE decision with SKIP.
+                        # Preserve its exact receipt for a later retry.
+                        self.state.setdefault("writeback_pending", {})[key] = {
+                            "mission_id": d.mission_id, "repo": pr.repo,
+                            "pr": pr.number, "sha": pr.head_sha,
+                            "merge_commit": d.merge_commit,
+                            "at": now_iso(), "error": "acceptance_invalidated",
+                        }
+                else:
+                    self._writeback(d, mission, note="reconcile: local execution receipt; merge_sha="
+                                                    + d.merge_commit)
+                    if not self.dry_run:
+                        self.state.setdefault("observed_merge_receipts", {})[key] = {
+                            "sha": pr.head_sha, "merge_commit": d.merge_commit,
+                            "mission_id": d.mission_id,
+                        }
             elif not matching_receipt(observed, **ident):
                 d.reasons.append(Reason.MERGE_EVIDENCE_MISSING)
                 d.detail += "；外部合并或历史执行凭证未核实，不回写任务成功"

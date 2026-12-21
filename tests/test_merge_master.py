@@ -964,3 +964,45 @@ def test_report_only_record_never_reaches_merge(tmp_path, decider):
     assert Reason.ACCEPTANCE_MISSING in decision.reasons
     assert not rec.merger.calls
     assert not ledger.writes
+
+
+@pytest.mark.parametrize("status,accepted,decider", [
+    ("revoked", True, "eco_admin"),
+    ("reopened", True, "eco_admin"),
+    ("suspended", True, "eco_admin"),
+    ("awaiting_acceptance", True, "eco_admin"),
+    ("awaiting_pr_merge", False, "eco_admin"),
+    ("awaiting_pr_merge", True, " "),
+])
+@pytest.mark.parametrize("pending_only", [False, True])
+def test_recovery_holds_invalidated_acceptance(tmp_path, status, accepted, decider,
+                                               pending_only):
+    # A previous local execution receipt does not authorize a withdrawn task.
+    pr = mk_pr(890, sha="a" * 40, state="closed", merged=True)
+    pr.merge_commit_sha = "b" * 40
+    m = mission(9890, pr=890, status=status, accepted=accepted, decided_by=decider)
+    missions = {pr.key: m}
+    receipt = {"sha": pr.head_sha, "merge_commit": pr.merge_commit_sha,
+               "mission_id": m.mission_id}
+    state = ({"writeback_pending": {pr.key: receipt}} if pending_only else
+             {"decided": {pr.key: dict(receipt, action=ACTION_MERGE, reasons=[])}})
+    (tmp_path / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    rec, ledger, _ = make(tmp_path, [pr], missions)
+    held = rec.run_cycle().decisions[0]
+    assert held.action == ACTION_SKIP and held.merge_commit == pr.merge_commit_sha
+    assert Reason.ACCEPTANCE_MISSING in held.reasons
+    assert not ledger.writes and not rec.merger.calls
+    saved = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    kept = saved["writeback_pending"][pr.key]
+    assert all(kept[k] == v for k, v in receipt.items())
+    # Another cycle while revoked may not mutate the task either.
+    assert Reason.ACCEPTANCE_MISSING in rec.run_cycle().decisions[0].reasons
+    assert not ledger.writes
+    # This is a software regression input, not a real approval or merge.
+    m.status, m.accepted, m.decided_by = "awaiting_pr_merge", True, "eco_admin"
+    restarted, _, _ = make(tmp_path, [pr], missions, ledger=ledger)
+    recovered = restarted.run_cycle().decisions[0]
+    assert recovered.action == ACTION_SKIP
+    assert Reason.ACCEPTANCE_MISSING not in recovered.reasons
+    assert len(ledger.writes) == 1 and not restarted.merger.calls
+    assert pr.key not in restarted.state["writeback_pending"]
