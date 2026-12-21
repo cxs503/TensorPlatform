@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""
+AST-based drift scanner for physical constants.
+Scans Python files for hardcoded floats and compares against SSOT.
+"""
+import ast
+import sys
+import os
+import yaml
+import json
+from pathlib import Path
+import math
+
+# Load SSOT
+def load_ssoT(yaml_path, json_path):
+    with open(yaml_path, 'r') as f:
+        yaml_data = yaml.safe_load(f.read())
+    
+    with open(json_path, 'r') as f:
+        json_data = json.load(f)
+    
+    return yaml_data['constants'], json_data['sha256']
+
+# Extract float literals from AST
+class FloatLiteralVisitor(ast.NodeVisitor):
+    def __init__(self):
+        self.floats = []
+    
+    def visit_Constant(self, node):
+        if isinstance(node.value, float):
+            self.floats.append((node.lineno, node.value))
+        self.generic_visit(node)
+
+def scan_file(filepath, constants, threshold=1e-3):
+    with open(filepath, 'r') as f:
+        try:
+            tree = ast.parse(f.read())
+        except SyntaxError:
+            return []
+    
+    visitor = FloatLiteralVisitor()
+    visitor.visit(tree)
+    
+    drifts = []
+    for lineno, value in visitor.floats:
+        # Skip very small or very large values that are unlikely to be physical constants
+        if abs(value) < 1e-10 or abs(value) > 1e20:
+            continue
+        
+        # Check against all constants
+        for name, const in constants.items():
+            const_value = const['value']
+            if const_value == 0:
+                continue
+            
+            # Check for exact match first (within floating point precision)
+            if math.isclose(value, const_value, rel_tol=1e-12):
+                continue  # Skip exact matches
+            
+            relative_diff = abs(value - const_value) / abs(const_value)
+            
+            # Detect any float that is close to a constant (within 5% threshold)
+            if relative_diff < 0.05:  # 5% threshold for detection
+                drifts.append({
+                    'file': str(filepath),
+                    'line': lineno,
+                    'literal': value,
+                    'constant': name,
+                    'symbol': const['symbol'],
+                    'relative_diff': relative_diff,
+                    'status': 'CONSISTENT' if relative_diff < 1e-12 else 'APPROXIMATE' if relative_diff < 1e-3 else 'DRIFT'
+                })
+    
+    return drifts
+
+def scan_directory(directory, constants, threshold=1e-3):
+    drifts = []
+    for root, dirs, files in os.walk(directory):
+        for file in files:
+            if file.endswith('.py'):
+                filepath = os.path.join(root, file)
+                drifts.extend(scan_file(filepath, constants, threshold))
+    return drifts
+
+if __name__ == '__main__':
+    yaml_path = sys.argv[1] if len(sys.argv) > 1 else 'tools/physics_constants/constants.yaml'
+    json_path = sys.argv[2] if len(sys.argv) > 2 else 'tools/physics_constants/constants.json'
+    scan_dir = sys.argv[3] if len(sys.argv) > 3 else '.'
+    
+    constants, sha256 = load_ssoT(yaml_path, json_path)
+    drifts = scan_directory(scan_dir, constants)
+    
+    print(f"Scanned {scan_dir}")
+    print(f"Found {len(drifts)} potential drifts")
+    for d in drifts:
+        print(f"  {d['file']}:{d['line']} - {d['literal']} vs {d['symbol']} ({d['constant']}): {d['relative_diff']:.2e} [{d['status']}]")
