@@ -478,6 +478,10 @@ class GitHubMerger:
 # --------------------------------------------------------------------------- #
 # 平台任务系统（验收记录 + 回写）
 # --------------------------------------------------------------------------- #
+class _LedgerSnapshotChanged(RuntimeError):
+    """Offset pagination no longer describes one coherent ledger view."""
+
+
 class PlatformLedger:
     """任务系统账本：读验收记录，写 pr-gate 状态（合并回写）。
 
@@ -561,17 +565,43 @@ class PlatformLedger:
             notes=str(res.get("decision_note") or "")[:200])
 
     def _build_index(self) -> Dict[str, Any]:
+        # A concurrent insert/delete shifts OFFSET pages. Retry a detected
+        # inconsistent read once; never cache or act on the mixed snapshot.
+        for attempt in range(2):
+            try:
+                return self._scan_index()
+            except _LedgerSnapshotChanged:
+                if attempt:
+                    raise
+        raise AssertionError("unreachable ledger retry")
+
+    def _scan_index(self) -> Dict[str, Any]:
         idx: Dict[str, Any] = {}
         latest_running: Dict[tuple, int] = {}
+        snapshot_total = None
+        previous_id = None
         for p in range(self.max_pages):
             d = self.get("/tensor/missions?limit=%d&offset=%d"
                          % (self.page, p * self.page))
             items = d.get("items")
             if not isinstance(items, list) or len(items) > self.page:
                 raise RuntimeError("invalid mission ledger page")
+            total = d.get("total")
+            if type(total) is not int or total < 0:
+                raise RuntimeError("invalid mission ledger total")
+            if snapshot_total is None:
+                snapshot_total = total
+            if (total != snapshot_total or
+                    len(items) != min(self.page, max(0, total - p * self.page))):
+                raise _LedgerSnapshotChanged("mission ledger pagination changed")
             if not items:
                 break
             for row in items:
+                if not isinstance(row, dict) or type(row.get("id")) is not int or row["id"] <= 0:
+                    raise RuntimeError("invalid mission ledger row identity")
+                if previous_id is not None and row["id"] >= previous_id:
+                    raise _LedgerSnapshotChanged("mission ledger pagination changed")
+                previous_id = row["id"]
                 res = row.get("result") or {}
                 if isinstance(res, str):
                     try:
