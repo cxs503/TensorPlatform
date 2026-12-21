@@ -13,22 +13,42 @@ def _unique_object(pairs):
     return result
 
 
-def load_required_workflows(path, repos):
+def load_required_policy(path, repos):
     """Reject invalid or incomplete configuration, never infer from green runs."""
     data = json.loads(Path(path).read_text(encoding="utf-8"),
                       object_pairs_hook=_unique_object)
     if not isinstance(data, dict) or not data:
         raise ValueError("workflow manifest must be a nonempty repository map")
-    for repo, ids in data.items():
+    workflows, jobs = {}, {}
+    for repo, entry in data.items():
+        if isinstance(entry, dict):
+            if set(entry) != {"workflow_ids", "required_checks"}:
+                raise ValueError(f"invalid required policy fields for {repo}")
+            ids = entry["workflow_ids"]
+            names = entry["required_checks"]
+            if (not isinstance(names, list) or not names
+                    or any(not isinstance(n, str) or not n.strip()
+                           or "\n" in n or "\r" in n for n in names)
+                    or len(set(names)) != len(names)):
+                raise ValueError(f"invalid required check names for {repo}")
+            jobs[repo] = tuple(names)
+        else:
+            ids = entry
         if (not re.fullmatch(r"[A-Za-z0-9_.-]+", repo) or repo in (".", "..")
                 or not isinstance(ids, list) or not ids
                 or any(type(i) is not int or i <= 0 for i in ids)
                 or len(set(ids)) != len(ids)):
             raise ValueError(f"invalid required workflow IDs for {repo}")
+        workflows[repo] = tuple(ids)
     missing = set(repos) - data.keys()
     if missing:
         raise ValueError("missing required workflow manifest for: " + ",".join(sorted(missing)))
-    return {repo: tuple(ids) for repo, ids in data.items()}
+    return workflows, jobs
+
+
+def load_required_workflows(path, repos):
+    """Compatible workflow-only view of the existing or extended manifest."""
+    return load_required_policy(path, repos)[0]
 
 
 def missing_workflows(runs, required_ids):

@@ -248,7 +248,8 @@ class GateSuite:
                  lexicon_path: Optional[str] = None,
                  repo_root: Optional[Path] = None,
                  required_checks: Sequence[str] = (),
-                 disabled: Sequence[str] = ()):
+                 disabled: Sequence[str] = (),
+                 required_checks_by_repo: Optional[Dict[str, Sequence[str]]] = None):
         self.min_tests_passed = min_tests_passed
         self.lexicon_path = lexicon_path
         self.repo_root = repo_root
@@ -256,6 +257,12 @@ class GateSuite:
                 not isinstance(name, str) or not name.strip() for name in required_checks):
             raise ValueError("required_checks must contain nonempty check names")
         self.required_checks = tuple(required_checks)
+        self.required_checks_by_repo = {}
+        for repo, names in (required_checks_by_repo or {}).items():
+            if isinstance(names, str) or not names or any(
+                    not isinstance(name, str) or not name.strip() for name in names):
+                raise ValueError("repository required checks must contain nonempty names")
+            self.required_checks_by_repo[repo] = tuple(names)
         # 消融实验用：显式关掉某道门（只允许在 plan/排练里用，执行路径不开口子）
         self.disabled = set(disabled or ())
 
@@ -266,7 +273,9 @@ class GateSuite:
                  diff_text: Optional[str] = None) -> List[GateOutcome]:
         out = [gate_acceptance(mission),
                gate_quality(checks, baseline_failing, head_sha=pr.head_sha,
-                            required_checks=self.required_checks),
+                            required_checks=tuple(dict.fromkeys(
+                                 self.required_checks +
+                                 self.required_checks_by_repo.get(pr.repo, ())))),
                gate_tests(mission, checks, min_passed=self.min_tests_passed,
                           head_sha=pr.head_sha),
                gate_conflict(pr)]

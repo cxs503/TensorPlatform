@@ -15,10 +15,13 @@ services:
       TP_REPO_ROOT: /repo
       TP_MM_OUTDIR: /repo/artifacts/merge_master
       TP_MM_INTERVAL: "300"
-      TP_MM_REPOS: "TensorPlatform"
+      TP_MM_REPOS: "${TP_MM_REPOS:-TensorPlatform}"
       TP_MM_MAX_MERGES: "3"
       TP_MM_MAX_MUTATIONS: "8"
-      TP_MM_ALLOW_EXECUTE: "0"
+      TP_MM_ALLOW_EXECUTE: "${TP_MM_ALLOW_EXECUTE:-0}"
+      TP_MM_REQUIRED_CHECKS: "${TP_MM_REQUIRED_CHECKS:-}"
+      # Path inside the container, not the host filesystem.
+      TP_MM_WORKFLOW_MANIFEST: "${TP_MM_WORKFLOW_MANIFEST:-}"
       TENSOR_API_BASE: "http://platform:8010/api/v1"
     volumes:
       - ${TP_REPO_PATH:-/srv/tensor/agent/work/m5104}:/repo
