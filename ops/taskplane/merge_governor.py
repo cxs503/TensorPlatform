@@ -158,9 +158,9 @@ def pr_checks_green(repo, sha, ignore):
         name = c.get("name")
         if not isinstance(name, str) or not name:
             return False, "invalid check name"
-        if any(p in name for p in ignore):
-            continue
-        evaluated += 1
+        # Legacy ignore patterns cannot exempt any failed or unfinished check.
+        if not any(p in name for p in ignore):
+            evaluated += 1
         if c.get("status") != "completed":
             pend.append(name)
         elif c.get("conclusion") != "success":
