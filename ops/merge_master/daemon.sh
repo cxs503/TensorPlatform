@@ -53,6 +53,17 @@ if [[ -n "${TP_MM_REQUIRED_CHECKS:-}" ]]; then
   done <<< "$TP_MM_REQUIRED_CHECKS"
 fi
 
+# Forward the existing per-repository workflow ID manifest to the CLI.
+# Use a single quoted argument: paths may contain spaces or start with "-".
+# The CLI validates JSON, IDs and repository coverage before evaluation.
+if [[ -n "${TP_MM_WORKFLOW_MANIFEST:-}" ]]; then
+  if [[ "$TP_MM_WORKFLOW_MANIFEST" == *$'\n'* || "$TP_MM_WORKFLOW_MANIFEST" == *$'\r'* ]]; then
+    echo "refused: TP_MM_WORKFLOW_MANIFEST contains a line break" >&2
+    exit 2
+  fi
+  common+=("--workflow-manifest=$TP_MM_WORKFLOW_MANIFEST")
+fi
+
 case "$MODE" in
   plan)
     exec python3 -m tools.merge_master.cli plan "${common[@]}" \
