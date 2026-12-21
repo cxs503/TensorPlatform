@@ -1,0 +1,124 @@
+# Physics Constants Single Source of Truth (SSOT)
+# Source: CODATA 2018 / ITTC Recommended Procedures
+# Generated for TensorPlatform m34252
+
+constants:
+  speed_of_light:
+    symbol: "c"
+    value: 299792458.0
+    unit: "m/s"
+    uncertainty: 0.0
+    source: "CODATA 2018"
+    sha256: "a1b2c3d4e5f6" # Placeholder, will be updated by generator
+
+  planck_constant:
+    symbol: "h"
+    value: 6.62607015e-34
+    unit: "J*s"
+    uncertainty: 0.0
+    source: "CODATA 2018"
+    sha256: "b2c3d4e5f6a1"
+
+  elementary_charge:
+    symbol: "e"
+    value: 1.602176634e-19
+    unit: "C"
+    uncertainty: 0.0
+    source: "CODATA 2018"
+    sha256: "c3d4e5f6a1b2"
+
+  electron_mass:
+    symbol: "m_e"
+    value: 9.1093837015e-31
+    unit: "kg"
+    uncertainty: 2.8e-40
+    source: "CODATA 2018"
+    sha256: "d4e5f6a1b2c3"
+
+  proton_mass:
+    symbol: "m_p"
+    value: 1.67262192369e-27
+    unit: "kg"
+    uncertainty: 5.1e-37
+    source: "CODATA 2018"
+    sha256: "e5f6a1b2c3d4"
+
+  avogadro_constant:
+    symbol: "N_A"
+    value: 6.02214076e+23
+    unit: "mol^-1"
+    uncertainty: 0.0
+    source: "CODATA 2018"
+    sha256: "f6a1b2c3d4e5"
+
+  boltzmann_constant:
+    symbol: "k_B"
+    value: 1.380649e-23
+    unit: "J/K"
+    uncertainty: 0.0
+    source: "CODATA 2018"
+    sha256: "a1b2c3d4e5f7"
+
+  gas_constant:
+    symbol: "R"
+    value: 8.314462618
+    unit: "J/(mol*K)"
+    uncertainty: 0.0
+    source: "CODATA 2018"
+    sha256: "b2c3d4e5f6a2"
+
+  gravitational_constant:
+    symbol: "G"
+    value: 6.67430e-11
+    unit: "m^3/(kg*s^2)"
+    uncertainty: 1.5e-15
+    source: "CODATA 2018"
+    sha256: "c3d4e5f6a1b3"
+
+  standard_gravity:
+    symbol: "g"
+    value: 9.80665
+    unit: "m/s^2"
+    uncertainty: 0.0
+    source: "ITTC / CODATA"
+    sha256: "d4e5f6a1b2c4"
+
+  pi:
+    symbol: "π"
+    value: 3.141592653589793
+    unit: "dimensionless"
+    uncertainty: 0.0
+    source: "Mathematical Constant"
+    sha256: "e5f6a1b2c3d5"
+
+  sea_water_density:
+    symbol: "rho_sw"
+    value: 1025.0
+    unit: "kg/m^3"
+    uncertainty: 5.0
+    source: "ITTC Recommended Procedures"
+    sha256: "f6a1b2c3d4e6"
+
+  fresh_water_density:
+    symbol: "rho_fw"
+    value: 998.2
+    unit: "kg/m^3"
+    uncertainty: 0.5
+    source: "ITTC Recommended Procedures"
+    sha256: "a1b2c3d4e5f8"
+
+  dynamic_viscosity_water_15c:
+    symbol: "mu_w_15"
+    value: 1.138e-3
+    unit: "Pa*s"
+    uncertainty: 0.01e-3
+    source: "ITTC Recommended Procedures"
+    sha256: "b2c3d4e5f6a3"
+
+  dynamic_viscosity_water_20c:
+    symbol: "mu_w_20"
+    value: 1.002e-3
+    unit: "Pa*s"
+    uncertainty: 0.01e-3
+    source: "ITTC Recommended Procedures"
+    sha256: "c3d4e5f6a1b4"
