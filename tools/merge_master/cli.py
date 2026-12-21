@@ -100,7 +100,14 @@ def _ledger_and_audit(args) -> Dict[str, Any]:
 
 
 def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
-                      entries: Sequence[Dict[str, Any]]) -> Reconciler:
+                      entries: Sequence[Dict[str, Any]], *,
+                      expected_manifest_sha256=None) -> Reconciler:
+    manifest = getattr(args, "workflow_manifest", "")
+    required_workflows, required_jobs = (load_required_policy(
+        manifest, args.repos, expected_sha256=expected_manifest_sha256)
+        if manifest else (None, {}))
+    if args.execute:
+        _guard_job_coverage(args, required_jobs)
     gh = env["gh"]
     # A recent ledger entry is a supplement, not a replacement for live PR discovery.
     # Only an explicitly supplied snapshot selects the offline queue.
@@ -109,11 +116,6 @@ def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
                                    for e in entries] or None)
     budget = Budget(max_merges=args.max_merges,
                     max_mutations=args.max_mutations, max_prs=args.max_prs)
-    manifest = getattr(args, "workflow_manifest", "")
-    required_workflows, required_jobs = (load_required_policy(manifest, args.repos)
-                                         if manifest else (None, {}))
-    if args.execute:
-        _guard_job_coverage(args, required_jobs)
     gates = G.GateSuite(min_tests_passed=args.min_tests,
                         lexicon_path=args.lexicon or None,
                         required_checks=args.required_check,
@@ -226,6 +228,10 @@ def cmd_daemon(args) -> int:
     _guard(args)
     from .runtime_identity import startup_identity
     identity = startup_identity(args)
+    manifest_sha256 = identity["startup_workflow_manifest_sha256"]
+    if args.execute and not manifest_sha256:
+        raise SystemExit("refused: live daemon requires readable startup manifest identity")
+    policy_pin = {"expected_manifest_sha256": manifest_sha256} if args.execute else {}
     hb = os.path.join(args.outdir, "heartbeat.json")
     n = 0
     while True:
@@ -239,7 +245,7 @@ def cmd_daemon(args) -> int:
                                      args.include_recent):
                     entries.append({"repo": r["repo"], "number": r["number"]})
             rec = _build_reconciler(args, env, dry_run=not args.execute,
-                                    entries=entries)
+                                    entries=entries, **policy_pin)
             rep = rec.run_cycle(limit=args.limit)
             _write(os.path.join(args.outdir, "last_cycle.json"), rep.to_json())
             _write(hb, {"pid": os.getpid(), "cycle": rep.cycle,
