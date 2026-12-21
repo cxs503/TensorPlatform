@@ -101,3 +101,48 @@ def test_real_empty_migrations_are_not_vacuous_success(acceptance, tmp_path):
 def test_failed_evidence_cannot_render_passing_report(evidence):
     with pytest.raises(ValueError, match="incomplete or failed evidence"):
         _load("report").build(evidence)
+
+
+def test_migration_reader_preserves_real_registry(acceptance):
+    path = DATA / "migrations.v1_to_v2.json"
+    actual, errors = acceptance._load_migration_registry(path)
+    assert not errors
+    assert actual == json.loads(path.read_text(encoding="utf-8"))["contracts"]
+    assert len(actual) == 3
+
+
+@pytest.mark.parametrize("raw,code", [
+    ('{', "MIGRATION_REGISTRY_PARSE_ERROR"),
+    ('{"contracts": {}, "contracts": {}}', "MIGRATION_REGISTRY_PARSE_ERROR"),
+    ('{"contracts": {"solver.resistance": {}, "solver.resistance": {}}}',
+     "MIGRATION_REGISTRY_PARSE_ERROR"),
+    ('{"contracts": {"a": {"migrations": [{"kind": "rename", "kind": "unit_rescale"}]}}}',
+     "MIGRATION_REGISTRY_PARSE_ERROR"),
+    ('[]', "MIGRATION_REGISTRY_SHAPE_ERROR"),
+    ('{"contracts": []}', "MIGRATION_REGISTRY_SHAPE_ERROR"),
+    ('{"contracts": {"a": null}}', "MIGRATION_ENTRY_SHAPE_ERROR"),
+    ('{"contracts": {"a": {"migrations": [false]}}}', "MIGRATION_ENTRY_SHAPE_ERROR"),
+    ('{"contracts": {"a": {}}}', "MIGRATION_ENTRY_SHAPE_ERROR"),
+])
+def test_malformed_migration_evidence_is_retained(acceptance, tmp_path, raw, code):
+    data = tmp_path / "coupling"
+    shutil.copytree(DATA, data)
+    path = data / "migrations.v1_to_v2.json"
+    path.write_text(raw, encoding="utf-8")
+    actual, errors = acceptance._load_migration_registry(path)
+    assert actual == {}
+    assert errors[0]["code"] == code
+    result = acceptance.criterion_d(data)
+    assert result["pass"] is False
+    assert result["contracts"] == []
+    assert any(error["code"] == code for error in result["input_errors"])
+
+
+def test_missing_migration_file_is_reported(acceptance, tmp_path):
+    data = tmp_path / "coupling"
+    shutil.copytree(DATA, data)
+    (data / "migrations.v1_to_v2.json").unlink()
+    result = acceptance.criterion_d(data)
+    assert result["pass"] is False
+    assert any(e["code"] == "MIGRATION_REGISTRY_PARSE_ERROR"
+               for e in result["input_errors"])
