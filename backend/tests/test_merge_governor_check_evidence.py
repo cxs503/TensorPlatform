@@ -22,7 +22,10 @@ def check(name="CI", head=SHA, status="completed", conclusion="success"):
     ([check(conclusion="cancelled")], 1, [], False),
     ([check(conclusion="failure")], 1, [], False),
     ([check()], None, [], False),
-    ([check(name="advisory", conclusion="failure"), check()], 2, ["advisory"], True),
+    ([check(name="advisory", conclusion="failure"), check()], 2, ["advisory"], False),
+    ([check(name="advisory", status="queued", conclusion=None), check()], 2, ["advisory"], False),
+    ([check(name="advisory", conclusion="cancelled"), check()], 2, ["advisory"], False),
+    ([check(name="advisory"), check()], 2, ["advisory"], True),
 ])
 def test_check_evidence(checks, total, ignore, expected):
     tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
