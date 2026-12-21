@@ -1,0 +1,103 @@
+"""Regression tests for the real m7212 acceptance runner (no solver claims)."""
+import importlib.util
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "contracts" / "coupling"
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(
+        "coupling_r90_" + name, ROOT / "tools" / "coupling_contracts" / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def acceptance():
+    return _load("acceptance")
+
+
+def test_complete_preflight(acceptance):
+    ids = ["solver.resistance", "solver.seakeeping", "solver.propulsion"]
+    assert acceptance._versioning_input_errors(ids, ids, ids, ids) == []
+
+
+def test_missing_contracts_are_reported(acceptance):
+    ids = ["solver.resistance", "solver.seakeeping", "solver.propulsion"]
+    reduced = ["solver.resistance", "solver.propulsion"]
+    assert acceptance._versioning_input_errors(reduced, reduced, ids, ids) == [
+        {"code": "MISSING_CONTRACT", "layer": "v1", "contract_id": "solver.seakeeping"},
+        {"code": "MISSING_CONTRACT", "layer": "v2", "contract_id": "solver.seakeeping"},
+    ]
+
+
+def test_duplicate_contract_is_reported(acceptance):
+    assert acceptance._versioning_input_errors(["a", "a"], ["a"], ["a"], ["a"]) == [
+        {"code": "DUPLICATE_CONTRACT_ID", "layer": "v1"}]
+
+
+def test_missing_execution_payload_is_reported(acceptance):
+    assert acceptance._versioning_input_errors(["a"], ["a"], ["a"], []) == [
+        {"code": "MISSING_EXECUTION_PAYLOAD", "contract_id": "a"}]
+
+
+def test_missing_migration_is_reported(acceptance):
+    errors = acceptance._versioning_input_errors(["a", "b"], ["a", "b"], ["a"], ["a", "b"])
+    assert errors == [{"code": "MISSING_MIGRATION", "contract_id": "b"}]
+
+
+def test_empty_registry_cannot_pass(acceptance):
+    assert acceptance._versioning_input_errors([], [], [], []) == [
+        {"code": "EMPTY_MIGRATION_REGISTRY"}]
+
+
+def test_real_registry_removal_reports_failure(acceptance, tmp_path):
+    data = tmp_path / "coupling"
+    shutil.copytree(DATA, data)
+    (data / "v1" / "resistance.json").unlink()
+    result = acceptance.criterion_d(data)
+    assert result["pass"] is False
+    assert result["all_migrations_executable"] is False
+    assert {"code": "MISSING_CONTRACT", "layer": "v1",
+            "contract_id": "solver.resistance"} in result["input_errors"]
+    assert result["contracts"] == []
+
+
+def test_real_registry_parse_failure_is_retained(acceptance, tmp_path):
+    data = tmp_path / "coupling"
+    shutil.copytree(DATA, data)
+    (data / "v1" / "bad.json").write_text("{", encoding="utf-8")
+    result = acceptance.criterion_d(data)
+    assert result["pass"] is False
+    assert any(e["code"] == "REGISTRY_PARSE_ERROR" and e["layer"] == "v1"
+               for e in result["input_errors"])
+
+
+def test_real_empty_migrations_are_not_vacuous_success(acceptance, tmp_path):
+    data = tmp_path / "coupling"
+    shutil.copytree(DATA, data)
+    (data / "migrations.v1_to_v2.json").write_text(
+        json.dumps({"contracts": {}}), encoding="utf-8")
+    result = acceptance.criterion_d(data)
+    assert result["pass"] is False
+    assert {"code": "EMPTY_MIGRATION_REGISTRY"} in result["input_errors"]
+
+
+@pytest.mark.parametrize("evidence", [
+    {},
+    {"all_pass": False, "gates": {"d": False}},
+    {"all_pass": True, "gates": {}},
+    {"all_pass": True, "gates": {
+        "a": True, "b": True, "c": True, "d": False, "e": True, "positive_control": True}},
+    {"all_pass": True, "gates": {
+        "a": True, "b": True, "c": True, "d": 1, "e": True, "positive_control": True}},
+])
+def test_failed_evidence_cannot_render_passing_report(evidence):
+    with pytest.raises(ValueError, match="incomplete or failed evidence"):
+        _load("report").build(evidence)
