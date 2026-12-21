@@ -37,9 +37,17 @@ def test_first(bad):
 def test_last(bad):
     calls,events,checks=run(last=bad)
     assert not calls and checks==[SHA] and events[-1]['action']=='pr_identity_hold'
-def test_positive():
-    calls,events,checks=run()
-    assert calls[0]['sha']==SHA and checks==[SHA] and events[-1]['action']=='merged'
+@pytest.mark.parametrize('mode', ['active', 'shadow'])
+def test_positive_records_advisory_candidate_only(mode):
+    calls,events,checks=run(mode=mode)
+    assert not calls, 'legacy governor must never submit a merge PUT'
+    assert checks==[SHA]
+    assert events[-1]['action']=='merge_master_candidate'
+    assert events[-1]['head_sha']==SHA
+    assert events[-1]['base_sha']==BASE
+    assert events[-1]['pr']==7 and events[-1]['mid']==1
+    assert events[-1]['mode']==mode
+    assert not any(event.get('action')=='merged' for event in events)
 def test_draft_dirty():
     calls,events,checks=run(first={'draft':True},mergeable=False)
     assert not calls and not checks and events[-1]['action']=='pr_identity_hold'
