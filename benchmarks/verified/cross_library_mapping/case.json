@@ -1,0 +1,31 @@
+{
+  "case_id": "IN422-W4-N07-CROSS-LIBRARY-CONSERVATIVE-MAP",
+  "title": "Cross-library conservative mapping primitive — GAP-CROSS-MAP maturation",
+  "repo": "TensorPlatform",
+  "module": "tools/cross_library_mapping",
+  "mission": 34290,
+  "physical_domain": "DEM ice field -> RANS flow field (synthetic, domain-free)",
+  "description": "Machine-adjudicable conservative mapping primitive with three declared modes (vwa/flux/energy), the task's epsilon_global = |Q_target-Q_source|/|Q_source|, and a 1:1 -> 1:100 cross-scale study. The analytic field sin(pi*x)*cos(pi*y) is the accuracy probe; the strictly-positive density 2+sin(pi*x)*cos(pi*y) is the conservation probe (the pure fluctuation has zero total integral).",
+  "acceptance_criteria": {
+    "C1": {"metric": "epsilon_global", "threshold": 0.01, "note": "global conservation error <= 1% for all three modes"},
+    "C2": {"metric": "epsilon_L2_vs_cell_avg", "threshold": 0.02, "note": "analytic field L2 error <= 2%"},
+    "C3": {"metric": "epsilon_global_identity", "threshold": 1e-12, "note": "source=target grid epsilon_global < 1e-12"},
+    "C4": {"metric": "monotone_l2 + max_epsilon_l2", "threshold": 0.02, "note": "resolution ratio 1:1 to 1:100 epsilon_L2 monotone convergence"},
+    "C5": {"metric": "rel_diff_uniform / abs_diff_zero", "threshold": [1e-12, 1e-15], "note": "uniform field rel diff < 1e-12, zero field abs diff < 1e-15"},
+    "C6": {"metric": "max_epsilon_global_component", "threshold": 0.01, "note": "DEM->RANS momentum conservation error <= 1%"}
+  },
+  "grids": {
+    "c1": {"src": "16x16", "dst": "64x64", "ratio": 4},
+    "c2": {"src": "32x32", "dst": "32x32", "ratio": 1},
+    "c3": {"src": "24x24", "dst": "24x24", "ratio": 1},
+    "c4": {"dst": "16x16", "ratios": [1, 2, 4, 8, 16, 32, 64, 100]},
+    "c5": {"src": "12x12", "dst": "48x48", "ratio": 4},
+    "c6": {"dem": "8x8", "rans": "32x32", "ratio": 4}
+  },
+  "reproduce": "python -m benchmarks.verified.cross_library_mapping.run_benchmark",
+  "artifacts": {
+    "results": "benchmarks/verified/cross_library_mapping/results.json",
+    "verdict": "benchmarks/verified/cross_library_mapping/verdict.json",
+    "figures": "benchmarks/verified/cross_library_mapping/figures/"
+  }
+}

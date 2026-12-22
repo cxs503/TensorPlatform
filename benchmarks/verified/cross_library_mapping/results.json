@@ -1,0 +1,202 @@
+{
+  "all_passed": true,
+  "case_id": "IN422-W4-N07-CROSS-LIBRARY-CONSERVATIVE-MAP",
+  "figures": [
+    {
+      "name": "field_map_contour.png",
+      "path": "benchmarks/verified/cross_library_mapping/figures/field_map_contour.png",
+      "sha256": "39fe44812fd492555deb1ba4fbed347aae6e43d45cbcd8da15d921b97e446274"
+    },
+    {
+      "name": "cross_scale_convergence.png",
+      "path": "benchmarks/verified/cross_library_mapping/figures/cross_scale_convergence.png",
+      "sha256": "f7169dcdd0eb54686388174e7ab12a033e8f9cbdd730b2cce274c790c5633194"
+    }
+  ],
+  "generated_at": "2026-12-22T01:59:44.775682+00:00",
+  "git_commit": "3ccb417ebed2a16ab7e8b27bf2544203766fdd68",
+  "numpy": "2.4.6",
+  "python": "3.11.6",
+  "reports": [
+    {
+      "criterion": "C1_vwa",
+      "detail": "vwa mode, 1:4 transfer, Q_src=2.000000e+00",
+      "metric": "epsilon_global",
+      "passed": true,
+      "threshold": 0.01,
+      "value": 0.0
+    },
+    {
+      "criterion": "C1_flux",
+      "detail": "flux mode, 1:4 transfer, Q_src=2.000000e+00",
+      "metric": "epsilon_global",
+      "passed": true,
+      "threshold": 0.01,
+      "value": 0.0
+    },
+    {
+      "criterion": "C1_energy",
+      "detail": "energy mode, 1:4 transfer, Q_src=2.000000e+00",
+      "metric": "epsilon_global",
+      "passed": true,
+      "threshold": 0.01,
+      "value": 0.0
+    },
+    {
+      "criterion": "C2",
+      "detail": "vwa map of sin(\u03c0x)cos(\u03c0y), 32\u00d732",
+      "metric": "epsilon_L2_vs_cell_avg",
+      "passed": true,
+      "threshold": 0.02,
+      "value": 0.0008035776793721324
+    },
+    {
+      "criterion": "C3",
+      "detail": "coincident mesh, vwa mode",
+      "metric": "epsilon_global_identity",
+      "passed": true,
+      "threshold": 1e-12,
+      "value": 0.0
+    },
+    {
+      "criterion": "C4_monotone",
+      "detail": "epsilon_L2 strictly decreases from 1:1 to 1:100",
+      "metric": "monotone_l2",
+      "passed": true,
+      "threshold": 1.0,
+      "value": 1.0
+    },
+    {
+      "criterion": "C4_max_eps_l2",
+      "detail": "finest ratio 1\u2192100, epsilon_L2=7.768556e-08",
+      "metric": "max_epsilon_l2",
+      "passed": true,
+      "threshold": 0.02,
+      "value": 0.0007783552143275007
+    },
+    {
+      "criterion": "C5_uniform",
+      "detail": "constant 2.0, 1:4",
+      "metric": "rel_diff",
+      "passed": true,
+      "threshold": 1e-12,
+      "value": 0.0
+    },
+    {
+      "criterion": "C5_zero",
+      "detail": "zero field, 1:4",
+      "metric": "abs_diff",
+      "passed": true,
+      "threshold": 1e-15,
+      "value": 0.0
+    },
+    {
+      "criterion": "C6_momentum",
+      "detail": "DEM 8\u00d78 \u2192 RANS 32\u00d732, components eps=['0.00e+00', '1.85e-16']",
+      "metric": "max_epsilon_global_component",
+      "passed": true,
+      "threshold": 0.01,
+      "value": 1.8503717077085943e-16
+    }
+  ],
+  "study": {
+    "max_epsilon_global": 0.0,
+    "max_epsilon_l2": 0.0007783552143275007,
+    "mode": "vwa",
+    "monotone_l2": true,
+    "passed": true,
+    "points": [
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 0.0007783552143275007,
+        "passed": true,
+        "ratio": 1,
+        "src_n": 256
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 0.00019430748257695063,
+        "passed": true,
+        "ratio": 2,
+        "src_n": 1024
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 4.855931329594904e-05,
+        "passed": true,
+        "ratio": 4,
+        "src_n": 4096
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 1.2138731383158189e-05,
+        "passed": true,
+        "ratio": 8,
+        "src_n": 16384
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 3.0346142931018136e-06,
+        "passed": true,
+        "ratio": 16,
+        "src_n": 65536
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 7.58649288796169e-07,
+        "passed": true,
+        "ratio": 32,
+        "src_n": 262144
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 1.8966205440200473e-07,
+        "passed": true,
+        "ratio": 64,
+        "src_n": 1048576
+      },
+      {
+        "covered_fraction_min": 1.0,
+        "dst_n": 256,
+        "epsilon_global": 0.0,
+        "epsilon_l2": 7.768555588498812e-08,
+        "passed": true,
+        "ratio": 100,
+        "src_n": 2560000
+      }
+    ],
+    "ratios": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      100
+    ]
+  },
+  "thresholds": {
+    "C1": 0.01,
+    "C2": 0.02,
+    "C3": 1e-12,
+    "C4": 0.02,
+    "C5_abs": 1e-15,
+    "C5_rel": 1e-12,
+    "C6": 0.01
+  }
+}
