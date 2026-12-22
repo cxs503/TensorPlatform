@@ -1041,7 +1041,7 @@ def test_execute_rechecks_current_head_ci_after_initial_green(tmp_path, change):
     assert verify(str(tmp_path / "audit.jsonl"))["ok"] is True
     events = [json.loads(line) for line in
               (tmp_path / "audit.jsonl").read_text().splitlines()]
-    assert any(e.get("event") == "pre_merge_ci_recheck" for e in events)
+    assert any(e.get("kind") == "pre_merge_ci_recheck" for e in events)
     if change == "green":
         assert decision.action == ACTION_MERGE
         assert len(rec.merger.calls) == len(ledger.writes) == 1
