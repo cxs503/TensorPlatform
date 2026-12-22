@@ -9,9 +9,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+
+
+def _raise_walk_error(error):
+    raise error
 
 
 def startup_identity(args, package_dir=None):
@@ -31,11 +36,22 @@ def startup_identity(args, package_dir=None):
     source_error = None
     digest = None
     try:
-        for path in sorted(package.rglob("*.py")):
-            if path.is_symlink():
-                raise ValueError("symlinked source")
-            files[path.relative_to(package).as_posix()] = hashlib.sha256(
-                path.read_bytes()).hexdigest()
+        # rglob does not descend into symlinked directories. A linked Python
+        # subpackage could otherwise execute code absent from the digest.
+        for root, dirs, names in os.walk(package, followlinks=False,
+                                         onerror=_raise_walk_error):
+            root = Path(root)
+            for name in dirs:
+                if (root / name).is_symlink():
+                    raise ValueError("symlinked source directory")
+            for name in names:
+                if not name.endswith(".py"):
+                    continue
+                path = root / name
+                if path.is_symlink() or not path.is_file():
+                    raise ValueError("non-regular source")
+                files[path.relative_to(package).as_posix()] = hashlib.sha256(
+                    path.read_bytes()).hexdigest()
         if not files:
             raise ValueError("empty package")
         digest = hashlib.sha256(json.dumps(
