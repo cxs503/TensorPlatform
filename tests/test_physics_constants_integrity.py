@@ -58,5 +58,7 @@ def test_file_root(assets):
 
 def test_existing_drift_still_fails(assets):
     y,j,root,_ = assets
-    (root/'case.py').write_text('g = 10.0\n')
+    # 9.9 vs 9.80665: rel 9.5e-3 -> DRIFT, inside the spec'd <1% detection
+    # window (m34607: the window is 1%, so 10.0 at 1.97% is out of scope).
+    (root/'case.py').write_text('g = 9.9\n')
     assert gate(y,j,root).returncode == 1

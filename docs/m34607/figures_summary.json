@@ -1,0 +1,176 @@
+{
+  "ssot_file_sha256": "3194119dec2ffb65e690d9d991b69a7658d054da7a98eef835d6694575d99c20",
+  "n_constants": 23,
+  "repos_scanned": [
+    "TensorBEM",
+    "TensorCAD",
+    "TensorDEM",
+    "TensorDG",
+    "TensorFEM",
+    "TensorFVM",
+    "TensorLBM",
+    "TensorPapers",
+    "TensorPhysics",
+    "TensorPlatform",
+    "TensorSPH",
+    "ship-performance-platform"
+  ],
+  "repos_missing": [],
+  "totals": {
+    "n_entries": 61326,
+    "by_grade": {
+      "CONSISTENT": 23107,
+      "APPROXIMATE": 4178,
+      "DRIFT": 34041
+    },
+    "drift_high_confidence": 799
+  },
+  "per_repo": {
+    "TensorBEM": {
+      "worktree": "/root/tp-agent/work/m34629",
+      "n_hits": 3310,
+      "n_drift_high": 2,
+      "n_drift_medium": 14,
+      "n_drift_low": 1063
+    },
+    "TensorCAD": {
+      "worktree": "/root/tp-agent/work/m25028",
+      "n_hits": 1387,
+      "n_drift_high": 0,
+      "n_drift_medium": 1,
+      "n_drift_low": 704
+    },
+    "TensorDEM": {
+      "worktree": "/root/tp-agent/work/m34632",
+      "n_hits": 8460,
+      "n_drift_high": 12,
+      "n_drift_medium": 72,
+      "n_drift_low": 4871
+    },
+    "TensorDG": {
+      "worktree": "/root/tp-agent/work/m34611",
+      "n_hits": 1022,
+      "n_drift_high": 0,
+      "n_drift_medium": 3,
+      "n_drift_low": 526
+    },
+    "TensorFEM": {
+      "worktree": "/root/tp-agent/work/m34621",
+      "n_hits": 4119,
+      "n_drift_high": 3,
+      "n_drift_medium": 24,
+      "n_drift_low": 2572
+    },
+    "TensorFVM": {
+      "worktree": "/root/tp-agent/work/m34588",
+      "n_hits": 5032,
+      "n_drift_high": 4,
+      "n_drift_medium": 105,
+      "n_drift_low": 2843
+    },
+    "TensorLBM": {
+      "worktree": "/root/tp-agent/work/m34631",
+      "n_hits": 8749,
+      "n_drift_high": 8,
+      "n_drift_medium": 203,
+      "n_drift_low": 4419
+    },
+    "TensorPapers": {
+      "worktree": "/root/tp-agent/work/m34356",
+      "n_hits": 2598,
+      "n_drift_high": 1,
+      "n_drift_medium": 21,
+      "n_drift_low": 1576
+    },
+    "TensorPhysics": {
+      "worktree": "/root/tp-agent/work/m34613",
+      "n_hits": 4213,
+      "n_drift_high": 4,
+      "n_drift_medium": 32,
+      "n_drift_low": 2584
+    },
+    "TensorPlatform": {
+      "worktree": "/root/tp-agent/work/m34622",
+      "n_hits": 5473,
+      "n_drift_high": 24,
+      "n_drift_medium": 55,
+      "n_drift_low": 2733
+    },
+    "TensorSPH": {
+      "worktree": "/root/tp-agent/work/m34610",
+      "n_hits": 4239,
+      "n_drift_high": 7,
+      "n_drift_medium": 98,
+      "n_drift_low": 2656
+    },
+    "ship-performance-platform": {
+      "worktree": "/root/tp-agent/work/m34630",
+      "n_hits": 12724,
+      "n_drift_high": 10,
+      "n_drift_medium": 96,
+      "n_drift_low": 6695
+    }
+  },
+  "top_clusters": [
+    {
+      "entry": "freshwater_density",
+      "literal": "1000.0",
+      "n": 490
+    },
+    {
+      "entry": "dynamic_viscosity_water_20c",
+      "literal": "0.001",
+      "n": 203
+    },
+    {
+      "entry": "kinematic_viscosity",
+      "literal": "1.004e-06",
+      "n": 36
+    },
+    {
+      "entry": "ice_density",
+      "literal": "910.0",
+      "n": 15
+    },
+    {
+      "entry": "knot_to_ms",
+      "literal": "0.51",
+      "n": 15
+    },
+    {
+      "entry": "knot_to_ms",
+      "literal": "0.515",
+      "n": 11
+    },
+    {
+      "entry": "ice_density",
+      "literal": "920.0",
+      "n": 5
+    },
+    {
+      "entry": "freshwater_density",
+      "literal": "999.5",
+      "n": 3
+    },
+    {
+      "entry": "seawater_density",
+      "literal": "1028.0",
+      "n": 3
+    },
+    {
+      "entry": "ice_density",
+      "literal": "918.0",
+      "n": 2
+    },
+    {
+      "entry": "freshwater_density",
+      "literal": "999.8",
+      "n": 2
+    },
+    {
+      "entry": "seawater_density",
+      "literal": "1018.0",
+      "n": 2
+    }
+  ]
+}
