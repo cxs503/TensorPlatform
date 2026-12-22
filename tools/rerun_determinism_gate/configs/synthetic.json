@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "suite": "synthetic-rerun-determinism",
+    "description": "Zero-domain-semantics synthetic suite for the rerun determinism gate. Deterministic tests must stay stable; flaky tests are deterministically flaky (reproducible) so the gate's own test suite is not itself flaky.",
+    "k": 5,
+    "threshold": 0.95,
+    "mode": "exact",
+    "prior_level": "REAL"
+  },
+  "tests": [
+    {"test_id": "synth_det_scalar",   "kind": "deterministic", "tag": "det",
+     "payload": {"value": 3.141592653589793, "n": 100}},
+    {"test_id": "synth_det_vector",   "kind": "deterministic", "tag": "det",
+     "payload": {"value": [1.0, 2.0, 3.0, 4.0], "n": 4}},
+    {"test_id": "synth_det_nested",   "kind": "deterministic", "tag": "det",
+     "payload": {"a": {"b": 7}, "c": [true, false], "n": 2}},
+    {"test_id": "synth_det_zero",     "kind": "deterministic", "tag": "det",
+     "payload": {"value": 0.0, "n": 1}},
+
+    {"test_id": "synth_flaky_counter2", "kind": "flaky_counter", "tag": "flk",
+     "base": 1.0, "delta": 0.5, "flaky_every": 2},
+    {"test_id": "synth_flaky_counter3", "kind": "flaky_counter", "tag": "flk",
+     "base": 2.0, "delta": 1.0, "flaky_every": 3},
+    {"test_id": "synth_flaky_seed",     "kind": "flaky_seed", "tag": "flk",
+     "seed": 1234, "base": 10.0, "spread": 5.0},
+    {"test_id": "synth_flaky_raise2",   "kind": "flaky_raise", "tag": "flk",
+     "base": 5.0, "flaky_every": 2}
+  ]
+}
