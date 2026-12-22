@@ -23,8 +23,8 @@ class AuditLog:
 
     def append(self, event: Dict) -> Dict:
         """Append event to log, maintaining hash chain"""
-        if self.events:
-            event['prev_hash'] = self.events[-1].get('event_hash')
+        event['prev_hash'] = (self.events[-1].get('event_hash')
+                              if self.events else None)
         event['timestamp'] = datetime.utcnow().isoformat()
         event['event_hash'] = compute_event_hash(event)
         self.events.append(event)
