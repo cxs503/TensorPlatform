@@ -45,16 +45,12 @@ class AuditLog:
     def _load_tail(self) -> None:
         if not os.path.exists(self.path):
             return
-        last = None
-        with open(self.path, "r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line:
-                    last = line
-        if last:
-            rec = json.loads(last)
-            self._seq = int(rec["seq"])
-            self._last = rec["hash"]
+        report, seq = _scan_chain(self.path)
+        if not report["ok"]:
+            bad = report["first_bad"]
+            raise ValueError("invalid audit chain at line %d: %s" %
+                             (bad["line"], bad["reason"]))
+        self._seq, self._last = seq, report["head"]
 
     # -- 写 -----------------------------------------------------------------
     def append(self, kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -93,24 +89,43 @@ def verify(path: str) -> Dict[str, Any]:
     if not os.path.exists(path):
         return {"ok": False, "records": 0, "first_bad": None,
                 "error": "audit file missing", "head": None}
+    return _scan_chain(path)[0]
+
+
+def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:
+    """Validate from genesis and return the verified sequence and report."""
     prev, seq_expect = GENESIS, 1
     n, first_bad = 0, None
-    with open(path, "r", encoding="utf-8") as fh:
-        for i, line in enumerate(fh, start=1):
-            line = line.strip()
-            if not line:
+    with open(path, "rb") as fh:
+        for i, raw in enumerate(fh, start=1):
+            if not raw.strip():
                 continue
             n = i
-            rec = json.loads(line)
-            want = _digest(prev, int(rec.get("seq", -1)), rec.get("ts", ""),
-                           rec.get("kind", ""), rec.get("payload"))
-            if rec.get("prev") != prev or rec.get("hash") != want \
-                    or int(rec.get("seq", -1)) != seq_expect:
+            # The writer always terminates records. Appending to an
+            # unterminated JSON object would join two records on one line.
+            if not raw.endswith(b"\n"):
+                first_bad = {"line": i, "reason": "unterminated_record"}
+                break
+            try:
+                rec = json.loads(raw.decode("utf-8"))
+                if (not isinstance(rec, dict)
+                        or type(rec.get("seq")) is not int
+                        or not isinstance(rec.get("ts"), str)
+                        or not isinstance(rec.get("kind"), str)
+                        or "payload" not in rec):
+                    raise ValueError("invalid record")
+                want = _digest(prev, rec["seq"], rec["ts"], rec["kind"],
+                               rec["payload"])
+            except (ValueError, TypeError, RecursionError):
+                first_bad = {"line": i, "reason": "invalid_record"}
+                break
+            if (rec.get("prev") != prev or rec.get("hash") != want
+                    or rec["seq"] != seq_expect):
                 first_bad = {"line": i, "reason": "chain_break"}
                 break
             prev, seq_expect = rec["hash"], seq_expect + 1
-    return {"ok": first_bad is None, "records": n, "first_bad": first_bad,
-            "head": prev if first_bad is None else None}
+    return ({"ok": first_bad is None, "records": n, "first_bad": first_bad,
+             "head": prev if first_bad is None else None}, seq_expect - 1)
 
 
 def now_iso() -> str:
