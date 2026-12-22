@@ -1,0 +1,51 @@
+{
+ "report_id": "m34276-ice-dem-straight-ahead-verify",
+ "mission_id": 34276,
+ "capability_slug": "ice.resistance.dem_straight_ahead",
+ "scenario_key": "ice.resistance.dem_straight_ahead",
+ "origin_node_id": "p447w3-n05:m34276",
+ "generated_at": "2026-12-22T01:28:56+00:00",
+ "scope": "直航层冰阻力参考链（Lindqvist 1989 生产实现）12 工况扫描 + 物理不变量 + 独立重实现一致性 + 全尺度试验锚；DEM 仿真侧 12 工况对标为节点 902033 交付物",
+ "known_limitations": [
+  "C5（DEM 闭合）：节点 902033 in-flight，12 工况 DEM vs Lindqvist 对标未交付，本验证不覆盖 DEM 侧",
+  "参考式精度（非本能力判据）：m1720 物理修正后未标定式对全尺度试验均值见 trial_anchor.json（MV_Arctic/Polarstern 超 15% 门），属 Lindqvist 参考式自身属性（m1682 已裁决）"
+ ],
+ "verdicts": [
+  {
+   "id": "C1",
+   "criterion": "12/12 工况有限且为正",
+   "status": "PASS",
+   "value": "12/12",
+   "limit": "12/12"
+  },
+  {
+   "id": "C2",
+   "criterion": "厚度指数 α_h ∈ [1.0, 2.0]（每个 V）",
+   "status": "PASS",
+   "value": "1.236,1.236,1.235,1.234",
+   "limit": "1.0–2.0"
+  },
+  {
+   "id": "C3",
+   "criterion": "R 随 V 严格单调递增（每个 h）",
+   "status": "PASS",
+   "value": "ok,ok,ok",
+   "limit": "全部单调"
+  },
+  {
+   "id": "C4",
+   "criterion": "独立重实现 vs 生产服务相对差 < 1e-9",
+   "status": "PASS",
+   "value": "2.579e-16",
+   "limit": "<1e-9"
+  },
+  {
+   "id": "C5",
+   "criterion": "DEM 仿真 vs Lindqvist 参考 12 工况 < 15%（节点 902033 交付物）",
+   "status": "PENDING",
+   "value": "node 902033 in-flight",
+   "limit": "12/12 <15%"
+  }
+ ],
+ "summary": "4/5 判据 PASS"
+}

@@ -39,6 +39,27 @@ def ledger_ref() -> dict:
     return LP.resolve_ledger()
 
 
+def _auto_promotion_override(payload: dict) -> dict:
+    """auto_promotion 字段 → {capability_slug: (显示等级, 标记)}。
+
+    自动升账机制（tools/capability_ledger_auto）的台账契约：PROMOTED → REAL 翻绿；
+    ROLLED_BACK → WITHHELD（工件篡改/复核失败回滚）。无字段 → 空表（向后兼容）。
+    """
+    out: dict = {}
+    promos = payload.get("auto_promotion") or {}
+    if not isinstance(promos, dict):
+        return out
+    for slug, rec in promos.items():
+        if not isinstance(rec, dict):
+            continue
+        state = rec.get("state")
+        if state == "PROMOTED":
+            out[str(slug)] = ("REAL", "auto-promoted")
+        elif state == "ROLLED_BACK":
+            out[str(slug)] = ("WITHHELD", "rolled-back")
+    return out
+
+
 def render_caps(payload: dict) -> str:
     """两种 schema：台账对账结果（capabilities=list）/ 平台 harness 清单（capabilities=dict）。
 
@@ -49,16 +70,23 @@ def render_caps(payload: dict) -> str:
     if isinstance(caps, list):  # 台账对账结果：自述 vs 对账双列，防止把自述当事实
         summ = payload.get("summary") or {}
         tally = summ.get("divergence_tally") or {}
+        promo_ovr = _auto_promotion_override(payload)
         lines.append(
             f"能力清单 ({len(caps)} 个；证据行 {summ.get('evidence_rows', '?')}；"
             f"分歧 OVERCLAIM {tally.get('OVERCLAIM', '?')} / REVERIFY {tally.get('REVERIFY', '?')} / "
             f"UNVERIFIED {tally.get('UNVERIFIED', '?')} / OK {tally.get('OK', '?')}):"
         )
         for c in sorted(caps, key=lambda x: str(x.get("id"))):
+            cid = str(c.get("id", "?"))
+            level = str(c.get("reconciled_level", "?"))
+            mark = ""
+            if cid in promo_ovr:
+                level, mark = promo_ovr[cid]
+                mark = f" [{mark}]"
             lines.append(
-                f"{str(c.get('id', '?')):26s} 自述 {str(c.get('claimed_level', '?')):13s} "
-                f"对账 {str(c.get('reconciled_level', '?')):13s} {str(c.get('divergence', '?')):10s} "
-                f"域 {c.get('domain', '?')}"
+                f"{cid:26s} 自述 {str(c.get('claimed_level', '?')):13s} "
+                f"对账 {level:13s} {str(c.get('divergence', '?')):10s} "
+                f"域 {c.get('domain', '?')}{mark}"
             )
         gaps = payload.get("unregistered_domains") or []
         if gaps:

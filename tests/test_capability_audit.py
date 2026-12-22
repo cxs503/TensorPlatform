@@ -98,9 +98,10 @@ class TestLedgerResolver:
         assert isinstance(ref, dict)
         assert "status" in ref and "capabilities" in ref
 
-    def test_resolve_ledger_has_21_capabilities(self):
+    def test_resolve_ledger_has_22_capabilities(self):
+        """21 历史能力 + ice.resistance.dem_straight_ahead（m34276 新增，p447w3 战役）。"""
         ref = resolve_ledger()
-        assert ref["capabilities"] == 21
+        assert ref["capabilities"] == 22
 
     def test_resolve_ledger_has_path(self):
         ref = resolve_ledger()
