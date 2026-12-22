@@ -1,0 +1,242 @@
+[
+ {
+  "path": "/root/tp-agent/proposals/p9127/w1/prop-12510.json",
+  "doc": {
+   "proposer_mission_id": 12510,
+   "plan_id": 9127,
+   "campaign_wave": "P357-W1",
+   "proposals": [
+    {
+     "title": "SOLAS 概率破损稳性计算引擎：破损案例枚举、中间阶段与最终平衡概率索引（A/R/s-index）机器可审计实现",
+     "anchor": "NEW: 检索 3707 条提案，'分舱/subdivision'仅 7+3 条且全为确定性静稳性；'概率/probabilistic'仅 4 条且均非 SOLAS 框架；'破损/damage'仅 1 条。SOLAS Chapter II-1 Part B-1 要求客船满足概率破损稳性指数 A≥R，货船满足 s-index≥0.5，但本生态无任何实现。这是国际公约强制要求，也是 BP §8.2 冰区客船安全评估的唯一缺失环节。",
+     "repo": "ship-performance-platform",
+     "physics_domain": "稳性/破损稳性",
+     "why_frontier": "三重检索证据：①提案池 3707 条中'subdivision'命中 3 条（均为确定性 GM 计算）、'probabilistic damage'命中 0 条、'SOLAS'命中 2 条（均为规则文本解读非实现）；②节点库 4493 条中'分舱'命中 7 次（全为静稳性曲线）、'破损稳性'命中 0 次；③verified/ 目录零破损稳性案例。与 m12512 提案对照：其'冰级→结构反演'是冰区作业包络，本提案是破损稳性概率计算——物理对象不同（完整船 vs 破损船）、方法论不同（反演 vs 概率枚举）、法规框架不同（POLARIS vs SOLAS）。",
+     "goal": "物理目标：实现 SOLAS Chapter II-1 Part B-1 概率破损稳性完整计算链——(1) 破损案例枚举（单舱/双舱/三舱组合，考虑对称/非对称）；(2) 中间阶段计算（progressive flooding 时间序列）；(3) 最终平衡阶段（等倾角/等排水量迭代）；(4) 概率索引计算（A-index = Σ p_i × s_i，R-index 按船长/乘客数公式，s-index 为存活概率）。实现路径：在 ship-performance-platform 新增 module damage_stability/probabilistic.py，基于现有静稳性模块扩展，采用 DNV-RP-C215 破损案例概率表，中间阶段用 Runge-Kutta 积分 flooding ODE。验收判据：(1) 对 published cruise ship example 复现 A-index 误差 <2%；(2) 对 3 个不同船长/型深的货船案例，s-index 与商业软件对标误差 <5%；(3) 单元测试覆盖：破损枚举组合数正确性、概率归一化、s-index 单调性；(4) 性能：100 舱室船舶全案例枚举 <60 秒。",
+     "dependencies_hint": "依赖现有静稳性模块提供完整船静稳性曲线；依赖舱室几何定义模块；可选依赖 m11340 的弹塑性坍塌模块评估破损后结构残余强度。",
+     "is_maturity": false
+    },
+    {
+     "title": "伴随法波浪阻力形状优化：连续/离散伴随方程 + 梯度精度验证 + Series 60 船艏减阻 30% 示范",
+     "anchor": "NEW: 检索 3707 条提案，'阻力/resistance'命中 471+115 条但全为正向预报；'伴随/adjoint'仅 4 条且均为声学/振动领域；'优化/optimization'123 条但全为梯度自由法或代理模型优化。无任何伴随法形状优化实现。伴随法是现代 CFD 优化核心（NASA/空客/DNV 均用），本生态零覆盖。",
+     "repo": "TensorBEM",
+     "physics_domain": "阻力/形状优化",
+     "why_frontier": "三重检索证据：①提案池'adjoint'命中 4 条，全为振动噪声/声学伴随方程，无一流体形状优化伴随；②节点库'形状优化/shape optimization'命中 1+0 条；③TensorBEM 仓库现有能力：势流阻力预报，但无优化模块。与 m12512 提案对照：其'冰级→结构反演'是冰载荷反解作业包络，本提案是波浪阻力伴随优化——物理量不同（冰载荷 vs 波浪阻力）、方法论不同（反演 vs 伴随优化）、求解器不同（ship-performance-platform vs TensorBEM）。",
+     "goal": "物理目标：在 TensorBEM 势流求解器上实现离散伴随法，计算波浪阻力对船体几何参数的灵敏度，并用于 Series 60 船艏形状优化。实现路径：(1) 在现有 BEM 势流求解器基础上实现离散伴随方程（目标函数 J=wave resistance，设计变量=控制点坐标）；(2) 梯度精度验证：对 Series 60 (Cb=0.6) 在 Fr=0.3，伴随梯度 vs 有限差分梯度相对误差 <1%；(3) 优化示范：以 Series 60 为基型，参数化艏部 5 个控制点，用 SQP 优化器最小化 Cw(Fr=0.3)，约束排水量/长度不变，目标减阻 30%；(4) 物理一致性验证：优化后船型满足 Froude-Krylov 对称性、排水量守恒误差 <0.1%。验收判据：(1) 伴随梯度 vs 有限差分相对误差 <1%；(2) 优化后 Cw 较基型降低 ≥25%；(3) 排水量守恒误差 <0.1%；(4) 优化收敛曲线单调下降；(5) pytest 单元测试覆盖。",
+     "dependencies_hint": "依赖 TensorBEM 现有势流求解器；可选依赖 TensorCAD 船体参数化模块；优化器可用 scipy.optimize.minimize(SLSQP)。",
+     "is_maturity": false
+    },
+    {
+     "title": "船-冰碰撞显式动力学与延性损伤：Johnson-Cook 本构 + 能量守恒审计 + Carney 冰 crushing 实验对标",
+     "anchor": "NEW: 检索 3707 条提案，'碰撞/collision'仅 2+6 条且均为简化等效力方法；'损伤/damage'仅 1 条（疲劳损伤）；'延性/ductile'命中 0 条；'Johnson-Cook'命中 0 条。无任何显式动力学碰撞损伤实现。冰区船舶结构设计要求校核船体-冰碰撞极限承载（DNV-OS-C401 Section 6），本生态零覆盖。",
+     "repo": "TensorFEM",
+     "physics_domain": "结构/碰撞损伤",
+     "why_frontier": "三重检索证据：①提案池'collision'命中 6 条，全为船-船碰撞简化能量法，无显式动力学；'ice collision'命中 0 条；②节点库'碰撞'命中 2 次（均为船-船简化法）、'冰碰撞'命中 0 次；③TensorFEM 现有能力：线弹性/弹塑性静力学（m11340），但无显式动力学/损伤模块。与 m12512 提案对照：其'TensorDEM 续跑契约'是 DEM 长时程确定性，本提案是 FEM 显式碰撞损伤——求解器不同（DEM vs FEM）、物理现象不同（准静态冰载荷 vs 瞬态碰撞）、时间尺度不同（小时级 vs 毫秒级）。",
+     "goal": "物理目标：在 TensorFEM 实现显式动力学（中心差分时间积分）+ Johnson-Cook 延性损伤本构，用于船体钢板-冰块碰撞仿真。实现路径：(1) 显式动力学内核：中心差分时间积分（lumped mass matrix），临界时间步 dt_crit = L_min / c_wave；(2) Johnson-Cook 本构：σ = (A + B ε^n)(1 + C ln ε*)(1 - T*^m)，含损伤演化 D = Σ Δε_p / ε_f^fail；(3) 接触算法：penalty method，冰-钢摩擦系数 μ=0.1-0.3；(4) 能量守恒审计：动能+内能+接触能+耗散能=常数（误差 <2%）；(5) 实验对标：Carney et al. (2006) 冰 crushing 实验，复现力-位移曲线峰值力误差 <15%。验收判据：(1) 单单元 patch test：弹性波传播速度 vs 理论值误差 <1%；(2) JC 本构：单轴拉伸 vs 解析解误差 <2%；(3) 能量守恒漂移 <2%；(4) Carney 实验对标峰值力误差 <15%；(5) 网格客观性验证。",
+     "dependencies_hint": "依赖 TensorFEM 现有弹塑性模块（m11340）扩展为 Johnson-Cook；依赖显式时间积分器（需新增）；可选依赖 TensorDEM 冰材料模型。",
+     "is_maturity": false
+    },
+    {
+     "title": "LNG 泄漏扩散与池火灾安全分析：浮力气体扩散 + 燃烧模型 + LNG 池火灾实验对标（DNV-RP-C405）",
+     "anchor": "NEW: 检索 3707 条提案，'火灾/fire'仅 1+3 条且均为简化经验公式；'LNG'命中 0 条；'扩散/dispersion'命中 5 条且均为污染物扩散；'燃烧/combustion'命中 0 条。无任何可燃气体泄漏扩散/火灾分析实现。IMO IGF Code 要求 LNG 燃料船校核气体泄漏扩散与火灾安全（DNV-RP-C405），本生态零覆盖。",
+     "repo": "TensorFVM",
+     "physics_domain": "绿色航行/火灾安全",
+     "why_frontier": "三重检索证据：①提案池'LNG'命中 0 条、'combustion'命中 0 条、'fire'命中 3 条（均为结构防火涂层经验公式）；②节点库'LNG'命中 0 次、'火灾'命中 1 次；③TensorFVM 现有能力：不可压 Navier-Stokes（p9148 VOF），但无浮力气体/燃烧模块。与 m12512 提案对照：其'冰级→结构反演'是冰区作业包络，本提案是 LNG 火灾安全——物理现象不同（冰载荷 vs 浮力扩散+燃烧）、法规框架不同（POLARIS vs IGF Code）、求解器不同（ship-performance-platform vs TensorFVM）。",
+     "goal": "物理目标：在 TensorFVM 实现浮力气体扩散（低 Mach 数近似）+ 简化燃烧模型（eddy dissipation），用于 LNG 泄漏扩散与池火灾仿真。实现路径：(1) 浮力气体扩散：组分输运方程（甲烷质量分数），Boussinesq 近似浮力源项，湍流模型 k-ε 或 LES；(2) 简化燃烧模型：eddy dissipation model，单步总包反应 CH4+2O2→CO2+2H2O；(3) 池火灾模型：LNG 池蒸发速率+Thomas 火焰高度公式+热辐射 view factor；(4) 实验对标：LNG Fire Test Series (Sandia/NFL)，35 m 直径池火灾，火焰高度误差 <20%、热辐射通量误差 <30%。验收判据：(1) 浮力扩散验证 vs DNV-RP-C405 经验公式误差 <25%；(2) 池火灾火焰高度 vs Thomas 公式误差 <20%；(3) 热辐射通量 vs 实验值误差 <30%；(4) 质量守恒误差 <2%；(5) pytest 单元测试覆盖。",
+     "dependencies_hint": "依赖 TensorFVM 现有不可压求解器扩展为多组分+浮力；依赖湍流模型（k-ε 或 LES）；可选依赖 TensorLBM 浮力扩散模块互裁。",
+     "is_maturity": false
+    },
+    {
+     "title": "腐蚀退化时变结构可靠度：DNV-RP-C205 腐蚀模型 + 板格极限承载耦合 + 时变失效概率计算（FORM/SORM）",
+     "anchor": "NEW: 检索 3707 条提案，'腐蚀/corrosion'仅 4 条且均为涂层防护经验公式；'可靠度/reliability'仅 4+5 条且均为静可靠度；'退化/degradation'14 条但全为疲劳退化；'时变/time-variant'命中 0 条。无任何腐蚀退化耦合结构可靠度实现。船舶运营 25+ 年，板厚因腐蚀逐年减薄，结构承载能力时变下降，但本生态零覆盖。",
+     "repo": "ship-performance-platform",
+     "physics_domain": "结构/时变可靠度",
+     "why_frontier": "三重检索证据：①提案池'corrosion'命中 4 条（均为涂层/阴极保护经验公式）、'time-variant reliability'命中 0 条、'degradation'14 条（全为疲劳裂纹扩展）；②节点库'腐蚀'命中 4 次（均为防护涂层）、'时变可靠度'命中 0 次；③ship-performance-platform 现有能力：板格极限承载（m11340 Smith 方法），但无腐蚀退化/时变可靠度模块。与 m12512 提案对照：其'局限工件机器可读化'是平台治理机制，本提案是腐蚀退化时变可靠度——领域不同（平台机制 vs 结构可靠度）、物理对象不同（局限工件 vs 腐蚀板格）、方法论不同（schema 定义 vs FORM/SORM 可靠度分析）。",
+     "goal": "物理目标：在 ship-performance-platform 实现腐蚀退化时变结构可靠度分析——(1) 腐蚀模型：DNV-RP-C205 腐蚀速率公式 c = c_0 + k × t^n，考虑舱室类型与环境条件；(2) 时变承载能力：耦合 m11340 板格极限承载模块，计算腐蚀后板厚 t(t) = t_0 - 2c(t)，极限强度 σ_u(t)；(3) 时变可靠度：FORM 计算时变可靠度指标 β(t) = (μ_R(t) - μ_S) / sqrt(σ_R(t)^2 + σ_S^2)；(4) 失效概率：P_f(t) = Φ(-β(t))，设计寿命 25 年内 P_f < 1e-4。实现路径：新增 module reliability/time_variant.py，实现 FORM（Rackwitz-Fiessler 算法）；耦合 m11340 弹塑性坍塌模块计算时变抗力。验收判据：(1) 腐蚀模型验证 vs DNV-RP-C205 表格值误差 <10%；(2) 时变承载能力 vs 商业软件对标误差 <5%；(3) FORM 可靠度标准算例 β vs 解析解误差 <1%；(4) 25 年 P_f(t) 单调递增、P_f(25) < 1e-4；(5) 灵敏度分析：腐蚀速率参数 Sobol 指数 >0.5。",
+     "dependencies_hint": "依赖 m11340 弹塑性坍塌模块（Smith 方法板格极限承载）；依赖载荷效应模块（波浪弯矩极值分布）；可选依赖现有静可靠度模块。",
+     "is_maturity": true
+    }
+   ],
+   "dedup_method": "对照 3707 条提案标题关键词扫描（SOLAS/分舱/伴随/adjoint/碰撞/collision/Johnson-Cook/LNG/火灾/腐蚀/corrosion/时变/time-variant 各 <10 次命中）、4493 条节点名扫描（破损稳性/形状优化/显式动力学/浮力扩散/时变可靠度 各 0-1 次命中）、verified/ 目录扫描（零相关案例）、m12512 提案 5 条逐条比对（物理对象/方法论/求解器均不同）",
+   "frontier_rationale": "5 条提案覆盖 5 个低覆盖物理域（破损稳性/形状优化/碰撞损伤/火灾安全/时变可靠度），各域提案数 <10 条（占比 <0.3%），节点库命中 0-1 次，verified/ 零案例。与 m12512 提案无重叠：m12512 聚焦平台治理机制（终态语义/新颖性门/局限工件）与冰区 DEM 续跑，本提案聚焦船舶结构/安全/优化领域能力缺口。"
+  }
+ },
+ {
+  "path": "/root/tp-agent/proposals/p9127/w1/prop-12512.json",
+  "doc": {
+   "proposals": [
+    {
+     "title": "战役终态语义与关闭证书门：把 infra 崩溃（ENOSPC/OOM/超时）与物理失败分离记账、自动重投，并对『零交付即关闭』说不（零领域语义平台机制）",
+     "anchor": "NEW: 既有『工作树容量治理』与『平台自主续航运维军成熟化（工作树GC+磁盘压力门）』节点只做可达性证明回收/恢复演练/耗尽预测；『honest-FAIL 清偿编排器』治理报告误差行的后继节点——三者都不做终态分类，infra 崩溃被写成 failed 并计入成功率分母。KPI-SUCCESS-90 只给数字目标，未定义分母剔除规则，更无反粉饰负控。",
+     "repo": "TensorPlatform",
+     "physics_domain": "平台运行共性机制（任务机 / 战役 DAG 终态语义与关闭门），零领域语义",
+     "why_frontier": "证据三层：①本轮实测 SQL——plan 9127 共 11 节点，10 个 tensor_dev_missions.status=failed 且 checks.gate=worker-crash、reason 全为 'No space left on device'（worktree prepare 阶段即死，head_commit 为空），对应 /root/tp-agent/work/m11337..m11348 工作目录不存在＝零物理交付；仅 m11340 成功。②机制检索——3603 条提案标题 / 4493 条节点名中『战役关闭』『交付存在』『artifact 存在』零命中；『工作树容量』命中 10 次但语义全是回收/预测，无一做终态分类或关闭门。③现实后果——本次提案任务的输入要求『逐单读验收报告的局限/下一步』，实际 10 单无报告可读；成功率 KPI 落在 0.7994（目标 0.9），其中大部分欠账是基础设施而非难度。该问题与本波证据同寿命，早期提案不可能针对它。",
+     "goal": "① 语义层：定义 node 终态四分类 {delivered, physics_fail, infra_crash, cancelled} 与判定函数——delivered ⇔ 分支提交存在 + ≥1 evidence 工件(sha256) + report_id 非空；infra_crash ⇔ checks.gate∈{worker-crash} 或 reason 命中症状签名表；physics_fail ⇔ 有报告且判据未过。症状签名表（ENOSPC/OOM/timeout/llm_error/git-fetch）落 config/failure_signatures.yaml，词表经配置注入，代码零硬编码。② 记账层：SQL 视图 v_node_terminal 全库复算；成功率分母= kernel_eligible(delivered+physics_fail)，infra_crash 不计入但单列 infra_crash_rate 并设 5% 告警线（世界病了≠任务难了）。③ 重投层：infra_crash 进 requeue 队列（幂等键 mission_id+attempt，重投预算 2，退避可配），派发时携带一次取证快照。④ 关闭门：plan 关闭/聚合前必须产出 closure_certificate.json（每节点分类+证据指针+未决项），存在 attempt<预算 的 infra_crash 节点即拒绝关闭（退出码非 0）。⑤ 反粉饰负控（硬）：注入 3 条『真物理失败』夹具（有报告、误差表超阈），断言仍在分母内、成功率仍 <90%；若实现把所有失败都归给 infra_crash，负控转红。验收判据：pytest 全绿；症状分类器对 20 条合成 stderr 夹具 20/20；只读重放 plan 9127 输出与预期 JSON 逐字段一致（10 infra_crash + 1 delivered=11340）；closure gate 对 9127 拒绝并列出 10 条未决项、对合成全交付 plan 放行；两种口径成功率均可 SQL 复算；域词表扫描证明零领域语义。",
+     "dependencies_hint": "只读复用 campaign_nodes / tensor_dev_missions / 报告表；需 owner 许可在 dispatcher 派发侧加 requeue 状态机（只 INSERT/UPDATE，不改表结构）；全库复算属重计算，按纪律递交集群 run，不压 :8010 控制面。",
+     "is_maturity": false
+    },
+    {
+     "title": "提案播种前的三重检索机器门（Novelty Gate）：把 m7662『10 个新想法全被判死』与本次 3603 提案 × 4493 节点的人工检索成本，变成可标定可复审的去重裁决器",
+     "anchor": "NEW: 提案治理已有『提案寿命账本与孤儿复活器』（播种/被拒/滞留漏斗统计）与『孤儿能力审计』（复用网络）——都是事后统计；无任何机制在播种前对同一提案做 锚点(slug)/节点/提案 三重检索并输出可复算的重复判定依据。m7662 陷阱记录的整类判死，就是该缺失的代价。",
+     "repo": "TensorPlatform",
+     "physics_domain": "平台机制（提案治理 / 证据去重），零领域语义",
+     "why_frontier": "本次任务实测：为让 4-6 条提案不重复，必须人工 grep 3603 条提案标题 + 4493 条节点名、覆盖 60+ 关键词（MMG/参数横摇/Mathieu/砰击/消波/POLARIS/守恒映射/独立复核…），结果发现多数题目被整类占满（POLARIS 16 条提案/7 节点，压力-面积律 8 节点，数值波浪水池 3+ 条），只有少数角度（bit-exact、可作业包络、战役关闭）是真空——证明去重是当前最贵环节且纯人肉。机制检索对照：『去重』类节点零命中，而『孤儿/归因/容量/复核』类均有命中；孤儿(未被引用)与重复(能力已存在)判据完全不同，不能互相顶替。",
+     "goal": "实现 tools/novelty_gate.py + 配置：① 语料构建——从 DB 抽 feature_ledger(slug,title)、campaign_nodes(name,goal)、proposals/*.json(title,goal) 三源，中文用字符 3-gram、英文用词干，落 corpus manifest（行数+sha256 可复算）。② 三段判定——slug 精确/近义 → 节点 top-k → 提案 top-k，输出 {verdict: NEW|DUPLICATE|EXTEND, hit{sources:[slug,node,proposal], id, score, snippet}}；EXTEND 表示『可站在其上深化』，必须给出被深化的 id（禁止只报重复不给出路）。③ 标定——60 条标注夹具（20 条直接复制既有节点名=重复、20 条同义改写=重复、20 条确证新题=NEW），调阈值使 P、R 均 ≥0.9，混淆矩阵落 artifacts/。④ 反抄袭负控——把 P357 的 11 个节点名 1:1 输入，必须 11/11 判 DUPLICATE。⑤ 接入——仲裁播种脚本预检软门（可配阻断）+ novelty_audit 审计表；提案 JSON schema 强制 anchor 字段：非 NEW: 前缀必须在 feature_ledger 中真实存在（锚点真实性校验）。验收判据：60 条夹具 P≥0.9 R≥0.9（报混淆矩阵）；P357 11/11 DUPLICATE；feature_ledger 全部 slug 反查 100% 命中（无幽灵锚点）；本轮 5 条提案经 gate 全判 NEW 且给出最近邻 top1 与相似度供人工复核；域词表扫描证明语料/配置不含硬编码领域词条。",
+     "dependencies_hint": "只读 DB + proposals 目录；与『提案寿命账本』节点互补（处方层 vs 统计层），可复用其抽取器；纯 CPU 轻量，无需集群。",
+     "is_maturity": false
+    },
+    {
+     "title": "冰级→结构能力的反演：从 IACS PC 冰带载荷与板格极限承载反解『可作业冰况包络』(h_ice, C_ice, V)，并与 POLARIS 风险指数双向互裁",
+     "anchor": "NEW: 池内与节点库的冰区链几乎全是『载荷→响应』正向（压力-面积律×板格、Lindqvist/Keinonen 阻力、冰带校核）；检索『可作业』『operational envelope』『冰区船级』『PC7』『ICE-1A』零命中。没有能力回答船长真正的问题：给定冰级与本船结构，我能进多厚的冰、多密的冰、跑多快？",
+     "repo": "ship-performance-platform",
+     "physics_domain": "冰区航行（结构-冰载荷-操作限制：IACS PC 冰带 / Polar Code 操作限制决策）",
+     "why_frontier": "检索 4493 条节点名：IACS 命中 69 次、压力-面积律 8 次，全部是正向校核；POLARIS 类提案 16 条/节点 7 个，全部是风险指数正向查表，没有任何一条把结构承载能力反演成作业包络并与 POLARIS 闭环互裁（『可作业/operational envelope/限制作业/冰区船级/决策支持』逐一扫过，零或近零命中）。这是 BP §8.2 冰区航行全流程 POC 唯一缺的决策环：现有链能算阻力、能算载荷，算不出操作边界。",
+     "goal": "① 正向规范实现：IACS PC 冰带设计载荷 p_avg=c·A^(-0.3)（系数/指数由规范工件注入，不写死）+ 板格最小厚度/屈服与屈曲校核（复用已交付 structure.ice.plate_beam_ultimate）。② 冰载荷模型：给定 (h_ice, C_ice, V) 由既有力族（Lindqvist + 接触压分配）算设计压力，适用域外 fail-closed。③ 反演：在 (h_ice, C_ice, V) 网格上求利用率 u=σ/σ_allow≤1 的可行域边界，输出 operational_envelope.json（含最不利点与 ∂u/∂h 敏感度）。④ 互裁：同一网格上比对 POLARIS 风险等级（RIV/RIO 查表工件注入），输出一致率并逐条列出全部不一致格点，禁止取交集/并集糊过去。⑤ 口径纪律：规范缺项、经验公式越界必须输出 NOT_SUPPORTED，不许外推。验收判据：规范载荷公式 vs 规范给定算例逐点误差 <1%；板格极限承载 vs 既有能力同算例误差 ≤5%；单调性断言——h_ice 单调增 ⇒ u 单调不减（200 网格点违例 0）；极限一致性——h_ice→0 时 u≤1e-3，C_ice→0 时须判 NOT_SUPPORTED（不得返回无穷大包络）；与 POLARIS 一致率 ≥70% 且不一致格点全部列出并分类根因；3 个算例（1 公开冰级船 + 2 合成）给 u 数值表与图。",
+     "dependencies_hint": "依赖 structure.ice.plate_beam_elastic/ultimate 两个 REAL 能力与冰阻力族（C1-ICE-RESIST）；POLARIS 查表工件需从规范文本抽取成 JSON（不硬编码）；网格反演属重计算，递交集群。",
+     "is_maturity": false
+    },
+    {
+     "title": "TensorDEM 长时程冰场的『可续跑确定性』契约：bit-exact 断点续跑、跨进程数统计等价、与 Hertz 临界时间步稳定性边界的标定",
+     "anchor": "NEW: 检索『bit-exact』在全池 3603 提案 + 4493 节点零命中，『临界时间步』0 节点命中；确定性与断点各仅 3-5 条且都在 LBM/求解器口径，DEM 侧没有任何一条把『续跑后 state_digest 逐位一致』当门。P357 的 DEM 冰筏节点 m11344 正是被 infra 崩溃打成零交付，长时程重跑成本就是痛点本身。",
+     "repo": "TensorDEM",
+     "physics_domain": "颗粒离散元数值完整性（冰-结构长时程仿真：冰筏堆积 / 航道清空）",
+     "why_frontier": "冰区 DEM 长时程（1e5–1e6 步）在本生态是常态，却无续跑契约：任何崩溃都从头跑，这正是本波 m11344 的实际代价。临界时间步与接触刚度 k_n 的关系（dt_crit ∝ sqrt(m_eff/k_n)）无人标定，稳定性靠调参试错。『断点/续跑/checkpoint』各 3-5 条提案均未定义 digest 级判据，且都无跨进程数等价这一层。",
+     "goal": "① 续跑：checkpoint 序列化（位置/速度、RNG 状态、接触图、时间步、事件队列）+ 恢复路径；单进程 1e4 步连续跑 vs 4×2.5k 步续跑，state_digest（全量位置/速度 sha256）逐位相等。② 跨进程数：1 vs 4 rank 同工况，动能/接触力链统计量 KS 检验 p>0.05，力链谱前 10 峰相对差 <5%（统计等价，不苛求 bit-exact，区别写清）。③ 稳定性边界：Hertz k_n 扫描 4 档 × dt 扫描，实测失稳阈值 vs 解析 dt_crit=α·sqrt(m_eff/k_n)，报 α 与拟合 R²。④ fail-closed：dt>dt_crit 时拒绝运行并给出建议 dt（不许静默爆炸）。验收判据：续跑 digest 相等（两个 digest 数值入报告）；4 vs 1 rank KS p>0.05 且前 10 峰 <5%；dt_crit 拟合 R²≥0.98 且 α∈[0.1,1.0]；超界 dt 返回 typed error 且退出码非 0；pytest 回归全绿并在 loong64 集群实测。",
+     "dependencies_hint": "与『跨指令集浮点可复现性』提案互补（那条管 ISA 差异，本条管续跑/秩数差异）；DEM 长时程扫描需集群（128 核 × 分片）。",
+     "is_maturity": false
+    },
+    {
+     "title": "局限工件的机器可读化与谱系继承门：把『局限驱动』从口号变成 schema + 提取器 + 播种门（P357 全波 10/11 节点继承的其实是空局限）",
+     "anchor": "NEW: 『honest-FAIL/WITHHELD 清偿编排器』治理判决后的清偿，『能力台账自动升账』治理证据升级——都不以『父节点局限工件』作为播种输入；『局限/下一步』目前只活在报告 markdown 自由文本里，机器不可读。本次任务要求『逐单读验收报告的局限节』而我 10 单读不到，即该缺口的直接后果。",
+     "repo": "TensorPhysics",
+     "physics_domain": "科研流程组织（谱系 / 验收判据，零领域语义）",
+     "why_frontier": "plan 9127 标题就叫『局限驱动前沿拓展』，但 11 个节点无一引用机器可读的父局限工件（goal 中的局限全是自然语言复述），唯一成功的 m11340 产物也未回填成可继承工件。机制检索对照：『清偿/归因/复活/升账』类节点均有命中，而『局限工件 / limitation artifact / 继承门』零命中——现有机制全部作用在『判决之后』或『证据之上』，没有作用在『下一波播种的输入』上；lineage_coverage 实测 0.8199 vs 目标 1 也正缺一个可继承工件的计量口径。",
+     "goal": "① schema：limitation.schema.json（parent_node, quantity, benchmark_ref+sha256, measured, reference, error_pct, threshold_pct, verdict, why_open, reproduce_cmd, artifacts[]）。② 提取器：从报告 markdown『误差判定』表与六要素 JSON 自动抽候选局限 → artifacts/limitations/<node>.json；抽不到必须报 missing_fields，不许静默写空。③ 播种门：提案/节点 goal 声明继承时必须引用 parent limitation id，无引用的『继承』声明→软门告警 + 审计记录。④ 覆盖率计量：全库节点的工件覆盖率 / 可继承率 / 被继承率三指标入台账（SQL 可复算），服务谱系完整性 KPI。⑤ 回填：对 plan 9127 唯一成功节点 m11340 + 近期已交付节点自动回填并出审计报告。验收判据：10 条真实报告样例 10/10 抽取成功且字段齐全（jsonschema 校验）；三指标 SQL 可复算并给出基线/目标；『假继承』夹具 3/3 被门拦下告警；回填结果显示 plan 9127 可继承工件 1/11，其余 10 条给出 infra_crash 原因指针（与提案 1 的分类器一致）；域词表扫描证明零领域语义。",
+     "dependencies_hint": "依赖提案 1 的终态分类器（区分『无工件因崩溃』与『无工件因未写』）；复用报告六要素表与既有 evidence 表；轻量，无需集群。",
+     "is_maturity": false
+    }
+   ]
+  }
+ },
+ {
+  "path": "/root/tp-agent/proposals/p9127/w2/agg-m34190.json",
+  "doc": {
+   "plan_id": 9535,
+   "parent_plan": 9127,
+   "wave": 2,
+   "arbiter_mission": 34190,
+   "proposers": [
+    12510,
+    12512
+   ],
+   "total_proposals_ingested": 10,
+   "aggregation": "10 提案全保留（无真重叠）；依赖链 n08→n06、n07→n08；成熟化单 3 条（n05/n06/n08）",
+   "nodes": [
+    {
+     "ext_id": "p9127w2-n01-solas-damage-stability",
+     "repo": "ship-performance-platform",
+     "src": [
+      12510
+     ],
+     "maturity": false,
+     "name": "SOLAS 概率破损稳性完整计算链：破损案例枚举+progressive flooding+A-index/s-index 对标",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n02-adjoint-wave-resistance",
+     "repo": "TensorBEM",
+     "src": [
+      12510
+     ],
+     "maturity": false,
+     "name": "伴随法波浪阻力形状优化：离散伴随方程+梯度精度验证+Series 60 船艏减阻 30% 示范",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n03-ship-ice-collision",
+     "repo": "TensorFEM",
+     "src": [
+      12510
+     ],
+     "maturity": false,
+     "name": "船-冰碰撞显式动力学与延性损伤：Johnson-Cook 本构+能量守恒审计+Carney 冰 crushing 实验对标",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n04-lng-fire-safety",
+     "repo": "TensorFVM",
+     "src": [
+      12510
+     ],
+     "maturity": false,
+     "name": "LNG 泄漏扩散与池火灾安全分析：浮力气体扩散+燃烧模型+LNG 池火灾实验对标（DNV-RP-C405）",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n05-corrosion-reliability",
+     "repo": "ship-performance-platform",
+     "src": [
+      12510
+     ],
+     "maturity": true,
+     "name": "成熟化：腐蚀退化时变结构可靠度——DNV-RP-C205 腐蚀模型+板格极限承载耦合+FORM/SORM 时变失效概率",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n06-terminal-state-gate",
+     "repo": "TensorPlatform",
+     "src": [
+      12512
+     ],
+     "maturity": true,
+     "name": "成熟化：战役终态语义与关闭证书门——infra 崩溃与物理失败分离记账+自动重投+对零交付即关闭说不",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n07-novelty-gate",
+     "repo": "TensorPlatform",
+     "src": [
+      12512
+     ],
+     "maturity": false,
+     "name": "提案播种前的三重检索机器门（Novelty Gate）：slug/节点/提案三段判定+可标定可复审的去重裁决器",
+     "deps": [
+      "p9127w2-n08-limitation-artifact"
+     ]
+    },
+    {
+     "ext_id": "p9127w2-n08-limitation-artifact",
+     "repo": "TensorPhysics",
+     "src": [
+      12512
+     ],
+     "maturity": true,
+     "name": "成熟化：局限工件的机器可读化与谱系继承门——limitation schema+提取器+播种门",
+     "deps": [
+      "p9127w2-n06-terminal-state-gate"
+     ]
+    },
+    {
+     "ext_id": "p9127w2-n09-ice-envelope-inversion",
+     "repo": "ship-performance-platform",
+     "src": [
+      12512
+     ],
+     "maturity": false,
+     "name": "冰级→结构能力的反演：IACS PC 冰带载荷与板格极限承载反解可作业冰况包络(h_ice,C_ice,V)+POLARIS 双向互裁",
+     "deps": []
+    },
+    {
+     "ext_id": "p9127w2-n10-dem-resume-determinism",
+     "repo": "TensorDEM",
+     "src": [
+      12512
+     ],
+     "maturity": false,
+     "name": "TensorDEM 长时程冰场的可续跑确定性契约：bit-exact 断点续跑+跨进程数统计等价+Hertz 临界时间步稳定性边界标定",
+     "deps": []
+    }
+   ]
+  }
+ }
+]
