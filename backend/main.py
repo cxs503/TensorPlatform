@@ -443,6 +443,14 @@ app.include_router(misc.router, prefix="/api/v1")
 # ── 科研运行台（HPC + AI agent 操作面）──
 app.include_router(tensor.router, prefix="/api/v1")
 
+
+# ── m34265: Reference Anchors (uncertainty floor gate) ─────────────────────
+try:  # pragma: no cover - 环境相关
+    from api.domain.reference_anchors import router as _ref_anchors_router
+    app.include_router(_ref_anchors_router, prefix="/api/v1")
+    logger.info("reference-anchors API mounted at /api/v1/reference-anchors")
+except Exception:  # pragma: no cover
+    logger.warning("reference-anchors API not mounted", exc_info=True)
 # ── 能力注册表（owner 令 11-16 微服务式动态注册）：agent 实时查家底 /
 # TensorPhysics 可调用清单 / 看板成熟度三态（成熟/开发中/未开发）──
 from api import tensor_capabilities as _tensor_capabilities  # noqa: E402

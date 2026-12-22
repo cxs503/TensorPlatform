@@ -17,6 +17,7 @@ __all__ = [
     "ship_samples_router",
     "coupling_clock_sync_router",
     "ice_uq_router",
+    "reference_anchors_router",
 ]
 
 

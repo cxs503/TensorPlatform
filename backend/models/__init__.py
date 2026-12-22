@@ -54,3 +54,9 @@ try:
     )
 except ImportError:
     pass
+
+# ── m34265: Reference Anchors (uncertainty floor registration) ──
+try:
+    from models.reference_anchors import ReferenceAnchor
+except ImportError:
+    pass
