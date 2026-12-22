@@ -1,0 +1,700 @@
+{
+  "contract": "mission_lsm_table",
+  "version": 1,
+  "derived_from": [
+    "backend/contracts/mission_state_machine.v1.json",
+    "backend/contracts/mission_status_vocab.v1.json"
+  ],
+  "initial": "queued",
+  "states": [
+    "queued",
+    "claimed",
+    "running",
+    "awaiting_acceptance",
+    "awaiting_pr_merge",
+    "succeeded",
+    "failed",
+    "stopped",
+    "revoked",
+    "suspended",
+    "reopened",
+    "orphan"
+  ],
+  "terminal": [
+    "failed",
+    "orphan",
+    "revoked",
+    "stopped",
+    "succeeded"
+  ],
+  "workable": [
+    "queued",
+    "claimed",
+    "running"
+  ],
+  "audited_retry_edges": [
+    "succeeded->queued",
+    "failed->queued",
+    "stopped->queued"
+  ],
+  "edges": [
+    {
+      "from": "queued",
+      "to": "claimed",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1090,
+          "function": "claim_mission",
+          "snippet": "SET status = 'claimed', claim_token = :tok, claimed_by = :agent,"
+        }
+      ]
+    },
+    {
+      "from": "queued",
+      "to": "suspended",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 129,
+          "function": "suspend_mission",
+          "snippet": "SET status = 'suspended',"
+        }
+      ]
+    },
+    {
+      "from": "queued",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "queued",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "queued",
+      "to": "orphan",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 953,
+          "function": "process_orphan_queue",
+          "snippet": "SET status = 'orphan', finished_at = now(),"
+        }
+      ]
+    },
+    {
+      "from": "claimed",
+      "to": "running",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1344,
+          "function": "start_mission",
+          "snippet": "text(\"UPDATE tensor_dev_missions SET status='running', heartbeat_at=now() WHERE id=:mid\"),"
+        }
+      ]
+    },
+    {
+      "from": "claimed",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "claimed",
+      "to": "suspended",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 129,
+          "function": "suspend_mission",
+          "snippet": "SET status = 'suspended',"
+        }
+      ]
+    },
+    {
+      "from": "claimed",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "claimed",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "claimed",
+      "to": "orphan",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "claimed",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 980,
+          "function": "process_orphan_queue",
+          "snippet": "SET status = 'failed', finished_at = now(),"
+        }
+      ]
+    },
+    {
+      "from": "running",
+      "to": "awaiting_acceptance",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1648,
+          "function": "complete_mission",
+          "snippet": "SET status = 'awaiting_acceptance', claim_token = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "running",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 980,
+          "function": "process_orphan_queue",
+          "snippet": "SET status = 'failed', finished_at = now(),"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "running",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "running",
+      "to": "suspended",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 129,
+          "function": "suspend_mission",
+          "snippet": "SET status = 'suspended',"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "running",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "running",
+      "to": "orphan",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_acceptance",
+      "to": "succeeded",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_acceptance",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_acceptance",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_acceptance",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_acceptance",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_acceptance",
+      "to": "suspended",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_pr_merge",
+      "to": "succeeded",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 566,
+          "function": "pr_gate_mission",
+          "snippet": "SET status = :st, result = CAST(:result AS jsonb)"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_pr_merge",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 566,
+          "function": "pr_gate_mission",
+          "snippet": "SET status = :st, result = CAST(:result AS jsonb)"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_pr_merge",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 725,
+          "function": "custody_requeue_mission",
+          "snippet": "SET status = 'queued', claim_token = NULL, claimed_by = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_pr_merge",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "awaiting_pr_merge",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "awaiting_pr_merge",
+      "to": "orphan",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "succeeded",
+      "to": "awaiting_pr_merge",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 566,
+          "function": "pr_gate_mission",
+          "snippet": "SET status = :st, result = CAST(:result AS jsonb)"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "succeeded",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 566,
+          "function": "pr_gate_mission",
+          "snippet": "SET status = :st, result = CAST(:result AS jsonb)"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "succeeded",
+      "to": "reopened",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1383,
+          "function": "reopen_mission",
+          "snippet": "SET status = :tgt, reopened_from = :frm, reopen_ref = :ref,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "succeeded",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1676,
+          "function": "complete_mission",
+          "snippet": "SET status = :st, finished_at = now(), claim_token = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1929,
+          "function": "refill_mission",
+          "snippet": "SET status = 'queued', claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "failed",
+      "to": "reopened",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1383,
+          "function": "reopen_mission",
+          "snippet": "SET status = :tgt, reopened_from = :frm, reopen_ref = :ref,"
+        }
+      ]
+    },
+    {
+      "from": "failed",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1929,
+          "function": "refill_mission",
+          "snippet": "SET status = 'queued', claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "stopped",
+      "to": "reopened",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1383,
+          "function": "reopen_mission",
+          "snippet": "SET status = :tgt, reopened_from = :frm, reopen_ref = :ref,"
+        }
+      ]
+    },
+    {
+      "from": "stopped",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        },
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1929,
+          "function": "refill_mission",
+          "snippet": "SET status = 'queued', claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "revoked",
+      "to": "reopened",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1383,
+          "function": "reopen_mission",
+          "snippet": "SET status = :tgt, reopened_from = :frm, reopen_ref = :ref,"
+        }
+      ]
+    },
+    {
+      "from": "suspended",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 239,
+          "function": "resume_mission",
+          "snippet": "SET status = 'queued',"
+        },
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "suspended",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "suspended",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "suspended",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "reopened",
+      "to": "queued",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1448,
+          "function": "release_reopened_mission",
+          "snippet": "SET status = :tgt, claim_token = NULL, claimed_by = NULL,"
+        }
+      ]
+    },
+    {
+      "from": "reopened",
+      "to": "suspended",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "reopened",
+      "to": "stopped",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_missions.py",
+          "line": 1760,
+          "function": "stop_mission",
+          "snippet": "SET status = 'stopped', finished_at = now()"
+        }
+      ]
+    },
+    {
+      "from": "reopened",
+      "to": "revoked",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "reopened",
+      "to": "failed",
+      "in_contract": true,
+      "code_sites": []
+    },
+    {
+      "from": "orphan",
+      "to": "reopened",
+      "in_contract": true,
+      "code_sites": [
+        {
+          "file": "backend/api/tensor_mission_lifecycle.py",
+          "line": 1383,
+          "function": "reopen_mission",
+          "snippet": "SET status = :tgt, reopened_from = :frm, reopen_ref = :ref,"
+        }
+      ]
+    }
+  ],
+  "edge_count": 49
+}
