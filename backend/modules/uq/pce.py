@@ -211,27 +211,39 @@ def fit_pce(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
 
 def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
                        max_order: int = 5, n_folds: int = 5) -> Tuple[PCEModel, int]:
-    """Find optimal PCE order using cross-validation."""
-    best_order = 1
+    """Select order with held-out K-fold error, then refit on all samples."""
+    from math import comb
+
+    X = np.asarray(X, dtype=float)
+    Y = np.asarray(Y, dtype=float)
+    if (X.ndim != 2 or X.shape[1] < 1 or Y.shape != (X.shape[0],)
+            or len(basis_types) != X.shape[1] or not np.isfinite(X).all()
+            or not np.isfinite(Y).all() or isinstance(n_folds, bool)
+            or not isinstance(n_folds, (int, np.integer))
+            or not 2 <= n_folds <= X.shape[0] or isinstance(max_order, bool)
+            or not isinstance(max_order, (int, np.integer)) or max_order < 1):
+        raise ValueError("Invalid PCE cross-validation inputs")
+
+    n_samples, n_params = X.shape
+    folds = np.array_split(np.random.default_rng(0).permutation(n_samples), n_folds)
+    best_order = None
     best_error = float('inf')
-    best_model = None
-    
+    min_train = n_samples - max(len(fold) for fold in folds)
     for order in range(1, max_order + 1):
-        errors = []
-        for i in range(len(Y)):
-            X_train = np.delete(X, i, axis=0)
-            Y_train = np.delete(Y, i)
-            X_test = X[i:i+1]
-            Y_test = Y[i]
-            
-            model = fit_pce(X_train, Y_train, basis_types, order=order)
-            pred = model.predict(X_test)
-            errors.append((pred - Y_test)**2)
-            
-        mean_error = np.mean(errors)
+        if comb(n_params + order, order) > min_train:
+            break  # Higher degrees cannot have enough training rows either.
+        squared_error = 0.0
+        for held_out in folds:
+            train = np.ones(n_samples, dtype=bool)
+            train[held_out] = False
+            model = fit_pce(X[train], Y[train], basis_types, order=order)
+            residual = model.predict(X[held_out]) - Y[held_out]
+            squared_error += float(residual @ residual)
+        mean_error = squared_error / n_samples
         if mean_error < best_error:
             best_error = mean_error
             best_order = order
-            best_model = model
-            
-    return best_model, best_order
+
+    if best_order is None:
+        raise ValueError("No PCE order has enough cross-validation training samples")
+    return fit_pce(X, Y, basis_types, order=best_order), best_order
