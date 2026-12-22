@@ -85,6 +85,9 @@ class QRBlindVerifier:
 
         Returns True if asset integrity is confirmed.
         """
+        # Bind the supplied digest to current content before trusting the envelope.
+        if asset.sha256 != asset.compute_sha256():
+            return False
         actual_blind = QRBlindVerifier.compute_blind_hash(asset)
         return actual_blind == expected_blind
 
@@ -125,6 +128,11 @@ class QRBlindVerifier:
         except (ValueError, TypeError):
             issues.append("invalid_timestamp")
             confidence -= 0.2
+
+        # A digest mismatch is an integrity failure, not a soft heuristic.
+        if asset.sha256 != asset.compute_sha256():
+            issues.append("sha256_mismatch")
+            confidence = 0.0
 
         return {
             "fabricated": confidence < 0.5,
