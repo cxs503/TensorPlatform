@@ -120,15 +120,17 @@ class TrustStateMachine:
                     f"Producer '{producer}' cannot self-review entry '{entry_id}'"
                 )
 
-        # Check valid upgrade path
-        if from_enum and from_enum != to_enum:
-            if from_enum in self.VALID_UPGRADES and self.VALID_UPGRADES[from_enum] == to_enum:
-                pass  # Valid upgrade
-            else:
-                # Allow explicit transitions (including downgrades or jumps)
-                # but in production we might want to enforce strict ordering.
-                # For now, allow but log.
-                pass
+        # Entries must begin in production; upgrades cannot skip states.
+        if from_enum is None:
+            if to_enum != TrustState.PRODUCTION:
+                raise TrustTransitionError("Initial state must be production")
+        else:
+            order = tuple(TrustState)
+            if (order.index(to_enum) > order.index(from_enum)
+                    and self.VALID_UPGRADES.get(from_enum) != to_enum):
+                raise TrustTransitionError(
+                    f"Invalid trust upgrade: {from_enum.value} → {to_enum.value}"
+                )
 
         # Evidence hash required for evidence→reviewed
         if from_enum == TrustState.EVIDENCE and to_enum == TrustState.REVIEWED:
