@@ -33,7 +33,7 @@ def generate_synthetic_data(
     - 其中 artifact none: ~25% (自称成功但工件不可证)
     - failed/stopped/revoked: ~16%
     """
-    random.seed(seed)
+    rng = random.Random(seed)
     missions = []
 
     repos = [
@@ -46,10 +46,10 @@ def generate_synthetic_data(
 
     for i in range(n_total):
         mission_id = 1000 + i
-        created = base_date + timedelta(days=random.randint(0, 10), hours=random.randint(0, 23))
+        created = base_date + timedelta(days=rng.randint(0, 10), hours=rng.randint(0, 23))
 
         # 状态分布
-        r = random.random()
+        r = rng.random()
         if r < 0.84:
             status = "succeeded"
         elif r < 0.90:
@@ -60,14 +60,14 @@ def generate_synthetic_data(
             status = "revoked"
 
         # task_key
-        if random.random() < 0.6:
+        if rng.random() < 0.6:
             task_key = f"repro-m{mission_id}"
-        elif random.random() < 0.5:
+        elif rng.random() < 0.5:
             task_key = f"audit-{mission_id}"
         else:
             task_key = f"audit2-{mission_id}"
 
-        repo = random.choice(repos)
+        repo = rng.choice(repos)
 
         # 工件分布（仅 succeeded）
         artifact_level = ARTIFACT_NONE
@@ -77,30 +77,30 @@ def generate_synthetic_data(
         result_data = {}
 
         if status == "succeeded":
-            ar = random.random()
+            ar = rng.random()
             if ar < 0.55:
                 artifact_level = ARTIFACT_STRONG
-                worktree_exists = random.random() < 0.8
-                report_exists = random.random() < 0.8
-                head_commit = f"abc{random.randint(1000, 9999)}def"
+                worktree_exists = rng.random() < 0.8
+                report_exists = rng.random() < 0.8
+                head_commit = f"abc{rng.randint(1000, 9999)}def"
                 result_data = {
                     "changed_files": [f"docs/reports/m{mission_id}_report.md"],
                     "head_commit": head_commit,
                 }
             elif ar < 0.75:
                 artifact_level = ARTIFACT_MEDIUM
-                worktree_exists = random.random() < 0.3
-                report_exists = random.random() < 0.6
-                head_commit = f"abc{random.randint(1000, 9999)}def"
+                worktree_exists = rng.random() < 0.3
+                report_exists = rng.random() < 0.6
+                head_commit = f"abc{rng.randint(1000, 9999)}def"
                 result_data = {
                     "head_commit": head_commit,
                 }
             else:
                 artifact_level = ARTIFACT_NONE
-                worktree_exists = random.random() < 0.2
-                report_exists = random.random() < 0.3
+                worktree_exists = rng.random() < 0.2
+                report_exists = rng.random() < 0.3
                 # 部分有空的 head_commit（旧 schema）
-                if random.random() < 0.5:
+                if rng.random() < 0.5:
                     result_data = {}
                 else:
                     result_data = {"head_commit": None}
@@ -108,7 +108,7 @@ def generate_synthetic_data(
         # 失败根因
         root_cause = None
         if status == "succeeded" and artifact_level == ARTIFACT_NONE:
-            rc_r = random.random()
+            rc_r = rng.random()
             if rc_r < 0.38:
                 root_cause = ROOT_CAUSE_NO_ARTIFACT
             elif rc_r < 0.71:
@@ -119,7 +119,7 @@ def generate_synthetic_data(
                 root_cause = ROOT_CAUSE_LLM_ERROR
 
         goal = f"[REPRO] Verify claims of parent mission #{mission_id - 500}"
-        if random.random() < 0.3:
+        if rng.random() < 0.3:
             goal = f"[交差审计] m{mission_id - 500} 复现验证"
 
         m = MissionRow(
@@ -131,7 +131,7 @@ def generate_synthetic_data(
             runner="repro",
             model="repro-agent-default",
             created_at=created.isoformat(),
-            finished_at=(created + timedelta(hours=random.randint(1, 48))).isoformat(),
+            finished_at=(created + timedelta(hours=rng.randint(1, 48))).isoformat(),
             result=result_data,
             artifact_level=artifact_level,
             worktree_exists=worktree_exists,
