@@ -1,0 +1,88 @@
+{
+  "mission": "m34635",
+  "node": "p9051w2-n02",
+  "title": "Cross-solver field exchange contract verification",
+  "gates": {
+    "contract_pass_rate_required": 1.0,
+    "conservation_error_required": 0.01
+  },
+  "exchanges": [
+    {
+      "source": "lattice",
+      "destination": "volume",
+      "source_family": "box",
+      "destination_family": "box",
+      "source_cells": 1600,
+      "destination_cells": 400,
+      "contract_pass": true,
+      "source_contract_ok": true,
+      "dest_contract_ok": true,
+      "conservation": {
+        "q": 4.13002965160559e-14,
+        "e": 4.1300296516055823e-14
+      },
+      "max_conservation_error": 4.13002965160559e-14,
+      "source_violations": [],
+      "dest_violations": []
+    },
+    {
+      "source": "volume",
+      "destination": "element",
+      "source_family": "box",
+      "destination_family": "polygon",
+      "source_cells": 400,
+      "destination_cells": 100,
+      "contract_pass": true,
+      "source_contract_ok": true,
+      "dest_contract_ok": true,
+      "conservation": {
+        "q": 9.21485110438881e-15,
+        "e": 9.103828801926284e-15
+      },
+      "max_conservation_error": 9.21485110438881e-15,
+      "source_violations": [],
+      "dest_violations": []
+    },
+    {
+      "source": "element",
+      "destination": "lattice",
+      "source_family": "polygon",
+      "destination_family": "box",
+      "source_cells": 100,
+      "destination_cells": 1600,
+      "contract_pass": true,
+      "source_contract_ok": true,
+      "dest_contract_ok": true,
+      "conservation": {
+        "q": 1.7319479184152442e-14,
+        "e": 1.743050148661496e-14
+      },
+      "max_conservation_error": 1.743050148661496e-14,
+      "source_violations": [],
+      "dest_violations": []
+    }
+  ],
+  "metrics": {
+    "n_exchanges": 3,
+    "n_contract_passed": 3,
+    "contract_pass_rate": 1.0,
+    "max_conservation_error": 4.13002965160559e-14
+  },
+  "solvers": {
+    "lattice": {
+      "family": "box",
+      "n_cells": 1600,
+      "domain_measure": 0.9999999999999821
+    },
+    "volume": {
+      "family": "box",
+      "n_cells": 400,
+      "domain_measure": 0.9999999999999951
+    },
+    "element": {
+      "family": "polygon",
+      "n_cells": 100,
+      "domain_measure": 1.0000000000000007
+    }
+  }
+}

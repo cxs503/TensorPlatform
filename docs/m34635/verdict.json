@@ -1,0 +1,18 @@
+{
+  "mission": "m34635",
+  "checks": {
+    "contract_pass_rate": {
+      "value": 1.0,
+      "required": 1.0,
+      "op": ">=",
+      "pass": true
+    },
+    "conservation_error": {
+      "value": 4.13002965160559e-14,
+      "required": 0.01,
+      "op": "<=",
+      "pass": true
+    }
+  },
+  "overall": "PASS"
+}
