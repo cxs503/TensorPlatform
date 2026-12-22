@@ -96,3 +96,7 @@ router.include_router(platform_kpi_api_router)
 
 # ── P465W2-N10: Knowledge Governance Infrastructure (知识治理基础设施) ──
 router.include_router(knowledge_governance_router)
+
+# ── m34445: Capability Ledger Auto-Reconciler (能力台账自动对账与降级触发器) ──
+from api.capability_reconciliation import router as capability_reconciliation_router  # prefix="/tensor/capability/reconcile"
+router.include_router(capability_reconciliation_router)
