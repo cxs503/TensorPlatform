@@ -1,0 +1,51 @@
+{
+  "task_id": "cure-99d7623aabeb",
+  "kind": "capability_withheld",
+  "subject": "shiphull.generate",
+  "threshold_verbatim": "REAL",
+  "command": [
+    "python3",
+    "tools/cure_orchestrator/probes/probe_shiphull_generate.py"
+  ],
+  "started_at": "2026-12-22T20:07:27+0000",
+  "status": "executed",
+  "reason": null,
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "cb_volume_roundtrip",
+      "kind": "main",
+      "passed": true,
+      "detail": "displacement_volume=4200.1 vs Lpp·B·T·Cb=4200.0，相对误差=2.381e-05（判据 ≤1%）"
+    },
+    {
+      "name": "conv_reproducibility",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "两次独立调用结果逐字节一致（相对差 0 ≤1%）"
+    },
+    {
+      "name": "conv_refined_recheck",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "Cb∈{0.6,0.7,0.8} 三档复测，体积判据 ≤1% 全部仍 PASS（不降标复用）"
+    },
+    {
+      "name": "nc_cb_above_cm",
+      "kind": "negative",
+      "passed": true,
+      "detail": "Cb=0.99（>Cm）→ status=400，期望 4xx 拒绝"
+    },
+    {
+      "name": "nc_zero_length",
+      "kind": "negative",
+      "passed": true,
+      "detail": "Lpp=0 → status=400，期望 4xx 拒绝"
+    }
+  ],
+  "passed": true,
+  "evidence_sha256": "18fd5a6426f04e28212c2efaa3e704441ac288188924d52293ec7bebc7ac97d7",
+  "stdout_tail": "{\"checks\": [{\"name\": \"cb_volume_roundtrip\", \"kind\": \"main\", \"passed\": true, \"detail\": \"displacement_volume=4200.1 vs Lpp·B·T·Cb=4200.0，相对误差=2.381e-05（判据 ≤1%）\"}, {\"name\": \"conv_reproducibility\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"两次独立调用结果逐字节一致（相对差 0 ≤1%）\"}, {\"name\": \"conv_refined_recheck\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"Cb∈{0.6,0.7,0.8} 三档复测，体积判据 ≤1% 全部仍 PASS（不降标复用）\"}, {\"name\": \"nc_cb_above_cm\", \"kind\": \"negative\", \"passed\": true, \"detail\": \"Cb=0.99（>Cm）→ status=400，期望 4xx 拒绝\"}, {\"name\": \"nc_zero_length\", \"kind\": \"negative\", \"passed\": true, \"detail\": \"Lpp=0 → status=400，期望 4xx 拒绝\"}]}\n",
+  "stderr_tail": "",
+  "finished_at": "2026-12-22T20:07:28+0000"
+}

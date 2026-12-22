@@ -1,0 +1,101 @@
+{
+  "mission_id": 34573,
+  "scan": {
+    "audit_rows": 14,
+    "report_rows": 44,
+    "reports_sampled": 20,
+    "seed": 34573
+  },
+  "generate": {
+    "rows_total": 58,
+    "tasks_generated": 14,
+    "pass_rows_registered": 44,
+    "c2_violations": 0,
+    "c2_violation_details": [],
+    "c3_coverage": 1.0,
+    "c4_dedup_violation_rate": 0.0,
+    "c4_dedup_violations": 0
+  },
+  "execute": {
+    "executed": 4,
+    "deferred": 10,
+    "passed": 4,
+    "failed": 0
+  },
+  "upgrade": {
+    "ledger_stats": {
+      "entries": 14,
+      "upgraded": 4,
+      "honest_fail": 0,
+      "deferred": 10
+    },
+    "c5": {
+      "sql1_upgraded_total": 4,
+      "sql2_derived_total": 4,
+      "rel_diff": 0.0,
+      "per_subject": [
+        {
+          "subject": "calc.resistance",
+          "sql1": 1,
+          "sql2": 1
+        },
+        {
+          "subject": "geometry.hydro_curves",
+          "sql1": 1,
+          "sql2": 1
+        },
+        {
+          "subject": "shiphull.generate",
+          "sql1": 1,
+          "sql2": 1
+        },
+        {
+          "subject": "stdmodels.lookup",
+          "sql1": 1,
+          "sql2": 1
+        }
+      ],
+      "orphans_no_main_check": 0,
+      "orphans_no_provenance": 0,
+      "pass": true
+    },
+    "events": [
+      {
+        "task_id": "cure-623deeb36241",
+        "action": "evidence_backed_claim",
+        "subject": "calc.resistance",
+        "from": "REAL",
+        "to": "REAL",
+        "evidence_sha256": "6ee181e0e03a59ffaf30808149183ec52dfaca7b9e35c95cc3133d98879a1b29",
+        "as_of": "2026-12-22T20:07:28+0000"
+      },
+      {
+        "task_id": "cure-d4e27e753b66",
+        "action": "evidence_backed_claim",
+        "subject": "geometry.hydro_curves",
+        "from": "REAL",
+        "to": "REAL",
+        "evidence_sha256": "16a3cebd6b5db3025d0c109e06b309ec82c60df3c5c46bb31debc362d02cf900",
+        "as_of": "2026-12-22T20:07:28+0000"
+      },
+      {
+        "task_id": "cure-99d7623aabeb",
+        "action": "evidence_backed_claim",
+        "subject": "shiphull.generate",
+        "from": "REAL",
+        "to": "REAL",
+        "evidence_sha256": "18fd5a6426f04e28212c2efaa3e704441ac288188924d52293ec7bebc7ac97d7",
+        "as_of": "2026-12-22T20:07:28+0000"
+      },
+      {
+        "task_id": "cure-f123ad8dd097",
+        "action": "evidence_backed_claim",
+        "subject": "stdmodels.lookup",
+        "from": "REAL",
+        "to": "REAL",
+        "evidence_sha256": "06b743a7d6e2691642f4a666402057b4b292ad1b1006133bf923aaf02cd259a1",
+        "as_of": "2026-12-22T20:07:28+0000"
+      }
+    ]
+  }
+}

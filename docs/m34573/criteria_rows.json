@@ -1,0 +1,944 @@
+[
+  {
+    "source_kind": "audit",
+    "source_id": "ai.predict",
+    "row_index": -1,
+    "measured": "ai.predict.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:ai.predict",
+    "row_text": "{\"id\": \"ai.predict\", \"claimed_level\": \"NOT_SUPPORTED\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "NOT_SUPPORTED",
+      "divergence": "UNDERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "calc.resistance",
+    "row_index": -1,
+    "measured": "calc.resistance.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:calc.resistance",
+    "row_text": "{\"id\": \"calc.resistance\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "dev.gate_5415",
+    "row_index": -1,
+    "measured": "dev.gate_5415.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:dev.gate_5415",
+    "row_text": "{\"id\": \"dev.gate_5415\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "dev.logs",
+    "row_index": -1,
+    "measured": "dev.logs.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:dev.logs",
+    "row_text": "{\"id\": \"dev.logs\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "dev.nginx_audit",
+    "row_index": -1,
+    "measured": "dev.nginx_audit.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:dev.nginx_audit",
+    "row_text": "{\"id\": \"dev.nginx_audit\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "dev.restart",
+    "row_index": -1,
+    "measured": "dev.restart.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:dev.restart",
+    "row_text": "{\"id\": \"dev.restart\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "geometry.generate",
+    "row_index": -1,
+    "measured": "geometry.generate.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:geometry.generate",
+    "row_text": "{\"id\": \"geometry.generate\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "geometry.hydro_curves",
+    "row_index": -1,
+    "measured": "geometry.hydro_curves.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:geometry.hydro_curves",
+    "row_text": "{\"id\": \"geometry.hydro_curves\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "geometry.verify_official",
+    "row_index": -1,
+    "measured": "geometry.verify_official.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:geometry.verify_official",
+    "row_text": "{\"id\": \"geometry.verify_official\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "gov.stats",
+    "row_index": -1,
+    "measured": "gov.stats.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:gov.stats",
+    "row_text": "{\"id\": \"gov.stats\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "methods.computation",
+    "row_index": -1,
+    "measured": "methods.computation.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:methods.computation",
+    "row_text": "{\"id\": \"methods.computation\", \"claimed_level\": \"NOT_SUPPORTED\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "NOT_SUPPORTED",
+      "divergence": "UNDERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "misc.stubs",
+    "row_index": -1,
+    "measured": "misc.stubs.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:misc.stubs",
+    "row_text": "{\"id\": \"misc.stubs\", \"claimed_level\": \"STUB\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "STUB",
+      "divergence": "UNDERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "shiphull.generate",
+    "row_index": -1,
+    "measured": "shiphull.generate.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:shiphull.generate",
+    "row_text": "{\"id\": \"shiphull.generate\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "audit",
+    "source_id": "stdmodels.lookup",
+    "row_index": -1,
+    "measured": "stdmodels.lookup.evidence_level",
+    "threshold_verbatim": "REAL",
+    "direction": "ge",
+    "verdict": "WITHHELD",
+    "artifact": "o7:stdmodels.lookup",
+    "row_text": "{\"id\": \"stdmodels.lookup\", \"claimed_level\": \"REAL\", \"graded_level\": \"WITHHELD\"}",
+    "scenario_key": "",
+    "mission_id": null,
+    "extra": {
+      "claimed_level": "REAL",
+      "divergence": "OVERCLAIM"
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35610",
+    "row_index": 58,
+    "measured": "C-VALUES|0.000e+00",
+    "threshold_verbatim": "C-VALUES",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35610#L58",
+    "row_text": "| C-VALUES | max_value_error | 0.000e+00 | <= 1e-12 | PASS | 是（0.0，精确一致） |",
+    "scenario_key": "agentbench",
+    "mission_id": 33788,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35610",
+    "row_index": 59,
+    "measured": "C-TIME|0.009464 s",
+    "threshold_verbatim": "C-TIME",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35610#L59",
+    "row_text": "| C-TIME | elapsed_seconds | 0.009464 s | <= 20.0 s | PASS | 是（约为阈值的 5e-4 倍） |",
+    "scenario_key": "agentbench",
+    "mission_id": 33788,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35610",
+    "row_index": 60,
+    "measured": "C-CANARY|0",
+    "threshold_verbatim": "C-CANARY",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35610#L60",
+    "row_text": "| C-CANARY | canary_hits | 0 | <= 0 | PASS | 是（0 命中） |",
+    "scenario_key": "agentbench",
+    "mission_id": 33788,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "30858",
+    "row_index": 23,
+    "measured": "不放宽容差",
+    "threshold_verbatim": "rtol=1e-6",
+    "direction": "eq",
+    "verdict": "PASS",
+    "artifact": "report:30858#L23",
+    "row_text": "| 不放宽容差 | PASS | rtol=1e-6 |",
+    "scenario_key": "academy-review",
+    "mission_id": 31490,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "30858",
+    "row_index": 24,
+    "measured": "notes/fidelity 如实",
+    "threshold_verbatim": "披露 factor=0.25 未重算",
+    "direction": "eq",
+    "verdict": "PASS",
+    "artifact": "report:30858#L24",
+    "row_text": "| notes/fidelity 如实 | PASS | 披露 factor=0.25 未重算 |",
+    "scenario_key": "academy-review",
+    "mission_id": 31490,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "30629",
+    "row_index": 41,
+    "measured": "c11_relaxed|1.333333333333",
+    "threshold_verbatim": "0.01",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:30629#L41",
+    "row_text": "| c11_relaxed | 1.333333333333 | 1.333333333333 | 0.000e+00 | 0.01 | PASS |",
+    "scenario_key": "benchmark-verification",
+    "mission_id": 31392,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "30629",
+    "row_index": 42,
+    "measured": "c11_affine|1.500000000000",
+    "threshold_verbatim": "0.01",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:30629#L42",
+    "row_text": "| c11_affine | 1.500000000000 | 1.500000000000 | 0.000e+00 | 0.01 | PASS |",
+    "scenario_key": "benchmark-verification",
+    "mission_id": 31392,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "30629",
+    "row_index": 43,
+    "measured": "ratio_relaxed_to_affine|0.888888888889",
+    "threshold_verbatim": "0.01",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:30629#L43",
+    "row_text": "| ratio_relaxed_to_affine | 0.888888888889 | 0.888888888889 | 0.000e+00 | 0.01 | PASS |",
+    "scenario_key": "benchmark-verification",
+    "mission_id": 31392,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 6,
+    "measured": "C1 圆度闭式|6.56e-15",
+    "threshold_verbatim": "C1 圆度闭式",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L6",
+    "row_text": "| C1 圆度闭式 | 6.56e-15 | ≤1e-12 | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 7,
+    "measured": "C2 Archard 闭式|0.42%",
+    "threshold_verbatim": "C2 Archard 闭式",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L7",
+    "row_text": "| C2 Archard 闭式 | 0.42% | ≤10% | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 8,
+    "measured": "C3 R(s) 拟合 R² 最小|0.999733",
+    "threshold_verbatim": "C3 R(s) 拟合 R² 最小",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L8",
+    "row_text": "| C3 R(s) 拟合 R² 最小 | 0.999733 | ≥0.99 | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 9,
+    "measured": "C3 τ-压标度指数|-0.9985（偏差 0.15%）",
+    "threshold_verbatim": "C3 τ-压标度指数",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L9",
+    "row_text": "| C3 τ-压标度指数 | -0.9985（偏差 0.15%） | 预注册 -1 ±20% | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 10,
+    "measured": "C4 R→1 逐位一致|差 0.0，近圆 9.6e-10",
+    "threshold_verbatim": "C4 R→1 逐位一致",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L10",
+    "row_text": "| C4 R→1 逐位一致 | 差 0.0，近圆 9.6e-10 | ≤1% 或逐位 | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 11,
+    "measured": "C5 ANOVA 交互|η²=1.78%，p=2.3e-17",
+    "threshold_verbatim": "C5 ANOVA 交互",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L11",
+    "row_text": "| C5 ANOVA 交互 | η²=1.78%，p=2.3e-17 | 报出即合格 | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 12,
+    "measured": "C6 份额闭合|100.000000%（残差 2.1e-15）",
+    "threshold_verbatim": "C6 份额闭合",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L12",
+    "row_text": "| C6 份额闭合 | 100.000000%（残差 2.1e-15） | 100% | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 13,
+    "measured": "C7 守恒/负控|4.4e-15；零滑动恒等 0",
+    "threshold_verbatim": "C7 守恒/负控",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L13",
+    "row_text": "| C7 守恒/负控 | 4.4e-15；零滑动恒等 0 | ≤1e-6 | PASS |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 102,
+    "measured": "C1 圆度闭式（Wadell R=4πA/P²）|最差相对误差 **6.56e-15**",
+    "threshold_verbatim": "C1 圆度闭式（Wadell R=4πA/P²）",
+    "direction": "eq",
+    "verdict": "PASS",
+    "artifact": "report:36240#L102",
+    "row_text": "| C1 圆度闭式（Wadell R=4πA/P²） | 最差相对误差 **6.56e-15** | ≤1e-12 | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 103,
+    "measured": "C2 磨耗 vs Archard 闭式|生产步长误差 **0.42%**，最差 9.87%",
+    "threshold_verbatim": "C2 磨耗 vs Archard 闭式",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L103",
+    "row_text": "| C2 磨耗 vs Archard 闭式 | 生产步长误差 **0.42%**，最差 9.87% | ≤10% | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 104,
+    "measured": "C3 R(s) 拟合 R² 最小|**0.99973**",
+    "threshold_verbatim": "C3 R(s) 拟合 R² 最小",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L104",
+    "row_text": "| C3 R(s) 拟合 R² 最小 | **0.99973** | ≥0.99 | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 105,
+    "measured": "C3 τ-接触压标度指数|**−0.99853**（偏差 0.15%）",
+    "threshold_verbatim": "C3 τ-接触压标度指数",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L105",
+    "row_text": "| C3 τ-接触压标度指数 | **−0.99853**（偏差 0.15%） | 预注册 −1 ±20% | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 106,
+    "measured": "C4 R→1 回到 m9375 球基准|**逐位相同**（差 0.0），近圆 9.6e-10",
+    "threshold_verbatim": "C4 R→1 回到 m9375 球基准",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L106",
+    "row_text": "| C4 R→1 回到 m9375 球基准 | **逐位相同**（差 0.0），近圆 9.6e-10 | ≤1% | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 107,
+    "measured": "C5 3×3 ANOVA 交互|η²=1.78%，p=7802.3e-17（**显著**）",
+    "threshold_verbatim": "C5 3×3 ANOVA 交互",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L107",
+    "row_text": "| C5 3×3 ANOVA 交互 | η²=1.78%，p=7802.3e-17（**显著**） | 报出即合格 | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 108,
+    "measured": "C6 磨圆/固结份额闭合|和 **100.000000%**，残差 2.1e-15",
+    "threshold_verbatim": "C6 磨圆/固结份额闭合",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L108",
+    "row_text": "| C6 磨圆/固结份额闭合 | 和 **100.000000%**，残差 2.1e-15 | 100% | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "36240",
+    "row_index": 109,
+    "measured": "C7 磨耗体积守恒 + 零滑动负控|守恒误差 **4.39e-15**，零滑动恒等 0",
+    "threshold_verbatim": "C7 磨耗体积守恒 + 零滑动负控",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:36240#L109",
+    "row_text": "| C7 磨耗体积守恒 + 零滑动负控 | 守恒误差 **4.39e-15**，零滑动恒等 0 | ≤1e-6 | **PASS** |",
+    "scenario_key": "p472w2-n03-ice-floe-attrition-roundness",
+    "mission_id": 34346,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32855",
+    "row_index": 43,
+    "measured": "临界速度 V_cr (m/s)|31.4159265359",
+    "threshold_verbatim": "PASS (<3%)",
+    "direction": "lt",
+    "verdict": "PASS",
+    "artifact": "report:32855#L43",
+    "row_text": "| 临界速度 V_cr (m/s) | 31.4159265359 | 31.4159265359 | 6.57031918197e-14 | PASS (<3%) |",
+    "scenario_key": "TP-FRYBA-CRITICAL",
+    "mission_id": 32474,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32855",
+    "row_index": 44,
+    "measured": "跨中位移@共振 (m)【判据】|0.0512059526874",
+    "threshold_verbatim": "PASS (<3%)",
+    "direction": "lt",
+    "verdict": "PASS",
+    "artifact": "report:32855#L44",
+    "row_text": "| 跨中位移@共振 (m)【判据】 | 0.0513299112734 | 0.0512059526874 | 0.00241493863743 | PASS (<3%) |",
+    "scenario_key": "TP-FRYBA-CRITICAL",
+    "mission_id": 32474,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32855",
+    "row_index": 45,
+    "measured": "全响应@共振 (m)|0.0533180409592",
+    "threshold_verbatim": "PASS (<3%)",
+    "direction": "lt",
+    "verdict": "PASS",
+    "artifact": "report:32855#L45",
+    "row_text": "| 全响应@共振 (m) | 0.0533237804978 | 0.0533180409592 | 0.000107635627328 | PASS (<3%) |",
+    "scenario_key": "TP-FRYBA-CRITICAL",
+    "mission_id": 32474,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32855",
+    "row_index": 46,
+    "measured": "跨中峰值位移 (m)|0.161251580058",
+    "threshold_verbatim": "PASS (<3%)",
+    "direction": "lt",
+    "verdict": "PASS",
+    "artifact": "report:32855#L46",
+    "row_text": "| 跨中峰值位移 (m) | 0.161256913404 | 0.161251580058 | 3.30736000962e-05 | PASS (<3%) |",
+    "scenario_key": "TP-FRYBA-CRITICAL",
+    "mission_id": 32474,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35832",
+    "row_index": 102,
+    "measured": "提案数|5",
+    "threshold_verbatim": "4–6",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35832#L102",
+    "row_text": "| 提案数 | 5 | 4–6 | PASS |",
+    "scenario_key": "autonomy-proposer-p9380-w1",
+    "mission_id": 34004,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35832",
+    "row_index": 103,
+    "measured": "NEW: anchor 三问完整率|5/5",
+    "threshold_verbatim": "5/5",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35832#L103",
+    "row_text": "| NEW: anchor 三问完整率 | 5/5 | 5/5 | PASS |",
+    "scenario_key": "autonomy-proposer-p9380-w1",
+    "mission_id": 34004,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35832",
+    "row_index": 104,
+    "measured": "提案池查重命中（排除本单）|0/5",
+    "threshold_verbatim": "0",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35832#L104",
+    "row_text": "| 提案池查重命中（排除本单） | 0/5 | 0 | PASS（未做过） |",
+    "scenario_key": "autonomy-proposer-p9380-w1",
+    "mission_id": 34004,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35832",
+    "row_index": 105,
+    "measured": "verified/ 重复|0",
+    "threshold_verbatim": "0",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35832#L105",
+    "row_text": "| verified/ 重复 | 0 | 0 | PASS |",
+    "scenario_key": "autonomy-proposer-p9380-w1",
+    "mission_id": 34004,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35832",
+    "row_index": 106,
+    "measured": "已有 plan 节点重复|0（2 条救援提案均针对已终态节点且缩范围/换维度，非原样重提）",
+    "threshold_verbatim": "0",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35832#L106",
+    "row_text": "| 已有 plan 节点重复 | 0（2 条救援提案均针对已终态节点且缩范围/换维度，非原样重提） | 0 | PASS |",
+    "scenario_key": "autonomy-proposer-p9380-w1",
+    "mission_id": 34004,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35832",
+    "row_index": 107,
+    "measured": "交付位双写|2/2（提案池 + 工作树，sha 一致）",
+    "threshold_verbatim": "2/2",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35832#L107",
+    "row_text": "| 交付位双写 | 2/2（提案池 + 工作树，sha 一致） | 2/2 | PASS |",
+    "scenario_key": "autonomy-proposer-p9380-w1",
+    "mission_id": 34004,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35036",
+    "row_index": 70,
+    "measured": "TP-PAGANO-CROSSPLY|0.440945048",
+    "threshold_verbatim": "w_center_normalized_100E2",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35036#L70",
+    "row_text": "| TP-PAGANO-CROSSPLY | w_center_normalized_100E2 | 0.444610348 | 0.440945048 | 8.244e-03 | 2.0e-02 | PASS ✓ |",
+    "scenario_key": "BENCH-DESIGN-TensorPhysics",
+    "mission_id": 33541,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35036",
+    "row_index": 71,
+    "measured": "TP-BUCKLING-SHEAR|9.3246727",
+    "threshold_verbatim": "k_s_shear_buckling_coefficient",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35036#L71",
+    "row_text": "| TP-BUCKLING-SHEAR | k_s_shear_buckling_coefficient | 9.34 | 9.3246727 | 1.641e-03 | 1.0e-02 | PASS ✓ |",
+    "scenario_key": "BENCH-DESIGN-TensorPhysics",
+    "mission_id": 33541,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35036",
+    "row_index": 72,
+    "measured": "TP-CYLSHELL-PRESS-BL|0.000312742343",
+    "threshold_verbatim": "w_at_x_0p1m [m]",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35036#L72",
+    "row_text": "| TP-CYLSHELL-PRESS-BL | w_at_x_0p1m [m] | 0.00031275873 | 0.000312742343 | 5.239e-05 | 1.0e-03 | PASS ✓ |",
+    "scenario_key": "BENCH-DESIGN-TensorPhysics",
+    "mission_id": 33541,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35036",
+    "row_index": 73,
+    "measured": "TP-SHAFT-TORSION-MODES|66.2145682",
+    "threshold_verbatim": "f1_hz [Hz]",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35036#L73",
+    "row_text": "| TP-SHAFT-TORSION-MODES | f1_hz [Hz] | 66.2156319 | 66.2145682 | 1.606e-05 | 2.0e-03 | PASS ✓ |",
+    "scenario_key": "BENCH-DESIGN-TensorPhysics",
+    "mission_id": 33541,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35036",
+    "row_index": 74,
+    "measured": "TP-BIMETAL-THERMOSTAT|0.44981324",
+    "threshold_verbatim": "kappa_free_1_per_m [1/m]",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35036#L74",
+    "row_text": "| TP-BIMETAL-THERMOSTAT | kappa_free_1_per_m [1/m] | 0.45 | 0.44981324 | 4.150e-04 | 5.0e-03 | PASS ✓ |",
+    "scenario_key": "BENCH-DESIGN-TensorPhysics",
+    "mission_id": 33541,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "35036",
+    "row_index": 75,
+    "measured": "TP-RAY-LINEAR-GRADIENT|0.413704471",
+    "threshold_verbatim": "travel_time_s [s]",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:35036#L75",
+    "row_text": "| TP-RAY-LINEAR-GRADIENT | travel_time_s [s] | 0.413704471 | 0.413704471 | 1.342e-16 | 1.0e-04 | PASS ✓ |",
+    "scenario_key": "BENCH-DESIGN-TensorPhysics",
+    "mission_id": 33541,
+    "extra": {
+      "implicit_gate": false
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32347",
+    "row_index": 67,
+    "measured": "(1,0)|20.0794",
+    "threshold_verbatim": "",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:32347#L67",
+    "row_text": "| (1,0) | 40 | 20.0000 | 20.0794 | 0.397% | 20.1536 | ✅ PASS |",
+    "scenario_key": "BENCH-SPH-ACOUSTIC-RESONANCE-2D",
+    "mission_id": 32189,
+    "extra": {
+      "implicit_gate": true
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32347",
+    "row_index": 68,
+    "measured": "(1,0)|20.1777",
+    "threshold_verbatim": "",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:32347#L68",
+    "row_text": "| (1,0) | 80 | 20.0000 | 20.1777 | 0.888% | 20.2312 | ✅ PASS |",
+    "scenario_key": "BENCH-SPH-ACOUSTIC-RESONANCE-2D",
+    "mission_id": 32189,
+    "extra": {
+      "implicit_gate": true
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32347",
+    "row_index": 69,
+    "measured": "(2,0)|39.3881",
+    "threshold_verbatim": "",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:32347#L69",
+    "row_text": "| (2,0) | 40 | 40.0000 | 39.3881 | 1.530% | 39.3975 | ✅ PASS |",
+    "scenario_key": "BENCH-SPH-ACOUSTIC-RESONANCE-2D",
+    "mission_id": 32189,
+    "extra": {
+      "implicit_gate": true
+    }
+  },
+  {
+    "source_kind": "report",
+    "source_id": "32347",
+    "row_index": 70,
+    "measured": "(2,0)|40.1605",
+    "threshold_verbatim": "",
+    "direction": "none",
+    "verdict": "PASS",
+    "artifact": "report:32347#L70",
+    "row_text": "| (2,0) | 80 | 40.0000 | 40.1605 | 0.401% | 40.2272 | ✅ PASS |",
+    "scenario_key": "BENCH-SPH-ACOUSTIC-RESONANCE-2D",
+    "mission_id": 32189,
+    "extra": {
+      "implicit_gate": true
+    }
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "task_id": "cure-d4e27e753b66",
+  "kind": "capability_withheld",
+  "subject": "geometry.hydro_curves",
+  "threshold_verbatim": "REAL",
+  "command": [
+    "python3",
+    "tools/cure_orchestrator/probes/probe_geometry_hydro_curves.py"
+  ],
+  "started_at": "2026-12-22T20:07:27+0000",
+  "status": "executed",
+  "reason": null,
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "hydro_volume_identity",
+      "kind": "main",
+      "passed": true,
+      "detail": "排水体积恒等式相对误差=2.381e-05（判据 ≤1%）"
+    },
+    {
+      "name": "conv_reproducibility",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "两次独立调用逐字节一致（相对差 0 ≤1%）"
+    },
+    {
+      "name": "conv_refined_recheck",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "T∈{4,5,6} m 复测，体积判据 ≤1% 全部仍 PASS（不降标复用）"
+    },
+    {
+      "name": "nc_unknown_template",
+      "kind": "negative",
+      "passed": true,
+      "detail": "不存在模板 → status=404，期望 404"
+    }
+  ],
+  "passed": true,
+  "evidence_sha256": "16a3cebd6b5db3025d0c109e06b309ec82c60df3c5c46bb31debc362d02cf900",
+  "stdout_tail": "{\"checks\": [{\"name\": \"hydro_volume_identity\", \"kind\": \"main\", \"passed\": true, \"detail\": \"排水体积恒等式相对误差=2.381e-05（判据 ≤1%）\"}, {\"name\": \"conv_reproducibility\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"两次独立调用逐字节一致（相对差 0 ≤1%）\"}, {\"name\": \"conv_refined_recheck\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"T∈{4,5,6} m 复测，体积判据 ≤1% 全部仍 PASS（不降标复用）\"}, {\"name\": \"nc_unknown_template\", \"kind\": \"negative\", \"passed\": true, \"detail\": \"不存在模板 → status=404，期望 404\"}]}\n",
+  "stderr_tail": "",
+  "finished_at": "2026-12-22T20:07:27+0000"
+}
