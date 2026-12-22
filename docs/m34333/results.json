@@ -1,0 +1,57 @@
+{
+  "mission_id": 34333,
+  "node": "P465W2-N08",
+  "generated_at": "2026-12-22T04:55:42.317840+00:00",
+  "seed": 20261222,
+  "criteria": {
+    "a": {
+      "task_types": 100,
+      "categories": 10,
+      "diff_count": 0,
+      "diff_sample": []
+    },
+    "b": {
+      "mutations": 100,
+      "detected": 100,
+      "detection_rate_pct": 100.0
+    },
+    "c": {
+      "events": 200,
+      "parsed": 200,
+      "parse_success_rate_pct": 100.0,
+      "v2_superset_diff": []
+    },
+    "d": {
+      "mutations": 18,
+      "detected": 18,
+      "detection_rate_pct": 100.0,
+      "schema_level_drift_caught": true
+    },
+    "e": {
+      "declarations": 27,
+      "orphans": 0,
+      "registry_diff": [],
+      "evidence_levels": [
+        "MOCK",
+        "NOT_SUPPORTED",
+        "REAL",
+        "STUB",
+        "WITHHELD"
+      ]
+    },
+    "f": {
+      "mutations": 27,
+      "detected": 27,
+      "detection_rate_pct": 100.0
+    }
+  },
+  "verdicts": {
+    "a_task_vocab_diff_zero": true,
+    "b_task_vocab_change_detection_100pct": true,
+    "c_event_v2_parsed_by_v1_100pct": true,
+    "d_event_drift_detection_100pct": true,
+    "e_registry_orphans_zero": true,
+    "f_registry_orphan_detection_100pct": true
+  },
+  "overall": "PASS"
+}

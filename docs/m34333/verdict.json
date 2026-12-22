@@ -1,0 +1,11 @@
+{
+  "overall": "PASS",
+  "verdicts": {
+    "a_task_vocab_diff_zero": true,
+    "b_task_vocab_change_detection_100pct": true,
+    "c_event_v2_parsed_by_v1_100pct": true,
+    "d_event_drift_detection_100pct": true,
+    "e_registry_orphans_zero": true,
+    "f_registry_orphan_detection_100pct": true
+  }
+}

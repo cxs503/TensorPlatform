@@ -456,6 +456,16 @@ except Exception:  # pragma: no cover
 from api import tensor_capabilities as _tensor_capabilities  # noqa: E402
 app.include_router(_tensor_capabilities.router, prefix="/api/v1")
 
+# ── P465W2-N08: 平台三契约源（任务词表/事件流 schema/登记词表）机器可裁契约面 ──
+# 生产者=backend/contracts/*.json 单一契约源；消费者=API 派生校验表；
+# 契约测试 backend/tests/test_contract_sources.py 断言 diff=0 + 负控 100% 检出。
+try:  # pragma: no cover - 环境相关
+    from api.contract_sources_api import router as _contract_sources_router
+    app.include_router(_contract_sources_router, prefix="/api/v1")
+    logger.info("contract-sources API mounted at /api/v1/contract-sources")
+except Exception:  # pragma: no cover
+    logger.warning("contract-sources API not mounted", exc_info=True)
+
 # 船舶总体性能·耐波域（m1433 交付的 calculations/seakeeping_* 三个端点，m1649 复算发现
 # 该域模块从未被 import/挂载 → 线上 404；此处接线，证据见
 # docs/audit/m1649_seakeeping_verification_debt.md 与 docs/audits/seakeeping_verification_m1433.md）
