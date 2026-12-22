@@ -122,7 +122,7 @@ def _find_model_path(model_id: int, db) -> Optional[str]:
             "WHERE model_id = :model_id AND file_path IS NOT NULL "
             "ORDER BY id DESC LIMIT 1"
         ), {"model_id": model_id}).fetchone()
-        return str(row[0]) if row and row[0] else None
+        return row[0] if row and isinstance(row[0], str) and row[0].strip() else None
     except Exception as exc:
         print(f"[inference] 查询模型版本路径失败 model_id={model_id}: {exc}")
         return None
@@ -204,7 +204,7 @@ def run_inference_by_model(model_id: int, req: dict, db=Depends(get_db)):
     优先级(Bug 2/3 修复):
       1) models.model_blob —— 直接从 DB 加载 joblib 二进制,毫秒级,不扫文件
       2) DataPipeline.inference_from_model —— 同样走 model_blob,带 DB 元信息
-      3) 文件系统 _find_model_path —— 扫 run JSON 兜底(已加缓存)
+      3) _find_model_path —— 通过数据库模型版本索引查找文件产物，不扫描 run JSON
     """
     features = req.get("features") or req.get("data")  # 兼容前端 features/data 两种字段名
 
