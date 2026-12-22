@@ -58,7 +58,29 @@
       "proposal"
     ],
     "review_threshold": 0.55,
-    "review_band_note": "score ∈ [review_threshold, dup_threshold) → near_duplicate：不自动拒、也不直接入池，进隔离区待复核（四态里最贴近 quarantine 的语义：不进仲裁）"
+    "review_band_note": "score ∈ [review_threshold, dup_threshold) → near_duplicate：不自动拒、也不直接入池，进隔离区待复核（四态里最贴近 quarantine 的语义：不进仲裁）",
+    "novelty_threshold": 0.3
+  },
+  "triplet": {
+    "patterns": {
+      "quantity": "(?:resistance|thrust|sinkage|trim|heave|pitch|roll|yaw|surge|sway|heave|moment|force|pressure|velocity|drag|lift|wave|ice|friction|form|total|effective|delivered|propulsive|hull|appendage|shaft|bolt|thrust|wake|efficiency|power|speed|Froude|Reynolds|length|beam|draft|depth|block|waterplane|prismatic|midship|displacement|mass|volume|density|gravity|acceleration|time|distance|area|volume|force|moment|torque|stiffness|damping|inertia|mass|frequency|period|wavelength|waveheight|waveperiod|waveamplitude|wavephase|wavevector|wavenumber|wavefrequency|waveceleration|wavepotential|wavefunction|waveintegral|wavederivative|wavefourier|wavewavelet|waveharmonic|wavecomponent|waveamplitude|wavephase|wavevector|wavenumber|wavefrequency|waveceleration|wavepotential|wavefunction|waveintegral|wavederivative|wavefourier|wavewavelet|waveharmonic|wavecomponent)",
+      "criterion": "(?:error|convergence|conservation|balance|residual|tolerance|threshold|limit|bound|range|interval|margin|safety|factor|coefficient|ratio|percentage|fraction|proportion|rate|speed|velocity|acceleration|force|moment|torque|stiffness|damping|inertia|mass|frequency|period|wavelength|waveheight|waveperiod|waveamplitude|wavephase|wavevector|wavenumber|wavefrequency|waveceleration|wavepotential|wavefunction|waveintegral|wavederivative|wavefourier|wavewavelet|waveharmonic|wavecomponent)",
+      "condition": "(?:Froude|Reynolds|ice|class|grade|level|type|mode|state|condition|boundary|initial|final|steady|unsteady|transient|periodic|random|deterministic|linear|nonlinear|viscous|inviscid|compressible|incompressible|laminar|turbulent|subsonic|transonic|supersonic|hypersonic|low|high|medium|small|large|thin|thick|short|long|wide|narrow|deep|shallow|flat|curved|smooth|rough|clean|dirty|wet|dry|cold|hot|warm|cool|freezing|boiling|melting|evaporating|condensing|reacting|nonreacting|equilibrium|nonequilibrium|steady|unsteady|transient|periodic|random|deterministic|linear|nonlinear|viscous|inviscid|compressible|incompressible|laminar|turbulent|subsonic|transonic|supersonic|hypersonic|low|high|medium|small|large|thin|thick|short|long|wide|narrow|deep|shallow|flat|curved|smooth|rough|clean|dirty|wet|dry|cold|hot|warm|cool|freezing|boiling|melting|evaporating|condensing|reacting|nonreacting|equilibrium|nonequilibrium)"
+    },
+    "slot_vocab": {
+      "quantity": ["resistance", "thrust", "sinkage", "trim", "heave", "pitch", "roll", "yaw", "surge", "sway", "drag", "lift", "wave", "ice", "friction", "form", "total", "effective", "delivered", "propulsive", "hull", "appendage", "shaft", "bolt", "thrust", "wake", "efficiency", "power", "speed", "Froude", "Reynolds", "length", "beam", "draft", "depth", "block", "waterplane", "prismatic", "midship", "displacement", "mass", "volume", "density", "gravity", "acceleration", "time", "distance", "area", "force", "moment", "torque", "stiffness", "damping", "inertia", "frequency", "period", "wavelength", "waveheight", "waveperiod", "waveamplitude", "wavephase", "wavevector", "wavenumber", "wavefrequency", "waveceleration", "wavepotential", "wavefunction", "waveintegral", "wavederivative", "wavefourier", "wavewavelet", "waveharmonic", "wavecomponent"],
+      "criterion": ["error", "convergence", "conservation", "balance", "residual", "tolerance", "threshold", "limit", "bound", "range", "interval", "margin", "safety", "factor", "coefficient", "ratio", "percentage", "fraction", "proportion", "rate", "speed", "velocity", "acceleration", "force", "moment", "torque", "stiffness", "damping", "inertia", "mass", "frequency", "period", "wavelength", "waveheight", "waveperiod", "waveamplitude", "wavephase", "wavevector", "wavenumber", "wavefrequency", "waveceleration", "wavepotential", "wavefunction", "waveintegral", "wavederivative", "wavefourier", "wavewavelet", "waveharmonic", "wavecomponent"],
+      "condition": ["Froude", "Reynolds", "ice", "class", "grade", "level", "type", "mode", "state", "condition", "boundary", "initial", "final", "steady", "unsteady", "transient", "periodic", "random", "deterministic", "linear", "nonlinear", "viscous", "inviscid", "compressible", "incompressible", "laminar", "turbulent", "subsonic", "transonic", "supersonic", "hypersonic", "low", "high", "medium", "small", "large", "thin", "thick", "short", "long", "wide", "narrow", "deep", "shallow", "flat", "curved", "smooth", "rough", "clean", "dirty", "wet", "dry", "cold", "hot", "warm", "cool", "freezing", "boiling", "melting", "evaporating", "condensing", "reacting", "nonreacting", "equilibrium", "nonequilibrium"]
+    }
+  },
+  "anchor": {
+    "slug_patterns": [
+      "\\b([A-Z]+-[A-Z]+-[A-Z0-9-]+)\\b"
+    ],
+    "stale_states": [
+      "done",
+      "verified"
+    ]
   },
   "ledger": {
     "table": "proposal_gate_ledger",
@@ -73,7 +95,9 @@
     "duplicate": "dedup_rejected",
     "twin": "dedup_rejected",
     "quarantined": "quarantined",
-    "near_duplicate": "quarantined"
+    "near_duplicate": "quarantined",
+    "stale_anchor": "dedup_rejected",
+    "low_novelty": "dedup_rejected"
   },
   "kpi": {
     "dup_rejected_key": "guide.proposal_dup_rejected",
