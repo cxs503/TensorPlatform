@@ -37,6 +37,7 @@ from api.negative_knowledge import router as negative_knowledge_router     # pre
 from api.knowledge_sediment import router as knowledge_sediment_router     # prefix="/knowledge" (p351w1-N03 四契约沉淀检索)
 from api.tensor_failure_signatures import router as tensor_failure_signatures_router  # prefix="/tensor/failure-signatures" (p393w2-n01)
 from api.tensor_board import router as tensor_board_router                 # prefix="/tensor/board" (FEAT-BOARD-CLAIM 直领)
+from api.knowledge_governance_api import router as knowledge_governance_router  # prefix="/tensor/knowledge-governance" (P465W2-N10 知识治理基础设施)
 
 router.include_router(tensor_scenarios_router)
 router.include_router(tensor_executions_router)
@@ -92,3 +93,6 @@ from api.capability_audit import router as capability_audit_router      # prefix
 from api.platform_kpi_api import router as platform_kpi_api_router     # prefix="/tensor/kpi"
 router.include_router(capability_audit_router)
 router.include_router(platform_kpi_api_router)
+
+# ── P465W2-N10: Knowledge Governance Infrastructure (知识治理基础设施) ──
+router.include_router(knowledge_governance_router)
