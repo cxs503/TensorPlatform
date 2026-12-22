@@ -16,8 +16,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import stat
 import sys
 import time
+import uuid
 from typing import Any, Dict, List, Sequence
 
 from . import gates as G
@@ -137,11 +139,22 @@ def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
 
 
 def _write(path: str, payload: Dict[str, Any]) -> None:
-    d = os.path.dirname(path)
-    if d:
-        os.makedirs(d, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, ensure_ascii=False, indent=1)
+    """Publish a complete snapshot; failed writes leave the previous report intact."""
+    d = os.path.dirname(path) or "."
+    os.makedirs(d, exist_ok=True)
+    tmp = os.path.join(d, ".mm-report-" + uuid.uuid4().hex)
+    fh = open(tmp, "x", encoding="utf-8")
+    try:
+        with fh:
+            if os.path.exists(path):
+                os.fchmod(fh.fileno(), stat.S_IMODE(os.stat(path).st_mode))
+            json.dump(payload, fh, ensure_ascii=False, indent=1)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
 
 
 def _summarize(rep, path: str) -> Dict[str, Any]:
