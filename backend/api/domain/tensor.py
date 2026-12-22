@@ -38,6 +38,7 @@ from api.knowledge_sediment import router as knowledge_sediment_router     # pre
 from api.tensor_failure_signatures import router as tensor_failure_signatures_router  # prefix="/tensor/failure-signatures" (p393w2-n01)
 from api.tensor_board import router as tensor_board_router                 # prefix="/tensor/board" (FEAT-BOARD-CLAIM 直领)
 from api.knowledge_governance_api import router as knowledge_governance_router  # prefix="/tensor/knowledge-governance" (P465W2-N10 知识治理基础设施)
+from api.tensor_capability_status import router as tensor_capability_status_router  # prefix="/tensor/capability_status" (p9456-n01 能力状态看板)
 
 router.include_router(tensor_scenarios_router)
 router.include_router(tensor_executions_router)
@@ -100,3 +101,6 @@ router.include_router(knowledge_governance_router)
 # ── m34445: Capability Ledger Auto-Reconciler (能力台账自动对账与降级触发器) ──
 from api.capability_reconciliation import router as capability_reconciliation_router  # prefix="/tensor/capability/reconcile"
 router.include_router(capability_reconciliation_router)
+
+# ── p9456-n01: Capability Status Dashboard (能力状态看板) ──
+router.include_router(tensor_capability_status_router)
