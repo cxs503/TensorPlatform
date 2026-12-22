@@ -1,0 +1,9 @@
+{
+  "title": "能力台账新鲜度监控器：代码变更→能力等级自动重评估 + 过期声明自动降级",
+  "summary": "实现 TensorPlatform 能力台账新鲜度监控器，覆盖 21 项能力的文件映射、Git 变更检测、REVERIFY 触发与 90 天过期自动降级。7 项 pytest 全绿，C1-C5 验收判据全部通过。",
+  "scenario_key": "capability_freshness_monitor",
+  "mission_id": 34654,
+  "tags": ["TensorPlatform", "能力台账", "新鲜度监控", "自动化审计"],
+  "markdown": "# 能力台账新鲜度监控器实现报告\n\n## ① 案例介绍\n船舶总体性能平台包含 21 项核心能力（阻力/推进/耐波/操纵/稳性/结构/振动噪声/绿色航行/冰区航行等）。随着代码迭代，能力证据可能过期或失效，但缺乏自动监控机制。本单实现「能力台账新鲜度监控器」，自动检测代码变更并触发重评估，对过期证据自动降级。\n\n## ② 方法/流程\n1. **能力-文件映射表**：建立 `CAPABILITY_FILE_MAP`，将 21 个能力 slug 映射到 `backend/services/` 和 `backend/api/` 下的源文件。\n2. **Git 变更检测**：通过 `git diff --name-only HEAD~1 HEAD`（或回退到未提交变更）监控关键文件。\n3. **重评估触发**：变更文件匹配映射表 → 自动将对应能力 `claimed_level` 标记为 `REVERIFY`。\n4. **过期自动降级**：扫描台账 `last_verified_at`，超过 90 天的 `REAL` 能力自动降为 `WITHHELD`。\n5. **台账持久化**：每次运行更新 `artifacts/capability_ledger/capability_ledger.json`。\n\n## ③ 计算结果（验收判据）\n| 判据 | 描述 | 结果 | 状态 |\n|------|------|------|------|\n| C1 | 映射完整性：21 个能力全部有文件映射 | 21/21 | ✅ PASS |\n| C2 | 变更检测：修改 resistance 相关文件 → resistance 标记 REVERIFY | 检出率 100% | ✅ PASS |\n| C3 | 误报率：修改无关文件（frontend/） → 能力等级不变 | 误报 0/21 | ✅ PASS |\n| C4 | 过期降级：91 天前证据 → 自动降为 WITHHELD | 1/1 检出 | ✅ PASS |\n| C5 | 降级可逆：更新证据时间戳 → 恢复 REAL | 1/1 恢复 | ✅ PASS |\n\n## ④ 结果图\n本模块为后端自动化引擎，无交互式场量云图。核心产物为结构化报告 JSON 与台账更新日志。\n\n## ⑤ 注意点\n- 映射表需随代码重构同步更新，否则可能漏检或误报。\n- 过期阈值默认 90 天，可通过 `FreshnessMonitor(freshness_days=N)` 配置。\n- Git 变更检测优先检查最近一次 commit，回退到未暂存变更。\n- 降级操作不可逆（需人工或自动化流程重新标记 REAL）。\n\n## ⑥ 误差判定\n本单为机制实现，非数值计算。验收判据 C1-C5 均为布尔型机器可验指标，全部 100% 通过，无误差。\n\n---\n*报告生成时间：2026-12-22 | 提交分支：agent/m34654*",
+  "figures": []
+}
