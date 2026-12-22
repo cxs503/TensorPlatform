@@ -1,0 +1,127 @@
+{
+  "schema_version": "verifiability-lint-rules/1.0",
+  "purpose": "verifiability lint 五要素规则集 + 三档 admission 阈值。零领域语义：仅通用判据工程词汇（阈值/锚/时限/负控/fail-closed），无域词。改本文件即改行为，无需改代码（C5）。",
+  "elements": {
+    "numerical_threshold": {
+      "description": "数值阈值：判据含可机器比较的数值阈值/容差/p 值",
+      "any_of": [
+        "(?:≤|<=|≥|>=|<|>)\\s*[-+]?\\d",
+        "\\d\\s*(?:≤|<=|≥|>=|<|>)",
+        "±\\s*[-+]?\\d",
+        "within\\s+\\d",
+        "at\\s+most\\s+\\d",
+        "at\\s+least\\s+\\d",
+        "less\\s+than\\s+\\d",
+        "greater\\s+than\\s+\\d",
+        "\\d+(?:\\.\\d+)?\\s*%",
+        "p\\s*[<>=]\\s*\\d",
+        "tolerance",
+        "容差",
+        "阈值",
+        "误差"
+      ]
+    },
+    "reference_anchor": {
+      "description": "参照锚类型：判据引用基准/实验/解析/文献/黄金数据锚",
+      "any_of": [
+        "benchmark",
+        "experimental",
+        "measured",
+        "analytic",
+        "exact",
+        "closed[- ]form",
+        "literature",
+        "golden",
+        "reference",
+        "baseline",
+        "\\bgold\\b",
+        "基准",
+        "实验",
+        "解析",
+        "文献",
+        "黄金",
+        "参考",
+        "对标",
+        "基线",
+        "实测",
+        "解析解",
+        "参考值"
+      ]
+    },
+    "time_resource": {
+      "description": "运行时限与资源：判据含时间上限或算力/规模资源约束",
+      "any_of": [
+        "\\d+\\s*(?:min|minutes|hours|hrs?|h)\\b",
+        "分钟",
+        "小时",
+        "秒级",
+        "分钟级",
+        "小时级",
+        "端到端",
+        "cores",
+        "\\b核\\b",
+        "核数",
+        "blocks",
+        "\\b块\\b",
+        "grid",
+        "网格",
+        "CPU",
+        "GPU",
+        "memory",
+        "内存",
+        "wall",
+        "timeout",
+        "时限",
+        "资源",
+        "并发"
+      ]
+    },
+    "negative_control": {
+      "description": "负控或判别力检验：判据含负控/判别力/误报控制条款",
+      "any_of": [
+        "负控",
+        "判别力",
+        "negative\\s+control",
+        "known[- ]inconsistent",
+        "已知不一致",
+        "判红",
+        "判\\s*fail",
+        "必须判红",
+        "误报",
+        "false\\s+positive",
+        "误伤",
+        "判别",
+        "discriminative",
+        "负例",
+        "negative\\s+case",
+        "反例",
+        "误报率",
+        "负样本",
+        "阴性"
+      ]
+    },
+    "fail_closed": {
+      "description": "缺数据 fail-closed 规则：判据含缺数据/无法验证时的失败关闭条款",
+      "any_of": [
+        "fail[- ]closed",
+        "缺数据",
+        "数据缺失",
+        "honest\\s+FAIL",
+        "不可覆盖",
+        "如实",
+        "不得粉饰",
+        "无基准须声明",
+        "无法验证",
+        "无法计算",
+        "不可算",
+        "缺数据即关",
+        "声明原因",
+        "失败关闭"
+      ]
+    }
+  },
+  "admission": {
+    "pass_max_missing": 0,
+    "warn_max_missing": 2
+  }
+}
