@@ -5,6 +5,9 @@ on:
     paths:
       - "tools/evidence_pipeline/**"
       - "tools/coupling/**"
+      - "tools/cross_library_mapping/**"
+      - "tools/field_mapper/**"
+      - "tests/test_cross_library_mapping.py"
       - "config/evidence_pipeline/**"
       - "artifacts/P167W2-N11/baselines/**"
       - ".github/workflows/scientific-evidence-pipeline.yml"
@@ -13,6 +16,9 @@ on:
     paths:
       - "tools/evidence_pipeline/**"
       - "tools/coupling/**"
+      - "tools/cross_library_mapping/**"
+      - "tools/field_mapper/**"
+      - "tests/test_cross_library_mapping.py"
       - "config/evidence_pipeline/**"
       - "artifacts/P167W2-N11/baselines/**"
       - ".github/workflows/scientific-evidence-pipeline.yml"
@@ -43,4 +49,27 @@ jobs:
         with:
           name: scientific-evidence-pipeline-log
           path: evidence-pipeline-pytest.log
+          if-no-files-found: error
+
+  cross-library-mapping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install "pytest>=8,<10" numpy
+      - name: Execute cross-library mapping tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -vv tests/test_cross_library_mapping.py 2>&1 | tee cross-library-mapping-pytest.log
+      - name: Archive actual test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-library-mapping-pytest-log
+          path: cross-library-mapping-pytest.log
           if-no-files-found: error

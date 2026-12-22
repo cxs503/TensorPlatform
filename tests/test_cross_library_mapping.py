@@ -281,3 +281,23 @@ def test_mode_law_mapping_is_consistent():
     assert MappingMode.FLUX.law.value == "extensive"
     assert MappingMode.ENERGY.law.value == "density"
     assert all(m.conserves_total for m in MappingMode)
+
+# Verdict discrimination: a false convergence flag must not pass a lower bound.
+@pytest.mark.parametrize("monotone,expected", [(False, False), (True, True)])
+def test_c4_monotone_verdict_direction(monotone, expected):
+    from tools.cross_library_mapping.verification import _criterion
+
+    result = _criterion("C4_monotone", "monotone_l2", 1.0 if monotone else 0.0,
+                        1.0, minimum=True)
+    assert result.passed is expected
+    assert result.threshold == 1.0
+    assert result.value == float(monotone)
+
+
+@pytest.mark.parametrize("value,expected", [
+    (0.01, True), (0.02, True), (0.03, False), (float("nan"), False),
+])
+def test_existing_upper_bound_direction(value, expected):
+    from tools.cross_library_mapping.verification import _criterion
+
+    assert _criterion("C2", "epsilon_L2", value, 0.02).passed is expected
