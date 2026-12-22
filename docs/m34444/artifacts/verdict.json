@@ -1,0 +1,33 @@
+{
+ "schema": "proposal-seeding-invariants/verdict",
+ "mission": 34444,
+ "node": "p9047seed-n11-platform-seed",
+ "wave": "p9047seed (plan 9495, source mission 34167)",
+ "criteria": {
+  "C1_idempotency": {
+   "verdict": "PASS",
+   "runs": 2,
+   "identical_ext_ids": true,
+   "ext_id_count": 10
+  },
+  "C2_negative_controls": {
+   "verdict": "PASS",
+   "caught": 3,
+   "total": 3,
+   "per_control": {
+    "cycle": true,
+    "dep_outside_plan": true,
+    "hallucinated_ext_id": true
+   }
+  },
+  "C3_regression_baseline": {
+   "verdict": "PASS",
+   "hard_checks_green": 8,
+   "hard_checks_total": 8,
+   "topology_matches_milestones": true,
+   "node_count": 11
+  }
+ },
+ "all_passed": true,
+ "verdict": "PASS"
+}

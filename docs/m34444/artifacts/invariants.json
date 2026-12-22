@@ -1,0 +1,148 @@
+{
+ "schema": "proposal-seeding-invariants/1.0",
+ "c1_idempotency": {
+  "schema": "proposal-seeding-invariants/1.0/idempotency",
+  "runs": 2,
+  "ext_id_sequences": [
+   [
+    "p9047seed-n01-hump-api",
+    "p9047seed-n02-cap-1b51ff0b",
+    "p9047seed-n03-cap-72e13e91",
+    "p9047seed-n04-lindqvist",
+    "p9047seed-n05-dem-blocked",
+    "p9047seed-n06-honest-fail",
+    "p9047seed-n07-cii-kpi-res",
+    "p9047seed-n08-fem-winkler-penalty",
+    "p9047seed-n09-mmg",
+    "p9047seed-n10-lbm-dem"
+   ],
+   [
+    "p9047seed-n01-hump-api",
+    "p9047seed-n02-cap-1b51ff0b",
+    "p9047seed-n03-cap-72e13e91",
+    "p9047seed-n04-lindqvist",
+    "p9047seed-n05-dem-blocked",
+    "p9047seed-n06-honest-fail",
+    "p9047seed-n07-cii-kpi-res",
+    "p9047seed-n08-fem-winkler-penalty",
+    "p9047seed-n09-mmg",
+    "p9047seed-n10-lbm-dem"
+   ]
+  ],
+  "identical_ext_ids": true,
+  "identical_aggregate_counts": true,
+  "ext_id_count": 10,
+  "verdict": "PASS"
+ },
+ "c2_negative_controls": {
+  "schema": "proposal-seeding-invariants/1.0/negative_controls",
+  "controls": {
+   "cycle": {
+    "injection": {
+     "first": 1,
+     "last": 11,
+     "edges": [
+      [
+       11,
+       1
+      ],
+      [
+       1,
+       11
+      ]
+     ]
+    },
+    "caught": true,
+    "gate_failed": [
+     "ext_id_unique_global",
+     "dag_acyclic"
+    ],
+    "cycle_nodes": [
+     1,
+     10,
+     11
+    ]
+   },
+   "dep_outside_plan": {
+    "injection": {
+     "node": 6,
+     "dep": 99
+    },
+    "caught": true,
+    "gate_failed": [
+     "ext_id_unique_global",
+     "deps_within_plan"
+    ],
+    "outside": [
+     {
+      "node": 6,
+      "dep": 99
+     }
+    ]
+   },
+   "hallucinated_ext_id": {
+    "injection": {
+     "node": 1,
+     "ext_id": "ARB33847W3-N01",
+     "kind": "global_collision"
+    },
+    "caught": true,
+    "gate_failed": [
+     "ext_id_unique_global"
+    ]
+   }
+  },
+  "caught": 3,
+  "total": 3,
+  "verdict": "PASS"
+ },
+ "c3_regression_baseline": {
+  "schema": "proposal-seeding-invariants/1.0/regression_baseline",
+  "plan_id": "9495",
+  "node_count": 11,
+  "hard_checks": {
+   "node_count_range": true,
+   "ext_id_unique_intra": true,
+   "ext_id_unique_global": true,
+   "repo_whitelist": true,
+   "dag_acyclic": true,
+   "deps_within_plan": true,
+   "milestone_coverage": true,
+   "maturity_count": true
+  },
+  "hard_checks_green": 8,
+  "hard_checks_total": 8,
+  "gate_failed": [],
+  "topological_order": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "milestone_order": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "topology_matches_milestones": true,
+  "topology_first_divergence": null,
+  "verdict": "PASS"
+ },
+ "all_passed": true,
+ "verdict": "PASS"
+}
