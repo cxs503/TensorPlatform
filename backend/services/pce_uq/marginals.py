@@ -3,12 +3,24 @@
 Only what the PCE needs: a sampling map (unit hypercube -> physical), an inverse
 map into the standard variable of the matching orthonormal basis, and the
 probability-weighted quadrature rule.  Families supported: ``uniform``,
-``normal`` (truncated at ``+-k sigma`` so the physical domain stays finite) and
-``lognormal`` (specified by its physical mean/CV).
+``normal`` (truncated at ``+-k sigma`` so the physical domain stays finite),
+``lognormal`` (specified by its physical mean/CV) and ``beta`` (a bounded
+``[0, 1]`` law with shape parameters ``a``/``b``).
 
 Like :mod:`.basis` this module is domain free; the *use* of a given marginal for
 a given physical quantity is injected by the case specification, never coded
 here.
+
+Beta marginal (P464-W3-N06)
+---------------------------
+``Beta(a, b)`` is a bounded ``[0, 1]`` law.  Its standard variable is the
+*isoprobabilistic* map ``z = 2 F_Beta(x) - 1``, which is exactly ``U(-1, 1)``
+distributed, so the matching orthonormal basis is the **shifted Legendre**
+family (``sqrt(2k+1) P_k(z)``) -- the same basis as a uniform input.  Because
+the Sobol'-Hoeffding decomposition is invariant under coordinate-wise monotone
+bijections, the variance shares computed in ``z``-space are the variance shares
+of the *physical* ``x``, so a mixed ``uniform + beta`` input vector is fed
+through one fixed Legendre chaos with no loss of meaning.
 """
 
 from __future__ import annotations
@@ -18,9 +30,10 @@ from dataclasses import dataclass
 from typing import Any, Dict, Sequence, Tuple
 
 import numpy as np
+from scipy.stats import beta as _beta_dist
 from scipy.stats import norm
 
-MARGINAL_FAMILIES: Tuple[str, ...] = ("uniform", "normal", "lognormal")
+MARGINAL_FAMILIES: Tuple[str, ...] = ("uniform", "normal", "lognormal", "beta")
 
 
 @dataclass(frozen=True)
@@ -31,7 +44,8 @@ class Marginal:
       * ``uniform``   -- ``lower``/``upper`` given directly;
       * ``normal``    -- ``mean``/``std`` (truncated at ``truncate_sigma`` sigma);
       * ``lognormal`` -- ``mean``/``cv`` in *physical* units (log-space moments
-        derived internally).
+        derived internally);
+      * ``beta``      -- ``a``/``b`` shape parameters of the ``[0, 1]`` law.
     """
 
     name: str
@@ -41,6 +55,8 @@ class Marginal:
     mean: float = float("nan")
     std: float = float("nan")
     cv: float = float("nan")
+    a: float = float("nan")
+    b: float = float("nan")
     truncate_sigma: float = 5.0
 
     # -- construction helpers ------------------------------------------------
@@ -67,6 +83,13 @@ class Marginal:
                         truncate_sigma=float(truncate_sigma))
 
     @staticmethod
+    def beta(name: str, a: float, b: float) -> "Marginal":
+        """``Beta(a, b)`` on ``[0, 1]``; standard variable ``z = 2F(x)-1 ~ U(-1,1)``."""
+        if not (float(a) > 0.0 and float(b) > 0.0):
+            raise ValueError(f"{name}: beta shape parameters a, b must be positive")
+        return Marginal(name=name, family="beta", a=float(a), b=float(b))
+
+    @staticmethod
     def from_spec(spec: Dict[str, Any]) -> "Marginal":
         """Build from a case-specification dict (JSON friendly)."""
         fam = str(spec["family"]).lower()
@@ -79,12 +102,15 @@ class Marginal:
         if fam == "lognormal":
             return Marginal.lognormal(name, spec["mean"], spec["cv"],
                                       spec.get("truncate_sigma", 5.0))
+        if fam == "beta":
+            return Marginal.beta(name, spec["a"], spec["b"])
         raise ValueError(f"{name}: unknown marginal family {fam!r}")
 
     # -- derived quantities --------------------------------------------------
     @property
     def basis_family(self) -> str:
-        return "legendre" if self.family == "uniform" else "hermite"
+        # beta maps to z = 2F(x)-1 ~ U(-1,1): the matching basis is Legendre.
+        return "legendre" if self.family in ("uniform", "beta") else "hermite"
 
     @property
     def _log_moments(self) -> Tuple[float, float]:
@@ -95,6 +121,8 @@ class Marginal:
         """Finite physical support used for sampling and reporting."""
         if self.family == "uniform":
             return self.lower, self.upper
+        if self.family == "beta":
+            return 0.0, 1.0
         k = float(self.truncate_sigma)
         if self.family == "normal":
             return self.mean - k * self.std, self.mean + k * self.std
@@ -106,6 +134,11 @@ class Marginal:
         if self.family == "uniform":
             half = 0.5 * (self.upper - self.lower)
             return 0.5 * (self.lower + self.upper), half / math.sqrt(3.0)
+        if self.family == "beta":
+            a, b = float(self.a), float(self.b)
+            mean = a / (a + b)
+            var = a * b / ((a + b) ** 2 * (a + b + 1.0))
+            return mean, math.sqrt(var)
         if self.family == "normal":
             return self.mean, self.std
         return self.mean, self.mean * self.cv
@@ -116,6 +149,8 @@ class Marginal:
         u = np.clip(np.asarray(u, dtype=float), 0.0, 1.0)
         if self.family == "uniform":
             return self.lower + u * (self.upper - self.lower)
+        if self.family == "beta":
+            return _beta_dist.ppf(u, float(self.a), float(self.b))
         k = float(self.truncate_sigma)
         lo_cdf, hi_cdf = norm.cdf(-k), norm.cdf(k)
         p = lo_cdf + u * (hi_cdf - lo_cdf)
@@ -130,6 +165,9 @@ class Marginal:
         x = np.asarray(x, dtype=float)
         if self.family == "uniform":
             return 2.0 * (x - self.lower) / (self.upper - self.lower) - 1.0
+        if self.family == "beta":
+            # isoprobabilistic map: z = 2 F_Beta(x) - 1  (exactly U(-1,1))
+            return 2.0 * _beta_dist.cdf(x, float(self.a), float(self.b)) - 1.0
         if self.family == "normal":
             return (x - self.mean) / self.std
         mu, sg = self._log_moments
@@ -138,7 +176,7 @@ class Marginal:
     def as_dict(self) -> Dict[str, Any]:
         lo, hi = self.bounds()
         mu, sd = self.moments()
-        return {
+        d = {
             "name": self.name,
             "family": self.family,
             "basis_family": self.basis_family,
@@ -147,6 +185,10 @@ class Marginal:
             "std": float(sd),
             "cv": float(sd / mu) if mu else float("nan"),
         }
+        if self.family == "beta":
+            d["a"] = float(self.a)
+            d["b"] = float(self.b)
+        return d
 
 
 def marginals_from_spec(specs: Sequence[Dict[str, Any]]) -> Tuple[Marginal, ...]:
@@ -181,6 +223,8 @@ def from_standard(marginal: Marginal, z: np.ndarray) -> np.ndarray:
     z = np.asarray(z, dtype=float)
     if marginal.family == "uniform":
         return marginal.lower + 0.5 * (z + 1.0) * (marginal.upper - marginal.lower)
+    if marginal.family == "beta":
+        return _beta_dist.ppf(0.5 * (z + 1.0), float(marginal.a), float(marginal.b))
     if marginal.family == "normal":
         return marginal.mean + marginal.std * z
     mu, sg = marginal._log_moments
