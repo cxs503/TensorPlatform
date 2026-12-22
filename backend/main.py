@@ -873,6 +873,18 @@ try:  # pragma: no cover - 环境相关
 except Exception:  # pragma: no cover
     logger.warning("capability-audit API not mounted", exc_info=True)
 
+# ── 能力腐朽监控与自动重验引擎（m34605 / P9013W3-N02）────────────────────────
+# 平台通用机制（零领域语义）：REAL 能力证据登记（工件+sha256+时间戳+环境指纹）
+# → 四触发器腐朽检测（代码变更/依赖更新/环境漂移/30 天定期）→ 自动重验
+# （通过→刷新时间戳；失败→DECAYED+自动修复任务）→ 看板实时统计与告警。
+try:  # pragma: no cover - 环境相关
+    from api.capability_decay import router as _capability_decay_router
+
+    app.include_router(_capability_decay_router, prefix="/api/v1")
+    logger.info("capability-decay API mounted at /api/v1/tensor/capabilities/decay")
+except Exception:  # pragma: no cover
+    logger.warning("capability-decay API not mounted", exc_info=True)
+
 
 # ── 跨仓能力依赖图谱 + 级联失效预警（p285w2b-n03）───────────────────────────
 # 只读台账/配置/工件：节点=能力台账条目，边=依赖关系，属性=证据等级/置信度；
