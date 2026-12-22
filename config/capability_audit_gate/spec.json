@@ -425,6 +425,21 @@
           "test_nsga2"
         ]
       }
+    },
+    {
+      "benchmark": null,
+      "bindings": {},
+      "expected_level": null,
+      "id": "ice.resistance.dem_straight_ahead",
+      "patterns": {
+        "code": [
+          "lindqvist_ice_resistance",
+          "ice_resistance"
+        ],
+        "tests": [
+          "test_ice_resistance"
+        ]
+      }
     }
   ],
   "schema_version": "1.0",
