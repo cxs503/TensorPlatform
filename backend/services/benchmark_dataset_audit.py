@@ -118,6 +118,9 @@ def assess_dataset(cases: Iterable[Dict[str, Any]], nu: Optional[float] = None,
                    rho: Optional[float] = None, identity_tol: float = IDENTITY_TOL
                    ) -> Dict[str, Any]:
     """整个参考数据集的判定与汇总。"""
+    # Validate identity before scientific adjudication or counting evidence.
+    cases = list(cases)
+    case_status_map({"cases": cases})
     rows = [assess_case(c, nu=nu, rho=rho, identity_tol=identity_tol) for c in cases]
     by_status: Dict[str, int] = {CONSISTENT: 0, PARTIAL: 0, INCONSISTENT: 0}
     by_ship: Dict[str, Dict[str, int]] = {}
@@ -154,7 +157,15 @@ def load_and_assess(data: Dict[str, Any], nu: Optional[float] = None,
 
 def case_status_map(summary: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     """按 case_id 索引判定结果，供 API 层 O(1) 查询。"""
-    return {row["case_id"]: row for row in summary.get("cases", [])}
+    indexed: Dict[str, Dict[str, Any]] = {}
+    for row in summary.get("cases", []):
+        case_id = row.get("case_id")
+        if not isinstance(case_id, str) or not case_id or case_id != case_id.strip():
+            raise ValueError("Invalid benchmark case_id: expected a nonempty, trimmed string")
+        if case_id in indexed:
+            raise ValueError(f"Duplicate benchmark case_id: {case_id}")
+        indexed[case_id] = row
+    return indexed
 
 
 def is_finite_number(value: Optional[float]) -> bool:
