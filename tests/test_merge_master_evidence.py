@@ -484,3 +484,74 @@ def test_runtime_identity_missing_evidence_is_explicit(tmp_path):
     assert result["source_error"] == "ValueError"
     assert result["startup_workflow_manifest_sha256"] is None
     assert result["manifest_error"] == "FileNotFoundError"
+
+
+def test_runtime_identity_rejects_linked_subpackage(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity
+
+    package = tmp_path / "merge_master"
+    package.mkdir()
+    (package / "engine.py").write_text("value = 1\n", encoding="utf-8")
+    outside = tmp_path / "external"
+    outside.mkdir()
+    (outside / "__init__.py").write_text("value = 2\n", encoding="utf-8")
+    (package / "plugin").symlink_to(outside, target_is_directory=True)
+    args = SimpleNamespace(execute=False, repos=[], required_check=[])
+    result = startup_identity(args, package)
+    assert result["source_error"] == "ValueError"
+    assert result["startup_package_source_sha256"] is None
+    assert result["startup_package_file_count"] == 0
+
+
+def test_runtime_identity_rejects_linked_nested_subpackage(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity
+
+    package = tmp_path / "merge_master"
+    nested = package / "nested"
+    nested.mkdir(parents=True)
+    (nested / "engine.py").write_text("value = 1\n", encoding="utf-8")
+    (nested / "loop").symlink_to(package, target_is_directory=True)
+    args = SimpleNamespace(execute=False, repos=[], required_check=[])
+    result = startup_identity(args, package)
+    assert result["source_error"] == "ValueError"
+    assert result["startup_package_source_sha256"] is None
+
+
+def test_runtime_identity_rejects_linked_source_file(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity
+
+    package = tmp_path / "merge_master"
+    package.mkdir()
+    external = tmp_path / "external.py"
+    external.write_text("value = 1\n", encoding="utf-8")
+    (package / "engine.py").symlink_to(external)
+    args = SimpleNamespace(execute=False, repos=[], required_check=[])
+    result = startup_identity(args, package)
+    assert result["source_error"] == "ValueError"
+    assert result["startup_package_source_sha256"] is None
+
+
+def test_runtime_identity_preserves_digest_for_regular_nested_sources(tmp_path):
+    import hashlib
+    import json
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity
+
+    package = tmp_path / "merge_master"
+    nested = package / "nested"
+    nested.mkdir(parents=True)
+    files = {"engine.py": b"value = 1\n", "nested/plugin.py": b"value = 2\n"}
+    for name, value in files.items():
+        (package / name).write_bytes(value)
+    expected = hashlib.sha256(json.dumps(
+        {k: hashlib.sha256(v).hexdigest() for k, v in files.items()},
+        sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")).hexdigest()
+    args = SimpleNamespace(execute=False, repos=[], required_check=[])
+    result = startup_identity(args, package)
+    assert result["source_error"] is None
+    assert result["startup_package_file_count"] == 2
+    assert result["startup_package_source_sha256"] == expected
