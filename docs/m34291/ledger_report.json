@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-22T02:24:04.791715+00:00",
+  "world": {
+    "ts": "2026-12-22 02:24:04Z",
+    "status": "healthy",
+    "fetched_at": "2026-12-22T02:24:04.837526+00:00"
+  },
+  "counts": {
+    "entries": 8,
+    "clusters": 5,
+    "multi_clusters": 2,
+    "stale": 3,
+    "superseded": 0
+  },
+  "merge_report": [
+    {
+      "canonical": "e-2026-12-10-002",
+      "superseded": [
+        "e-2026-11-03-001"
+      ],
+      "similarity": 1.0
+    },
+    {
+      "canonical": "e-2026-12-03-006",
+      "superseded": [
+        "e-2026-12-01-004",
+        "e-2026-12-02-005"
+      ],
+      "similarity": 0.9242
+    }
+  ],
+  "stale_map": {
+    "e-2026-12-01-004": [
+      "missing_ref:ghost/alpha.txt"
+    ],
+    "e-2026-12-02-005": [
+      "missing_ref:ghost/beta.txt"
+    ],
+    "e-2026-12-03-006": [
+      "missing_ref:ghost/gamma.txt"
+    ]
+  },
+  "body_line_count": 5,
+  "body_budget": 90,
+  "threshold": 0.82
+}

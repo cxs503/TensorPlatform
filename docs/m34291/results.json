@@ -1,0 +1,64 @@
+{
+  "mission_id": 34291,
+  "node": "IN422-W4-N08",
+  "generated_at": "2026-12-22T02:24:05.251268+00:00",
+  "threshold": 0.82,
+  "C1": {
+    "recall": 1.0,
+    "true_pairs": 6,
+    "pairs_merged": 6,
+    "false_merges": 0,
+    "clusters": 8,
+    "n_entries": 14
+  },
+  "C2": {
+    "ghost_entries": 3,
+    "ghost_marked_stale": 3,
+    "stale_ids": [
+      "e-2026-12-01-004",
+      "e-2026-12-02-005",
+      "e-2026-12-03-006"
+    ],
+    "stale_map": {
+      "e-2026-12-01-004": [
+        "missing_ref:ghost/alpha.txt"
+      ],
+      "e-2026-12-02-005": [
+        "missing_ref:ghost/beta.txt"
+      ],
+      "e-2026-12-03-006": [
+        "missing_ref:ghost/gamma.txt"
+      ]
+    }
+  },
+  "C3": {
+    "world_line": "WORLD: 2026-12-22 02:24:05Z health=healthy src=GET /health",
+    "health_status": "healthy",
+    "fetched_at": "2026-12-22T02:24:05.184498+00:00",
+    "line_ts": "2026-12-22T02:24:05+00:00",
+    "gap_seconds": 0.184498
+  },
+  "C4": {
+    "forbidden_tokens_scanned": 42,
+    "violations": [],
+    "module_files": [
+      "__init__.py",
+      "cli.py",
+      "dedup.py",
+      "entry.py",
+      "render.py",
+      "stale.py",
+      "world.py"
+    ]
+  },
+  "C5": {
+    "entries_checked": 8,
+    "all_id_sha256_recovered": true,
+    "body_line_count_demo": 5
+  },
+  "budget": {
+    "n_entries": 200,
+    "body_line_count": 90,
+    "budget": 90
+  }
+}

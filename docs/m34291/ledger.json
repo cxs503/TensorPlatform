@@ -1,0 +1,101 @@
+{
+  "schema_version": "bootstrap-ledger/1.0",
+  "entries": [
+    {
+      "id": "e-2026-11-03-001",
+      "date": "2026-11-03",
+      "scope": "Foobar",
+      "trigger": "manual",
+      "text": "Foobar gateway rejects oversized payloads silently and returns a stale echo",
+      "refs": [
+        "docs/m34291/README.md"
+      ],
+      "half_life_days": 120,
+      "sup": null
+    },
+    {
+      "id": "e-2026-12-10-002",
+      "date": "2026-12-10",
+      "scope": "Foobar",
+      "trigger": "manual",
+      "text": "foobar gateway rejects oversized payloads silently and returns a stale echo.",
+      "refs": [
+        "docs/m34291/README.md"
+      ],
+      "half_life_days": 120,
+      "sup": null
+    },
+    {
+      "id": "e-2026-11-20-003",
+      "date": "2026-11-20",
+      "scope": "Quux",
+      "trigger": "manual",
+      "text": "Quux scheduler queues jobs automatically when no node has free cores",
+      "refs": [
+        "tools/bootstrap_ledger/cli.py"
+      ],
+      "half_life_days": 180,
+      "sup": null
+    },
+    {
+      "id": "e-2026-12-01-004",
+      "date": "2026-12-01",
+      "scope": "Foobar",
+      "trigger": "manual",
+      "text": "Foobar probe marks an entry stale when a referenced path is missing",
+      "refs": [
+        "ghost/alpha.txt"
+      ],
+      "half_life_days": 90,
+      "sup": null
+    },
+    {
+      "id": "e-2026-12-02-005",
+      "date": "2026-12-02",
+      "scope": "Quux",
+      "trigger": "manual",
+      "text": "Quux probe marks an entry stale when a referenced path is missing",
+      "refs": [
+        "ghost/beta.txt"
+      ],
+      "half_life_days": 90,
+      "sup": null
+    },
+    {
+      "id": "e-2026-12-03-006",
+      "date": "2026-12-03",
+      "scope": "Foobar",
+      "trigger": "manual",
+      "text": "Foobar probe marks an entry stale when a referenced path is missing",
+      "refs": [
+        "ghost/gamma.txt"
+      ],
+      "half_life_days": 90,
+      "sup": null
+    },
+    {
+      "id": "e-2026-12-15-007",
+      "date": "2026-12-15",
+      "scope": "Quux",
+      "trigger": "manual",
+      "text": "Quux world line embeds the measured health timestamp",
+      "refs": [
+        "tools/bootstrap_ledger/world.py"
+      ],
+      "half_life_days": 365,
+      "sup": null
+    },
+    {
+      "id": "e-2026-12-18-008",
+      "date": "2026-12-18",
+      "scope": "Foobar",
+      "trigger": "manual",
+      "text": "Foobar audit appendix maps every entry id to its sha256 digest",
+      "refs": [
+        "tools/bootstrap_ledger/render.py"
+      ],
+      "half_life_days": 365,
+      "sup": null
+    }
+  ]
+}
