@@ -1,0 +1,26 @@
+{
+ "trial_anchor_reference_only": [
+  {
+   "ship": "MV_Arctic",
+   "R_raw_kN": 6374.265263861138,
+   "R_trial_kN": 4800.0,
+   "err_pct": 32.79719299710705,
+   "within_15pct": false
+  },
+  {
+   "ship": "Polarstern",
+   "R_raw_kN": 2686.260168742942,
+   "R_trial_kN": 1800.0,
+   "err_pct": 49.23667604127455,
+   "within_15pct": false
+  },
+  {
+   "ship": "Terry_Fox",
+   "R_raw_kN": 943.1873938147836,
+   "R_trial_kN": 850.0,
+   "err_pct": 10.963222801739247,
+   "within_15pct": true
+  }
+ ],
+ "note": "参考式自身精度（非 DEM 能力判据）：未标定原始式 vs 文献试验均值；m1720 物理修正后重测；m1682 已裁决 lindqvist 路径 2/3 船进 15% 门，本单重测结果见 err_pct 列"
+}

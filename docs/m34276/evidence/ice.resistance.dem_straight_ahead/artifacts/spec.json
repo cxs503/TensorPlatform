@@ -1,0 +1,26 @@
+{
+ "capability_slug": "ice.resistance.dem_straight_ahead",
+ "scope": "直航层冰阻力参考链（Lindqvist 1989 生产实现，未标定）",
+ "ship": "MV_Arctic",
+ "ship_params": {
+  "L_m": 222.5,
+  "B_m": 32.2,
+  "T_m": 13.5,
+  "Cb": 0.82,
+  "bow_angle_deg": 30.0
+ },
+ "speeds_ms": [
+  2.0,
+  3.0,
+  4.0,
+  5.0
+ ],
+ "thicknesses_m": [
+  0.5,
+  1.0,
+  1.5
+ ],
+ "sigma_c_MPa": 1.5,
+ "mu": 0.15,
+ "n_conditions": 12
+}

@@ -1,0 +1,336 @@
+{
+ "step1_initial": {
+  "level": "WITHHELD"
+ },
+ "step2_promote": {
+  "ok": true,
+  "action": "promote",
+  "previous_state": "WITHHELD",
+  "new_state": "REAL",
+  "level_after": "REAL",
+  "auto_promotion_state": "PROMOTED"
+ },
+ "step3_tamper_rollback": {
+  "gate_ok": false,
+  "gate_problems": [
+   "mismatch:artifact_1.json"
+  ],
+  "rollback_ok": true,
+  "new_state": "WITHHELD",
+  "level_after": "WITHHELD"
+ },
+ "step4_repromote": {
+  "ok": true,
+  "action": "promote",
+  "previous_state": "WITHHELD",
+  "new_state": "REAL",
+  "level_after": "REAL"
+ },
+ "step5_review_same_node": {
+  "ok": false,
+  "action": "reject",
+  "reason": "review_gate: 复核节点 node-origin 与原验证节点相同（独立性不满足）"
+ },
+ "step5_review_diff_node": {
+  "ok": true,
+  "action": "promote",
+  "new_state": "REAL"
+ },
+ "step5_review_verdicts_fail": {
+  "ok": false,
+  "action": "reject",
+  "reason": "review_gate: 复核判据 1/1 非 PASS（升账拒绝）"
+ },
+ "step5_review_pass_final": {
+  "ok": true,
+  "action": "promote",
+  "new_state": "REAL",
+  "level_after": "REAL"
+ },
+ "audit_log": [
+  {
+   "action": "promote",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_checked": 3
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": true,
+     "reason": "3/3 工件 sha256 一致"
+    },
+    "review_gate": {
+     "detail": {
+      "n_review_verdicts": null,
+      "origin_node_id": "node-origin",
+      "review_node_id": "node-review"
+     },
+     "gate": "review_gate",
+     "ok": true,
+     "reason": "独立复核通过（review=node-review, origin=node-origin）"
+    },
+    "verdict_gate": {
+     "detail": {
+      "mission_id": 34276,
+      "n_pass": 3,
+      "n_verdicts": 3,
+      "report_id": "e2e-demo"
+     },
+     "gate": "verdict_gate",
+     "ok": true,
+     "reason": "3/3 判据全部 PASS"
+    }
+   },
+   "node_id": "node-op",
+   "reason": "三件套齐备：判据全 PASS + 工件 sha256 一致 + 独立复核通过",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "rollback",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_current": 3,
+      "n_registered": 3,
+      "problems": [
+       "mismatch:artifact_1.json"
+      ]
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": false,
+     "reason": "1 项工件不一致（篡改/缺失/未登记）"
+    }
+   },
+   "node_id": "node-audit",
+   "reason": "工件篡改（sha256 不匹配）（工件门明细：1 项工件不一致（篡改/缺失/未登记））",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "promote",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_checked": 3
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": true,
+     "reason": "3/3 工件 sha256 一致"
+    },
+    "review_gate": {
+     "detail": {
+      "n_review_verdicts": null,
+      "origin_node_id": "node-origin",
+      "review_node_id": "node-review"
+     },
+     "gate": "review_gate",
+     "ok": true,
+     "reason": "独立复核通过（review=node-review, origin=node-origin）"
+    },
+    "verdict_gate": {
+     "detail": {
+      "mission_id": 34276,
+      "n_pass": 3,
+      "n_verdicts": 3,
+      "report_id": "e2e-demo"
+     },
+     "gate": "verdict_gate",
+     "ok": true,
+     "reason": "3/3 判据全部 PASS"
+    }
+   },
+   "node_id": "node-op",
+   "reason": "三件套齐备：判据全 PASS + 工件 sha256 一致 + 独立复核通过",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "rollback",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": null,
+   "gates": {},
+   "node_id": "node-audit",
+   "reason": "测试回滚（复核门矩阵前置）",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "reject",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_checked": 3
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": true,
+     "reason": "3/3 工件 sha256 一致"
+    },
+    "review_gate": {
+     "detail": {
+      "origin_node_id": "node-origin",
+      "review_node_id": "node-origin"
+     },
+     "gate": "review_gate",
+     "ok": false,
+     "reason": "复核节点 node-origin 与原验证节点相同（独立性不满足）"
+    },
+    "verdict_gate": {
+     "detail": {
+      "mission_id": 34276,
+      "n_pass": 3,
+      "n_verdicts": 3,
+      "report_id": "e2e-demo"
+     },
+     "gate": "verdict_gate",
+     "ok": true,
+     "reason": "3/3 判据全部 PASS"
+    }
+   },
+   "node_id": "node-op",
+   "reason": "review_gate: 复核节点 node-origin 与原验证节点相同（独立性不满足）",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "promote",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_checked": 3
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": true,
+     "reason": "3/3 工件 sha256 一致"
+    },
+    "review_gate": {
+     "detail": {
+      "n_review_verdicts": null,
+      "origin_node_id": "node-origin",
+      "review_node_id": "node-review"
+     },
+     "gate": "review_gate",
+     "ok": true,
+     "reason": "独立复核通过（review=node-review, origin=node-origin）"
+    },
+    "verdict_gate": {
+     "detail": {
+      "mission_id": 34276,
+      "n_pass": 3,
+      "n_verdicts": 3,
+      "report_id": "e2e-demo"
+     },
+     "gate": "verdict_gate",
+     "ok": true,
+     "reason": "3/3 判据全部 PASS"
+    }
+   },
+   "node_id": "node-op",
+   "reason": "三件套齐备：判据全 PASS + 工件 sha256 一致 + 独立复核通过",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "rollback",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": null,
+   "gates": {},
+   "node_id": "node-audit",
+   "reason": "测试回滚（复核判据 FAIL 前置）",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "reject",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_checked": 3
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": true,
+     "reason": "3/3 工件 sha256 一致"
+    },
+    "review_gate": {
+     "detail": {
+      "failed": [
+       {
+        "criterion": "复核判据",
+        "id": "R1",
+        "limit": "2",
+        "status": "FAIL",
+        "value": "9"
+       }
+      ]
+     },
+     "gate": "review_gate",
+     "ok": false,
+     "reason": "复核判据 1/1 非 PASS（升账拒绝）"
+    },
+    "verdict_gate": {
+     "detail": {
+      "mission_id": 34276,
+      "n_pass": 3,
+      "n_verdicts": 3,
+      "report_id": "e2e-demo"
+     },
+     "gate": "verdict_gate",
+     "ok": true,
+     "reason": "3/3 判据全部 PASS"
+    }
+   },
+   "node_id": "node-op",
+   "reason": "review_gate: 复核判据 1/1 非 PASS（升账拒绝）",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  },
+  {
+   "action": "promote",
+   "capability_slug": "demo.cap.e2e",
+   "evidence_chain_path": "docs/m_e2e/evidence/demo.cap.e2e/report.json",
+   "gates": {
+    "artifact_sha256_gate": {
+     "detail": {
+      "n_checked": 3
+     },
+     "gate": "artifact_sha256_gate",
+     "ok": true,
+     "reason": "3/3 工件 sha256 一致"
+    },
+    "review_gate": {
+     "detail": {
+      "n_review_verdicts": 1,
+      "origin_node_id": "node-origin",
+      "review_node_id": "node-review"
+     },
+     "gate": "review_gate",
+     "ok": true,
+     "reason": "独立复核通过（review=node-review, origin=node-origin）"
+    },
+    "verdict_gate": {
+     "detail": {
+      "mission_id": 34276,
+      "n_pass": 3,
+      "n_verdicts": 3,
+      "report_id": "e2e-demo"
+     },
+     "gate": "verdict_gate",
+     "ok": true,
+     "reason": "3/3 判据全部 PASS"
+    }
+   },
+   "node_id": "node-op",
+   "reason": "三件套齐备：判据全 PASS + 工件 sha256 一致 + 独立复核通过",
+   "timestamp": "2026-12-22T01:59:20+00:00"
+  }
+ ],
+ "backward_compat": {
+  "existing_real_level": "REAL",
+  "existing_real_evidence_count": 1,
+  "existing_real_in_auto_promotion": false
+ }
+}
