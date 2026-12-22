@@ -1,45 +1,22 @@
-"""证据链批量入账（Evidence-chain bulk ingest）—— 自回归燃料②的喂证据工具。
+"""Evidence-chain -> capability-registration pipeline (generic, zero domain semantics).
 
-见 ``tools/evidence_chain/evidence_chain.py`` 的模块文档与 ``README.md``。
+This package implements a *platform mechanism*: it consumes a verification
+evidence artifact (produced by a domain worker) plus a registration spec
+(injected via config), validates the evidence, and — only when every gate
+passes — registers the capability in the capability ledger and re-runs the
+ledger reconciler to prove zero violations.
+
+Zero-domain-semantics rule: nothing in this package (or its tests) may name a
+concrete domain, solver, or benchmark body. All domain-specific
+values (capability slug, domain label, tolerance, reference provenance,
+quote strings) are injected through the config / evidence artifacts.
 """
 
-from .evidence_chain import (  # noqa: F401
-    EXIT_FATAL,
-    EXIT_ISOLATED,
-    EXIT_OK,
-    IngestConfig,
-    IngestResult,
-    build_manifest,
-    ingest,
-    verify_artifacts,
-)
-
-from .backfill_wiring import (  # noqa: F401
-    CHAIN_E1,
-    CHAIN_E2,
-    CHAIN_E3,
-    BackfillReport,
-    RunBackfillResult,
-    backfill_runs,
-    backfill_single_run,
-    write_report,
-)
-
 __all__ = [
-    "EXIT_FATAL",
-    "EXIT_ISOLATED",
-    "EXIT_OK",
-    "IngestConfig",
-    "IngestResult",
-    "build_manifest",
-    "ingest",
-    "verify_artifacts",
-    "CHAIN_E1",
-    "CHAIN_E2",
-    "CHAIN_E3",
-    "BackfillReport",
-    "RunBackfillResult",
-    "backfill_runs",
-    "backfill_single_run",
-    "write_report",
+    "registry",
+    "validate",
+    "ledger",
+    "pipeline",
+    "lexicon",
+    "cli",
 ]
