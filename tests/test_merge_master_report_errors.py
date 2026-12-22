@@ -38,3 +38,24 @@ def test_zero_errors_does_not_replace_current_ci(checks):
 def test_existing_failed_count_remains_blocking():
     assert not gate_tests(MissionRecord(checks_text="12 passed, 1 failed, 0 errors"),
                           [check()], head_sha="sha1").ok
+
+
+@pytest.mark.parametrize("name", [
+    "latest package", "inspect metadata", "special build", "contest publish",
+    "attestation signing", ["tests"], {"tests": True},
+])
+def test_non_test_check_name_does_not_supply_test_evidence(name):
+    result = gate_tests(MissionRecord(checks_text="12 passed"),
+                        [check(name=name)], head_sha="sha1")
+    assert not result.ok
+    assert result.evidence["test_checks_green"] == []
+    assert result.evidence["reason"] == Reason.TESTS_MISSING
+
+
+@pytest.mark.parametrize("name", [
+    "unit-tests", "contract tests", "backend suite", "pytest main",
+    "tests (3.11)", "test_cpu", "Spec", "unittest", "TESTS / linux",
+])
+def test_explicit_test_tokens_preserve_current_ci_evidence(name):
+    assert gate_tests(MissionRecord(checks_text="12 passed"),
+                      [check(name=name)], head_sha="sha1").ok
