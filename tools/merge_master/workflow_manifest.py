@@ -22,6 +22,13 @@ def load_required_policy(path, repos, *, expected_sha256=None):
     data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
     if not isinstance(data, dict) or not data:
         raise ValueError("workflow manifest must be a nonempty repository map")
+    # GitHub repository identities are case-insensitive. A second spelling
+    # must not introduce a different policy or schedule the same PR twice.
+    repos = tuple(repos)
+    for names in (data.keys(), repos):
+        folded = [name.casefold() for name in names]
+        if len(folded) != len(set(folded)):
+            raise ValueError("duplicate repository identity in workflow policy")
     workflows, jobs = {}, {}
     for repo, entry in data.items():
         if isinstance(entry, dict):

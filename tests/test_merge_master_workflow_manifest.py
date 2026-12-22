@@ -89,3 +89,37 @@ def test_live_daemon_holds_before_reconcile_on_manifest_drift(tmp_path, monkeypa
     heartbeat = json.loads((tmp_path / "heartbeat.json").read_text())
     assert "workflow manifest changed since daemon startup" in heartbeat["error"]
     assert not (tmp_path / "last_cycle.json").exists()
+
+
+@pytest.mark.parametrize("raw,repos", [
+    ('{"TensorPlatform":[1],"tensorplatform":[2]}', ["TensorPlatform"]),
+    ('{"TensorPlatform":[1],"TENSORPLATFORM":[1]}', ["TensorPlatform", "TENSORPLATFORM"]),
+    ('{"TensorPlatform":[1]}', ["TensorPlatform", "TensorPlatform"]),
+])
+def test_manifest_rejects_duplicate_repository_identity(tmp_path, raw, repos):
+    p = tmp_path / "required.json"
+    p.write_text(raw, encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate repository identity"):
+        load_required_workflows(p, repos)
+
+
+def test_platform_example_has_explicit_workflow_and_job_policy():
+    from pathlib import Path
+    from tools.merge_master.workflow_manifest import load_required_policy
+
+    p = Path(__file__).resolve().parents[1] / "config/merge_master/required_workflows.example.json"
+    workflows, jobs = load_required_policy(p, ["TensorPlatform"])
+    assert workflows["TensorPlatform"] == (390141183, 413774292, 414025406, 420974145)
+    assert set(jobs["TensorPlatform"]) == {
+        "contract tests", "research factory checks", "backend suite", "frontend",
+        "capability audit + regression gate", "capability evidence collection (execution evidence layer)",
+        "drift", "merge-master-tests",
+    }
+
+
+def test_distinct_repository_identity_keeps_separate_policy(tmp_path):
+    p = tmp_path / "required.json"
+    p.write_text('{"TensorPlatform":[1],"TensorLBM":[2]}', encoding="utf-8")
+    assert load_required_workflows(p, ["TensorPlatform", "TensorLBM"]) == {
+        "TensorPlatform": (1,), "TensorLBM": (2,),
+    }
