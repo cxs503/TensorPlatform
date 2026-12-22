@@ -1,0 +1,57 @@
+{
+  "contract_version": "1.0.0",
+  "description": "Agent Read-Only Data Plane Authorization Contract",
+  "roles": {
+    "agent_readonly": {
+      "description": "Standard agent role with read-only access to data plane",
+      "grants": [
+        "GET /tensor/missions",
+        "GET /tensor/campaigns",
+        "GET /tensor/nodes",
+        "GET /tensor/reports",
+        "GET /tensor/health"
+      ],
+      "denied": [
+        "POST /tensor/missions",
+        "PUT /tensor/missions",
+        "DELETE /tensor/missions",
+        "POST /tensor/reports"
+      ]
+    },
+    "agent_writer": {
+      "description": "Agent role with write access to specific receipt/report endpoints",
+      "grants": [
+        "GET /tensor/missions",
+        "GET /tensor/campaigns",
+        "GET /tensor/nodes",
+        "GET /tensor/reports",
+        "GET /tensor/health",
+        "POST /tensor/reports"
+      ],
+      "denied": [
+        "POST /tensor/missions",
+        "PUT /tensor/missions",
+        "DELETE /tensor/missions",
+        "DELETE /tensor/reports"
+      ]
+    }
+  },
+  "promises": {
+    "read_only": {
+      "description": "Agent promises to only read from data plane unless explicitly granted write access",
+      "rules": [
+        "No direct database writes",
+        "No file system writes outside designated artifact directories",
+        "No modification of platform configuration files"
+      ]
+    },
+    "write_receipt": {
+      "description": "Agent promises to only write to designated receipt/report endpoints",
+      "rules": [
+        "Reports must follow schema validation",
+        "Reports must include mission_id and timestamp",
+        "Reports must not contain sensitive PII"
+      ]
+    }
+  }
+}
