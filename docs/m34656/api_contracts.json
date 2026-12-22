@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "title": "Ice Navigation Capabilities API Contracts",
+  "description": "API contracts for ice navigation capabilities integrated from p54w30 nodes (n04-n11). These are generic interfaces that domain-specific implementations (ship-performance-platform, TensorDEM, TensorLBM) can register with.",
+  "contracts": [
+    {
+      "id": "structure.plate_limit",
+      "endpoint": "POST /api/v1/structure/plate_limit",
+      "description": "Plastic limit load analysis for ice belt plate panels under patch pressure.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "plate_width": {"type": "number", "description": "Plate width a [m]"},
+          "plate_height": {"type": "number", "description": "Plate height b [m]"},
+          "plate_thickness": {"type": "number", "description": "Plate thickness t [m]"},
+          "yield_strength": {"type": "number", "description": "Yield strength sigma_y [Pa]"},
+          "boundary_condition": {"type": "string", "enum": ["simply_supported", "clamped", "mixed"], "description": "Boundary condition type"},
+          "patch_pressure": {"type": "number", "description": "Patch pressure p [Pa]"},
+          "patch_width_ratio": {"type": "number", "description": "Patch width to plate width ratio b_p/a"},
+          "method": {"type": "string", "enum": ["upper_bound", "lower_bound", "both"], "description": "Analysis method"}
+        },
+        "required": ["plate_width", "plate_height", "plate_thickness", "yield_strength", "boundary_condition", "patch_pressure", "method"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "upper_bound_load": {"type": "number", "description": "Upper bound limit load Pu_upper [N]"},
+          "lower_bound_load": {"type": "number", "description": "Lower bound limit load Pu_lower [N]"},
+          "area_effect_exponent": {"type": "number", "description": "Calculated area effect exponent beta"},
+          "confidence_interval": {"type": "object", "properties": {"lower": {"type": "number"}, "upper": {"type": "number"}}}
+        }
+      }
+    },
+    {
+      "id": "structure.plate_limit_maturity",
+      "endpoint": "POST /api/v1/structure/plate_limit_maturity",
+      "description": "Matured plastic limit load analysis for ice belt plate panels with parameter scanning and ISO19906 comparison.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "plate_width": {"type": "number", "description": "Plate width a [m]"},
+          "plate_height": {"type": "number", "description": "Plate height b [m]"},
+          "plate_thickness": {"type": "number", "description": "Plate thickness t [m]"},
+          "yield_strength": {"type": "number", "description": "Yield strength sigma_y [Pa]"},
+          "boundary_condition": {"type": "string", "enum": ["simply_supported", "clamped", "mixed"], "description": "Boundary condition type"},
+          "patch_pressure": {"type": "number", "description": "Patch pressure p [Pa]"},
+          "patch_width_ratio": {"type": "number", "description": "Patch width to plate width ratio b_p/a"},
+          "method": {"type": "string", "enum": ["upper_bound", "lower_bound", "both"], "description": "Analysis method"},
+          "scan_parameters": {"type": "object", "properties": {"aspect_ratio_range": {"type": "array", "items": {"type": "number"}}, "patch_ratio_range": {"type": "array", "items": {"type": "number"}}}},
+          "iso_comparison": {"type": "boolean", "description": "Whether to compare with ISO19906"}
+        },
+        "required": ["plate_width", "plate_height", "plate_thickness", "yield_strength", "boundary_condition", "patch_pressure", "method"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "upper_bound_load": {"type": "number", "description": "Upper bound limit load Pu_upper [N]"},
+          "lower_bound_load": {"type": "number", "description": "Lower bound limit load Pu_lower [N]"},
+          "area_effect_exponent": {"type": "number", "description": "Calculated area effect exponent beta"},
+          "confidence_interval": {"type": "object", "properties": {"lower": {"type": "number"}, "upper": {"type": "number"}}},
+          "iso_margin": {"type": "number", "description": "Margin vs ISO19906 design load"},
+          "scan_results": {"type": "array", "items": {"type": "object", "properties": {"aspect_ratio": {"type": "number"}, "patch_ratio": {"type": "number"}, "pu": {"type": "number"}}}}
+        }
+      }
+    },
+    {
+      "id": "ice.ridge_pipeline_load",
+      "endpoint": "POST /api/v1/ice/ridge_pipeline_load",
+      "description": "DEM simulation of ice ridge grounding load on subsea pipelines.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "ridge_height": {"type": "number", "description": "Ice ridge height [m]"},
+          "ridge_width": {"type": "number", "description": "Ice ridge width [m]"},
+          "ice_density": {"type": "number", "description": "Ice density [kg/m3]"},
+          "pipe_diameter": {"type": "number", "description": "Pipe outer diameter [m]"},
+          "cover_depth": {"type": "number", "description": "Soil cover depth [m]"},
+          "soil_friction_angle": {"type": "number", "description": "Soil friction angle [deg]"},
+          "simulation_duration": {"type": "number", "description": "DEM simulation time [s]"}
+        },
+        "required": ["ridge_height", "ridge_width", "ice_density", "pipe_diameter", "cover_depth", "soil_friction_angle", "simulation_duration"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "vertical_load": {"type": "number", "description": "Vertical load on pipe [N]"},
+          "horizontal_load": {"type": "number", "description": "Horizontal load on pipe [N]"},
+          "soil_stability_factor": {"type": "number", "description": "Soil stability factor"},
+          "energy_balance_error": {"type": "number", "description": "DEM energy balance error [%]"}
+        }
+      }
+    },
+    {
+      "id": "ice.keel_frozen_evolution",
+      "endpoint": "POST /api/v1/ice/keel_frozen_evolution",
+      "description": "Time-evolution model of ice ridge keel frozen bond strength.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "age_hours": {"type": "number", "description": "Keel age t [hours]"},
+          "temperature": {"type": "number", "description": "Ice temperature [C]"},
+          "salinity": {"type": "number", "description": "Ice salinity [ppt]"},
+          "keel_geometry": {"type": "object", "properties": {"height": {"type": "number"}, "width": {"type": "number"}}}
+        },
+        "required": ["age_hours", "temperature", "salinity", "keel_geometry"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "bond_strength": {"type": "number", "description": "Bond tensile strength sigma_b(t) [Pa]"},
+          "total_resistance": {"type": "number", "description": "Total keel resistance R_keel(t) [N]"},
+          "asymptotic_strength": {"type": "number", "description": "Asymptotic strength sigma_b_infinity [Pa]"}
+        }
+      }
+    },
+    {
+      "id": "ice.lockin_feedback",
+      "endpoint": "POST /api/v1/ice/lockin_feedback",
+      "description": "Ice crushing-structure lock-in feedback model.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "ice_thickness": {"type": "number", "description": "Ice thickness [m]"},
+          "ice_strength": {"type": "number", "description": "Ice compressive strength [Pa]"},
+          "ship_speed": {"type": "number", "description": "Ship speed [m/s]"},
+          "structure_mass": {"type": "number", "description": "Structure mass [kg]"},
+          "structure_stiffness": {"type": "number", "description": "Structure stiffness [N/m]"},
+          "structure_damping": {"type": "number", "description": "Structure damping [Ns/m]"},
+          "feedback_coefficient": {"type": "number", "description": "Feedback coefficient beta"}
+        },
+        "required": ["ice_thickness", "ice_strength", "ship_speed", "structure_mass", "structure_stiffness", "structure_damping", "feedback_coefficient"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ice_frequency": {"type": "number", "description": "Ice crushing frequency f_ice [Hz]"},
+          "natural_frequency": {"type": "number", "description": "Structure natural frequency f_n [Hz]"},
+          "response_amplitude": {"type": "number", "description": "Response amplitude [m]"},
+          "daf_lockin": {"type": "number", "description": "Dynamic amplification factor with lock-in"},
+          "daf_static": {"type": "number", "description": "Static amplification factor"}
+        }
+      }
+    },
+    {
+      "id": "ice.frazil_grease_flow",
+      "endpoint": "POST /api/v1/ice/frazil_grease_flow",
+      "description": "Power-law rheology model for frazil/grease ice suspension.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "volume_fraction": {"type": "number", "description": "Ice volume fraction c_v"},
+          "water_viscosity": {"type": "number", "description": "Water dynamic viscosity [Pa.s]"},
+          "flow_index": {"type": "number", "description": "Power-law flow index n"},
+          "consistency_index": {"type": "number", "description": "Power-law consistency index K [Pa.s^n]"},
+          "particle_diameter": {"type": "number", "description": "Frazil particle diameter [m]"},
+          "particle_density": {"type": "number", "description": "Frazil particle density [kg/m3]"}
+        },
+        "required": ["volume_fraction", "water_viscosity", "flow_index", "consistency_index"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "effective_viscosity": {"type": "number", "description": "Effective viscosity mu_eff [Pa.s]"},
+          "settling_velocity": {"type": "number", "description": "Settling velocity v_s [m/s]"},
+          "flow_rate_correction": {"type": "number", "description": "Poiseuille flow rate correction factor"}
+        }
+      }
+    },
+    {
+      "id": "navigation.energy_optimal_route",
+      "endpoint": "POST /api/v1/navigation/energy_optimal_route",
+      "description": "Energy-optimal route/speed planning in ice conditions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "route_points": {"type": "array", "items": {"type": "object", "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}, "ice_concentration": {"type": "number"}}}},
+          "ship_resistance_model": {"type": "string", "description": "Resistance model identifier"},
+          "engine_efficiency": {"type": "number", "description": "Engine efficiency [%]"},
+          "time_windows": {"type": "array", "items": {"type": "number"}},
+          "fuel_price": {"type": "number", "description": "Fuel price [currency/ton]"}
+        },
+        "required": ["route_points", "ship_resistance_model", "engine_efficiency"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "pareto_frontier": {"type": "array", "items": {"type": "object", "properties": {"fuel_consumption": {"type": "number"}, "arrival_time": {"type": "number"}}}},
+          "optimal_speed": {"type": "number", "description": "Optimal speed [m/s]"},
+          "total_energy": {"type": "number", "description": "Total energy consumption [J]"}
+        }
+      }
+    },
+    {
+      "id": "ice.energy_ledger_convergence",
+      "endpoint": "POST /api/v1/ice/energy_ledger_convergence",
+      "description": "Energy ledger convergence verification for rigid contact collisions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "collision_type": {"type": "string", "enum": ["sphere-sphere", "sphere-wall", "newton_cradle"], "description": "Type of collision"},
+          "restitution_coefficient": {"type": "number", "description": "Restitution coefficient e"},
+          "num_bodies": {"type": "integer", "description": "Number of bodies"},
+          "initial_conditions": {"type": "object", "description": "Initial positions and velocities"}
+        },
+        "required": ["collision_type", "restitution_coefficient", "num_bodies", "initial_conditions"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "energy_residual": {"type": "number", "description": "Energy balance residual"},
+          "momentum_conservation_error": {"type": "number", "description": "Momentum conservation error"},
+          "convergence_order": {"type": "number", "description": "Observed convergence order"},
+          "flux_balance_residual": {"type": "number", "description": "Flux balance residual"}
+        }
+      }
+    }
+  ]
+}
