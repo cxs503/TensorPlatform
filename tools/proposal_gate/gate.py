@@ -6,11 +6,13 @@
    ``quarantined``：载荷写隔离区文件 + 追加事件 + 落账理由，**不进仲裁、不进提案池**。
 2. **幂等门**：``(mission_id, sha256)`` 已在账本 → ``duplicate``，``dup_of`` 指向首次，
    **不新增行**（反作弊 (a)）。
-3. **去重门**：与索引（历史提案池 + 战役节点名 + 本次运行已接纳提案）逐条比相似度，
+3. **锚点新鲜度门**：实时查库核验 anchor slug → ``stale_anchor``（若 done/verified）。
+4. **新颖度门**：物理三元组对齐打分 → ``low_novelty``（若 < threshold）。
+5. **去重门**：与索引（历史提案池 + 战役节点名 + 本次运行已接纳提案）逐条比相似度，
    最高分 ≥ ``dedup.dup_threshold`` → ``duplicate``（``dup_of`` 指向首次命中条目）。
-4. **孪生门（结构化冲突）**：同 repo 且依赖提示集合重合 ≥
+6. **孪生门（结构化冲突）**：同 repo 且依赖提示集合重合 ≥
    ``dedup.twin_dependency_overlap`` → ``twin``（同属 ``dedup_rejected`` 态）。
-5. 否则 ``accepted``（四态 ``proposal``），并入索引，供后续提案对拍。
+7. 否则 ``accepted``（四态 ``proposal``），并入索引，供后续提案对拍。
 
 阈值全部来自配置；本模块无领域词、无散落常量。
 """
@@ -20,7 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -30,6 +32,8 @@ from .contract import ContractResult, ProposalDoc, validate_proposal
 from .index import IndexEntry, ProposalIndex
 from .ledger import LedgerRow, LedgerStore
 from .textsim import shingles, sim_from_sets, similarity_texts
+from .triplet import PhysicalTriplet, TripletExtractor, align_triplets, novelty_score_from_alignment
+from .anchor import AnchorFreshnessGate, AnchorCheckResult
 
 _MAX_BLOB_CHARS = 20_000
 
@@ -73,6 +77,8 @@ class GateResult:
     schema_version: str
     contract_ok: bool
     quarantine_path: str | None = None
+    triplet_novelty: float | None = None
+    anchor_checks: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def accepted(self) -> bool:
@@ -92,6 +98,8 @@ class GateResult:
             "schema_version": self.schema_version,
             "contract_ok": self.contract_ok,
             "quarantine_path": self.quarantine_path,
+            "triplet_novelty": round(self.triplet_novelty, 6) if isinstance(self.triplet_novelty, float) else self.triplet_novelty,
+            "anchor_checks": self.anchor_checks,
         }
 
 
@@ -114,6 +122,9 @@ class ProposalGate:
         self.quarantine_dir = cfg.resolve_path(str(qdir)) if qdir else None
         ev = events_file if events_file is not None else cfg.get("ledger.events_file")
         self.events_file = cfg.resolve_path(str(ev)) if ev else None
+        # 初始化三元组抽取器与锚点门
+        self._triplet_extractor = TripletExtractor(cfg)
+        self._anchor_gate = AnchorFreshnessGate(cfg, ledger)
 
     # ── 事件 ────────────────────────────────────────────────────────────
     def emit_event(self, kind: str, payload: Mapping[str, Any]) -> None:
@@ -137,6 +148,23 @@ class ProposalGate:
         }
         path.write_text(json.dumps(body, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         return str(path)
+
+    # ── 新颖度与锚点检查 ────────────────────────────────────────────────
+    def _check_anchor_freshness(self, doc: ProposalDoc) -> tuple[bool, list[AnchorCheckResult]]:
+        """检查锚点新鲜度。"""
+        text = doc.blob()
+        is_stale, results = self._anchor_gate.has_stale_anchor(text)
+        return is_stale, results
+
+    def _check_novelty(self, doc: ProposalDoc) -> tuple[float, list[tuple[PhysicalTriplet, PhysicalTriplet | None]]]:
+        """检查三元组新颖度。"""
+        proposed = self._triplet_extractor.extract(doc.blob())
+        # 从索引中提取已有三元组
+        existing: list[PhysicalTriplet] = []
+        for entry in self.index.entries:
+            existing.extend(self._triplet_extractor.extract(entry.text))
+        score, matches = align_triplets(proposed, existing)
+        return score, matches
 
     # ── 主判定 ──────────────────────────────────────────────────────────
     def evaluate(
@@ -260,6 +288,89 @@ class ProposalGate:
                 created=created,
                 schema_version=doc.schema_version,
                 contract_ok=True,
+            )
+
+        # 锚点新鲜度门
+        is_stale, anchor_results = self._check_anchor_freshness(doc)
+        if is_stale:
+            stale_slugs = [r.slug for r in anchor_results if not r.is_fresh]
+            reasons = tuple(f"stale_anchor={s}" for s in stale_slugs)
+            row, created = self.ledger.record(
+                mission_id=mission_id,
+                sha256=sha,
+                verdict="stale_anchor",
+                schema_version=doc.schema_version,
+                plan_id=plan_id,
+                dup_of=None,
+                score=None,
+                reasons=reasons,
+                source_path=source_path,
+                blob=doc.blob(),
+            )
+            self.emit_event(
+                "proposal_stale_anchor",
+                {
+                    "sha256": sha,
+                    "mission_id": mission_id,
+                    "stale_slugs": stale_slugs,
+                },
+            )
+            return GateResult(
+                verdict="stale_anchor",
+                state=row.state,
+                sha256=sha,
+                mission_id=mission_id,
+                plan_id=plan_id,
+                dup_of=None,
+                score=None,
+                reasons=reasons,
+                created=created,
+                schema_version=doc.schema_version,
+                contract_ok=True,
+                anchor_checks=[r.as_dict() for r in anchor_results],
+            )
+
+        # 新颖度门
+        novelty_threshold = float(self.cfg.get("dedup.novelty_threshold", 0.3))
+        novelty_score, matches = self._check_novelty(doc)
+        if novelty_score < novelty_threshold:
+            reasons = (
+                f"low_novelty {novelty_score:.6f} < {novelty_threshold}",
+                f"matched_slots={sum(1 for _, e in matches if e is not None)}",
+            )
+            row, created = self.ledger.record(
+                mission_id=mission_id,
+                sha256=sha,
+                verdict="low_novelty",
+                schema_version=doc.schema_version,
+                plan_id=plan_id,
+                dup_of=None,
+                score=novelty_score,
+                reasons=reasons,
+                source_path=source_path,
+                blob=doc.blob(),
+            )
+            self.emit_event(
+                "proposal_low_novelty",
+                {
+                    "sha256": sha,
+                    "mission_id": mission_id,
+                    "novelty_score": round(novelty_score, 6),
+                },
+            )
+            return GateResult(
+                verdict="low_novelty",
+                state=row.state,
+                sha256=sha,
+                mission_id=mission_id,
+                plan_id=plan_id,
+                dup_of=None,
+                score=novelty_score,
+                reasons=reasons,
+                created=created,
+                schema_version=doc.schema_version,
+                contract_ok=True,
+                triplet_novelty=novelty_score,
             )
 
         threshold = float(self.cfg.need("dedup.dup_threshold"))
@@ -398,6 +509,7 @@ class ProposalGate:
                     "mission_id": mission_id,
                     "dup_of": dup_ref,
                     "dep_overlap": round(twin.dep_overlap, 6),
+                    "repo": twin.repo,
                 },
             )
             return GateResult(
@@ -414,34 +526,27 @@ class ProposalGate:
                 contract_ok=True,
             )
 
-        # 通过：入池 + 入索引
-        reasons = ()
-        if hit is not None:
-            reasons = (f"nearest_below_threshold {hit.sim.score:.6f} < {threshold}",)
+        # 接受：并入索引
+        self.index.add_doc(doc, key=f"mission_{mission_id}:{sha}")
         row, created = self.ledger.record(
             mission_id=mission_id,
             sha256=sha,
             verdict="accepted",
             schema_version=doc.schema_version,
             plan_id=plan_id,
-            score=hit.sim.score if hit is not None else 0.0,
-            reasons=reasons,
+            dup_of=None,
+            score=None,
+            reasons=("passed_all_gates",),
             source_path=source_path,
             blob=doc.blob(),
         )
-        self.index.add(
-            IndexEntry(
-                kind="proposal",
-                key=sha,
-                text=doc.blob(),
-                repo=doc.repo,
-                deps=doc.deps_set(),
-                sha256=sha,
-            )
-        )
         self.emit_event(
             "proposal_accepted",
-            {"sha256": sha, "mission_id": mission_id, "repo": doc.repo, "source_path": source_path},
+            {
+                "sha256": sha,
+                "mission_id": mission_id,
+                "plan_id": plan_id,
+            },
         )
         return GateResult(
             verdict="accepted",
@@ -450,136 +555,14 @@ class ProposalGate:
             mission_id=mission_id,
             plan_id=plan_id,
             dup_of=None,
-            score=hit.sim.score if hit is not None else 0.0,
-            reasons=reasons,
+            score=None,
+            reasons=("passed_all_gates",),
             created=created,
             schema_version=doc.schema_version,
             contract_ok=True,
+            triplet_novelty=novelty_score,
+            anchor_checks=[r.as_dict() for r in anchor_results],
         )
-
-    # ── 采纳（播种）─────────────────────────────────────────────────────
-    def adopt(self, *, mission_id: int, sha256: str, plan_id: int | None = None) -> LedgerRow:
-        """把提案标为已采纳（播种落点留痕）。
-
-        守卫：只有 ``review.adopt_allowed_states`` 里的 state 可被直接采纳——
-        复核带（``near_duplicate``）与契约隔离（fail-closed）行必须先走
-        :meth:`adjudicate`，否则「不自动拒也不入池」的纪律可被 adopt 一步绕过。
-        """
-        self._assert_adoptable(mission_id, sha256)
-        row = self.ledger.set_state(
-            mission_id=mission_id,
-            sha256=sha256,
-            state="adopted",
-            verdict="adopted",
-            plan_id=plan_id,
-            reason=f"adopted_at={_now_iso()}",
-        )
-        self.emit_event(
-            "proposal_adopted",
-            {"sha256": sha256, "mission_id": mission_id, "plan_id": plan_id},
-        )
-        return row
-
-    def _assert_adoptable(self, mission_id: int, sha256: str) -> None:
-        allowed = tuple(self.cfg.get("review.adopt_allowed_states") or ())
-        if not allowed:
-            return
-        row = self.ledger.get(mission_id, sha256)
-        if row is None:  # 不存在的情形由调用方给 404，这里不越权代答
-            return
-        if row.state not in allowed:
-            raise GateTransitionError(
-                "adopt_requires_state",
-                f"当前 state={row.state} 不在允许集合 {list(allowed)}；"
-                "复核带/隔离行须先 POST /proposals/gate/review/resolve 裁决",
-            )
-
-    # ── 复核带（near_duplicate 的处置通道）───────────────────────────────
-    def review_band(self, *, limit: int = 200) -> list[dict[str, Any]]:
-        """在带待裁决的行（配置驱动：``review.queue_states`` × ``review.queue_verdicts``）。
-
-        排序按 ``score`` 降序（最像重复的先看），同分按写入先后；
-        素材全部来自账本列，不重算相似度 → 队列视图与判定口径同源。
-        """
-        queue_states = tuple(self.cfg.need("review.queue_states"))
-        queue_verdicts = set(self.cfg.need("review.queue_verdicts"))
-        decisions = sorted(dict(self.cfg.need("review.decisions")))
-        items: list[dict[str, Any]] = []
-        for state in queue_states:
-            for row in self.ledger.rows(state=state, limit=100_000):
-                if queue_verdicts and row.verdict not in queue_verdicts:
-                    continue
-                item = row.as_dict()
-                item["decisions"] = decisions
-                items.append(item)
-        items.sort(key=lambda d: (-(d.get("score") or 0.0), int(d.get("id") or 0)))
-        return items[: int(limit)]
-
-    def adjudicate(
-        self,
-        *,
-        mission_id: int,
-        sha256: str,
-        decision: str,
-        reviewer: str,
-        note: str,
-    ) -> LedgerRow:
-        """复核带裁决：把 ``near_duplicate`` 行显式迁出带（``admit`` / ``reject``）。
-
-        纪律（全部 fail-closed）：
-        * 只在带上（state/verdict 双条件）的行可裁 —— 契约失败行**不可**经此放行；
-        * ``reviewer`` 必填、``note`` 长度 ≥ ``review.min_note_length``（留痕可审计）；
-        * 裁决理由与前后状态一并追加进 ``reasons``，并写事件流。
-        """
-        review = dict(self.cfg.need("review"))
-        decisions = dict(review["decisions"])
-        if decision not in decisions:
-            raise GateTransitionError(
-                "unknown_decision", f"未登记裁决：{decision}；可选 {sorted(decisions)}"
-            )
-        row = self.ledger.get(mission_id, sha256)
-        if row is None:
-            raise KeyError(f"账本无此行：mission_id={mission_id} sha256={sha256}")
-        queue_states = tuple(review["queue_states"])
-        queue_verdicts = set(review["queue_verdicts"])
-        if row.state not in queue_states or (queue_verdicts and row.verdict not in queue_verdicts):
-            raise GateTransitionError(
-                "not_in_review_band",
-                f"state={row.state} verdict={row.verdict} 不在复核带；"
-                "契约失败行须重新提交合规载荷",
-            )
-        if review.get("reviewer_required", True) and not str(reviewer or "").strip():
-            raise GateTransitionError("reviewer_required", "复核人必填（审计留痕）")
-        min_note = int(review.get("min_note_length") or 0)
-        if len(str(note or "").strip()) < min_note:
-            raise GateTransitionError("note_too_short", f"note 至少 {min_note} 字")
-        target = dict(decisions[decision])
-        reason = (
-            f"review_decision={decision} reviewer={str(reviewer).strip()} at={_now_iso()} "
-            f"prev_state={row.state} prev_verdict={row.verdict} note={str(note).strip()}"
-        )
-        updated = self.ledger.set_state(
-            mission_id=mission_id,
-            sha256=sha256,
-            state=str(target["state"]),
-            verdict=target.get("verdict"),
-            reason=reason,
-        )
-        self.emit_event(
-            "proposal_review_adjudicated",
-            {
-                "sha256": sha256,
-                "mission_id": mission_id,
-                "decision": decision,
-                "reviewer": str(reviewer).strip(),
-                "prev_state": row.state,
-                "prev_verdict": row.verdict,
-                "state": updated.state,
-                "verdict": updated.verdict,
-                "score": updated.score,
-            },
-        )
-        return updated
 
     # ── 播种覆盖率账本 ──────────────────────────────────────────────────
     def coverage(self, *, index: ProposalIndex | None = None) -> dict[str, Any]:

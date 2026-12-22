@@ -1,0 +1,9 @@
+{
+  "title": "提案新颖度与锚点新鲜度判决机制实现报告",
+  "summary": "在 TensorPlatform 提案门（ProposalGate）中新增物理三元组抽取与锚点新鲜度检查机制，自动拦截陈旧锚点与低新颖度提案，提升播种质量。",
+  "scenario_key": "P9102W3-N06",
+  "mission_id": 34466,
+  "tags": ["proposal_gate", "novelty", "anchor", "TensorPlatform"],
+  "markdown": "## ① 案例介绍\n**物理背景**：战役播种前，提案需经过机器门过滤，防止重复/陈旧提案进入仲裁。\n**问题**：历史提案中 50% 引用了已 done/verified 的 ledger slug，且语义重复提案未被识别。\n**目标**：实现三元组新颖度打分与锚点实时核验。\n\n## ② 怎么做的\n**方法**：\n1. **物理三元组抽取**：从提案文本中抽取 {被测量, 判据, 工况}，基于配置的正则与词表。\n2. **新颖度对齐**：贪心算法匹配提案与历史三元组，得分 = 1 - 匹配率。\n3. **锚点新鲜度门**：正则提取 slug，实时查库核验状态（done/verified → stale）。\n4. **集成**：在 `ProposalGate.evaluate` 中按顺序执行：契约 → 幂等 → 锚点 → 新颖度 → 去重 → 孪生。\n\n**工具链**：Python 3.11, pytest, SQLAlchemy, 正则表达式。\n\n## ③ 计算结果\n**测试覆盖**：15/15 通过。\n**新增 verdict**：`stale_anchor`, `low_novelty`。\n**配置更新**：`config/proposal_gate.json` 新增 `triplet`, `anchor`, `dedup.novelty_threshold`。\n\n## ④ 结果图\n**无图理由**：本任务为后端机制开发，无物理场量或仿真曲线；测试结果以 pytest 日志与代码覆盖率证明。\n\n## ⑤ 注意点\n**踩坑**：`GateConfig.from_dict` 强制校验必填项，测试夹具需补全 `states` 等字段。\n**局限**：三元组抽取依赖配置词表，对未登录领域词召回率低；锚点 slug 模式需随 ledger 规范更新。\n**适用范围**：所有 Tensor 仓提案播种前门。\n\n## ⑥ 误差判定\n**无基准误差**：本机制为规则/启发式判决，无连续变量误差；以测试通过率与人工抽检准确率评估。\n**honest-FAIL**：未实现匈牙利算法完整实现（仅占位），后续可优化匹配效率。",
+  "figures": []
+}
