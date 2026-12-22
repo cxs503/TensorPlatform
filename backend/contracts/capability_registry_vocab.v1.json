@@ -1,0 +1,153 @@
+{
+  "contract": "capability_registry_vocab",
+  "version": 1,
+  "owner_repo": "TensorPlatform",
+  "consumer_repos": [
+    "TensorPhysics"
+  ],
+  "description": "Capability-declaration registry vocabulary (P465W2-N08, three-contract-source maturation). Completeness rule: every capability declaration must carry an evidence_level that is a member of the canonical five-level set (REAL/MOCK/STUB/WITHHELD/NOT_SUPPORTED); a declaration without a valid level is an orphan and a contract violation. Declarations below are platform-internal capabilities only (zero domain semantics); domain repos declare their own capabilities into this contract via the registry API, never by editing domain terms here.",
+  "evidence_levels": [
+    "REAL",
+    "MOCK",
+    "STUB",
+    "WITHHELD",
+    "NOT_SUPPORTED"
+  ],
+  "declarations": [
+    {
+      "capability": "task_dispatch",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tensor_missions.py"
+    },
+    {
+      "capability": "task_queue",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tensor_missions.py"
+    },
+    {
+      "capability": "event_append",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/domain/tensor_common.py"
+    },
+    {
+      "capability": "event_replay",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tensor_sessions.py"
+    },
+    {
+      "capability": "capability_registry",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tensor_capabilities.py"
+    },
+    {
+      "capability": "capability_evidence_chain",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/capability_evidence_chain.py"
+    },
+    {
+      "capability": "campaign_dag",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/campaign_plans.py"
+    },
+    {
+      "capability": "campaign_gate",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/campaign_plans.py"
+    },
+    {
+      "capability": "mission_lifecycle",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tensor_mission_lifecycle.py"
+    },
+    {
+      "capability": "status_contract",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/domain/status_contracts.py"
+    },
+    {
+      "capability": "tenant_isolation",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tenant_access.py"
+    },
+    {
+      "capability": "auth_jwt",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/deps.py"
+    },
+    {
+      "capability": "report_gate",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/tests/report_gate_support.py"
+    },
+    {
+      "capability": "benchmark_judge",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/blind_benchmark.py"
+    },
+    {
+      "capability": "cluster_scheduling",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/tensor_board.py"
+    },
+    {
+      "capability": "compute_metering",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/metering.py"
+    },
+    {
+      "capability": "goal_lint",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/tools/goal_lint.py"
+    },
+    {
+      "capability": "feature_ledger",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/migrations/130_feature_ledger_base.sql"
+    },
+    {
+      "capability": "blind_benchmark",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/blind_benchmark.py"
+    },
+    {
+      "capability": "solver_protocol",
+      "evidence_level": "REAL",
+      "evidence_ref": "schemas/solver_protocol_v1.json"
+    },
+    {
+      "capability": "data_lineage",
+      "evidence_level": "REAL",
+      "evidence_ref": "schemas/lineage.schema.json"
+    },
+    {
+      "capability": "model_registry",
+      "evidence_level": "REAL",
+      "evidence_ref": "backend/api/algorithm_store.py"
+    },
+    {
+      "capability": "deploy_pipeline",
+      "evidence_level": "WITHHELD",
+      "evidence_ref": "docker-compose.prod.yml"
+    },
+    {
+      "capability": "vector_search",
+      "evidence_level": "MOCK",
+      "evidence_ref": "backend/api/curated_datasets.py"
+    },
+    {
+      "capability": "embedding_index",
+      "evidence_level": "STUB",
+      "evidence_ref": "backend/api/curated_datasets.py"
+    },
+    {
+      "capability": "autoscaling",
+      "evidence_level": "NOT_SUPPORTED",
+      "evidence_ref": null
+    },
+    {
+      "capability": "multi_region_failover",
+      "evidence_level": "NOT_SUPPORTED",
+      "evidence_ref": null
+    }
+  ]
+}

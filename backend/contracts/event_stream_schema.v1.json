@@ -1,0 +1,16 @@
+{
+  "contract": "event_stream_schema",
+  "version": 1,
+  "owner_repo": "TensorPlatform",
+  "consumer_repos": ["TensorPhysics"],
+  "description": "Versioned event-stream field schema, v1 baseline (P465W2-N08, three-contract-source maturation). A consumer pinned to v1 parses events against this field table: required fields must be present and type-exact; optional fields missing from the event are filled with their declared default; fields unknown to v1 (added by later versions) are ignored, which is what makes v2 events parseable by v1 consumers. kind values are members of session_event_kinds.v1.json (single source, not duplicated here).",
+  "kinds_source": "session_event_kinds.v1.json",
+  "fields": {
+    "seq": {"type": "integer", "required": true, "default": null},
+    "ts": {"type": "string", "required": true, "default": null},
+    "kind": {"type": "string", "required": true, "default": null},
+    "session_id": {"type": "integer", "required": false, "default": 0},
+    "actor": {"type": "string", "required": false, "default": "system"},
+    "payload": {"type": "object", "required": false, "default": {}}
+  }
+}

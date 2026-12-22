@@ -1,0 +1,1301 @@
+{
+  "contract": "task_vocabulary",
+  "version": 1,
+  "owner_repo": "TensorPlatform",
+  "consumer_repos": [
+    "TensorPhysics"
+  ],
+  "description": "Canonical platform task-type vocabulary (P465W2-N08, three-contract-source maturation). 100 task types = 10 categories x 10 generic platform verbs; each carries a parameter schema over CANONICAL_PARAM_TYPES. Producer side of the task-vocabulary contract: the API consumer derives its validation table from this file and contract tests assert diff=0 (structural + behavioral). New task types are registered here only (single source); zero domain semantics — domain repos register their task types into this contract.",
+  "param_types": [
+    "string",
+    "integer",
+    "number",
+    "boolean",
+    "object",
+    "array"
+  ],
+  "categories": [
+    "compute",
+    "data",
+    "model",
+    "deploy",
+    "audit",
+    "campaign",
+    "event",
+    "capability",
+    "tenant",
+    "governance"
+  ],
+  "task_types": [
+    {
+      "task_type": "compute_submit",
+      "category": "compute",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "compute_status",
+      "category": "compute",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "compute_cancel",
+      "category": "compute",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "compute_fetch",
+      "category": "compute",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "compute_retry",
+      "category": "compute",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "compute_queue",
+      "category": "compute",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "compute_nodes",
+      "category": "compute",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "compute_usage",
+      "category": "compute",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "compute_kill",
+      "category": "compute",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "compute_logs",
+      "category": "compute",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "data_ingest",
+      "category": "data",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "data_query",
+      "category": "data",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "data_export",
+      "category": "data",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "data_profile",
+      "category": "data",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "data_clean",
+      "category": "data",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "data_split",
+      "category": "data",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "data_label",
+      "category": "data",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "data_version",
+      "category": "data",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "data_lineage",
+      "category": "data",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "data_retention",
+      "category": "data",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "model_train",
+      "category": "model",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "model_eval",
+      "category": "model",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "model_register",
+      "category": "model",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "model_deploy",
+      "category": "model",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "model_rollback",
+      "category": "model",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "model_compare",
+      "category": "model",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "model_export",
+      "category": "model",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "model_import",
+      "category": "model",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "model_freeze",
+      "category": "model",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "model_audit",
+      "category": "model",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_create",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_scale",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_terminate",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_health",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_config",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_release",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_canary",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_blue_green",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "deploy_drain",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "deploy_snapshot",
+      "category": "deploy",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "audit_scan",
+      "category": "audit",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "audit_report",
+      "category": "audit",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "audit_evidence",
+      "category": "audit",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "audit_trace",
+      "category": "audit",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "audit_replay",
+      "category": "audit",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "audit_diff",
+      "category": "audit",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "audit_seal",
+      "category": "audit",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "audit_verify",
+      "category": "audit",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "audit_revoke",
+      "category": "audit",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "audit_export",
+      "category": "audit",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_plan",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_dispatch",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_node",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_gate",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_heal",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_pause",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_resume",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_abort",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "campaign_report",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "campaign_archive",
+      "category": "campaign",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "event_emit",
+      "category": "event",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "event_query",
+      "category": "event",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "event_replay",
+      "category": "event",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "event_subscribe",
+      "category": "event",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "event_filter",
+      "category": "event",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "event_compact",
+      "category": "event",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "event_archive",
+      "category": "event",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "event_stats",
+      "category": "event",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "event_deadletter",
+      "category": "event",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "event_backfill",
+      "category": "event",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "capability_declare",
+      "category": "capability",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "capability_evidence",
+      "category": "capability",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "capability_maturity",
+      "category": "capability",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "capability_reconcile",
+      "category": "capability",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "capability_graph",
+      "category": "capability",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "capability_health",
+      "category": "capability",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "capability_ledger",
+      "category": "capability",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "capability_digest",
+      "category": "capability",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "capability_upgrade",
+      "category": "capability",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "capability_retire",
+      "category": "capability",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_create",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_bind",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_quota",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_billing",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_invite",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_suspend",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_resume",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_transfer",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "tenant_audit",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "tenant_delete",
+      "category": "tenant",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    },
+    {
+      "task_type": "governance_policy",
+      "category": "governance",
+      "params": {
+        "required": {
+          "job_id": "string"
+        },
+        "optional": {
+          "timeout": "integer",
+          "cores": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "governance_enforce",
+      "category": "governance",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "offset": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "governance_exempt",
+      "category": "governance",
+      "params": {
+        "required": {
+          "scope": "string"
+        },
+        "optional": {
+          "limit": "integer",
+          "dry_run": "boolean"
+        }
+      }
+    },
+    {
+      "task_type": "governance_review",
+      "category": "governance",
+      "params": {
+        "required": {
+          "target": "string"
+        },
+        "optional": {
+          "force": "boolean",
+          "reason": "string"
+        }
+      }
+    },
+    {
+      "task_type": "governance_vote",
+      "category": "governance",
+      "params": {
+        "required": {
+          "name": "string",
+          "payload": "object"
+        },
+        "optional": {
+          "ttl": "integer"
+        }
+      }
+    },
+    {
+      "task_type": "governance_escalate",
+      "category": "governance",
+      "params": {
+        "required": {
+          "target": "string",
+          "value": "number"
+        },
+        "optional": {
+          "unit": "string"
+        }
+      }
+    },
+    {
+      "task_type": "governance_comply",
+      "category": "governance",
+      "params": {
+        "required": {
+          "source": "string",
+          "target": "string"
+        },
+        "optional": {
+          "mode": "string"
+        }
+      }
+    },
+    {
+      "task_type": "governance_report",
+      "category": "governance",
+      "params": {
+        "required": {
+          "subject": "string",
+          "body": "string"
+        },
+        "optional": {
+          "tags": "array"
+        }
+      }
+    },
+    {
+      "task_type": "governance_lint",
+      "category": "governance",
+      "params": {
+        "required": {
+          "ref_id": "string"
+        },
+        "optional": {}
+      }
+    },
+    {
+      "task_type": "governance_seal",
+      "category": "governance",
+      "params": {
+        "required": {
+          "name": "string",
+          "version": "integer"
+        },
+        "optional": {
+          "note": "string"
+        }
+      }
+    }
+  ]
+}

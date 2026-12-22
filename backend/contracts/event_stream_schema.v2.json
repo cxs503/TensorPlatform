@@ -1,0 +1,18 @@
+{
+  "contract": "event_stream_schema",
+  "version": 2,
+  "owner_repo": "TensorPlatform",
+  "consumer_repos": ["TensorPhysics"],
+  "description": "Versioned event-stream field schema, v2 (P465W2-N08). Backward-compatibility rule locked by contract tests: v2 is a strict superset of v1 — every v1 field keeps its exact type/required/default, and v2 only adds optional fields (trace_id, org_id). A v1 consumer therefore parses any v2 event: v1 fields are type-checked (or defaulted when missing), v2-only fields are ignored. Any change to a v1 field's type/required/default in a newer version is a breaking drift and must be rejected by diff_event_schemas.",
+  "kinds_source": "session_event_kinds.v1.json",
+  "fields": {
+    "seq": {"type": "integer", "required": true, "default": null},
+    "ts": {"type": "string", "required": true, "default": null},
+    "kind": {"type": "string", "required": true, "default": null},
+    "session_id": {"type": "integer", "required": false, "default": 0},
+    "actor": {"type": "string", "required": false, "default": "system"},
+    "payload": {"type": "object", "required": false, "default": {}},
+    "trace_id": {"type": "string", "required": false, "default": ""},
+    "org_id": {"type": "integer", "required": false, "default": 0}
+  }
+}
