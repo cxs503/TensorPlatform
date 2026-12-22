@@ -8,16 +8,30 @@ stays append-only.
 """
 from __future__ import annotations
 
-import os
+from pathlib import Path
 from datetime import date, datetime, timezone
 from typing import Iterable, Optional, Union
 
 
 def probe_refs(entry, root: str) -> list:
-    """Return the list of ``entry.refs`` that do not exist under ``root``."""
+    """Return absent or out-of-root refs; only relative paths may be evidence."""
+    try:
+        base = Path(root).resolve(strict=True)
+        if not base.is_dir():
+            return list(entry.refs)
+    except (OSError, RuntimeError, ValueError):
+        return list(entry.refs)
+
     missing = []
     for r in entry.refs:
-        if not os.path.exists(os.path.join(root, r)):
+        try:
+            relative = Path(r)
+            if not r or relative.is_absolute():
+                missing.append(r)
+                continue
+            target = (base / relative).resolve(strict=True)
+            target.relative_to(base)
+        except (OSError, RuntimeError, ValueError):
             missing.append(r)
     return missing
 
