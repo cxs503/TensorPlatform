@@ -12,22 +12,37 @@ import hashlib
 from pathlib import Path
 import math
 
-# Load SSOT
+# Load SSOT (m34607 digest scheme: file_sha256 = sha256 of the YAML text
+# with the file_sha256 slot emptied; per-entry sha256 = entry digest).
 def load_ssoT(yaml_path, json_path):
     with open(yaml_path, 'r', encoding='utf-8') as f:
         content = f.read()
     yaml_data = yaml.safe_load(content)
     with open(json_path, 'r', encoding='utf-8') as f:
         json_data = json.load(f)
-    digest = hashlib.sha256(content.encode('utf-8')).hexdigest()
     constants = yaml_data['constants']
     if not isinstance(constants, dict) or not constants:
         raise ValueError('SSOT constants must be a nonempty mapping')
-    if json_data.get('sha256') != digest:
-        raise ValueError('SSOT YAML/JSON digest mismatch')
-    expected = {name: {**const, 'sha256': digest} for name, const in constants.items()}
-    if json_data.get('constants') != expected:
-        raise ValueError('SSOT YAML/JSON constants mismatch')
+    if 'file_sha256' in yaml_data:
+        # m34607 scheme: file_sha256 = sha256(YAML text with slot emptied)
+        from .generate import yaml_file_digest
+        digest = yaml_file_digest(content)
+        if yaml_data.get('file_sha256') != digest:
+            raise ValueError('SSOT YAML file_sha256 digest mismatch')
+        if json_data.get('file_sha256') != digest:
+            raise ValueError('SSOT YAML/JSON digest mismatch')
+        if json_data.get('constants') != constants:
+            raise ValueError('SSOT YAML/JSON constants mismatch')
+    else:
+        # legacy m34252 scheme: sha256 = sha256(YAML text); per-entry
+        # sha256 = file digest (kept for backward compatibility)
+        digest = hashlib.sha256(content.encode('utf-8')).hexdigest()
+        if json_data.get('sha256') != digest:
+            raise ValueError('SSOT YAML/JSON digest mismatch')
+        expected = {name: {**const, 'sha256': digest}
+                    for name, const in constants.items()}
+        if json_data.get('constants') != expected:
+            raise ValueError('SSOT YAML/JSON constants mismatch')
     return constants, digest
 
 # Extract float literals from AST

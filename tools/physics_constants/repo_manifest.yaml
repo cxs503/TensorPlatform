@@ -1,0 +1,47 @@
+# =============================================================================
+# 12-repo manifest for the constant-SSOT drift audit (p128w2b-n02, m34607).
+# Local worktrees are auto-resolved by multi_repo_scan.resolve_worktrees:
+# the newest m<digits> worktree whose origin remote ends with <repo>.git.
+# =============================================================================
+schema_version: "1.0"
+work_root: "/root/tp-agent/work"
+repos:
+  TensorPlatform:
+    remote: "cxs503/TensorPlatform"
+    domain: "agent runtime platform (zero domain semantics)"
+  TensorPhysics:
+    remote: "cxs503/TensorPhysics"
+    domain: "scientific-compute workflow + ice physics semantics"
+  TensorLBM:
+    remote: "cxs503/TensorLBM"
+    domain: "lattice Boltzmann solver"
+  TensorFVM:
+    remote: "cxs503/TensorFVM"
+    domain: "finite volume solver"
+  TensorFEM:
+    remote: "cxs503/TensorFEM"
+    domain: "finite element solver"
+  TensorBEM:
+    remote: "cxs503/TensorBEM"
+    domain: "boundary element solver"
+  TensorDEM:
+    remote: "cxs503/TensorDEM"
+    domain: "discrete element solver"
+  TensorSPH:
+    remote: "cxs503/TensorSPH"
+    domain: "smoothed particle hydrodynamics"
+  TensorDG:
+    remote: "cxs503/TensorDG"
+    domain: "discontinuous Galerkin solver"
+  TensorCAD:
+    remote: "cxs503/TensorCAD"
+    domain: "CAD / geometry"
+  ship-performance-platform:
+    remote: "cxs503/ship-performance-platform"
+    domain: "ship overall performance (local private)"
+  TensorPapers:
+    remote: "cxs503/TensorPapers"
+    domain: "paper production line (local private)"
+scan:
+  skip_parts: [".git", "__pycache__", ".recycle", "node_modules", ".venv", "venv", "dist", "build"]
+  max_file_kb: 4096
