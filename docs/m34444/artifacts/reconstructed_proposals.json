@@ -1,0 +1,74 @@
+{
+ "proposals": [
+  {
+   "title": "层冰阻力三实现统一为单一规范实现：9.89× 分歧清偿 + Lindqvist 1989 全系数溯源",
+   "repo": "ship-performance-platform",
+   "goal": "成熟化任务：物理目标：将仓内三套层冰阻力实现（TP-POLAR-1 services/polar/resistance.py、Lindqvist-dt services/digital_twin/models/resistance.py、Riska-like physics/ship_env_maneuvering/loads.py）统一为单一规范实现，所有下游消费方迁移至该实现，旧实现标记 deprecated。\n\n实现路径：\n(a) 规范实现位置：backend/services/ice_resistance_canonical.py，以 Lindqvist 1989 三成分（压碎+弯曲+浸没）为骨架，每项系数标注文献来源（Lindqvist Table 1-3 / Riska 1989 / Spencer & Jones 2001）；\n(b) 三船标定：复用 m1720 的 MV Arctic/Polarstern/Terry Fox 试验数据，但改为全局最小二乘标定（而非每船独立 calibration_factor），标定残差<5%；\n(c) 迁移：services/polar/resistance.py、services/digital_twin/models/resistance.py、physics/ship_env_maneuvering/loads.py 三处改为 thin wrapper 调用规范实现，保留原接口签名但内部委托；\n(d) 回归：m1687 的 12 项测试 + m1720 的 14 项测试 + 新增'三实现一致性'测试（同输入三路径输出比值 ∈ [0.98, 1.02]）。\n\n机器可算验收判据：\nC1 三实现一致性：同输入（m1687 设计点 L=180m/B=27m/T=9.5m/Cb=0.8/h=0.6m/σ_c=1.3MPa/V=5kn）三路径输出比值 ∈ [0.98, 1.02]（原 9.89×→现 ≤2%）；\nC2 Lindqvist 标度律：dR/dV > 0（全速域 1-15kn）；R ∝ h^n, n ∈ [1.5, 2.0]；\nC3 三船标定：LOO 交叉验证 out-of-sample 误差<10%（原 m1720 全局常数标定）；\nC4 零冰厚极限 R(h=0) = 0（精确到浮点）；\nC5 下游无回归：polar optimizer / digital twin / maneuvering loads 三处调用结果与原实现偏差<2%（或偏差可解释为原实现错误）；\nC6 pytest ≥ 20 项 + 2 图（三实现收敛前后对比/标度律扫描）+ 六要素报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": true,
+   "source_ext_id": "p9047seed-n01-ice-resist-unify"
+  },
+  {
+   "title": "推进敞水性能解析门恢复：KT/KJ/η₀ 七项解析判据从 0/7 到 ≥6/7 + 冰扭矩脉动输入接口",
+   "repo": "ship-performance-platform",
+   "goal": "成熟化任务：物理目标：修复 ship-performance-platform 的推进敞水模块，使 KT/KJ/η₀ 七项解析判据从 0/7 通过提升到 ≥6/7，并新增冰扭矩脉动输入接口（供下游冰-桨交互消费）。\n\n实现路径：\n(a) η₀ 定义修复：当前实现 η₀ = T·V/(2π·n·Q) 恒等式偏差 237%——根因是 T 或 Q 的定义与文献不一致。改为严格遵循 Carlton 'Marine Propellers' 定义：η₀ = J·KT/(2π·KQ)，其中 J = V/(n·D)；\n(b) KQ(J) 敏感性修复：当前 KQ 对 J 不变——根因是 KQ 多项式系数硬编码为常数。改为 Wageningen B-series 多项式（至少 4 阶 J 依赖）；\n(c) 螺距/盘面比敏感性修复：当前 P/D 和 Ae/A0 零敏感——根因是多项式不含这两项。改为含 P/D 和 Ae/A0 的完整多项式；\n(d) 动量理论上限：η₀ ≤ 2/(1+√(1+CT))（Admiralty 公式），任何工况不得越界；\n(e) 冰扭矩脉动接口：新增 `ice_torque_pulsation(rpm, ice_concentration, floe_size)` 返回扭矩时域信号（正弦叠加+随机相位），供下游轴系扭振消费。\n\n机器可算验收判据：\nC1 η₀ 定义恒等式：η₀ = J·KT/(2π·KQ) 残差<1e-10（原 237%→现浮点精度）；\nC2 KQ(J) 单调性：dKQ/dJ < 0（全 J 域 0.0-1.5），且 KQ(0)/KQ(1.0) ∈ [1.5, 4.0]（Wageningen 量级）；\nC3 P/D 敏感性：P/D 从 0.6→1.4，KT 变化 ≥30%（原 0%→现 ≥30%）；\nC4 动量理论上界：全工况 η₀ ≤ 2/(1+√(1+CT))（原越界 0.1421→现不越界）；\nC5 七项解析判据通过 ≥6/7（原 0/7）；\nC6 pytest ≥ 12 项 + 2 图（KT-KQ-J 曲线/η₀ 散点 vs 动量理论上界）+ 六要素报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": true,
+   "source_ext_id": "p9047seed-n02-openwater-prop"
+  },
+  {
+   "title": "冰浓度阻力响应从线性乘法改为可标定 hump 半经验律：三个出货 API 的影响面审计 + 留出浓度门标定",
+   "repo": "ship-performance-platform",
+   "goal": "成熟化任务：物理目标：把平台冰阻力出货链里等价于线性混合律的浓度处理，替换为可标定、可回归、带影响面账本的半经验 hump 响应。\n实现路径：(a) 新模块 backend/modules/ice_concentration_response/：R_ice(c) = R_ice,lvl · f(c; p, k_h, s_h)，f 单调增凸至峰值后回落（hump），硬约束 f(0)=0、f(1)=1；(b) 标定：n05 的 3 个数据集 weighted 最小二乘 + 留一数据集交叉验证（leave-one-dataset-out），参数与 CI 全部落盘；(c) 出货接线：formulas.py 三处调用点改为经 response 层，保留 --legacy 线性开关以支持 A/B 与回归；(d) 影响面审计：对 5 处调用点做 before/after 差值账本（逐船型×工况 ΔR 分布），凡 |ΔR|>15% 的工况列入『已改变结论』清单，API 响应加 mixing_law 字段标注所用律。\n机器可算验收判据：C1 留出 φ∈{0.3,0.5,0.7} MAPE ≤12%（必须严格优于 n05 已测得的最优混合律门 12.63%）；C2 端点约束 |f(0)|≤1e-9、|f(1)−1|≤1e-9；C3 单峰性：f′ 在 (0,1) 内变号恰一次；C4 legacy 开关逐位复现旧线性结果（相对差 ≤1e-12）；C5 影响面账本完整（5 处调用点 × ≥6 工况，无缺失）；C6 pytest ≥18 项 + 2 图 + 报告六要素。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": true,
+   "source_ext_id": "p9047seed-n03-ice-hump-law"
+  },
+  {
+   "title": "冰区稳性扩展：不对称积冰 GM 损失 + 冰致横倾力矩 + 冰缘区参数横摇判据",
+   "repo": "ship-performance-platform",
+   "goal": "成熟化任务：物理目标：(a) 清偿 calc.stability 的 24 项 FAIL（KB/GM/GZ 对解析基准 <3%）；(b) 扩展冰区特有稳性工况：不对称积冰 GM 损失、冰致横倾力矩、冰缘区参数横摇判据。\n\n实现路径：\n(a) 基础清偿：将 m1564 的箱型驳船解析基准扩展为任意船型（水线面积分+Bonjean 曲线），KB/GM/GZ 三项对解析基准 <3%；有效域改为 atan(2·min(T,D-T)/B) 解析导出（m1564 已证）；\n(b) 不对称积冰：按 IMO IS Code 2008 第 4 章积冰假设（迎风面 100%、背风面 50%、暴露面上表面 15kg/m²），计算积冰重量+重心偏移→GM 损失+横倾力矩；\n(c) 冰致横倾力矩：单侧冰挤压水线产生横倾力矩 M_ice = F_ice · z_ice（z_ice = 冰力作用点距基线高度），与 GZ 曲线交点得稳态横倾角；\n(d) 参数横摇判据：冰缘区（ice margin）波浪遭遇频率 ≈ 2·ω_natural_roll 时参数共振条件，输出 '参数横摇风险等级'（低/中/高）。\n\n机器可算验收判据：\nC1 KB 解析基准：箱型驳船 KB/T 偏差<1%（原 +33%→现 <1%）；\nC2 GM 解析基准：GM 偏差<2%（原 +62%→现 <2%）；\nC3 GZ(20°) 解析基准：偏差<3%（原 +53%→现 <3%）；\nC4 积冰稳性：对称积冰 GM 损失 = ΔKG·Δ/(GM_old)（恒等式，残差<1e-6）；\nC5 冰致横倾：单侧冰力 F_ice=1MN, z_ice=5m → 横倾角 θ = M_ice/(Δ·GM) 量级合理（<5°）；\nC6 pytest ≥ 18 项 + 3 图（GZ 曲线含积冰/横倾力矩平衡/参数横摇风险图）+ 六要素报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": true,
+   "source_ext_id": "p9047seed-n04-ice-stability"
+  },
+  {
+   "title": "冰区操纵性 MMG 数学模型实现与验证：层冰中回转/之字形/停船三标准运动",
+   "repo": "TensorPhysics",
+   "goal": "物理目标：在 TensorPhysics 仓实现 MMG-type 冰区操纵性数学模型，覆盖层冰（level ice）与碎冰（brash ice）两种冰况下的三标准运动：回转（turning circle）、之字形（zigzag 10°/10°）、停船（crash astern）。\n\n实现路径：\n(a) 运动方程：4-DOF 平面运动（纵荡/横荡/艏摇/横摇），MMG 水动力导数+冰阻力附加项（层冰=速度依赖的 Lindqvist 纵向力+横向力按船首-冰相对攻角分配；碎冰=浓度依赖的动量交换模型）；\n(b) 冰力模型：层冰工况用已修复的 Lindqvist(m1720) 三成分分解，按船体水线以下各段局部攻角分配纵向/横向/艏摇力矩；碎冰工况用冰浓度×航速的线性动量交换（c·ρ_ice·h·B·V² 量级）；\n(c) 解析锚：(i) 零冰厚→敞水操纵性（Kij/Kv 导数退化为敞水值）；(ii) 纯纵冰（head-on）→横向力=0、艏摇力矩=0（对称性）；(iii) 回转稳态→r'=const（解析：Y_v·v + Y_r·r + Y_ice = 0 联立）；\n(d) 数值锚：与 Quadvold(2014) KV Svalbard 实船回转数据（D=3.0L 回转直径量级）做量级比对。\n\n机器可算验收判据：\nC1 零冰厚极限：冰力全部=0，运动方程退化为敞水 MMG（残差<1e-10）；\nC2 纯纵向对称：head-on 冰工况横向力/艏摇力矩<1e-8（对称性守恒）；\nC3 回转稳态收敛：r' 在 200s 内达到稳态（|dr'/dt|<1e-4/s），稳态值与解析估算偏差<15%；\nC4 之字形首周期：首次过零时间 t_1 与战术直径 D_T 满足 D_T/L ∈ [2.5, 5.0]（IMO 限值量级）；\nC5 停船距离：crash astern 从 V0=5kn 到 V=0 的距离 ∈ [8L, 20L]（量级合理）；\nC6 pytest ≥ 15 项 + 3 图（回转轨迹/之字形时序/停船距离-时间曲线）+ 六要素报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": false,
+   "source_ext_id": "p9047seed-n05-ice-mmg-maneuver"
+  },
+  {
+   "title": "FEM 冰-结构接触力学：弹性地基板 Winkler 占位升级为 penalty 接触 + ISO 19906 压力-面积律验证",
+   "repo": "TensorPhysics",
+   "goal": "物理目标：将 TensorPhysics FEM 面的 ice_sheet 模块从 Winkler 占位升级为 penalty 接触力学，并用 ISO 19906 压力-面积律和 Hetényi 级数解做双锚验证。\n\n实现路径：\n(a) Penalty 接触：冰板（Kirchhoff-Love 板单元）与结构（壳/板单元）之间引入 penalty 法向接触刚度 k_n，接触力 F_n = k_n · g_n（g_n = 穿透量），切向用 Coulomb 摩擦（μ_ice-steel ∈ [0.05, 0.2]）；\n(b) Hetényi 锚：无限长梁 on elastic foundation 受集中力 P 的解析解 w(x) = (P/(8EI/λ³)) · e^(-λx) · (cos λx + sin λx)，λ = (k/(4EI))^(1/4)；FEM 数值解 vs 解析解偏差<1%；\n(c) ISO 19906 压力-面积律：p(A) = p_0 · (A/A_0)^(-0.3)（A_0 = 1 m², p_0 依冰级），FEM 接触力在面积 A 上的平均压力 vs ISO 19906 曲线偏差<20%（ISO 19906 本身是经验律，容差放宽）；\n(d) 网格收敛：h-element → 0 时接触力收敛（Richardson 外推 p ≥ 1.5）。\n\n机器可算验收判据：\nC1 Hetényi 锚：FEM vs 解析 w_max 偏差<1%（梁 on elastic foundation 集中力）；\nC2 ISO 19906 压力-面积律：FEM 平均接触压力 vs p(A) = p_0·(A/A_0)^(-0.3) 偏差<20%（3 个面积点 A=0.5/1.0/2.0 m²）；\nC3 网格收敛：接触力 Richardson p ≥ 1.5（h=50/25/12.5 mm 三档）；\nC4 能量守恒：接触功 = 应变能增量 + 摩擦耗散（残差<1%）；\nC5 零穿透极限：k_n → ∞ 时 g_n → 0（单调收敛）；\nC6 pytest ≥ 15 项 + 3 图（Hetényi 对比/压力-面积律/网格收敛曲线）+ 六要素报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": false,
+   "source_ext_id": "p9047seed-n06-fem-ice-contact"
+  },
+  {
+   "title": "冰区推进器冰铣削的四项 honest-FAIL 清偿：质量账精确化、界面功率恒等式、无冰负控非定常识别与 2D→3D 维度桥",
+   "repo": "TensorLBM",
+   "goal": "物理目标：把『二维瞬态 LBM 冰铣削求解器』从『能算但账不闭合』推到『质量-功率双账机械闭合 + 偏差可归因』，并把 8× 的 ISO 19906 偏差拆成有物理含义的分项。\n实现路径：(a) 质量账精确化——壁面质量源改为逐 link 的 Σ(f_in−f_out) 解析记账，取消现 5.96% 的 wall_mass_source 经验扣除，要求三档网格相对质量残差 ≤1e-12（现 2.07–2.86e-5）；(b) 界面功率恒等式——对 Ladd 动壁半程反弹推导离散恒等式 P_iface = Σ_links (f_i+f_ī)(u_w·c_i) + ½ρ(Δu)² 非平衡项，令 boundary_energy 由恒等式独立求和而非事后余项，要求 energy residual ≤5%（现 26.4/2.18/5.66%）；(c) 无冰负控——单相稳态扭矩 RMS/|mean| ≤1%（现 39.6%）：先以域扩大（n=64→128）、Ma 0.18→0.05、≥8 圈时均、tau 扫描四因子正交实验判定 39.6% 是数值噪声还是物理非定常；若判定为物理非定常，则把判据改写为『多圈平均 + 谱峰稳定（peak/bpf 偏差 ≤1%）』并如实登记判据变更理由；(d) 2D→3D 维度桥——推导 2D 单位厚度扭矩 → 3D 螺旋桨扭矩的尺度因子（叶片数、B/hub-tip 比、接触弧长、压痕深度），把 8.01× ISO 偏差做三项 ablation 分解，要求分解后残差 ≤2× 且每项可独立关断。\n机器可算验收判据：C1 质量残差 ≤1e-12（3 档网格）；C2 能量残差 ≤5%（3 档网格，单调收敛）；C3 无冰负控 ≤1%（或判据变更已登记 + 谱峰 ≤1%）；C4 ISO 偏差分解后残差 ≤2×（ablation 三项可关断）；C5 网格族细化比 ≥1.5 三档时 Richardson 阶 p∈[1.8,2.2] 且 p_interpretable=true（现细化比仅 1.25，p=6.35 不可解释）；C6 pytest ≥15 项全绿 + artifacts JSON + 4 图 + 论文级报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": false,
+   "source_ext_id": "p9047seed-n07-lbm-ice-milling"
+  },
+  {
+   "title": "DEM 破碎-清除算子网格客观性的第二次进攻：先把 BLOCKED 归因于基础设施（磁盘）而非物理，再交付质量守恒的亚格子粉碎算子",
+   "repo": "TensorDEM",
+   "goal": "物理目标：证明或否定修复后的破碎-清除算子在 Dx→0 时收敛到唯一解；若否定，输出 Dx 带宽作为冰阻力的结构不确定度。\n实现路径：(a) 归因显式化——先在节点 metadata 落 failure_class=infra 的证据（df 快照 + 失败字符串 sha256），使该节点不再被判为物理失败，并把可用空间检查做成派单前置门；(b) 定位并修正三处 Dx 依赖源：(i) 接触检测改用 swept-sphere CCD，探测半径 ≥ (√3/2)·Dx 以覆盖对角邻居（现最近邻方案在细网格上漏检 → 清空更快）；(ii) 阈值 δ 与破碎能在物理单位下定义，被删冰块按体积守恒分配为 N_sub = ceil((D/D_min)^3) 个子块，并显式记 comminution 能量账 E_crush（禁止『删除即消失』）；(iii) 删除动量按质量加权再分配给子块，避免动量注入；(c) 判据沿用原预注册并收窄。\n机器可算验收判据：三算例（单块浮冰撞刚壁峰值压碎力时程 / 航道 6DOF 清空阻力 / 碎冰堆积清除率孔隙率）× Dx ∈ {0.05,0.025,0.0125,0.00625} m 同物理参数同种子族：C1 峰值力与清空阻力相对极差 ≤5%；C2 Richardson 外推 p≥1，外推极限 vs 最细网格 ≤2%；C3 负控（关正则化）随 Dx 系统漂移 Spearman ρ=1 且极差 ≥15%；C4 质量残差 ≤1e-12；C5 E_crush 非负且随 Dx 单调收敛（新增判据，针对亚格子能量注入）；C6 每档 5 种子 95%CI 半宽 ≤5%；C7 若任一判据不过则输出 Dx 带宽并 honest-FAIL 登记（不粉饰）。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": false,
+   "source_ext_id": "p9047seed-n08-dem-grid-obj"
+  },
+  {
+   "title": "LBM-DEM 界面功率恒等式闭合：把『动量对而能量错 30 倍』的指纹反算成阶梯边界非平衡功率项，并用关断负控复现原误差作为归因证据",
+   "repo": "TensorPhysics",
+   "goal": "物理目标：把冰-水-碎冰双向耦合的能量不闭合从『已量化但未解释』推进到『机理归因 + 恒等式闭合』。\n实现路径：(a) 推导 momentum-exchange（Ladd）耦合的离散功率恒等式：P_iface = Σ_links ½(f_i+f_ī)(u_w·c_i) + ½ρ(Δu)² 非平衡项，把 n07 现在当作事后余项的 boundary_energy 改为恒等式独立求和，逐项打出 P_in / P_kin / P_int / P_iface / dissipation；(b) 三种壁面实现对照：staircase BB（现状）/ Bouzidi 二次插值反弹 / 体力浸没边界，同一三算例（floe_drift_decay / ice_field_shear / ship_ice_push）；(c) 决定性归因实验（负控）：仅关断非平衡项，必须复现原 152%（±5%）——若不能复现，则本假设被证伪并如实登记（falsified_hypothesis 同样入账）；(d) 输出网格族（n=64/96/128）上的能量残差收敛表。\n机器可算验收判据：C1 三算例 energy residual ≤2%（基线 1.520/0.156/0.913；判据 0.05）；C2 interface-power 残差 ≤2%（基线 1.085）；C3 动量残差保持 ≤1e-10（不得以破坏动量换能量）；C4 网格收敛：能量残差 Richardson p≥1.8 且随 n 单调下降；C5 归因负控：关断非平衡项复现原误差 ±5%，否则登记假设被证伪；C6 pytest ≥12 项 + 4 图 + 六要素报告。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": false,
+   "source_ext_id": "p9047seed-n09-lbm-dem-power"
+  },
+  {
+   "title": "冰区航行端到端精度预算：把 9047 十个节点的分散误差沿 阻力→推进→可达航速→冰区 CII 传播成单一 ≤10% 裁决（KPI-RES-5-10 冰区分支首个承接节点）",
+   "repo": "TensorPhysics",
+   "goal": "物理目标：给出冰区航行全流程的端到端精度数字与主导误差项归属，并对 KPI『冰区 ≤10%』做机器裁决。\n实现路径：(a) 模块 src/tensorphysics/ice_accuracy_budget/：环节图 R_ice（Lindqvist 破冰+子浸没 / n05 浓度响应）→ 有效推力（推进器-冰扭矩，n08）→ 可达航速（阻力-推力平衡）→ 冰区 CII 分级；(b) 输入不确定度一律程序化摄取 9047 artifacts（路径 + sha256 登记 + 禁手抄，扫描器静态检查报告内不得出现未登记数字）；(c) 一阶（delta 法/解析矩）与 MC(1e6，含成对抽样方差缩减) 双路传播；(d) 输出 attribution 表（各环节方差贡献）、端到端 95% CI、以及『若要把端到端压到 10% 以内，哪一环必须改进多少』的反解清单。\n机器可算验收判据：C1 每个输入不确定度可溯源到 artifact+sha256，零手抄（扫描器 PASS）；C2 MC 与解析矩（期望/方差）相对误差 ≤2%；C3 端到端 V_ice 95%CI 相对半宽 ≤10%，attribution 求和 =100%±1%；C4 极限一致性：σ_b 与浓度参数不确定度→0 时端到端误差收敛到静水阻力链误差（≤5%）；C5 显式回答『冰区 ≤10% 是否达线』（允许并欢迎 honest FAIL）；C6 报告六要素 + 2 图（attribution 条形图 + 端到端 CI 随不确定度缩放曲线）。\n纪律：全新前沿、worktree 内提交自己分支、论文级报告、honest FAIL 不可覆盖。",
+   "is_maturity": false,
+   "source_ext_id": "p9047seed-n10-ice-acc-budget"
+  }
+ ]
+}

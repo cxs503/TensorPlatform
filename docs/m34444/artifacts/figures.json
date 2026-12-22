@@ -1,0 +1,16 @@
+{
+ "figures": [
+  {
+   "path": "docs/m34444/artifacts/fig1_gate_checks.png",
+   "caption": "图1 plan 9495 回归基线：8 项硬校验 8/8 全绿，拓扑序与里程碑序逐位一致。"
+  },
+  {
+   "path": "docs/m34444/artifacts/fig2_negative_controls.png",
+   "caption": "图2 三类负控（环 / 越界依赖 / 幻觉 ext_id）注入后，独立机器门 3/3 全部抓住。"
+  },
+  {
+   "path": "docs/m34444/artifacts/fig3_idempotency.png",
+   "caption": "图3 幂等：同一输入 2 次运行，ext_id 序列逐字节一致（10 条），聚合计数亦一致。"
+  }
+ ]
+}
