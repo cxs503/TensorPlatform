@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "capability": {
+    "slug": "synthetic_domain.alpha_metric",
+    "domain": "synthetic_domain",
+    "claimed_level": "REAL",
+    "quote_match": "SYNTHETIC-GATE-ALL-PASS",
+    "note": "synthetic fixture: both gates pass -> registration expected"
+  },
+  "self_consistency": {
+    "check_id": "synthetic_self_consistency"
+  },
+  "benchmark": {
+    "check_id": "synthetic_benchmark",
+    "tolerance": 0.15
+  },
+  "report_id": "90001"
+}

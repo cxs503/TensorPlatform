@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "self_consistency": {
+    "passed": true,
+    "checks": [
+      {"name": "synthetic_check_a", "passed": true, "detail": "identity holds"},
+      {"name": "synthetic_check_b", "passed": true, "detail": "conservation holds"}
+    ]
+  },
+  "benchmark": {
+    "cases": [
+      {
+        "name": "synthetic_case_1",
+        "computed": 1.0,
+        "reference": 1.02,
+        "rel_error": 0.0196,
+        "provenance": {"source": "synthetic_reference_v1", "digest": "sha256:aaaa"}
+      },
+      {
+        "name": "synthetic_case_2",
+        "computed": 2.0,
+        "reference": 2.05,
+        "rel_error": 0.0244,
+        "provenance": {"source": "synthetic_reference_v1", "digest": "sha256:bbbb"}
+      }
+    ]
+  },
+  "report_markdown": "# Synthetic verification report\n\nAll synthetic gates passed. Verdict line: SYNTHETIC-GATE-ALL-PASS\n\n| case | rel_error | tolerance | pass |\n|---|---|---|---|\n| synthetic_case_1 | 0.0196 | 0.15 | yes |\n| synthetic_case_2 | 0.0244 | 0.15 | yes |\n",
+  "report_meta": {
+    "title": "Synthetic verification report (fixture)",
+    "created_at": "2026-12-22T00:00:00+00:00",
+    "mission_id": 90001
+  }
+}
