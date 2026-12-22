@@ -1,0 +1,659 @@
+{
+  "schema_version": 1,
+  "defaults": {
+    "rel_tol": 0.03,
+    "abs_floor": 1e-12
+  },
+  "cases": [
+    {
+      "case_id": "synth.case_01",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_02",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_03",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_04",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_05",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_06",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_07",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_08",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_09",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "synth.case_10",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.bias_10pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.bias_5pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.bias_3p5pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.single_metric_m_a_8pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.single_metric_m_b_8pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.peak_6pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.shift_4",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.broaden_1_5x",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.narrow_0_5x",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.sign_flip",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.scale_1_2x",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.offset_plus",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.trend_add",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.oscillation_add",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.perturb_10x",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.quantize_coarse",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.monotone_5pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.bias_8pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.peak_10pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "drift.shift_8",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.perturb_0_5pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.perturb_0_1pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.rounding_4dp",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.rounding_5dp",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.exact_match",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.platform_meta_diff",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.perturb_0_8pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.rounding_3dp",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.exact_match_2",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.platform_meta_diff_2",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.perturb_0_3pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.rounding_6dp",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.exact_match_3",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.platform_meta_diff_3",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.perturb_0_6pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.rounding_4dp_2",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.exact_match_4",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.platform_meta_diff_4",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.perturb_0_2pct",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    },
+    {
+      "case_id": "control.rounding_5dp_2",
+      "metrics": [
+        "m_a",
+        "m_b"
+      ],
+      "profiles": [
+        "p_x"
+      ],
+      "method_tolerance": {
+        "ks": 0.1
+      }
+    }
+  ]
+}
