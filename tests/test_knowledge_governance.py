@@ -73,6 +73,25 @@ def sample_entry():
     }
 
 
+def _advance_trust(machine, entry_id, target):
+    for state in ("production", "evidence", "reviewed", "published"):
+        machine.transition(entry_id, state, "reviewer1" if state == "reviewed" else "user1", evidence_hash="a" * 64)
+        if state == target:
+            return
+
+
+def _advance_trust_api(client, entry_id, target):
+    for state in ("production", "evidence", "reviewed", "published"):
+        response = client.post(f"/tensor/knowledge-governance/trust/{entry_id}/transition", json={
+            "entry_id": entry_id, "to_state": state,
+            "actor": "reviewer1" if state == "reviewed" else "user1",
+            "evidence_hash": "a" * 64,
+        })
+        assert response.status_code == 200, response.text
+        if state == target:
+            return
+
+
 # ── Trust State Machine Tests ──
 
 class TestTrustStateMachine:
@@ -123,16 +142,16 @@ class TestTrustStateMachine:
         assert history[1]["to_state"] == "evidence"
 
     def test_exportable_entries(self, trust_machine):
-        trust_machine.transition("entry1", "published", "admin1", "Approved")
-        trust_machine.transition("entry2", "reviewed", "reviewer1", "Reviewed")
+        _advance_trust(trust_machine, "entry1", "published")
+        _advance_trust(trust_machine, "entry2", "reviewed")
         exportable = trust_machine.get_exportable_entries()
         assert "entry1" in exportable
         assert "entry2" not in exportable
 
     def test_state_distribution(self, trust_machine):
         trust_machine.transition("entry1", "production", "user1", "Initial")
-        trust_machine.transition("entry2", "evidence", "user1", "Evidence", "hash1")
-        trust_machine.transition("entry3", "published", "admin1", "Approved")
+        _advance_trust(trust_machine, "entry2", "evidence")
+        _advance_trust(trust_machine, "entry3", "published")
         dist = trust_machine.get_state_distribution()
         assert dist["production"] == 1
         assert dist["evidence"] == 1
@@ -220,8 +239,8 @@ class TestKnowledgeScanner:
 
 class TestEpistemicExporter:
     def test_export_published_only(self, exporter, trust_machine):
-        trust_machine.transition("entry1", "published", "admin1", "Approved")
-        trust_machine.transition("entry2", "reviewed", "reviewer1", "Reviewed")
+        _advance_trust(trust_machine, "entry1", "published")
+        _advance_trust(trust_machine, "entry2", "reviewed")
 
         entries = [
             {"entry_id": "entry1", "problem_statement": {"goal": "G1"}, "methodology": {"approach": "M1"}, "evidence_chain": {"artifacts": []}, "conclusion": {"summary": "C1"}, "provenance": {}},
@@ -232,14 +251,14 @@ class TestEpistemicExporter:
         assert samples[0].sample_id == "entry1"
 
     def test_export_trust_labels(self, exporter, trust_machine):
-        trust_machine.transition("entry1", "published", "admin1", "Approved")
+        _advance_trust(trust_machine, "entry1", "published")
         entries = [{"entry_id": "entry1", "problem_statement": {"goal": "G"}, "methodology": {"approach": "M"}, "evidence_chain": {"artifacts": []}, "conclusion": {"summary": "C"}, "provenance": {}}]
         samples = exporter.export_published(entries)
         assert samples[0].trust_state == "published"
         assert samples[0].trust_score == 1.0
 
     def test_export_to_jsonl(self, exporter, trust_machine, tmp_path):
-        trust_machine.transition("entry1", "published", "admin1", "Approved")
+        _advance_trust(trust_machine, "entry1", "published")
         entries = [{"entry_id": "entry1", "problem_statement": {"goal": "G"}, "methodology": {"approach": "M"}, "evidence_chain": {"artifacts": []}, "conclusion": {"summary": "C"}, "provenance": {}}]
         samples = exporter.export_published(entries)
         filepath = exporter.export_to_file(str(tmp_path / "export.jsonl"), format="jsonl")
@@ -250,7 +269,7 @@ class TestEpistemicExporter:
             assert data["sample_id"] == "entry1"
 
     def test_export_to_json(self, exporter, trust_machine, tmp_path):
-        trust_machine.transition("entry1", "published", "admin1", "Approved")
+        _advance_trust(trust_machine, "entry1", "published")
         entries = [{"entry_id": "entry1", "problem_statement": {"goal": "G"}, "methodology": {"approach": "M"}, "evidence_chain": {"artifacts": []}, "conclusion": {"summary": "C"}, "provenance": {}}]
         samples = exporter.export_published(entries)
         filepath = exporter.export_to_file(str(tmp_path / "export.json"), format="json")
@@ -260,7 +279,7 @@ class TestEpistemicExporter:
             assert len(data) == 1
 
     def test_export_stats(self, exporter, trust_machine):
-        trust_machine.transition("entry1", "published", "admin1", "Approved")
+        _advance_trust(trust_machine, "entry1", "published")
         entries = [{"entry_id": "entry1", "problem_statement": {"goal": "G"}, "methodology": {"approach": "M"}, "evidence_chain": {"artifacts": []}, "conclusion": {"summary": "C"}, "provenance": {}}]
         exporter.export_published(entries)
         stats = exporter.get_export_stats()
@@ -291,17 +310,19 @@ class TestKnowledgeGovernanceAPI:
         assert data["to_state"] == "production"
 
     def test_get_trust_state(self, fresh_client):
-        fresh_client.post("/tensor/knowledge-governance/trust/entry1/transition", json={
-            "entry_id": "entry1",
-            "to_state": "published",
-            "actor": "admin1",
-            "reason": "Approved",
-        })
+        _advance_trust_api(fresh_client, "entry1", "published")
         resp = fresh_client.get("/tensor/knowledge-governance/trust/entry1")
         assert resp.status_code == 200
         data = resp.json()
         assert data["current_state"] == "published"
         assert data["is_exportable"] is True
+
+    def test_reject_direct_publish(self, fresh_client):
+        response = fresh_client.post("/tensor/knowledge-governance/trust/entry1/transition", json={
+            "entry_id": "entry1", "to_state": "published", "actor": "admin1",
+        })
+        assert response.status_code == 400
+        assert fresh_client.get("/tensor/knowledge-governance/trust/entry1").status_code == 404
 
     def test_trust_transition_404(self, fresh_client):
         resp = fresh_client.get("/tensor/knowledge-governance/trust/nonexistent")
@@ -328,12 +349,7 @@ class TestKnowledgeGovernanceAPI:
 
     def test_export_published(self, fresh_client):
         # First transition entry to published
-        fresh_client.post("/tensor/knowledge-governance/trust/entry1/transition", json={
-            "entry_id": "entry1",
-            "to_state": "published",
-            "actor": "admin1",
-            "reason": "Approved",
-        })
+        _advance_trust_api(fresh_client, "entry1", "published")
 
         resp = fresh_client.post("/tensor/knowledge-governance/export", json={
             "entries": [
