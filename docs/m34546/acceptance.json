@@ -1,0 +1,60 @@
+{
+  "mission": "m34546",
+  "node": "p9149w2-n08-numerical-drift-gate",
+  "generated_at": "2026-12-22T20:14:43Z",
+  "criteria": {
+    "C1_detection_rate": {
+      "target": ">=0.95",
+      "value": 1.0,
+      "n_drift": 20,
+      "n_drift_red": 20,
+      "pass": true
+    },
+    "C1_false_positive_rate": {
+      "target": "<=0.05",
+      "value": 0.0,
+      "n_control": 20,
+      "n_control_red": 0,
+      "n_control_green": 20,
+      "pass": true
+    },
+    "C2_ci_integration": {
+      "target": "drift_rc==1 and control_rc==0",
+      "drift_rc": 1,
+      "control_rc": 0,
+      "pass": true
+    },
+    "C3_zero_domain_semantics": {
+      "target": "no domain-word hits",
+      "ok": true,
+      "hits": [],
+      "scanned": 455,
+      "pass": true
+    },
+    "C4_end_to_end_seconds": {
+      "target": "<300",
+      "value": 0.105,
+      "pass": true
+    },
+    "C5_report_sha256_pin": {
+      "target": "idempotent + verifiable",
+      "report_sha256": "3aed25484855b98a1b6cd3acd8638a2bbbd6c8d7483eac411683b6c9e882b8c3",
+      "idempotent": true,
+      "verifiable": true,
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "artifacts": {
+    "rules": "artifacts/numerical_drift/rules.json",
+    "golden": "artifacts/numerical_drift/golden.json",
+    "drift_cases": "artifacts/numerical_drift/drift_cases.json",
+    "control_cases": "artifacts/numerical_drift/control_cases.json",
+    "manifest": "artifacts/numerical_drift/manifest.json",
+    "ci_report_drift": "artifacts/numerical_drift/ci_report_drift.json",
+    "ci_report_control": "artifacts/numerical_drift/ci_report_control.json",
+    "acceptance": "artifacts/numerical_drift/acceptance.json",
+    "real_golden_demo": "artifacts/numerical_drift/real_golden_demo.json",
+    "figures": "artifacts/numerical_drift/figures"
+  }
+}
