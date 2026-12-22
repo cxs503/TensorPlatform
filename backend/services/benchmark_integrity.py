@@ -99,6 +99,8 @@ def _check(name: str, status: str, detail: str, **data: Any) -> Dict[str, Any]:
 
 def check_froude_closure(speed: float, length: float, froude: Optional[float],
                          tol: float = TOL_FROUDE) -> Dict[str, Any]:
+    if froude is not None and (not math.isfinite(froude) or froude < 0):
+        return _check("froude_closure", FAIL, "Invalid reference: froude must be finite and non-negative")
     if not froude or speed <= 0 or length <= 0:
         return _check("froude_closure", WITHHELD, "缺少 Fr 或 V/L，无法闭合")
     computed = speed / math.sqrt(G * length)
@@ -121,6 +123,8 @@ def check_displacement_closure(length: float, beam: float, draft: float, cb: Opt
     if form_type == "body_of_revolution":
         return _check("displacement_closure", WITHHELD,
                       "回转体（潜艇）不适用排水型 Cb·L·B·T 闭式，需另行给出排水体积")
+    if displacement_t is not None and (not math.isfinite(displacement_t) or displacement_t < 0):
+        return _check("displacement_closure", FAIL, "Invalid reference: displacement_t must be finite and non-negative")
     if not cb or not displacement_t or min(length, beam, draft) <= 0:
         return _check("displacement_closure", WITHHELD, "缺少 Cb 或 Δ，无法闭合")
     derived = cb * length * beam * draft * rho / 1000.0  # t
@@ -147,6 +151,8 @@ def check_resistance_closure(ct: Optional[float], speed: float, rt_n: Optional[f
     当成判据（并支撑 15% 精度声明）的参考行，其自身恒等式必须远严于判决阈值，
     否则"用 15% 容差验证 15% 误差"是循环论证。
     """
+    if rt_n is not None and (not math.isfinite(rt_n) or rt_n < 0):
+        return _check("resistance_closure", FAIL, "Invalid reference: rt_n must be finite and non-negative")
     if not ct or not rt_n or speed <= 0:
         return _check("resistance_closure", WITHHELD, "缺少 Ct 或 Rt 或 V，无法闭合")
 
