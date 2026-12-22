@@ -133,9 +133,9 @@ def verify_kpi_repro(
         )
 
     # ─── V3: 固定种子抽样重探工件 ───
-    random.seed(42)
+    rng = random.Random(42)
     sample_size = min(20, len(missions))
-    sample = random.sample(missions, sample_size)
+    sample = rng.sample(missions, sample_size)
     sample_mismatch = 0
     for m in sample:
         # 重新判定 artifact_level

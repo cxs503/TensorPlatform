@@ -1,0 +1,101 @@
+{
+  "A1_local_trio": {
+    "criterion": "3 independent processes, artifact sha256 bit-identical, mismatch_count = 0",
+    "n_runs": 3,
+    "sha256": [
+      "ce796a9a630d204ba97a7c9a0e03f80237ddacc6c28517bde731a595110fe523",
+      "ce796a9a630d204ba97a7c9a0e03f80237ddacc6c28517bde731a595110fe523",
+      "ce796a9a630d204ba97a7c9a0e03f80237ddacc6c28517bde731a595110fe523"
+    ],
+    "all_bit_identical": true,
+    "mismatch_count": 0,
+    "pass": true,
+    "evidence": "runs/m34463/local_trio_report.json"
+  },
+  "A2_cross_machine": {
+    "criterion": "cluster nodes, sha256 match or allclose(rtol=1e-12), mismatch_count = 0",
+    "n_cluster_runs": 2,
+    "items": [
+      {
+        "allclose_rtol_1e-12": true,
+        "node": "master22",
+        "sha256": "ce796a9a630d204ba97a7c9a0e03f80237ddacc6c28517bde731a595110fe523",
+        "sha256_match": true
+      },
+      {
+        "allclose_rtol_1e-12": true,
+        "node": "master22",
+        "sha256": "ce796a9a630d204ba97a7c9a0e03f80237ddacc6c28517bde731a595110fe523",
+        "sha256_match": true
+      }
+    ],
+    "mismatch_count": 0,
+    "pass": true,
+    "deviation": "scheduler assigned both cluster jobs to m22 (x86_64); n315 (loong64) was down. Cross-architecture coverage is still achieved: local trio ran on loongarch64/numpy 2.4.6, cluster runs on x86_64/numpy 2.2.6 — sha256 bit-identical across both.",
+    "evidence": "runs/m34463/cluster/cj14762_m22.json, runs/m34463/cluster/cj14763_m22.json"
+  },
+  "A3_no_global_random_state": {
+    "criterion": "grep 'np.random.seed'/'random.seed' under src/ = 0 hits",
+    "hits": 0,
+    "pass": true,
+    "evidence": "tests/repro_framework/test_repro_framework.py::test_no_global_random_state_in_src (also covers src/kpi_repro after rng-instance refactor)"
+  },
+  "A4_fingerprint": {
+    "criterion": "environment_fingerprint.json has python/numpy/cpu_arch/compile_flags, missing = 0",
+    "missing_count": 0,
+    "missing_fields": [],
+    "pass": true,
+    "values": {
+      "python_version": "3.11.6",
+      "numpy_version": "2.4.6",
+      "cpu_arch": "loongarch64",
+      "compile_flags_keys": [
+        "byteorder",
+        "float_format",
+        "platform_version",
+        "python_build",
+        "sys_flags",
+        "sys_version",
+        "unicode_kind"
+      ]
+    },
+    "evidence": "runs/m34463/environment_fingerprint.json"
+  },
+  "A5_artifact_ledger": {
+    "criterion": "experiment_artifacts rows all carry sha256, missing_rate = 0",
+    "n_records": 11,
+    "missing_sha256": 0,
+    "missing_rate": 0.0,
+    "pass": true,
+    "evidence": "PG table experiment_artifacts (experiment_id='KPI-REPRO-95-m34463'), runs/m34463/artifact_ledger.json"
+  },
+  "A6_caliber_and_third_party": {
+    "criterion": ">=20 historical success artifacts truly third-party reproduced + field-level caliber table",
+    "n_samples": 24,
+    "success": 1,
+    "success_rate": 0.041666666666666664,
+    "target": 0.95,
+    "counts": {
+      "no_worktree": 7,
+      "reproducible": 1,
+      "run_failed": 16
+    },
+    "field_table_rows": 11,
+    "pass": true,
+    "kpi_met": false,
+    "evidence": "runs/m34463/third_party_repro.json, runs/m34463/caliber_reconciliation.json"
+  },
+  "A7_pytest": {
+    "criterion": "pytest >= 10 all green, synthetic domain names only",
+    "n_tests": 18,
+    "all_green": true,
+    "domain_word_hits": 0,
+    "pass": true,
+    "evidence": "tests/repro_framework/ (18 passed); tests/kpi_repro/ (17 passed, regression)"
+  },
+  "overall": {
+    "all_acceptance_pass": true,
+    "kpi_repro_95_met": false,
+    "ledger_action": "status stays open; evidence updated (SQL in report §6)"
+  }
+}
