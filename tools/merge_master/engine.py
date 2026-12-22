@@ -192,7 +192,7 @@ class Reconciler:
         checks = self.checks.for_sha(pr.repo, pr.head_sha) \
             if (self.checks and pr.head_sha) else []
         baseline = self.checks.main_failing(pr.repo) if self.checks else []
-        outs = [G.gate_acceptance(mission),
+        outs = [G.gate_acceptance(mission, pr=pr),
                 G.gate_quality(checks, baseline, head_sha=pr.head_sha,
                                required_checks=self.gates.required_checks_for(pr.repo)),
                 G.gate_tests(mission, checks,
@@ -235,7 +235,7 @@ class Reconciler:
             if retry:
                 # A merge receipt proves a GitHub action, not continuing authority
                 # to mutate a task whose acceptance may have been withdrawn.
-                acceptance = G.gate_acceptance(mission)
+                acceptance = G.gate_acceptance(mission, pr=pr)
                 if not acceptance.ok:
                     d.gates = [acceptance]
                     d.reasons.append(Reason.ACCEPTANCE_MISSING)

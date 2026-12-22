@@ -46,14 +46,24 @@ def _int_first(pattern: re.Pattern, text: str) -> Optional[int]:
 # --------------------------------------------------------------------------- #
 # G1 任务验收记录在案
 # --------------------------------------------------------------------------- #
-def gate_acceptance(mission: Optional[MissionRecord]) -> GateOutcome:
-    if mission is None or not mission.mission_id:
+def gate_acceptance(mission: Optional[MissionRecord], *,
+                    pr: Optional[PullRequest] = None) -> GateOutcome:
+    if mission is None or type(mission.mission_id) is not int or mission.mission_id <= 0:
         return GateOutcome(G1, False,
                            "任务系统里找不到该 PR 的验收记录",
                            {"reason": Reason.NO_MISSION})
     problems = []
-    if not mission.accepted:
+    if mission.accepted is not True:
         problems.append("accepted=false")
+    # A lookup key alone is not evidence that the returned record belongs to
+    # this PR. Check its own identity on both merge and writeback paths.
+    if pr is not None:
+        if (not isinstance(mission.repo, str) or not isinstance(pr.repo, str)
+                or not mission.repo or mission.repo.casefold() != pr.repo.casefold()):
+            problems.append("repository_identity_mismatch")
+        if (type(mission.pr_number) is not int or type(pr.number) is not int
+                or mission.pr_number <= 0 or mission.pr_number != pr.number):
+            problems.append("pr_identity_mismatch")
     # Only the two post-acceptance states in the mission lifecycle contract
     # are eligible. A reopened/revoked/stopped task can retain old evidence.
     # Unknown or missing state is not proof of current acceptance.
@@ -70,6 +80,7 @@ def gate_acceptance(mission: Optional[MissionRecord]) -> GateOutcome:
         {"mission_id": mission.mission_id, "status": mission.status,
          "accepted": mission.accepted, "decided_by": mission.decided_by,
          "report_id": mission.report_id,
+         "linked_repo": mission.repo, "linked_pr_number": mission.pr_number,
          "reason": "" if ok else Reason.ACCEPTANCE_MISSING})
 
 
@@ -284,7 +295,7 @@ class GateSuite:
                  checks: Sequence[Dict[str, Any]] = (),
                  baseline_failing: Iterable[str] = (),
                  diff_text: Optional[str] = None) -> List[GateOutcome]:
-        out = [gate_acceptance(mission),
+        out = [gate_acceptance(mission, pr=pr),
                gate_quality(checks, baseline_failing, head_sha=pr.head_sha,
                             required_checks=self.required_checks_for(pr.repo)),
                gate_tests(mission, checks, min_passed=self.min_tests_passed,
