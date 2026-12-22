@@ -1,0 +1,528 @@
+{
+ "schema": "cure-orchestrator-gold/v1",
+ "seed": 34573,
+ "n_reports": 20,
+ "labeling": "行级人工判读：判据行=带机器可查判决(PASS/FAIL/WITHHELD)+阈值/容差/要求单元格非空且非说明性行",
+ "reports": [
+  {
+   "report_id": 35509,
+   "mission_id": 33726,
+   "scenario_key": "BEM-TWO-SPHERE-CAPACITANCE",
+   "title": "BEM-TWO-SPHERE-CAPACITANCE: formal benchmark case landing (spec/run/README, verified PASS)",
+   "rows": [
+    {
+     "row_index": 55,
+     "row_text": "| 2.5 | 18.287137668 | 3.736e-05 | 22.346693047 | 5.784e-05 | PASS |",
+     "is_criterion": 0
+    },
+    {
+     "row_index": 56,
+     "row_text": "| 3.0 | 19.029878400 | 3.905e-05 | 19.292910726 | 5.826e-05 | PASS |",
+     "is_criterion": 0
+    },
+    {
+     "row_index": 57,
+     "row_text": "| 4.0 | 20.170316181 | 3.951e-05 | 16.851364657 | 5.281e-05 | PASS |",
+     "is_criterion": 0
+    }
+   ]
+  },
+  {
+   "report_id": 35279,
+   "mission_id": 33619,
+   "scenario_key": "LBM-MCMP-POISEUILLE-M5",
+   "title": "LBM-MCMP-POISEUILLE-M5 HARD-R1-qw36: honest FAIL - viscous coupling co-motion failure at M=5",
+   "rows": [
+    {
+     "row_index": 139,
+     "row_text": "| Q_total | +6.84% | ≤5% | **FAIL** |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 140,
+     "row_text": "| u_interface | +3.79% | ≤5% | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 34199,
+   "mission_id": 33174,
+   "scenario_key": "TP-RAYLEIGH-EXCEED-ingest",
+   "title": "CODED: TP-RAYLEIGH-EXCEED 正式 benchmark 案例入库（TensorBench spec.json + schema 1.1.0 result.json + 仓根索引）",
+   "rows": [
+    {
+     "row_index": 45,
+     "row_text": "| rayleigh_exceedance_Q | 0.13533528 | 0.13533528 | 2.392e-08 | 1% | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 46,
+     "row_text": "| modal_largest_wave | 7.43384400 | 7.43384438 | 5.081e-08 | 1% | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 33781,
+   "mission_id": 33004,
+   "scenario_key": "CAD-HEXPRISM-VOLUME",
+   "title": "CAD-HEXPRISM-VOLUME Benchmark: Regular Hexagonal Prism Volume",
+   "rows": []
+  },
+  {
+   "report_id": 35010,
+   "mission_id": 33526,
+   "scenario_key": "CAD-BOX-INCLINED-HALFVOLUME",
+   "title": "FAIL — CAD-BOX-INCLINED-HALFVOLUME：水线面形心漏算 c*n，最大缩放误差 4.297e11",
+   "rows": [
+    {
+     "row_index": 49,
+     "row_text": "| 排水体积 m³ | 30 | 30.000000000000053 | 1.776357e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 50,
+     "row_text": "| 浮心 x m | 0.80210981315524932 | 0.80210981315524787 | 1.799367e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 51,
+     "row_text": "| 浮心 y m | 0.41996931818179128 | 0.41996931818179051 | 1.850507e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 52,
+     "row_text": "| 浮心 z m | 0.65688104170383266 | 0.65688104170383332 | 1.014086e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 53,
+     "row_text": "| 水线面面积 m² | 32.035906122182418 | 32.035906122182418 | 0.000000e+00 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 54,
+     "row_text": "| 水线面形心 x m | 0 | 0.075191866590214845 | 7.519187e+10 | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 55,
+     "row_text": "| 水线面形心 y m | 0 | 0.42972348393422022 | 4.297235e+11 | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 56,
+     "row_text": "| 水线面形心 z m | 1 | 0.25569709262042151 | 7.443029e-01 | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 57,
+     "row_text": "| 横向惯性矩 m⁴ | 27.76141772321732 | 27.761417723217328 | 2.559461e-16 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 58,
+     "row_text": "| 纵向惯性矩 m⁴ | 250.61064318823347 | 250.61064318823352 | 2.268197e-16 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 59,
+     "row_text": "| GZ(KG=1.2 m) m | 0.092144619207377543 | 0.092144619207377265 | 3.012175e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 91,
+     "row_text": "| 二分容差 | max scaled error | 失败量 |",
+     "is_criterion": 0
+    },
+    {
+     "row_index": 102,
+     "row_text": "| 1.0 | 0.19214461920737755 | 0.19214461920737722 | 1.733418e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 103,
+     "row_text": "| 1.2 | 0.092144619207377543 | 0.092144619207377265 | 3.012175e-15 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 104,
+     "row_text": "| 1.4 | -0.0078553807926224593 | -0.0078553807926227126 | 3.224155e-14 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 126,
+     "row_text": "| 水线面形心 x m | 0（零参考） | 7.519187e-02 m | 不适用（零参考）；按零地板缩放误差 7.519187e+10 | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 127,
+     "row_text": "| 水线面形心 y m | 0（零参考） | 4.297235e-01 m | 不适用（零参考）；按零地板缩放误差 4.297235e+11 | FAIL |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 35025,
+   "mission_id": 33528,
+   "scenario_key": "CAD-MIDSURFACE-PLATE-TUBE",
+   "title": "PASS CAD-MIDSURFACE-PLATE-TUBE R1: 中面抽取——平板面积/厚度精确 + 圆管偏移面积阶梯（门限 0.0099 ≤ 0.03）",
+   "rows": [
+    {
+     "row_index": 61,
+     "row_text": "| 24 | 96 | 25.061028906 | +0.0072 | 24.810418617 | -0.0029 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 62,
+     "row_text": "| 48 | 192 | 25.114801624 | +0.0094 | 24.863653608 | -0.0007 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 63,
+     "row_text": "| 96 | 384 | 25.128255607 | +0.0099 | 24.876973051 | -0.0002 | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 34311,
+   "mission_id": 33235,
+   "scenario_key": "BENCH-SPH-BUBBLE-RISE",
+   "title": "SPH-BUBBLE-RISE R2 (m33235): 2-D bubble rise terminal velocity vs Zaidi & Jones 1995 — FAIL (two-phase WCSPH diverges at density ratio 833)",
+   "rows": []
+  },
+  {
+   "report_id": 34027,
+   "mission_id": 33111,
+   "scenario_key": "BENCH-BEM-SPHERE-IRREGULAR-KA-CHIEF",
+   "title": "CODED: BEM-SPHERE-IRREGULAR-KA-CHIEF 落库 — 刚性球 ka=pi 第一不规则频率 CHIEF 正则化 vs Mie 级数（含未增广对照）",
+   "rows": [
+    {
+     "row_index": 37,
+     "row_text": "| 320 面板 | CHIEF (n=5) | 3.29394833 | 0.012488 | <= 2% | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 38,
+     "row_text": "| 320 面板 | 对照（无 CHIEF） | 3.03991331 | 0.088647 | > 5% | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 39,
+     "row_text": "| 1280 面板 | CHIEF (n=5) | 3.32455095 | 0.003313 | <= 2% | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 40,
+     "row_text": "| 1280 面板 | 对照（无 CHIEF） | 3.06502166 | 0.081119 | > 5% | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 66,
+     "row_text": "| 对照 sigma（1280 面板） | Mie（预期失败 >5%） | 8.1119% | 不适用（负对照，>5% 判据通过） |",
+     "is_criterion": 0
+    },
+    {
+     "row_index": 67,
+     "row_text": "| 对照 sigma（320 面板） | Mie（预期失败 >5%） | 8.8647% | 不适用（负对照，>5% 判据通过） |",
+     "is_criterion": 0
+    }
+   ]
+  },
+  {
+   "report_id": 35205,
+   "mission_id": 33602,
+   "scenario_key": "agentbench-hard-h4-dsv4",
+   "title": "HARD-R1-dsv4: FVM-CYL-RE100-DRAG 根因=5%阻塞度，修复=扩大横向远场，Cd 落入 5% 带",
+   "rows": [
+    {
+     "row_index": 41,
+     "row_text": "| **算子/求解器** | 同一 masked-MAC 求解器在 Poiseuille/腔体等既有案例通过；本案例力分量（压力+对流+粘性）量级合理 | 排除 |",
+     "is_criterion": 0
+    },
+    {
+     "row_index": 73,
+     "row_text": "| 12 | 1/12 | 360×480 | **1.4002** | **+4.49%** | +3.72% | 0.1336 | −18.6% | Cd **PASS** |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 74,
+     "row_text": "| 20 | 1/20 | 600×800 | **1.3806** | **+3.03%** | +2.27% | 0.1478 | −9.9% | Cd **PASS** |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 93,
+     "row_text": "| 10（默认） | 5.0% | 1.5093（t_end=120 历史） | +12.6% | 历史 FAIL |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 35415,
+   "mission_id": 33639,
+   "scenario_key": "fvm-cylinder-re100-drag-w97-t1",
+   "title": "W97 T1 — Re=100 cylinder Cd/St root-cause separation DOE",
+   "rows": [
+    {
+     "row_index": 266,
+     "row_text": "| all_cd_st_reported | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 267,
+     "row_text": "| main_effects_and_interactions_resolvable | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 268,
+     "row_text": "| richardson_and_domain_extrapolation | FAIL |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 269,
+     "row_text": "| references_traceable | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 270,
+     "row_text": "| literature_at_least_five | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 33943,
+   "mission_id": 33060,
+   "scenario_key": "BENCH-DESIGN-TensorBEM",
+   "title": "TensorBEM benchmark 方案设计（m33060）：6 个 correctness 案例（Sneddon 锥接触 / 声学偶极辐射 / 近圆盘扁球附加质量 / 外域 Laplace 制造解 / 2-D 圆柱声辐射 / ka=pi CHIEF 正则化）",
+   "rows": [
+    {
+     "row_index": 72,
+     "row_text": "| `BEM-CONE-INDENTATION` | indentation load P at delta=1e-4 m (cone half-angle 30 deg, E*=219.78 GPa) = 807.8079054 N; contact radius a at delta=1e-4 m = 3.675525969e-05 m | 0.01 | 0.0046 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 73,
+     "row_text": "| `BEM-ACOUSTIC-TRANSLATING-SPHERE` | surface potential amplitude at the pole theta=0, phi(a,0)/U, at ka=0.5 = 0.05547002 m (per unit velocity amplitude,  phi /U); surface pressure amplitude at theta=0,  p(a,0) /(rho c U",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 74,
+     "row_text": "| `BEM-OBLATE-SPHEROID-ADDED-MASS` | added mass A_xx = A_yy (translation along the equatorial axes) = 32.11719968 kg; added mass A_zz (translation normal to the flat faces, near-disk direction) = 2655.161842 kg | 0.02 | ",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 75,
+     "row_text": "| `BEM-EXTERIOR-HARMONIC-ELLIPSOID` | exact exterior potential psi_2 at the first probe (0,0,2.5) for h_2 = 2z^2-x^2-y^2 (l=2) = 0.128 dimensionless (unit solid-harmonic amplitude); exact exterior potential psi_2 at the ",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 76,
+     "row_text": "| `BEM-2D-ACOUSTIC-RADIATING-CYL` | surface potential at theta=0, phi(a,0) (complex), at ka=1.0 = 0.096590329 m ( phi  per unit velocity amplitude); surface potential phase at theta=0, atan2(Im, Re) in degrees = -130.104",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 77,
+     "row_text": "| `BEM-SPHERE-IRREGULAR-KA-CHIEF` | exact rigid-sphere scattering cross-section sigma at ka=pi (Mie series) = 3.33560312 m^2; first interior Dirichlet (irregular) wavenumber of the unit sphere = 3.141592654 dimensionless",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 35714,
+   "mission_id": 33903,
+   "scenario_key": "autonomy-proposer",
+   "title": "m33903 自主提案者：plan 9171 终态后下一波 5 条提案（orphaned 欠账优先，PROD-BE/PV 零提案前沿 + 3 条深化）",
+   "rows": [
+    {
+     "row_index": 55,
+     "row_text": "| 提案条数 | 5 | 4-6 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 56,
+     "row_text": "| 必备字段完整率 | 5/5=100% | 100% | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 57,
+     "row_text": "| orphaned 欠账锚定率 | 5/5=100% | 100%（本职优先令） | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 58,
+     "row_text": "| 与 verified/ 重复 | 0 | 0 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 59,
+     "row_text": "| 与已有 plan 节点重复 | 0 | 0 | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 33744,
+   "mission_id": 32978,
+   "scenario_key": "benchmark-verification",
+   "title": "LBM-MCMP-POISEUILLE-KRIGER-DOUGHERTY — SC-MCMP 悬浮液黏度 vs Krieger-Dougherty（R2, FAIL）",
+   "rows": [
+    {
+     "row_index": 44,
+     "row_text": "| quantity | reference | measured | rel. error | tol | pass |",
+     "is_criterion": 0
+    }
+   ]
+  },
+  {
+   "report_id": 35154,
+   "mission_id": 33590,
+   "scenario_key": "BENCH-BEM-CUBE-CAPACITANCE",
+   "title": "BEM-CUBE-CAPACITANCE 验证 R1：孤立导电立方体电容 vs Reitan & Higgins 文献值（PASS）",
+   "rows": []
+  },
+  {
+   "report_id": 35798,
+   "mission_id": 33991,
+   "scenario_key": "arbiter_seeding",
+   "title": "仲裁播种者 m33991：Plan 421 W4 战役播种报告",
+   "rows": [
+    {
+     "row_index": 72,
+     "row_text": "| 节点数 | 5-12 | 11 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 73,
+     "row_text": "| ext_id 唯一 | 全库唯一 | 11/11 唯一 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 74,
+     "row_text": "| repo 白名单 | 在白名单内 | 5/5 合规 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 75,
+     "row_text": "| DAG 无环 | 无环 | 空依赖，无环 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 76,
+     "row_text": "| deps 同 plan | 只引用本 plan | 空集，满足 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 77,
+     "row_text": "| 里程碑覆盖 | 每里程碑≥1 | 3/3 覆盖 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 78,
+     "row_text": "| 成熟化单 | ≥2条 | 4条 | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 34769,
+   "mission_id": 33428,
+   "scenario_key": "DEM-GRANULAR-GAS-COLLISION-RATE",
+   "title": "TensorDEM Benchmark R3: DEM-GRANULAR-GAS-COLLISION-RATE (PASS)",
+   "rows": []
+  },
+  {
+   "report_id": 36245,
+   "mission_id": 34364,
+   "scenario_key": "p388w3n03-n3-evidence-chain-audit",
+   "title": "战役证据链端到端溯源审计机制成熟化（p388w3n03/N3）：sha256 指纹绑定+四项一致性+篡改检测+审计 API",
+   "rows": [
+    {
+     "row_index": 47,
+     "row_text": "| fingerprint_coverage | 1.000000 | >= 1.0 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 48,
+     "row_text": "| cross_node_consistency | 1.000000 | >= 1.0 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 49,
+     "row_text": "| tamper_detection_rate | 1.000000 | >= 1.0 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 50,
+     "row_text": "| report_compute_consistency | 1.000000 | >= 0.95 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 51,
+     "row_text": "| criteria_input_consistency | 1.000000 | >= 1.0 | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  },
+  {
+   "report_id": 36402,
+   "mission_id": 34486,
+   "scenario_key": "PBM-GCI-PSD-MOMENTS",
+   "title": "PBM 离散化网格无关性（GCI on PSD 矩）p9456-n08：三档加密 + 时间分辨细粉地板，verdict=PASS",
+   "rows": []
+  },
+  {
+   "report_id": 34993,
+   "mission_id": 33510,
+   "scenario_key": "BENCH-FVM-CYL-RE1000",
+   "title": "FVM-CYL-RE1000 基准验证 R1：Re=1000 圆柱绕流 Cd/St —— FAIL（19.5%/9.7% 超容差）",
+   "rows": [
+    {
+     "row_index": 33,
+     "row_text": "| Cl_amplitude | 0.670 | — | — | 脱落已检测（gate 0.05 通过） |",
+     "is_criterion": 0
+    }
+   ]
+  },
+  {
+   "report_id": 34853,
+   "mission_id": 33476,
+   "scenario_key": "BENCH-DG-ACOUSTIC-2D-PLANE-WAVE",
+   "title": "CODED BENCH-DG-ACOUSTIC-2D-PLANE-WAVE：2D 线性声学周期平面波 TensorBench 正式案例入库（m33476）",
+   "rows": [
+    {
+     "row_index": 73,
+     "row_text": "| G1 | rel L2 error p, t=T (nx=16, P2) | 0.0 | 2.2636e-04 | 2.2636e-04 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 74,
+     "row_text": "| G2 | phase speed (nx=16, P2) | 1.0 | 1.000000086 | 8.580e-08 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 75,
+     "row_text": "| G3 | max|p| at t=T (nx=16, P2) | 1.0 | 0.999083 | 9.1652e-04 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 76,
+     "row_text": "| G4 | rel L2 error p, t=T (nx=16, P3) | 0.0 | 5.3704e-06 | 5.3704e-06 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 77,
+     "row_text": "| G5 | convergence order P2 (nx 8->16) | 3.0 | 3.0196 | 6.5315e-03 | PASS |",
+     "is_criterion": 1
+    },
+    {
+     "row_index": 78,
+     "row_text": "| G6 | convergence order P3 (nx 8->16) | 4.0 | 3.9804 | 4.9087e-03 | PASS |",
+     "is_criterion": 1
+    }
+   ]
+  }
+ ]
+}

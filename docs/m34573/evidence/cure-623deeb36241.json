@@ -1,0 +1,57 @@
+{
+  "task_id": "cure-623deeb36241",
+  "kind": "capability_withheld",
+  "subject": "calc.resistance",
+  "threshold_verbatim": "REAL",
+  "command": [
+    "python3",
+    "tools/cure_orchestrator/probes/probe_resistance_predict.py"
+  ],
+  "started_at": "2026-12-22T20:07:27+0000",
+  "status": "executed",
+  "reason": null,
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "rt_monotonic_in_speed",
+      "kind": "main",
+      "passed": true,
+      "detail": "R_T=[9.36, 14.26, 20.15] 随航速单调不减"
+    },
+    {
+      "name": "power_identity",
+      "kind": "main",
+      "passed": true,
+      "detail": "P_E=R_T·V·0.5144 相对误差 max=5.599e-04（判据 ≤1%）"
+    },
+    {
+      "name": "friction_line_consistency",
+      "kind": "main",
+      "passed": true,
+      "detail": "反推湿面积 S=[477.7, 477.3, 477.5] m²，极差/均值=7.605e-04（判据 ≤1%）"
+    },
+    {
+      "name": "conv_reproducibility",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "两次独立调用逐字节一致（相对差 0 ≤1%）"
+    },
+    {
+      "name": "conv_refined_recheck",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "加密 5 点航速复测：单调性与湿面积一致性（≤1%）仍 PASS"
+    },
+    {
+      "name": "nc_negative_speed",
+      "kind": "negative",
+      "passed": true,
+      "detail": "负航速 → status=500，期望 4xx/5xx 拒绝"
+    }
+  ],
+  "passed": true,
+  "evidence_sha256": "6ee181e0e03a59ffaf30808149183ec52dfaca7b9e35c95cc3133d98879a1b29",
+  "stdout_tail": "{\"checks\": [{\"name\": \"rt_monotonic_in_speed\", \"kind\": \"main\", \"passed\": true, \"detail\": \"R_T=[9.36, 14.26, 20.15] 随航速单调不减\"}, {\"name\": \"power_identity\", \"kind\": \"main\", \"passed\": true, \"detail\": \"P_E=R_T·V·0.5144 相对误差 max=5.599e-04（判据 ≤1%）\"}, {\"name\": \"friction_line_consistency\", \"kind\": \"main\", \"passed\": true, \"detail\": \"反推湿面积 S=[477.7, 477.3, 477.5] m²，极差/均值=7.605e-04（判据 ≤1%）\"}, {\"name\": \"conv_reproducibility\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"两次独立调用逐字节一致（相对差 0 ≤1%）\"}, {\"name\": \"conv_refined_recheck\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"加密 5 点航速复测：单调性与湿面积一致性（≤1%）仍 PASS\"}, {\"name\": \"nc_negative_speed\", \"kind\": \"negative\", \"passed\": true, \"detail\": \"负航速 → status=500，期望 4xx/5xx 拒绝\"}]}\n",
+  "stderr_tail": "",
+  "finished_at": "2026-12-22T20:07:27+0000"
+}

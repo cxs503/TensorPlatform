@@ -1,0 +1,628 @@
+{
+  "tasks": [
+    {
+      "task_id": "cure-22780ffb446a",
+      "kind": "capability_withheld",
+      "subject": "ai.predict",
+      "measured": "ai.predict.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:ai.predict",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "ai.predict",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.205882,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-623deeb36241",
+      "kind": "capability_withheld",
+      "subject": "calc.resistance",
+      "measured": "calc.resistance.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:calc.resistance",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "calc.resistance",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": [
+        "python3",
+        "tools/cure_orchestrator/probes/probe_resistance_predict.py"
+      ],
+      "status": "generated",
+      "dedup_max_jaccard": 0.194444,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-a6f36d028911",
+      "kind": "capability_withheld",
+      "subject": "dev.gate_5415",
+      "measured": "dev.gate_5415.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:dev.gate_5415",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "dev.gate_5415",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.197183,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-30483d725b02",
+      "kind": "capability_withheld",
+      "subject": "dev.logs",
+      "measured": "dev.logs.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:dev.logs",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "dev.logs",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.212121,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-e7e023a74797",
+      "kind": "capability_withheld",
+      "subject": "dev.nginx_audit",
+      "measured": "dev.nginx_audit.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:dev.nginx_audit",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "dev.nginx_audit",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.191781,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-941372e64117",
+      "kind": "capability_withheld",
+      "subject": "dev.restart",
+      "measured": "dev.restart.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:dev.restart",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "dev.restart",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.202899,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-7a6dbfce8ed5",
+      "kind": "capability_withheld",
+      "subject": "geometry.generate",
+      "measured": "geometry.generate.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:geometry.generate",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "geometry.generate",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.186667,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-d4e27e753b66",
+      "kind": "capability_withheld",
+      "subject": "geometry.hydro_curves",
+      "measured": "geometry.hydro_curves.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:geometry.hydro_curves",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "geometry.hydro_curves",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": [
+        "python3",
+        "tools/cure_orchestrator/probes/probe_geometry_hydro_curves.py"
+      ],
+      "status": "generated",
+      "dedup_max_jaccard": 0.177215,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-5f2a5daac8a8",
+      "kind": "capability_withheld",
+      "subject": "geometry.verify_official",
+      "measured": "geometry.verify_official.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:geometry.verify_official",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "geometry.verify_official",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.170732,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-3c16e27ea758",
+      "kind": "capability_withheld",
+      "subject": "gov.stats",
+      "measured": "gov.stats.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:gov.stats",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "gov.stats",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.208955,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-a97d165aa7e7",
+      "kind": "capability_withheld",
+      "subject": "methods.computation",
+      "measured": "methods.computation.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:methods.computation",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "methods.computation",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.181818,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-ed2b0d244ea8",
+      "kind": "capability_withheld",
+      "subject": "misc.stubs",
+      "measured": "misc.stubs.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:misc.stubs",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "misc.stubs",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": null,
+      "status": "generated",
+      "dedup_max_jaccard": 0.205882,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-99d7623aabeb",
+      "kind": "capability_withheld",
+      "subject": "shiphull.generate",
+      "measured": "shiphull.generate.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:shiphull.generate",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "shiphull.generate",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": [
+        "python3",
+        "tools/cure_orchestrator/probes/probe_shiphull_generate.py"
+      ],
+      "status": "generated",
+      "dedup_max_jaccard": 0.186667,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    },
+    {
+      "task_id": "cure-f123ad8dd097",
+      "kind": "capability_withheld",
+      "subject": "stdmodels.lookup",
+      "measured": "stdmodels.lookup.evidence_level",
+      "threshold_verbatim": "REAL",
+      "direction": "ge",
+      "artifact": "o7:stdmodels.lookup",
+      "source_refs": [
+        {
+          "source_kind": "audit",
+          "source_id": "stdmodels.lookup",
+          "row_index": -1,
+          "verdict": "WITHHELD",
+          "scenario_key": "",
+          "mission_id": null
+        }
+      ],
+      "negative_controls": [
+        {
+          "name": "nc_invalid_input",
+          "spec": "以越界/非法输入调用该能力端点，响应必须被拒绝（4xx）或判决 FAIL；若返回 200 且判决 PASS 则负控失败（疑似永远通过的假验证面）。",
+          "expected": "reject_or_fail"
+        }
+      ],
+      "convergence_criteria": [
+        {
+          "name": "conv_reproducibility",
+          "threshold_verbatim": "≤1%",
+          "spec": "两次独立复算的相对差 ≤1%（新增一致性判据，不替代继承阈值）。"
+        },
+        {
+          "name": "conv_refined_recheck",
+          "threshold_verbatim": "REAL",
+          "spec": "加密/加细验证设置后复测，继承阈值原样再判一次，判决必须仍为 PASS（不降标：阈值字符串逐字符复用）。"
+        }
+      ],
+      "command": [
+        "python3",
+        "tools/cure_orchestrator/probes/probe_stdmodels_lookup.py"
+      ],
+      "status": "generated",
+      "dedup_max_jaccard": 0.189189,
+      "dedup_violation": false,
+      "c2_inherited_verbatim": true
+    }
+  ],
+  "stats": {
+    "rows_total": 58,
+    "tasks_generated": 14,
+    "pass_rows_registered": 44,
+    "c2_violations": 0,
+    "c2_violation_details": [],
+    "c3_coverage": 1.0,
+    "c4_dedup_violation_rate": 0.0,
+    "c4_dedup_violations": 0
+  }
+}

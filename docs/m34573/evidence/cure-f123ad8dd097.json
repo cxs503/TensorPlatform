@@ -1,0 +1,51 @@
+{
+  "task_id": "cure-f123ad8dd097",
+  "kind": "capability_withheld",
+  "subject": "stdmodels.lookup",
+  "threshold_verbatim": "REAL",
+  "command": [
+    "python3",
+    "tools/cure_orchestrator/probes/probe_stdmodels_lookup.py"
+  ],
+  "started_at": "2026-12-22T20:07:28+0000",
+  "status": "executed",
+  "reason": null,
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "canonical_templates_present",
+      "kind": "main",
+      "passed": true,
+      "detail": "templates=['kvlcc2', 'kcs', 'dtmb5415', 's175']，缺失=无"
+    },
+    {
+      "name": "kvlcc2_published_dims",
+      "kind": "main",
+      "passed": true,
+      "detail": "KVLCC2 主尺度 vs 公开参考值相对误差 Lpp=0.00e+00, B=0.00e+00, T=0.00e+00, Cb=0.00e+00（判据 ≤1%）"
+    },
+    {
+      "name": "conv_template_generate_roundtrip",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "模板→生成回路体积闭合相对误差=0.000e+00（≤1%）"
+    },
+    {
+      "name": "conv_lookup_reproducibility",
+      "kind": "convergence",
+      "passed": true,
+      "detail": "两次检索逐字节一致（相对差 0 ≤1%）"
+    },
+    {
+      "name": "nc_unknown_template",
+      "kind": "negative",
+      "passed": true,
+      "detail": "不存在模板 → status=404，期望 404"
+    }
+  ],
+  "passed": true,
+  "evidence_sha256": "06b743a7d6e2691642f4a666402057b4b292ad1b1006133bf923aaf02cd259a1",
+  "stdout_tail": "{\"checks\": [{\"name\": \"canonical_templates_present\", \"kind\": \"main\", \"passed\": true, \"detail\": \"templates=['kvlcc2', 'kcs', 'dtmb5415', 's175']，缺失=无\"}, {\"name\": \"kvlcc2_published_dims\", \"kind\": \"main\", \"passed\": true, \"detail\": \"KVLCC2 主尺度 vs 公开参考值相对误差 Lpp=0.00e+00, B=0.00e+00, T=0.00e+00, Cb=0.00e+00（判据 ≤1%）\"}, {\"name\": \"conv_template_generate_roundtrip\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"模板→生成回路体积闭合相对误差=0.000e+00（≤1%）\"}, {\"name\": \"conv_lookup_reproducibility\", \"kind\": \"convergence\", \"passed\": true, \"detail\": \"两次检索逐字节一致（相对差 0 ≤1%）\"}, {\"name\": \"nc_unknown_template\", \"kind\": \"negative\", \"passed\": true, \"detail\": \"不存在模板 → status=404，期望 404\"}]}\n",
+  "stderr_tail": "",
+  "finished_at": "2026-12-22T20:07:28+0000"
+}
