@@ -93,13 +93,13 @@ def _cell_average_reference(cells, field_fn, order: int = 6) -> np.ndarray:
     return acc
 
 
-def _criterion(name: str, metric: str, value: float, threshold: float, *, detail: str = "") -> VerificationReport:
+def _criterion(name: str, metric: str, value: float, threshold: float, *, detail: str = "", minimum: bool = False) -> VerificationReport:
     return VerificationReport(
         criterion=name,
         metric=metric,
         value=float(value),
         threshold=float(threshold),
-        passed=bool(value <= threshold),
+        passed=bool(value >= threshold if minimum else value <= threshold),
         detail=detail,
     )
 
@@ -163,6 +163,7 @@ def run_verification() -> Dict[str, object]:
             1.0 if study.monotone_l2 else 0.0,
             1.0,
             detail="epsilon_L2 strictly decreases from 1:1 to 1:100",
+            minimum=True,
         )
     )
     reports.append(
