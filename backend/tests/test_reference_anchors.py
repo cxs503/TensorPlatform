@@ -296,17 +296,19 @@ class TestDomainWordScan:
             "backend/api/domain/reference_anchors.py",
         ]
 
+        # Resolve the checkout containing this test, not an agent's workspace.
+        root = Path(__file__).resolve().parents[2]
         found_words = []
         for filepath in new_files:
-            full_path = Path("/root/tp-agent/work/m34265") / filepath
-            if full_path.exists():
-                content = full_path.read_text()
-                for word in domain_word_list:
-                    if _contains_domain_word(content, word):
-                        found_words.append({
-                            "file": filepath,
-                            "word": word,
-                        })
+            full_path = root / filepath
+            assert full_path.is_file(), f"AC4: required scan input missing: {filepath}"
+            content = full_path.read_text(encoding="utf-8")
+            for word in domain_word_list:
+                if _contains_domain_word(content, word):
+                    found_words.append({
+                        "file": filepath,
+                        "word": word,
+                    })
 
         assert len(found_words) == 0, (
             f"AC4 FAIL: Clean tree should have no domain words, "
