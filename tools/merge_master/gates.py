@@ -32,7 +32,10 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _PASSED_RE = re.compile(r"(\d+)\s+passed")
 _FAILED_RE = re.compile(r"(\d+)\s+failed")
 _ERROR_RE = re.compile(r"\b(\d+)\s+errors?\b", re.I)
-TEST_CHECK_RE = re.compile(r"(pytest|test|suite|spec)", re.I)
+# Match test-type tokens, not substrings in names such as "latest" or "inspect".
+# Underscores, dashes, spaces and matrix delimiters remain valid separators.
+TEST_CHECK_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:pytest|unittests?|tests?|suites?|specs?)(?![A-Za-z0-9])", re.I)
 
 
 def _int_first(pattern: re.Pattern, text: str) -> Optional[int]:
@@ -186,7 +189,8 @@ def gate_tests(mission: Optional[MissionRecord],
     failed = max((int(m.group(1)) for m in _FAILED_RE.finditer(text)), default=None)
     errors = max((int(m.group(1)) for m in _ERROR_RE.finditer(text)), default=None)
     test_checks = [c for c in (checks or [])
-                   if TEST_CHECK_RE.search(str(c.get("name", "")))]
+                   if isinstance(c.get("name"), str)
+                   and TEST_CHECK_RE.search(c["name"])]
     green = [str(c.get("name")) for c in test_checks
              if head_sha and c.get("head_sha") == head_sha
              and c.get("status") == "completed" and _conclusion(c) == "success"]
