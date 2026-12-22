@@ -1,0 +1,32 @@
+# Quantity-name alias table for the cross-node conflict arbiter.
+#
+# DATA, not code: the arbiter reads this at runtime to group different
+# spellings of the same physical quantity into one canonical bucket.
+# ``canonical`` is the bucket key; ``aliases`` are matched case-insensitively
+# as exact tokens or substring hits on the extracted quantity name.
+#
+# This table is intentionally small and generic (no ship-domain conclusions);
+# it only collapses obvious orthographic variants so the conflict ledger can
+# group "Ct" vs "ct" vs "total_resistance_coefficient" into one row.
+
+quantity_aliases:
+  - canonical: "resistance_coefficient_ct"
+    aliases: ["ct", "Ct", "total_resistance_coefficient", "total resistance coefficient", "总阻力系数", "calc_ct", "experimental_ct", "ref_ct"]
+  - canonical: "friction_coefficient_cf"
+    aliases: ["cf", "Cf", "friction_coefficient", "friction coefficient", "摩擦系数", "ittc57", "schoenherr"]
+  - canonical: "speed"
+    aliases: ["speed", "velocity", "v", "V", "u", "航速", "速度"]
+  - canonical: "reynolds_number"
+    aliases: ["re", "Re", "reynolds", "reynolds_number", "雷诺数"]
+  - canonical: "froude_number"
+    aliases: ["fr", "Fr", "froude", "froude_number", "弗劳德数"]
+  - canonical: "error_pct"
+    aliases: ["error", "error_pct", "rel_diff", "rel_diff_pct", "relative_error", "相对误差", "偏差"]
+  - canonical: "gz_righting_arm"
+    aliases: ["gz", "GZ", "gz_30", "gz_40", "gzmax", "righting_arm", "复原力臂"]
+  - canonical: "gm_metacentric_height"
+    aliases: ["gm", "GM", "metacentric_height", "初稳性高"]
+  - canonical: "displacement"
+    aliases: ["displacement", "排水量", "displacement_t"]
+  - canonical: "residual"
+    aliases: ["residual", "残差", "mass_residual", "momentum_residual", "energy_residual", "volume_residual"]

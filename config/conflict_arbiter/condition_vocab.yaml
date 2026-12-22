@@ -1,0 +1,37 @@
+# Condition-tag vocabulary for the cross-node conflict arbiter.
+#
+# This file is DATA, not code: the arbiter reads it at runtime and never
+# hardcodes any of these domain terms.  Each tag maps to a list of alias
+# strings that may appear in report text / table cells / JSON keys.
+#
+# Tags are the four orthogonal condition axes from the node spec:
+#   scale        : model / full-scale
+#   appendage    : bare hull / with appendages
+#   propulsion   : bare / self-propelled
+#   sea_state    : calm water / waves
+#
+# Aliases are matched case-insensitively as substrings.
+
+scale:
+  - tag: model
+    aliases: ["model", "模型", "model-scale", "model scale", "试验模型"]
+  - tag: full_scale
+    aliases: ["full-scale", "full scale", "实船", "full_scale", "原型"]
+
+appendage:
+  - tag: bare_hull
+    aliases: ["bare", "裸船", "裸体", "bare-hull", "bare hull", "无附体"]
+  - tag: with_appendage
+    aliases: ["appendage", "附体", "带附体", "with-appendage", "with appendage", "含附体"]
+
+propulsion:
+  - tag: bare
+    aliases: ["裸", "bare", "无自航", "towed", "拖曳"]
+  - tag: self_propelled
+    aliases: ["自航", "self-propelled", "self propelled", "self_propelled", "propelled"]
+
+sea_state:
+  - tag: calm_water
+    aliases: ["静水", "calm", "calm-water", "calm water", "still water", "无浪"]
+  - tag: waves
+    aliases: ["波浪", "wave", "waves", "有浪", "规则波", "不规则波"]
