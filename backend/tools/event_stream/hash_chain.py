@@ -16,6 +16,9 @@ def verify_hash_chain(events: list) -> bool:
     """Verify that the hash chain is intact"""
     if not events:
         return True
+    # A full log must start at genesis, not at a self-consistent suffix.
+    if events[0].get('prev_hash') is not None:
+        return False
     for i, event in enumerate(events):
         expected_hash = compute_event_hash(event)
         if event.get('event_hash') != expected_hash:
