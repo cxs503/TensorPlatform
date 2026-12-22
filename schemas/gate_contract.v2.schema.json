@@ -1,0 +1,96 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://tensorplatform.local/schemas/gate_contract.v2.schema.json",
+ "title": "Gate evidence contract v2.0 (non-scalar criteria support, domain-neutral)",
+ "description": "验收门证据契约 v2。在 v1 标量判据基础上扩展三类非标量判据族：(a) pointwise_band 曲线逐点比较，(b) spectral_envelope 谱包络比较，(c) field_fingerprint 场量多阶矩+哈希。schema 不含任何域名词与域阈值；阈值来自注入的权威登记表(criteria_registry)，实测值必须可由工件+JSON指针复算。判定不读本文件的任何 verdict 字段——判定由 tools/gate_v2/verify.py 复算。",
+ "type": "object",
+ "required": ["schema_version", "gate_id", "mission_id", "run_cmd", "criteria"],
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {"const": "gate-contract/2.0"},
+  "gate_id": {"type": "string", "minLength": 1, "maxLength": 128},
+  "mission_id": {"type": "integer"},
+  "subject": {"type": "object", "description": "不透明主体标识（node_id/repo/plan_id 等），判定不使用"},
+  "issued_utc": {"type": ["string", "null"]},
+  "run_cmd": {"type": "string", "minLength": 1, "description": "复算该门的命令"},
+  "env_fingerprint": {
+   "type": "object",
+   "required": ["python", "implementation", "float_model", "stable_digest"],
+   "properties": {
+    "python": {"type": "string"},
+    "implementation": {"type": "string"},
+    "machine": {"type": "string"},
+    "system": {"type": "string"},
+    "byteorder": {"type": "string"},
+    "float_model": {"const": "ieee754-binary64"},
+    "stable_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "host_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+   }
+  },
+  "criteria": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": ["id", "type", "selector", "unit", "artifact", "pointer"],
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type": "string", "minLength": 1, "maxLength": 64},
+     "statement": {"type": "string"},
+     "type": {"enum": ["scalar", "pointwise_band", "spectral_envelope", "field_fingerprint"]},
+     "selector": {
+      "description": "聚合口径：scalar 用 absmax/max/min/mean；pointwise_band 用 pass_ratio/Linf/weighted；spectral_envelope 用 peak_freq_err/peak_amp_err/spectral_moment_ratio；field_fingerprint 用 moment_match/hash_match",
+      "oneOf": [
+       {"enum": ["absmax", "max", "min", "mean"]},
+       {"enum": ["pass_ratio", "Linf", "weighted"]},
+       {"enum": ["peak_freq_err", "peak_amp_err", "spectral_moment_ratio"]},
+       {"enum": ["moment_match", "hash_match"]}
+      ]
+     },
+     "threshold": {
+      "oneOf": [
+       {"type": "number"},
+       {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+       {"type": "object", "properties": {
+        "pass_ratio": {"type": "number"},
+        "Linf": {"type": "number"},
+        "tolerance": {"type": "object", "properties": {
+         "relative": {"type": "number"},
+         "absolute": {"type": "number"}
+        }}
+       }, "required": ["pass_ratio"]},
+       {"type": "object", "properties": {
+        "lower": {"type": "array", "items": {"type": "number"}},
+        "upper": {"type": "array", "items": {"type": "number"}},
+        "peak_freq_tol": {"type": "number"},
+        "peak_amp_tol": {"type": "number"},
+        "spectral_moment_ratio_tol": {"type": "number"}
+       }, "required": ["lower", "upper"]},
+       {"type": "object", "properties": {
+        "moments": {"type": "array", "items": {"type": "number"}},
+        "grid_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+       }, "required": ["moments", "grid_hash"]}
+      ]
+     },
+     "unit": {"type": "string", "minLength": 1, "maxLength": 32},
+     "scale": {"type": "number"},
+     "pointer": {"type": "string", "minLength": 1, "description": "JSON 指针（/ 分隔）"},
+     "field": {"type": "string"},
+     "artifact": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+       "path": {"type": "string", "minLength": 1},
+       "sha256": {"type": ["string", "null"], "pattern": "^([0-9a-f]{64})?$"}
+      }
+     },
+     "measured": {"oneOf": [{"type": "number"}, {"type": "array", "items": {"type": "number"}}]},
+     "unresolved": {"type": "string"},
+     "tolerance": {"type": "number", "description": "标量判据 eq 的相对容差"},
+     "claim": {"type": "string", "description": "上游自述布尔路径"}
+    }
+   }
+  }
+ }
+}
