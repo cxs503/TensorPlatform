@@ -1006,3 +1006,46 @@ def test_recovery_holds_invalidated_acceptance(tmp_path, status, accepted, decid
     assert Reason.ACCEPTANCE_MISSING not in recovered.reasons
     assert len(ledger.writes) == 1 and not restarted.merger.calls
     assert pr.key not in restarted.state["writeback_pending"]
+
+
+@pytest.mark.parametrize("change", ["failure", "queued", "cancelled", "missing",
+                                    "required_missing", "wrong_head", "green"])
+def test_execute_rechecks_current_head_ci_after_initial_green(tmp_path, change):
+    pr = mk_pr(1101)
+    rec, ledger, audit = make(tmp_path, [pr], {pr.key: mission(9901, pr=pr.number)})
+    rec.gates = G.GateSuite(required_checks=["backend suite", "pytest main"])
+    initial = green_checks(pr.head_sha)
+    current = [dict(c) for c in initial]
+    if change == "failure":
+        current[0]["conclusion"] = "failure"
+    elif change == "queued":
+        current[0].update(status="queued", conclusion=None)
+    elif change == "cancelled":
+        current[0]["conclusion"] = "cancelled"
+    elif change == "missing":
+        current = []
+    elif change == "required_missing":
+        current = current[1:]
+    elif change == "wrong_head":
+        current[0]["head_sha"] = "another-head"
+    reads = []
+
+    def snapshots(repo, sha):
+        assert (repo, sha) == (pr.repo, pr.head_sha)
+        reads.append(sha)
+        return initial if len(reads) == 1 else current
+
+    rec.checks.for_sha = snapshots
+    decision = rec.reconcile_pr(pr)
+    assert reads == [pr.head_sha, pr.head_sha]
+    assert verify(str(tmp_path / "audit.jsonl"))["ok"] is True
+    events = [json.loads(line) for line in
+              (tmp_path / "audit.jsonl").read_text().splitlines()]
+    assert any(e.get("kind") == "pre_merge_ci_recheck" for e in events)
+    if change == "green":
+        assert decision.action == ACTION_MERGE
+        assert len(rec.merger.calls) == len(ledger.writes) == 1
+    else:
+        assert decision.action == ACTION_LEAVE
+        assert not rec.merger.calls and not ledger.writes
+        assert any(o.gate == G.G2 and not o.ok for o in decision.gates)
