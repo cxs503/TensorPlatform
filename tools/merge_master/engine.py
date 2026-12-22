@@ -314,6 +314,33 @@ class Reconciler:
             return self._finish(d)
 
         # 6) 执行合并
+        # A rerun can invalidate green evidence without changing the head SHA.
+        # Refresh both CI gates after the boundary scan and before the merge
+        # adapter's independent PR/default-branch identity preflight.
+        current_checks = self.checks.for_sha(pr.repo, pr.head_sha) \
+            if (self.checks and pr.head_sha) else []
+        refreshed = [
+            G.gate_quality(
+                current_checks, self.checks.main_failing(pr.repo) if self.checks else [],
+                head_sha=pr.head_sha,
+                required_checks=self.gates.required_checks_for(pr.repo)),
+            G.gate_tests(mission, current_checks,
+                         min_passed=self.gates.min_tests_passed, head_sha=pr.head_sha),
+        ]
+        by_gate = {o.gate: o for o in refreshed}
+        self.audit.append("pre_merge_ci_recheck", {
+            "pr": pr.key, "sha": pr.head_sha, "base_sha": pr.base_sha,
+            "initial": [o.to_json() for o in outcomes if o.gate in by_gate],
+            "current": [o.to_json() for o in refreshed]})
+        outcomes = [by_gate.get(o.gate, o) for o in outcomes]
+        d.gates = outcomes
+        if not all(o.ok for o in refreshed):
+            d.reasons = G.GateSuite.reasons(refreshed)
+            d.detail = "merge preflight CI: " + "；".join(
+                "%s: %s" % (o.gate, o.detail) for o in refreshed if not o.ok)
+            self._remember(d, prev)
+            return self._finish(d)
+
         res = self.merger.merge_checked(pr, self.method) or {}
         if not res.get("ok"):
             d.reasons = [Reason.MERGE_FAILED]
