@@ -254,12 +254,30 @@ class GitHub:
         return blockers
 
     def main_sha(self, repo: str) -> Optional[str]:
-        r = self.http.request(
-            "%s/repos/%s/%s/branches/main" % (self.API, self.OWNER, repo),
-            headers=self.headers)
-        if r.get("status") != 200:
+        """Return the current default-branch tip (legacy method name)."""
+        root = "%s/repos/%s/%s" % (self.API, self.OWNER, repo)
+        r = self.http.request(root, headers=self.headers)
+        data = r.get("json")
+        expected = "%s/%s" % (self.OWNER, repo)
+        if (r.get("status") != 200 or not isinstance(data, dict)
+                or not isinstance(data.get("full_name"), str)
+                or data["full_name"].casefold() != expected.casefold()):
             return None
-        return ((r.get("json") or {}).get("commit") or {}).get("sha")
+        branch = data.get("default_branch")
+        if not isinstance(branch, str) or not branch.strip():
+            return None
+        r = self.http.request(root + "/branches/" + quote(branch, safe=""),
+                              headers=self.headers)
+        data = r.get("json")
+        if (r.get("status") != 200 or not isinstance(data, dict)
+                or data.get("name") != branch):
+            return None
+        commit = data.get("commit")
+        sha = commit.get("sha") if isinstance(commit, dict) else None
+        if (not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
+                or sha == "0" * 40):
+            return None
+        return sha
 
     def pr_diff(self, repo: str, pr: int) -> Optional[str]:
         r = self.http.request(

@@ -123,3 +123,74 @@ def test_workflow_diagnostic_does_not_copy_unknown_metadata(status, conclusion):
     checks = GitHubChecks(GitHub(http=ScriptedHttp(response([run(101, status=status, conclusion=conclusion)])), token="")).for_sha("TensorPlatform", SHA)
     assert [c["error"] for c in checks if c["name"] == "workflow-run-evidence"] == [
         "workflow_not_successful:101:status=unknown:conclusion=unknown"]
+
+
+@pytest.mark.parametrize("branch, fault, expected", [
+    ("main", None, True),
+    ("master", None, True),
+    ("release/stable", None, True),
+    ("main", "repo_identity", False),
+    ("main", "missing_default", False),
+    ("main", "metadata_503", False),
+    ("main", "branch_identity", False),
+    ("main", "bad_sha", False),
+    ("main", "zero_sha", False),
+    ("main", "branch_503", False),
+])
+def test_baseline_uses_verified_default_branch(branch, fault, expected):
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import quote
+
+    root = "/repos/cxs503/Example"
+    tip = "a" * 40
+    requested = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            requested.append(self.path)
+            status = 200
+            if self.path == root:
+                payload = {"full_name": "cxs503/Example", "default_branch": branch}
+                if fault == "repo_identity":
+                    payload["full_name"] = "other/Example"
+                elif fault == "missing_default":
+                    del payload["default_branch"]
+                elif fault == "metadata_503":
+                    status = 503
+            elif self.path == root + "/branches/" + quote(branch, safe=""):
+                payload = {"name": branch, "commit": {"sha": tip}}
+                if fault == "branch_identity":
+                    payload["name"] = "wrong"
+                elif fault == "bad_sha":
+                    payload["commit"]["sha"] = "invalid"
+                elif fault == "zero_sha":
+                    payload["commit"]["sha"] = "0" * 40
+                elif fault == "branch_503":
+                    status = 503
+            else:
+                status, payload = 404, {}
+            raw = json.dumps(payload).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        gh = GitHub(token="")
+        gh.API = "http://127.0.0.1:%d" % server.server_port
+        gh.OWNER = "cxs503"
+        assert gh.main_sha("Example") == (tip if expected else None)
+        assert requested[0] == root
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
