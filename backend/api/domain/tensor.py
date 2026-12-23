@@ -108,3 +108,7 @@ router.include_router(tensor_capability_status_router)
 # ── m34667: Cross-Solver Benchmark Framework ──
 from api.cross_solver_benchmark import router as cross_solver_benchmark_router  # prefix="/tensor/cross-solver-benchmark"
 router.include_router(cross_solver_benchmark_router)
+
+# ── m34754: Capability Ledger Evidence-Driven Auto-Upgrade Mechanism ──
+from api.capability_evidence_chain_v2 import router as capability_evidence_chain_v2_router  # prefix="/tensor/capabilities/evidence"
+router.include_router(capability_evidence_chain_v2_router)
