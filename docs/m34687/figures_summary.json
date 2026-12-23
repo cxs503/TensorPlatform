@@ -1,0 +1,32 @@
+{
+ "fig1_triangle": "fig1_triangle.png",
+ "fig2_drift_timeline": "fig2_drift_timeline.png",
+ "fig3_trap_audit": "fig3_trap_audit.png",
+ "fig4_injection_matrix": "fig4_injection_matrix.png",
+ "real_artifact_sha256": {
+  "drift_count": 1,
+  "drift_rules": [
+   "R1_world_date_vs_db_heartbeat"
+  ],
+  "traps_stale": 0,
+  "traps_valid": 0,
+  "traps_probe_missing": 16
+ },
+ "gap_hours": 1144.07,
+ "world_ts": "2026-12-23T02:49:58+00:00",
+ "db_heartbeat": "2027-02-08T18:53:57.853490+00:00",
+ "active_plans": 100,
+ "running_nodes": 129,
+ "running_missions": 47,
+ "plans_capped": true,
+ "ledger_match": true,
+ "trap_counts_real": {
+  "STALE": 0,
+  "VALID": 0,
+  "PROBE_MISSING": 16
+ },
+ "attempt1_drift": 0,
+ "attempt1_errors": [
+  "plans: HTTP Error 401: Unauthorized"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": "synthetic-ledger/1.0",
+  "note": "synthetic capability ledger fixture; its sha256 is embedded in synthetic_health.json",
+  "entries": [
+    {"id": "syn-001", "name": "Foobar alpha", "grade": "REAL"},
+    {"id": "syn-002", "name": "Quux beta", "grade": "MOCK"}
+  ]
+}
