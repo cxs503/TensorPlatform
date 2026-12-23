@@ -1,0 +1,22 @@
+{
+  "1d0de8a1a57a": {
+    "type": "file_exists",
+    "path": "tests/fixtures/bootstrap_consistency/synthetic_bootstrap.md"
+  },
+  "ad10049592a8": {
+    "type": "file_absent",
+    "path": "tests/fixtures/bootstrap_consistency/absent_probe_target"
+  },
+  "162c2354c3fb": {
+    "type": "file_exists",
+    "path": "tests/fixtures/bootstrap_consistency/absent_probe_target"
+  },
+  "2c747cc0d406": {
+    "type": "file_absent",
+    "path": "tests/fixtures/bootstrap_consistency/synthetic_bootstrap.md"
+  },
+  "fa736028ceac": {
+    "type": "command_ok",
+    "cmd": "python3 -c 'import sys; sys.exit(3)'"
+  }
+}

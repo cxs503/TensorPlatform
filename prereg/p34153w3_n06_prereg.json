@@ -1,0 +1,52 @@
+{
+  "node": "p34153w3-n06-bootstrap-triangulation",
+  "mission_id": 34687,
+  "registered_utc": "2026-12-23T02:16:33Z",
+  "registered_before_acceptance_run": true,
+  "purpose": "Freeze the decision rules and thresholds of the cold-start-package three-way consistency audit (WORLD line vs dispatcher/DB heartbeat vs campaign plan/node aggregates) and the trap-entry validity downgrade audit, before any implementation or acceptance run. The audit flow is strictly read-only: it issues GET requests and file reads only, and writes only its own output artefacts.",
+  "scope": {
+    "module": "tools/bootstrap_consistency/ (new; complements tools/bootstrap_ledger/ which synthesizes the WORLD line and probes entry refs, but does not cross-check three independent sources)",
+    "probes": [
+      "P1 bootstrap header WORLD line parse: timestamp + assertion text + machine-readable claims (health=<s>, heartbeat-ok marker, running_nodes=<n>, active_plans=<n>)",
+      "P2 GET <api>/health: status, version, capability_ledger.sha256",
+      "P3 campaign live state via read-only API: active plan count, in-flight node count, DB heartbeat = max(updated_at over active plans and their nodes, heartbeat_at over running missions)"
+    ],
+    "rules": [
+      "R1 world_date_vs_db_heartbeat: |WORLD_ts - db_heartbeat| > max_abs_gap_hours -> drift",
+      "R2a claimed_running_nodes: WORLD claims running_nodes=N and N != live in-flight node count -> drift (exact match)",
+      "R2b claimed_dispatcher_alive: WORLD asserts dispatcher heartbeat ok and (now - db_heartbeat) > max_db_heartbeat_age_minutes -> drift",
+      "R3 ledger_sha256: health.capability_ledger.sha256 != sha256(ledger file bytes) -> drift (exact match)"
+    ],
+    "trap_audit": "each trap bullet (- YYYY-MM-DD text) is matched against a probe registry keyed by sha256(date+text)[:12]; probe pass => status STALE (downgrade only, entry text is never deleted or rewritten, append-only preserved); probe fail => VALID; no probe registered => PROBE_MISSING (no downgrade, reported as audit gap)"
+  },
+  "criteria_thresholds": {
+    "R1_world_date_vs_db_heartbeat": {"max_abs_gap_hours": 24.0, "note": "24 h also absorbs the legacy WORLD line's missing timezone marker (treated as UTC)"},
+    "R2a_claimed_running_nodes": {"mode": "exact_match"},
+    "R2b_claimed_dispatcher_alive": {"max_db_heartbeat_age_minutes": 15.0},
+    "R3_ledger_sha256": {"mode": "exact_match"},
+    "a_injection_experiment": {
+      "drifts_injected": 3,
+      "injection_kinds": ["world_date_plus_30_days", "claimed_running_nodes_5_vs_db_0", "ledger_sha256_one_hex_digit_flipped"],
+      "recall_required": "3/3",
+      "false_positive_max": 0,
+      "note": "baseline (unmutated) run must yield exactly 0 findings; each single-injection run must yield exactly 1 finding of the injected rule"
+    },
+    "b_real_run": {"artifact_sha256_recorded_in_report": true, "empty_drift_list_allowed": true},
+    "c_trap_audit_synthetic": {"traps_total": 5, "probe_pass_expected": 2, "probe_fail_expected": 3, "correct_judgements_required": "5/5"},
+    "d_zero_domain_semantics": {"max_hits": 0, "scanner": "tools/audit/domain_leak_scan.py --paths <new module + tests + fixtures>", "denylist": "config/domain_word_denylist.json"}
+  },
+  "probe_types": [
+    "endpoint_exists: GET url returns 2xx/3xx",
+    "file_exists: path exists",
+    "file_absent: path does not exist",
+    "command_ok: subprocess exit code 0 (bounded timeout)",
+    "pattern_absent: regex absent from all files matching a glob"
+  ],
+  "stopping_rule": "One acceptance run per criterion after the test suite is green. No re-run with altered margins, value ranges or thresholds to improve a failing criterion. If a criterion fails it is reported as honest FAIL with the measured number. The real-world run (b) is executed exactly once against the live platform; its drift list is reported as-is (empty list is a valid outcome and its artefact sha256 is recorded).",
+  "known_limitations_declared_upfront": [
+    "legacy WORLD line timestamps carry no timezone marker; they are interpreted as UTC (documented in the report)",
+    "the plans API caps at 100 rows per call; if the active-plan count hits the cap the audit flags plans_capped=true and the running-node count is a lower bound",
+    "DB heartbeat is a proxy derived from campaign table update times and running-mission heartbeats, not a dedicated dispatcher heartbeat column",
+    "the real bootstrap file lives outside the repository; the audit takes its path as an argument and never writes to it"
+  ]
+}
