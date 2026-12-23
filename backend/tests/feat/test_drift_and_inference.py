@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """Tests for drift z-score math and inference helpers (api/inference, api/audit).
 
-Pure-function / fake-DB tests only — no running server, no real DB.
+Pure-function tests, existing fake-DB tests, and a real SQLite model-version index test.
 """
 import json
 import math
 from pathlib import Path
 
 import pytest
+from sqlalchemy import create_engine, text
 
 import api.inference as inference
 from api.audit import record_audit
@@ -68,40 +69,42 @@ def test_load_baseline_missing_file_returns_empty(tmp_path):
     assert inference._load_baseline(model_path) == []
 
 
-def test_find_model_path_picks_latest_completed(tmp_path, monkeypatch):
-    runs = tmp_path / "runs"
-    runs.mkdir()
-
-    def _write(name, model_id, status, model_path, mtime_offset):
-        # NOTE: _find_model_path reads model_path at TOP LEVEL (not in config),
-        # and model_id from config.
-        f = runs / name
-        f.write_text(json.dumps({
-            "status": status,
-            "model_path": model_path,
-            "config": {"model_id": model_id},
-        }))
-        import os, time
-        ts = f.stat().st_mtime + mtime_offset
-        os.utime(f, (ts, ts))
-
-    # older completed record for model 5
-    _write("train_old.json", 5, "completed", "/old/model.pkl", -1000)
-    # newer completed record for model 5 -> should win
-    _write("train_new.json", 5, "completed", "/new/model.pkl", 0)
-    # a non-completed record (must be ignored)
-    _write("train_failed.json", 5, "failed", "/failed/model.pkl", 1000)
-    # a record for a different model (must be ignored)
-    _write("train_other.json", 6, "completed", "/other/model.pkl", 2000)
-
-    monkeypatch.setattr(inference, "RUNS_DIR", runs)
-    found = inference._find_model_path(5, db=None)
-    assert found == "/new/model.pkl"
+@pytest.fixture
+def indexed_db(tmp_path):
+    engine = create_engine('sqlite:///' + str(tmp_path / 'versions.sqlite'))
+    try:
+        with engine.begin() as conn:
+            conn.execute(text('CREATE TABLE model_versions (id INTEGER PRIMARY KEY, model_id INTEGER NOT NULL, file_path TEXT)'))
+            conn.execute(text('INSERT INTO model_versions (id, model_id, file_path) VALUES (:id, :mid, :path)'), [
+                {'id': 1, 'mid': 5, 'path': '/old/model.pkl'},
+                {'id': 2, 'mid': 5, 'path': '/new/model.pkl'},
+                {'id': 3, 'mid': 5, 'path': None},
+                {'id': 4, 'mid': 6, 'path': '/other/model.pkl'},
+                {'id': 5, 'mid': 7, 'path': '/older/model.pkl'},
+                {'id': 6, 'mid': 7, 'path': '   '},
+                {'id': 7, 'mid': 8, 'path': b'not-a-text-path'},
+            ])
+            yield conn
+    finally:
+        engine.dispose()
 
 
-def test_find_model_path_no_match_returns_none(tmp_path, monkeypatch):
-    monkeypatch.setattr(inference, "RUNS_DIR", tmp_path)
-    assert inference._find_model_path(999, db=None) is None
+def test_find_model_path_picks_latest_indexed_version(indexed_db):
+    assert inference._find_model_path(5, db=indexed_db) == '/new/model.pkl'
+    assert inference._find_model_path(6, db=indexed_db) == '/other/model.pkl'
+
+
+def test_find_model_path_no_match_returns_none(indexed_db):
+    assert inference._find_model_path(999, db=indexed_db) is None
+
+
+def test_find_model_path_without_db_returns_none():
+    assert inference._find_model_path(5, db=None) is None
+
+
+@pytest.mark.parametrize('model_id', [7, 8])
+def test_find_model_path_rejects_invalid_latest_path(indexed_db, model_id):
+    assert inference._find_model_path(model_id, db=indexed_db) is None
 
 
 # --------------------------------------------------------------- _log_inference / _raise_drift_alert
