@@ -179,7 +179,7 @@ def make(path, prs, missions, *, checks=None, diffs=None, merger=None,
 # --------------------------------------------------------------------------- #
 def test_green_pr_merges_writes_back_and_records_rollback(tmp_path):
     pr = mk_pr(101)
-    rec, ledger, audit = make(tmp_path, [pr], {"%s#101" % REPO: mission(9001)})
+    rec, ledger, audit = make(tmp_path, [pr], {"%s#101" % REPO: mission(9001, pr=101)})
     rep = rec.run_cycle()
     assert rep.counts() == {"total": 1, "merged": 1, "left": 0, "skipped": 0, "planned": 0}
     d = rep.decisions[0]
@@ -571,7 +571,7 @@ def test_nonclean_mergeability_blocks_even_green_head(tmp_path, oracle_state):
     pr = mk_pr(901)
     pr.mergeable_state = oracle_state
     merger = FakeMerger()
-    rec, ledger, _ = make(tmp_path, [pr], {"%s#901" % REPO: mission(9901)},
+    rec, ledger, _ = make(tmp_path, [pr], {"%s#901" % REPO: mission(9901, pr=901)},
                           merger=merger)
     result = rec.run_cycle().decisions[0]
     assert result.action == ACTION_LEAVE
@@ -1049,3 +1049,33 @@ def test_execute_rechecks_current_head_ci_after_initial_green(tmp_path, change):
         assert decision.action == ACTION_LEAVE
         assert not rec.merger.calls and not ledger.writes
         assert any(o.gate == G.G2 and not o.ok for o in decision.gates)
+
+
+@pytest.mark.parametrize("field,value,expected", [
+    ("repo", "TensorPhysics", False),
+    ("repo", "", False),
+    ("repo", None, False),
+    ("pr_number", 43, False),
+    ("pr_number", None, False),
+    ("pr_number", "42", False),
+    ("pr_number", True, False),
+    ("accepted", "false", False),
+    ("accepted", 1, False),
+    ("mission_id", -1, False),
+    ("mission_id", True, False),
+    ("mission_id", "42", False),
+    ("repo", "tensorplatform", True),
+    ("repo", "TensorPlatform", True),
+    ("accepted", False, False),
+    ("status", "revoked", False),
+    ("decided_by", " ", False),
+])
+def test_g1_link_identity(field, value, expected):
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a"*40)
+    record = MissionRecord(mission_id=100, status="awaiting_pr_merge", accepted=True,
+                           decided_by="independent-review", repo=pr.repo, pr_number=pr.number)
+    setattr(record, field, value)
+    result = G.gate_acceptance(record, pr=pr)
+    assert result.ok is expected
+    if not expected:
+        assert result.evidence["reason"] in (Reason.ACCEPTANCE_MISSING, Reason.NO_MISSION)
