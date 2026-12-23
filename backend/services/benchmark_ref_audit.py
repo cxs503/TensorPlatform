@@ -175,21 +175,26 @@ def audit_case(case: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def audit_dataset(data: Dict[str, Any]) -> Dict[str, Any]:
-    """审计整个基准数据集；baseline_usable 只在 0 判废时成立。"""
+    """审计整个基准数据集；baseline_usable 要求非空且全部恒等式通过。"""
     cases = data.get("cases", [])
     audited = [audit_case(c) for c in cases]
     n_inc = sum(1 for a in audited if a["status"] == INCONSISTENT)
     n_con = sum(1 for a in audited if a["status"] == CONSISTENT)
     withheld_only = [a["case_id"] for a in audited
                      if a["status"] == CONSISTENT and any(c["status"] == WITHHELD for c in a["checks"])]
+    # A missing identity is not positive evidence, even if no check failed.
+    baseline_usable = bool(audited) and all(
+        a["checks"] and all(c["status"] == PASS for c in a["checks"])
+        for a in audited
+    )
     return {
         "description": data.get("description", ""),
         "total_cases": len(audited),
         "consistent": n_con,
         "inconsistent": n_inc,
         "partial_withheld": withheld_only,
-        "baseline_usable": n_inc == 0 and len(audited) > 0,
-        "verdict": "DATASET_REJECTED_AS_EXTERNAL_BASELINE" if n_inc else "DATASET_ACCEPTED",
+        "baseline_usable": baseline_usable,
+        "verdict": "DATASET_ACCEPTED" if baseline_usable else "DATASET_REJECTED_AS_EXTERNAL_BASELINE",
         "cases": audited,
     }
 
