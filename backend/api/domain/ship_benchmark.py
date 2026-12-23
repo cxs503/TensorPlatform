@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -288,12 +289,22 @@ def _call_resistance_api(ship_type: str, speed_ms: float, geometry: Dict[str, An
     }
 
 
+def _valid_comparison_ct(value: Any) -> bool:
+    """A resistance comparison needs a finite, positive numerical coefficient."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value) and value > 0
+    except OverflowError:
+        return False
+
+
 def _resistance(ship_type: str, speed_ms: float, geometry: Dict[str, Any]):
     """m1609 传输契约（随 #549 in-process 主径设计收敛）：
 
     1. 主径 = :func:`_call_resistance_api`（默认进程内物理；``SHIP_BENCHMARK_REMOTE=1``
        时 HTTP）。
-    2. 主径响应缺 ``ct`` = **契约违规**：原样上报（``contract_violations``），绝不
+    2. 主径响应缺失或含非法 ``ct`` = **契约违规**：原样上报（``contract_violations``），绝不
        静默按 0 参与精度判决——这正是历史上"恒 0.0 / 误差 999%"病灶的反向锁。
     3. ``BENCHMARK_ALLOW_LOCAL_FALLBACK=1`` 且主径失效（返回 None/抛异常）时回退
        进程内解，传输标记 ``local_fallback``，与 resistance_core 同核可独立复算。
@@ -305,7 +316,7 @@ def _resistance(ship_type: str, speed_ms: float, geometry: Dict[str, Any]):
     except Exception as e:  # pragma: no cover - defensive
         logger.error("resistance transport failed: %s", e)
         data = None
-    if data is not None and data.get("ct") is not None:
+    if data is not None and _valid_comparison_ct(data.get("ct")):
         return data, data.get("transport", "in_process")
     tag = "contract_violation" if data is not None else "unavailable"
     if os.getenv("BENCHMARK_ALLOW_LOCAL_FALLBACK", "0") == "1":
@@ -389,6 +400,10 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
 
         calc_data, transport_tag = _resistance(req.ship_type, speed_ms, geometry)
 
+        # Also guard the opt-in local fallback; malformed coefficients are not measurements.
+        if transport_tag != "unavailable" and not _valid_comparison_ct(calc_data.get("ct")):
+            transport_tag = "contract_violation"
+
         if transport_tag == "contract_violation":
             contract_violations.append(case_id)
             results.append(BenchmarkResult(
@@ -402,7 +417,7 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
                 method=str(calc_data.get("method") or "Unknown"),
                 comparison_status="CONTRACT_VIOLATION",
                 note=(
-                    "contract violation: resistance transport returned no 'ct' "
+                    "contract violation: resistance transport returned missing or invalid 'ct' "
                     f"(fields: {sorted(calc_data)}); error_pct not usable as an accuracy claim."
                 ),
                 dataset_status=status,
@@ -431,7 +446,7 @@ def benchmark_validate(req: BenchmarkValidateRequest) -> BenchmarkValidateRespon
 
         # m1609 契约修订：先舍入到上报精度再算误差——error_pct 可由响应字段
         # (calc_ct, ref_ct) 精确复算，杜绝"内部全精度 vs 上报舍入"的暗差。
-        calc_ct = round(calc_data.get("ct") or 0.0, 6)
+        calc_ct = round(calc_data["ct"], 6)
         transport = transport_tag or transport
         method = calc_data.get("method", "Unknown")
 
