@@ -112,7 +112,8 @@ def _geom(case: Dict[str, Any]) -> Dict[str, float]:
         "draft": T,
         "cb": g.get("cb", case.get("cb")),
         "wetted_surface": g.get("wetted_surface_m2"),
-        "displacement": g.get("displacement_kg", g.get("displacement_t")),
+        "displacement_kg": g.get("displacement_kg"),
+        "displacement_t": g.get("displacement_t"),
     }
 
 
@@ -129,6 +130,16 @@ def audit_case(case: Dict[str, Any]) -> Dict[str, Any]:
     invalid = [name for name, value in values.items() if value is not None and (
         type(value) not in (int, float) or not math.isfinite(value) or value <= 0
         or (name == "cb" and value > 1))]
+    # Normalize each supplied unit exactly once; redundant fields must agree.
+    kg, tonnes = geo["displacement_kg"], geo["displacement_t"]
+    if not invalid and tonnes is not None:
+        converted = tonnes * 1000.0
+        if not math.isfinite(converted):
+            invalid.append("displacement_t (conversion overflow)")
+        elif kg is not None and not math.isclose(kg, converted, rel_tol=1e-9, abs_tol=0.0):
+            invalid.append("displacement_kg/displacement_t conflict")
+        elif kg is None:
+            kg = converted
     if invalid:
         return {"case_id": case.get("case_id"), "ship_type": case.get("ship_type"),
                 "status": INCONSISTENT,
@@ -163,11 +174,10 @@ def audit_case(case: Dict[str, Any]) -> Dict[str, Any]:
                                 "缺 Ct / Rt / 可估计湿表面积 / 航速"))
 
     # I3: 质量排水量 <-> Cb L B T
-    disp = geo["displacement"]
+    disp = kg
     if disp is not None and all(v for v in (L, geo["beam"], geo["draft"], geo["cb"])):
         mass = rho * geo["cb"] * L * geo["beam"] * geo["draft"]
-        declared_mass = disp * 1000.0 if case.get("geometry", {}).get("displacement_t") else disp
-        checks.append(_check("I3_displacement", declared_mass, mass, TOL_MASS,
+        checks.append(_check("I3_displacement", disp, mass, TOL_MASS,
                              "Delta = rho Cb L B T"))
     else:
         checks.append(_withheld("I3_displacement", "Delta = rho Cb L B T",
