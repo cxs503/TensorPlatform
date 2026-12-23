@@ -104,3 +104,7 @@ router.include_router(capability_reconciliation_router)
 
 # ── p9456-n01: Capability Status Dashboard (能力状态看板) ──
 router.include_router(tensor_capability_status_router)
+
+# ── m34667: Cross-Solver Benchmark Framework ──
+from api.cross_solver_benchmark import router as cross_solver_benchmark_router  # prefix="/tensor/cross-solver-benchmark"
+router.include_router(cross_solver_benchmark_router)
