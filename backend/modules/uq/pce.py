@@ -120,6 +120,8 @@ class PCEModel:
                 or not np.isfinite(X).all() or not np.isfinite(Y).all()
                 or self.n_params < 1 or order < 0):
             raise ValueError("Invalid PCE regression inputs")
+        # Invalidate any prior fit before changing the basis or training state.
+        self.coefficients = None
         self.max_order = order
         self.basis_types = basis_types
         self.locs = np.mean(X, axis=0)
@@ -131,13 +133,17 @@ class PCEModel:
 
         multi_indices = self._get_multinomial_indices(order, self.n_params)
         self.total_terms = len(multi_indices)
+        if self.n_samples < self.total_terms:
+            raise ValueError("Insufficient samples for PCE basis")
         Phi = np.column_stack([self._evaluate_basis(X, alpha) for alpha in multi_indices])
         norms = np.linalg.norm(Phi, axis=0)
         norms[norms == 0] = 1.0
         self.basis_norms = norms
         # Do not center the design and discard a coefficient: the first
         # column is now the actual constant basis function.
-        coefficients, _, _, _ = np.linalg.lstsq(Phi / norms, Y, rcond=None)
+        coefficients, _, rank, _ = np.linalg.lstsq(Phi / norms, Y, rcond=None)
+        if rank != self.total_terms:
+            raise ValueError("Rank-deficient PCE design; coefficients are not identifiable")
         self.coefficients = coefficients / norms
         return self
 
