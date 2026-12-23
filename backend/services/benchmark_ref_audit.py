@@ -86,8 +86,8 @@ def _check(name: str, declared: float, recomputed: float, tol: float, formula: s
     return {
         "identity": name,
         "formula": formula,
-        "declared": None if declared is None else float(declared),
-        "recomputed": None if recomputed is None else float(recomputed),
+        "declared": float(declared) if math.isfinite(declared) else None,
+        "recomputed": float(recomputed) if math.isfinite(recomputed) else None,
         "rel_diff": None if not math.isfinite(rel) else round(rel, 6),
         "tolerance": tol,
         "estimated_input": estimate,
@@ -121,7 +121,24 @@ def audit_case(case: Dict[str, Any]) -> Dict[str, Any]:
     checks: List[Dict[str, Any]] = []
     geo = _geom(case)
     L, V = geo["length"], case.get("speed_ms")
-    rho = density_for(L) if L else RHO_FRESH
+    # Missing evidence is handled per identity below; invalid supplied physical
+    # values must never be used in arithmetic or treated as a closed baseline.
+    values = {**geo, "speed_ms": V, "froude_number": case.get("froude_number"),
+              "experimental_ct": case.get("experimental_ct"),
+              "experimental_rt_n": case.get("experimental_rt_n")}
+    invalid = [name for name, value in values.items() if value is not None and (
+        type(value) not in (int, float) or not math.isfinite(value) or value <= 0
+        or (name == "cb" and value > 1))]
+    if invalid:
+        return {"case_id": case.get("case_id"), "ship_type": case.get("ship_type"),
+                "status": INCONSISTENT,
+                "checks": [_withheld(name, formula, "invalid physical evidence")
+                           for name, formula in (("I1_froude", "Fn = V / sqrt(g L)"),
+                                                 ("I2_ct_from_rt", "Ct = Rt / (0.5 rho V^2 S)"),
+                                                 ("I3_displacement", "Delta = rho Cb L B T"))],
+                "reasons": ["invalid physical evidence: " + ", ".join(invalid)],
+                "source_citation": (case.get("source_citation") or "")[:120]}
+    rho = density_for(L) if L else None
 
     # I1: Froude 数
     fn_declared = case.get("froude_number")
@@ -135,10 +152,10 @@ def audit_case(case: Dict[str, Any]) -> Dict[str, Any]:
     # I2: Ct <-> Rt 一致性
     ct, rt = case.get("experimental_ct"), case.get("experimental_rt_n")
     S, est = geo["wetted_surface"], False
-    if S is None and all(v for v in (geo["beam"], geo["draft"], geo["cb"])):
+    if S is None and all(v for v in (L, geo["beam"], geo["draft"], geo["cb"])):
         S = estimate_wetted_surface(L, geo["beam"], geo["draft"], geo["cb"])
         est = True
-    if ct is not None and rt is not None and S and V:
+    if ct is not None and rt is not None and S and V and rho is not None:
         checks.append(_check("I2_ct_from_rt", float(ct), derive_ct_from_rt(rt, V, S, rho),
                              TOL_CT, "Ct = Rt / (0.5 rho V^2 S)", estimate=est))
     else:
@@ -160,7 +177,10 @@ def audit_case(case: Dict[str, Any]) -> Dict[str, Any]:
     status = INCONSISTENT if fails else CONSISTENT
     reasons = []
     for c in fails:
-        reasons.append(f"{c['identity']} 偏差 {c['rel_diff']*100:.1f}% > 容差 {c['tolerance']*100:.0f}%")
+        if c["rel_diff"] is None:
+            reasons.append(f"{c['identity']} 相对偏差不可计算")
+        else:
+            reasons.append(f"{c['identity']} 偏差 {c['rel_diff']*100:.1f}% > 容差 {c['tolerance']*100:.0f}%")
     if not fails and any(c["status"] == WITHHELD for c in checks):
         reasons.append("部分恒等式缺字段，未判废但不足以背书")
 
