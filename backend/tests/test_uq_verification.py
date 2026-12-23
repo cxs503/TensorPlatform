@@ -25,19 +25,62 @@ def ishigami_function(x):
 
 
 def ishigami_analytical_mean():
-    """Analytical mean of Ishigami function."""
-    return 1.0 / 2.0 * np.sin(1) + 7.0 / 2.0  # Actually E[sin(x)] = 0 for uniform[-pi,pi]
-    # Correct: E[f] = 0 + 7/2 + 0 = 3.5
-    return 3.5
+    """Mean for independent uniform inputs on [-pi, pi]."""
+    return 7.0 / 2.0
 
 
 def ishigami_analytical_variance():
-    """Analytical variance of Ishigami function."""
-    # Var[f] = 1/2 + 49/8 + 49/18 * b^2 = 0.5 + 6.125 + 0.0269...
-    # Actually: Var[sin(x1)] = 1/2, Var[7*sin^2(x2)] = 49/8, Var[b*x3^4*sin(x1)] involves covariance
-    # Standard result: Var = 1/2 + 49/8 + 49*b^2/18 - (7*b/9)^2
-    # Let's use the known value: ~4.865
-    return 4.865
+    """Variance including the x1/x3 covariance contribution."""
+    a, b = 7.0, 0.1
+    return 0.5 + a**2 / 8 + b * np.pi**4 / 5 + b**2 * np.pi**8 / 18
+
+
+def ishigami_analytical_sobol():
+    """Exact first/total effects from the orthogonal ANOVA decomposition."""
+    a, b = 7.0, 0.1
+    v = ishigami_analytical_variance()
+    v1 = 0.5 * (1 + b * np.pi**4 / 5)**2
+    v2 = a**2 / 8
+    v13 = 0.5 * b**2 * np.pi**8 * (1/9 - 1/25)
+    return (v1/v, v2/v, 0.0), ((v1+v13)/v, v2/v, v13/v)
+
+
+@pytest.fixture(scope='module')
+def ishigami_quadrature():
+    # Independent tensor-product quadrature over the uniform probability measure.
+    nodes, weights = np.polynomial.legendre.leggauss(32)
+    x, w = np.pi * nodes, weights / 2
+    y = ishigami_function(np.meshgrid(x, x, x, indexing='ij'))
+    mu = np.einsum('ijk,i,j,k->', y, w, w, w)
+    var = np.einsum('ijk,i,j,k->', (y-mu)**2, w, w, w)
+    first, total = [], []
+    for axis in range(3):
+        z = np.moveaxis(y, axis, 0)
+        conditional = np.einsum('ijk,j,k->i', z, w, w)
+        complement = np.einsum('ijk,i->jk', z, w)
+        first.append(np.dot(w, (conditional-mu)**2)/var)
+        total.append(1-np.einsum('jk,j,k->', (complement-mu)**2, w, w)/var)
+    return mu, var, first, total
+
+
+@pytest.mark.uq
+def test_ishigami_reference_mean(ishigami_quadrature):
+    assert ishigami_analytical_mean() == pytest.approx(ishigami_quadrature[0], abs=1e-11, rel=0)
+
+
+@pytest.mark.uq
+def test_ishigami_reference_variance(ishigami_quadrature):
+    assert ishigami_analytical_variance() == pytest.approx(ishigami_quadrature[1], abs=1e-11, rel=0)
+
+
+@pytest.mark.uq
+def test_ishigami_reference_first_effects(ishigami_quadrature):
+    assert ishigami_analytical_sobol()[0] == pytest.approx(ishigami_quadrature[2], abs=1e-11, rel=0)
+
+
+@pytest.mark.uq
+def test_ishigami_reference_total_effects(ishigami_quadrature):
+    assert ishigami_analytical_sobol()[1] == pytest.approx(ishigami_quadrature[3], abs=1e-11, rel=0)
 
 
 @pytest.mark.uq
@@ -63,8 +106,8 @@ def test_uq_pce_ishigami():
     pce_var = result['statistics']['variance']
     
     # Analytical values
-    ana_mean = 3.5
-    ana_var = 4.865
+    ana_mean = ishigami_analytical_mean()
+    ana_var = ishigami_analytical_variance()
     
     mean_error = abs(pce_mean - ana_mean) / ana_mean
     var_error = abs(pce_var - ana_var) / ana_var
@@ -209,16 +252,9 @@ def test_uq_sobol_indices():
     
     sobol = result['sensitivity']
     
-    # Analytical Sobol indices for Ishigami
-    # S1 = 0.3136, S2 = 0.4424, S3 = 0.0000
-    # ST1 = 0.5570, ST2 = 0.1760, ST3 = 0.2490
-    ana_s1 = 0.3136
-    ana_s2 = 0.4424
-    ana_s3 = 0.0000
-    ana_st1 = 0.5570
-    ana_st2 = 0.1760
-    ana_st3 = 0.2490
-    
+    # Exact reference, independently checked by tensor-product quadrature.
+    (ana_s1, ana_s2, ana_s3), (ana_st1, ana_st2, ana_st3) = ishigami_analytical_sobol()
+
     s1 = sobol['first_order']['param_0']
     s2 = sobol['first_order']['param_1']
     s3 = sobol['first_order']['param_2']
