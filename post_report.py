@@ -1,38 +1,34 @@
-#!/usr/bin/env python3
 import json
 import urllib.request
 import urllib.error
-import os
 
 # Get token
-auth_url = f"{os.environ['TENSOR_API_BASE']}/auth/login"
-auth_data = json.dumps({
-    'username': os.environ['TENSOR_AGENT_USER'],
-    'password': os.environ['TENSOR_AGENT_PASS']
-}).encode()
-
-req = urllib.request.Request(auth_url, data=auth_data, headers={'Content-Type': 'application/json'})
-try:
-    with urllib.request.urlopen(req) as resp:
-        token = json.loads(resp.read())['access_token']
-    print(f"Token obtained: {token[:20]}...")
-except Exception as e:
-    print(f"Auth error: {e}")
-    exit(1)
+url = "http://127.0.0.1:8010/api/v1/auth/login"
+data = json.dumps({"username": "eco_admin", "password": "EcoTest!2026pass"}).encode("utf-8")
+req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+with urllib.request.urlopen(req) as resp:
+    result = json.loads(resp.read())
+    token = result["access_token"]
 
 # Post report
-report_url = f"{os.environ['TENSOR_API_BASE']}/tensor/reports"
-with open('/tmp/report.json') as f:
-    report = json.load(f)
+report_url = "http://127.0.0.1:8010/api/v1/tensor/reports"
+with open("/root/tp-agent/work/m34652/report.json", "r") as f:
+    report_data = json.load(f)
 
-req2 = urllib.request.Request(report_url, 
-    data=json.dumps(report).encode(), 
-    headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'})
+req = urllib.request.Request(
+    report_url,
+    data=json.dumps(report_data).encode("utf-8"),
+    headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {token}"
+    }
+)
 try:
-    with urllib.request.urlopen(req2) as resp:
+    with urllib.request.urlopen(req) as resp:
         result = json.loads(resp.read())
-        print(f"Report posted successfully: id={result.get('id', 'unknown')}")
+        print("Report posted successfully!")
+        print("Response:", json.dumps(result, indent=2))
 except urllib.error.HTTPError as e:
-    print(f"HTTP Error: {e.code} {e.read().decode()}")
+    print("HTTP Error:", e.code, e.read().decode())
 except Exception as e:
-    print(f"Error: {e}")
+    print("Error:", e)
