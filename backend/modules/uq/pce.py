@@ -76,22 +76,22 @@ class PCEModel:
         self._generate_indices(max_order, n_params, 0, [], indices)
         return indices
     
-    def _generate_indices(self, max_order: int, n_params: int, 
-                          current_param: int, current_index: List[int], 
+    def _generate_indices(self, max_order: int, n_params: int,
+                          current_param: int, current_index: List[int],
                           result: List[Tuple[int, ...]]):
-        """Recursively generate multi-index tuples."""
+        """Enumerate all degrees <= max_order, including the constant."""
+        remaining = max_order - sum(current_index)
         if current_param == n_params - 1:
-            remaining = max_order - sum(current_index)
-            if remaining >= 0:
-                result.append(tuple(current_index + [remaining]))
+            for degree in range(remaining + 1):
+                result.append(tuple(current_index + [degree]))
         else:
-            for i in range(max_order - sum(current_index) + 1):
-                self._generate_indices(max_order, n_params, current_param + 1, 
-                                      current_index + [i], result)
-    
+            for degree in range(remaining + 1):
+                self._generate_indices(max_order, n_params, current_param + 1,
+                                       current_index + [degree], result)
+
     def _standardize(self, X: np.ndarray) -> np.ndarray:
         """Standardize inputs to [-1, 1] for uniform, [0, 1] for normal."""
-        X_std = np.zeros_like(X)
+        X_std = np.zeros_like(X, dtype=float)
         for j in range(self.n_params):
             if self.basis_types[j] == 'uniform':
                 X_std[:, j] = (X[:, j] - self.locs[j]) / self.scales[j]
@@ -108,12 +108,19 @@ class PCEModel:
                 result *= PCEBasis.get_polynomial(self.basis_types[j], X_std[:, j], alpha_j)
         return result
     
-    def fit_regression(self, X: np.ndarray, Y: np.ndarray, 
+    def fit_regression(self, X: np.ndarray, Y: np.ndarray,
                        basis_types: List[str], order: int = None):
-        """Fit PCE using truncated SVD for stability."""
+        """Fit the complete total-degree basis including the intercept."""
         if order is None:
             order = self.max_order
-            
+        X = np.asarray(X, dtype=float)
+        Y = np.asarray(Y, dtype=float)
+        if (X.ndim != 2 or X.shape[1] != self.n_params or X.shape[0] == 0
+                or Y.shape != (X.shape[0],) or len(basis_types) != self.n_params
+                or not np.isfinite(X).all() or not np.isfinite(Y).all()
+                or self.n_params < 1 or order < 0):
+            raise ValueError("Invalid PCE regression inputs")
+        self.max_order = order
         self.basis_types = basis_types
         self.locs = np.mean(X, axis=0)
         self.scales = np.std(X, axis=0)
@@ -121,36 +128,19 @@ class PCEModel:
         self.n_samples = X.shape[0]
         self._train_X = X
         self._train_Y = Y
-        
+
         multi_indices = self._get_multinomial_indices(order, self.n_params)
         self.total_terms = len(multi_indices)
-        
-        # Build design matrix
-        Phi = np.zeros((X.shape[0], self.total_terms))
-        for k, alpha in enumerate(multi_indices):
-            Phi[:, k] = self._evaluate_basis(X, alpha)
-        
-        # Normalize columns to unit norm
+        Phi = np.column_stack([self._evaluate_basis(X, alpha) for alpha in multi_indices])
         norms = np.linalg.norm(Phi, axis=0)
         norms[norms == 0] = 1.0
-        Phi_norm = Phi / norms
         self.basis_norms = norms
-        
-        # Center columns
-        Phi_centered = Phi_norm - np.mean(Phi_norm, axis=0, keepdims=True)
-        
-        # Truncated SVD
-        U, S, Vt = np.linalg.svd(Phi_centered, full_matrices=False)
-        S_inv = np.where(S > 1e-8, 1/S, 0)
-        c_centered = Vt.T @ (S_inv * (U.T @ Y))
-        
-        # c[0] is the mean
-        self.coefficients = np.zeros(self.total_terms)
-        self.coefficients[0] = np.mean(Y)
-        self.coefficients[1:] = c_centered[1:] / norms[1:]
-        
+        # Do not center the design and discard a coefficient: the first
+        # column is now the actual constant basis function.
+        coefficients, _, _, _ = np.linalg.lstsq(Phi / norms, Y, rcond=None)
+        self.coefficients = coefficients / norms
         return self
-    
+
     def predict(self, X: np.ndarray) -> np.ndarray:
         """Predict Y values using fitted PCE."""
         if self.coefficients is None:
@@ -162,21 +152,18 @@ class PCEModel:
         return predictions
     
     def get_statistics(self) -> Dict[str, float]:
-        """Compute statistics directly from PCE coefficients."""
+        """Return empirical training-output moments, not PCE quadrature moments."""
         if self.coefficients is None:
             raise ValueError("Model not fitted yet.")
-            
-        mean = float(self.coefficients[0])
-        # Compute variance from training predictions
-        Y_pred = self._train_Y
-        variance = float(np.var(Y_pred))
-                
+        # Preserve the empirical statistics API after correcting the intercept.
+        mean = float(np.mean(self._train_Y))
+        variance = float(np.var(self._train_Y))
         return {
             'mean': mean,
             'variance': variance,
             'std': np.sqrt(variance),
         }
-    
+
     def get_sobol_indices(self) -> Dict[str, Dict[str, float]]:
         """Compute Sobol sensitivity indices from PCE coefficients."""
         if self.coefficients is None:
@@ -224,27 +211,39 @@ def fit_pce(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
 
 def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
                        max_order: int = 5, n_folds: int = 5) -> Tuple[PCEModel, int]:
-    """Find optimal PCE order using cross-validation."""
-    best_order = 1
+    """Select order with held-out K-fold error, then refit on all samples."""
+    from math import comb
+
+    X = np.asarray(X, dtype=float)
+    Y = np.asarray(Y, dtype=float)
+    if (X.ndim != 2 or X.shape[1] < 1 or Y.shape != (X.shape[0],)
+            or len(basis_types) != X.shape[1] or not np.isfinite(X).all()
+            or not np.isfinite(Y).all() or isinstance(n_folds, bool)
+            or not isinstance(n_folds, (int, np.integer))
+            or not 2 <= n_folds <= X.shape[0] or isinstance(max_order, bool)
+            or not isinstance(max_order, (int, np.integer)) or max_order < 1):
+        raise ValueError("Invalid PCE cross-validation inputs")
+
+    n_samples, n_params = X.shape
+    folds = np.array_split(np.random.default_rng(0).permutation(n_samples), n_folds)
+    best_order = None
     best_error = float('inf')
-    best_model = None
-    
+    min_train = n_samples - max(len(fold) for fold in folds)
     for order in range(1, max_order + 1):
-        errors = []
-        for i in range(len(Y)):
-            X_train = np.delete(X, i, axis=0)
-            Y_train = np.delete(Y, i)
-            X_test = X[i:i+1]
-            Y_test = Y[i]
-            
-            model = fit_pce(X_train, Y_train, basis_types, order=order)
-            pred = model.predict(X_test)
-            errors.append((pred - Y_test)**2)
-            
-        mean_error = np.mean(errors)
+        if comb(n_params + order, order) > min_train:
+            break  # Higher degrees cannot have enough training rows either.
+        squared_error = 0.0
+        for held_out in folds:
+            train = np.ones(n_samples, dtype=bool)
+            train[held_out] = False
+            model = fit_pce(X[train], Y[train], basis_types, order=order)
+            residual = model.predict(X[held_out]) - Y[held_out]
+            squared_error += float(residual @ residual)
+        mean_error = squared_error / n_samples
         if mean_error < best_error:
             best_error = mean_error
             best_order = order
-            best_model = model
-            
-    return best_model, best_order
+
+    if best_order is None:
+        raise ValueError("No PCE order has enough cross-validation training samples")
+    return fit_pce(X, Y, basis_types, order=best_order), best_order
