@@ -30,6 +30,7 @@ from .providers import (GitHub, GitHubChecks, GitHubDiffs, GitHubMerger,
                         GitHubQueue, PlatformLedger, platform_from_env)
 from .rehearsal import RecordingLedger, RecordingMerger
 from .workflow_manifest import load_required_policy
+from .execution_lock import exclusive_command
 
 DEFAULT_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts",
                             "merge_master")
@@ -199,6 +200,7 @@ def _guard(args) -> None:
         raise SystemExit("refused: --execute requires explicit --workflow-manifest covering configured repos")
 
 
+@exclusive_command
 def cmd_plan(args) -> int:
     _guard(args)
     env = _ledger_and_audit(args)
@@ -237,6 +239,7 @@ def cmd_cycle(args) -> int:
     return cmd_plan(args)
 
 
+@exclusive_command
 def cmd_daemon(args) -> int:
     _guard(args)
     from .runtime_identity import startup_identity
