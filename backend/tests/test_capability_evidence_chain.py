@@ -812,7 +812,7 @@ class TestConsistencyWithManualAudit:
     MANUAL_AUDIT = {
         "fem.simp.density_filter": "WITHHELD",
         "fem.simp.min_compliance": "REAL",
-        "fem.simp.sensitivity_consistency": "WITHHELD",
+        "fem.simp.sensitivity_consistency": "REAL",
         "ice.maneuver.energy_ledger": "REAL",
         "ice.maneuver.turning_radius": "WITHHELD",
         "ice.resistance.dem_straight_ahead": "WITHHELD",
@@ -845,6 +845,7 @@ class TestConsistencyWithManualAudit:
         # 测试 REAL 能力（有证据通过）
         real_caps = [
             "fem.simp.min_compliance",
+            "fem.simp.sensitivity_consistency",
             "ice.maneuver.energy_ledger",
             "platform.evidence_grade.engine",
             "structure.ice.plate_beam_elastic",
@@ -874,7 +875,6 @@ class TestConsistencyWithManualAudit:
         # 测试 WITHHELD 能力（无证据）
         withheld_caps = [
             "fem.simp.density_filter",
-            "fem.simp.sensitivity_consistency",
             "ice.maneuver.turning_radius",
             "ice.resistance.dem_straight_ahead",
             "node.p350w1_n07.undelivered",
