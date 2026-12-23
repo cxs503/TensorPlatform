@@ -39,6 +39,7 @@ from services.factory_profile import get_factory_profile, validate_projects, val
 from api.domain.tensor_common import append_event, insert_event_row, next_event_seq, resolved_org
 from database.config import get_db
 from services.breakthrough_admission import (
+from services.criteria_computability import gate_reject_mission, check_computability
     admission_decision,
     exemption_guard,
     requires_admission,
@@ -275,6 +276,18 @@ def create_mission(
             raise HTTPException(422, f"repo 无法解析到本地 git 仓（worker 将无法建树）: {r}")
     if len(body.goal.strip()) < 10:
         raise HTTPException(422, "goal must contain at least 10 non-padding characters")
+    # ── 判据可算性静态门（m34575）：四元组缺项即拒 ──
+    _gate_result = gate_reject_mission(body.goal.strip())
+    if _gate_result:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "rejected": True,
+                "reason": _gate_result["reason"],
+                "missing_fields": _gate_result["missing_fields"],
+                "tuple": _gate_result["tuple"],
+            },
+        )
     # ── 攻关准入门（IN59-A1）：难度≥3 或 research 类任务进编码环前三要素齐备 ──
     # 门必须可失败：三要素不全的攻关任务必须被拒（红队负例）。
     # 普通工程单可显式声明豁免；科研任务不得借工程单豁免绕门。
