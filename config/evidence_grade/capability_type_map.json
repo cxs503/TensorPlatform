@@ -1,0 +1,17 @@
+{
+  "schema_version": "capability-type-map/1.0",
+  "note": "Maps the abstract capability-type codes used by the domain-neutral evidence fixture generator (tools/evidence_fixtures_extended.py) to the platform's nine capability types. The generator itself carries only the opaque codes (ct-01..ct-09) so the evidence package stays provably domain-neutral; this config is the single place where the real type names appear. Distribution counts are the predeclared per-type case counts for the 100-case main lane (sums to 100).",
+  "codes": {
+    "ct-01": {"name": "propulsion",  "distribution": 15},
+    "ct-02": {"name": "resistance",  "distribution": 15},
+    "ct-03": {"name": "seakeeping",  "distribution": 15},
+    "ct-04": {"name": "maneuvering", "distribution": 15},
+    "ct-05": {"name": "stability",   "distribution": 10},
+    "ct-06": {"name": "structure",   "distribution": 10},
+    "ct-07": {"name": "vibration",   "distribution": 5},
+    "ct-08": {"name": "green",       "distribution": 5},
+    "ct-09": {"name": "platform",    "distribution": 10}
+  },
+  "boundary_capability_code": "ct-09",
+  "boundary_note": "The 8 boundary cases (evidence-chain break, multi-evidence conflict, temporal degradation, numeric-precision boundary) exercise the platform grading mechanism itself, so they are assigned to the platform capability type (ct-09) and tracked separately from the 100-case main distribution."
+}
