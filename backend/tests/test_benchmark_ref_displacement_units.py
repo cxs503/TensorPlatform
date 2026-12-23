@@ -1,7 +1,7 @@
 """Redundant displacement representations must agree before closure is evaluated."""
 import pytest
 from services.benchmark_ref_audit import audit_dataset
-from test_benchmark_ref_eligibility import complete_case
+from .test_benchmark_ref_eligibility import complete_case
 
 
 def audit(row):

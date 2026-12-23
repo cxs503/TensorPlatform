@@ -2,7 +2,7 @@
 import json
 import pytest
 from services.benchmark_ref_audit import audit_dataset
-from test_benchmark_ref_eligibility import complete_case
+from .test_benchmark_ref_eligibility import complete_case
 
 
 @pytest.mark.parametrize('field,value', [('length_m', -100.0), ('length_m', float('nan')), ('wetted_surface_m2', -1.0), ('displacement_kg', float('inf')), ('cb', 1.2)])
