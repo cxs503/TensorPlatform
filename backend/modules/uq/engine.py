@@ -105,20 +105,36 @@ class UQEngine:
     
     def pce_cross_validation_error(self, func: Callable, rvs: List[RandomVariable],
                                    max_order: int = 5, **kwargs) -> Dict[str, Any]:
-        """Compute PCE cross-validation error vs order."""
+        """Compute pooled held-out K-fold mean squared error for each order."""
+        from math import comb
+
         n_samples = kwargs.get('n_samples', 200)
+        n_folds = kwargs.get('n_folds', 5)
+        if (any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer))
+                for v in (n_samples, n_folds, max_order))
+                or not 2 <= n_folds <= n_samples or max_order < 1 or not rvs):
+            raise ValueError("Invalid PCE cross-validation inputs")
+        folds = np.array_split(np.random.default_rng(0).permutation(n_samples), n_folds)
+        min_train = n_samples - max(len(fold) for fold in folds)
+        if comb(len(rvs) + max_order, max_order) > min_train:
+            raise ValueError("Insufficient training samples for requested PCE order")
+
         X = self.sample(rvs, n_samples, method='lhs', seed=kwargs.get('seed'))
         Y = np.array([func(X[i], **kwargs.get('func_kwargs', {})) for i in range(n_samples)])
-        
+        if Y.shape != (n_samples,) or not np.isfinite(Y).all():
+            raise ValueError("PCE cross-validation requires finite scalar outputs")
         basis_types = ['uniform' if 'uniform' in rv.__class__.__name__.lower() else 'normal' for rv in rvs]
-        
+
         errors = []
         for order in range(1, max_order + 1):
-            model = fit_pce(X, Y, basis_types, order=order)
-            pred = model.predict(X)
-            error = float(np.mean((pred - Y)**2))
-            errors.append(error)
-            
+            squared_error = 0.0
+            for held_out in folds:
+                train = np.ones(n_samples, dtype=bool)
+                train[held_out] = False
+                model = fit_pce(X[train], Y[train], basis_types, order=order)
+                residual = model.predict(X[held_out]) - Y[held_out]
+                squared_error += float(residual @ residual)
+            errors.append(squared_error / n_samples)
         return {
             'orders': list(range(1, max_order + 1)),
             'errors': errors,
