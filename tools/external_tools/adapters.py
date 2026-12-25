@@ -23,6 +23,7 @@ number change.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import math
 import os
@@ -525,6 +526,64 @@ def json_contract_validation(spec: Mapping[str, Any]) -> Dict[str, Any]:
             "artifacts": []}
 
 
+
+# ---------------------------------------------------------------------------
+# 11. The platform's own G-OPT optimization library (NSGA-II) on a standard
+#     bi-objective benchmark with a closed-form Pareto front.
+# ---------------------------------------------------------------------------
+def gopt_optimization_library(spec: Mapping[str, Any]) -> Dict[str, Any]:
+    """Verify the platform's *own* G-OPT NSGA-II against a closed-form front.
+
+    Unlike the other classes (which probe external distributions), this class
+    answers "is the platform's internal multi-objective optimizer usable and
+    convergent" with a number it can defend.  The problem is ZDT1 (Zitzler,
+    Deb & Thiele 2000) at reduced dimension, whose Pareto front is the
+    closed-form curve ``f2 = 1 - sqrt(f1)`` on ``f1 in [0, 1]``.  GD / IGD are
+    computed here against that analytic front, so a front that merely "exists"
+    is not the claim -- convergence to the known curve is.
+    """
+    gopt = importlib.import_module("optimizer.gopt")
+    np = importlib.import_module("numpy")
+
+    n_var = int(spec.get("n_var", 5))
+    pop_size = int(spec.get("pop_size", 60))
+    n_gen = int(spec.get("n_gen", 60))
+    seed = int(spec.get("seed", 7))
+
+    problem = gopt.ZDT1(n_var=n_var)
+    true_front = np.asarray(problem.true_pareto_front(400), dtype=float)
+
+    optimizer = gopt.NSGA2Optimizer(pop_size=pop_size, n_gen=n_gen, seed=seed)
+    t0 = time.perf_counter()
+    result = optimizer.optimize(problem, true_pareto=true_front)
+    duration = time.perf_counter() - t0
+
+    obtained = np.asarray(result.pareto_front, dtype=float)
+    if obtained.ndim != 2 or obtained.shape[0] == 0:
+        raise RuntimeError("NSGA-II returned an empty Pareto front")
+
+    def _min_dist(points: "np.ndarray", front: "np.ndarray") -> "np.ndarray":
+        d2 = ((points[:, None, :] - front[None, :, :]) ** 2).sum(-1)
+        return np.sqrt(d2.min(axis=1))
+
+    gd = float(np.sqrt(np.mean(_min_dist(obtained, true_front) ** 2)))
+    igd = float(np.sqrt(np.mean(_min_dist(true_front, obtained) ** 2)))
+    f1 = obtained[:, 0]
+    spread = float(f1.max() - f1.min()) if f1.size else 0.0
+
+    return {"evidence": "REAL",
+            "metrics": {"gd": gd, "igd": igd, "spread": spread,
+                        "n_pareto": float(len(obtained)),
+                        "n_evaluations": float(result.n_evaluations)},
+            "detail": (f"G-OPT NSGA-II (pop={pop_size}, gen={n_gen}, "
+                       f"ZDT1 n_var={n_var}) -> GD={gd:.3e} IGD={igd:.3e} "
+                       f"spread={spread:.3f} on {len(obtained)}-point front"),
+            "call": {"entry": "optimizer.gopt.NSGA2Optimizer.optimize",
+                     "how": f"ZDT1(n_var={n_var}), seed={seed}"},
+            "duration_s": duration,
+            "artifacts": []}
+
+
 ADAPTERS: Dict[str, AdapterFn] = {
     "symbolic_cas": symbolic_cas,
     "numerical_quadrature": numerical_quadrature,
@@ -536,6 +595,7 @@ ADAPTERS: Dict[str, AdapterFn] = {
     "hdf5_store": hdf5_store,
     "plotting_engine": plotting_engine,
     "json_contract_validation": json_contract_validation,
+    "gopt_optimization_library": gopt_optimization_library,
 }
 
 
