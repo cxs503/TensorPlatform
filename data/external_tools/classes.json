@@ -318,6 +318,39 @@
         }
       ],
       "notes": "a validator that accepts every payload is unusable: rejection is the assertion"
+    },
+    {
+      "tool_id": "gopt_optimization_library",
+      "category": "optimization",
+      "adapter": "gopt_optimization_library",
+      "probe": {
+        "kind": "module",
+        "name": "optimizer.gopt"
+      },
+      "invariants": [
+        {
+          "metric": "gd",
+          "limit": 0.05,
+          "op": "le",
+          "unit": "objective-space distance",
+          "ref_source": "closed-form ZDT1 front f2=1-sqrt(f1) on f1 in [0,1]: GD of the obtained front must be small"
+        },
+        {
+          "metric": "igd",
+          "limit": 0.1,
+          "op": "le",
+          "unit": "objective-space distance",
+          "ref_source": "closed-form ZDT1 front: IGD must be small (obtained front covers the true curve)"
+        },
+        {
+          "metric": "spread",
+          "limit": 0.5,
+          "op": "ge",
+          "unit": "f1 range",
+          "ref_source": "obtained front must span at least half the f1 in [0,1] range (not collapse to a point)"
+        }
+      ],
+      "notes": "the platform's OWN G-OPT NSGA-II (optimizer.gopt), not an external distribution: ZDT1(n_var=5) pop=60 gen=60 seed=7; GD/IGD vs the analytic front"
     }
   ]
 }
