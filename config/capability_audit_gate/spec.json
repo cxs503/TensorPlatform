@@ -76,12 +76,14 @@
           "metacentric",
           "KB",
           "KM",
-          "GM"
+          "GM",
+          "稳性"
         ],
         "tests": [
           "test_stability",
           "test_gz",
-          "test_metacentric"
+          "test_metacentric",
+          "test_稳性"
         ]
       }
     },
