@@ -97,6 +97,13 @@ def main():
         post(engineer, "", build(dict(pair, verifier=alternate)), 422)
         post(engineer, "", dict(body, base_ref="main"), 422)
         post(engineer, "", dict(body, **ver), 422)
+        # Satisfy neither an edited command nor looser bounds with old frozen criteria.
+        stale = build(pair)
+        stale["acceptance_criteria"][-1]["tolerance"] = 1
+        post(engineer, "", stale, 422)
+        post(engineer, "", dict(body, goal=body["goal"].replace("git show ", "git cat-file ")), 422)
+        post(engineer, "", dict(body, goal=request["goal"]), 422)
+        post(engineer, "", dict(body, task_key=body["task_key"]+"-moved"), 422)
         mid = enqueue(client, body, engineer)["id"]
         assert enqueue(client, body, engineer)["idempotent"]
 

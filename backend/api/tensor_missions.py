@@ -53,6 +53,7 @@ from services.mission_acceptance import (
 )
 from services.mission_attempts import attempt_history, latest_attempt
 from services.resident_binding import resident_binding
+from services.criteria_computability import check_exchange_binding
 from services.mission_supervision import reap_stale_missions
 
 
@@ -351,6 +352,11 @@ def create_mission(
                 raise HTTPException(409, "task_key already identifies a different task")
             return {"id": existing["id"], "session_id": existing["session_id"],
                     "status": existing["status"], "budget": existing["budget"], "idempotent": True}
+
+    try:
+        check_exchange_binding(body.goal.strip(), body.task_key, frozen_criteria)
+    except (ValueError, KeyError, TypeError, RecursionError) as exc:
+        raise HTTPException(422, "invalid exchange goal or criteria binding") from exc
 
     # ── 锚定单落表双件门（v2 11-16 owner 令）：同锚族先行 succeeded 单欠
     # tensor_reports 报告行 → 拒发新单（先补件再派）。只对锚定单生效——selfstart
