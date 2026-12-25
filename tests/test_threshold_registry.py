@@ -621,3 +621,63 @@ def test_cli_exit_codes(tmp_path):
         )
         == 2
     )
+
+
+def test_live_source_pointers_resolve_to_the_declared_threshold():
+    """An updated file digest must not hide a stale numeric pointer or value."""
+    import ast
+
+    registry = reg.load_registry(reg.DEFAULT_REGISTRY)
+    checked = set()
+    for entry in registry["criteria"]:
+        cid = entry["criterion_id"]
+        kind = cid.partition("/")[0]
+        if kind not in {"json", "py"}:
+            continue
+        ref = reg.source_ref_parts(entry["source_ref"])
+        assert ref and reg.source_ref_status(entry["source_ref"], ROOT)["status"] == "OK", cid
+        raw = (ROOT / ref["path"]).read_bytes()
+        pointer = ref["pointer"]
+        if kind == "json":
+            assert pointer.startswith("/"), cid
+            value = json.loads(raw)
+            for key in pointer[1:].split("/"):
+                key = key.replace("~1", "/").replace("~0", "~")
+                value = value[int(key)] if isinstance(value, list) else value[key]
+        else:
+            name, line = pointer.rsplit(":", 1)
+            matches = [
+                node for node in ast.parse(raw).body
+                if isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name
+            ]
+            assert len(matches) == 1 and matches[0].lineno == int(line), cid
+            value = ast.literal_eval(matches[0].value)
+        assert type(value) in (int, float) and value == entry["threshold"], cid
+        checked.add(kind)
+    assert checked == {"json", "py"}
+
+
+@pytest.mark.parametrize("kind", ["json", "py"])
+def test_retraced_file_must_still_support_the_declared_value(kind):
+    """A refreshed digest cannot legitimize a changed number or moved pointer."""
+    original = reg.load_registry(reg.DEFAULT_REGISTRY)
+    lock = json.loads(reg.DEFAULT_LOCK.read_text(encoding="utf-8"))
+    entry = next(e for e in original["criteria"] if e["criterion_id"].startswith(kind+"/"))
+    cid = entry["criterion_id"]
+    # Exercise the re-trace path even after the next lock refresh.
+    lock["criteria"][cid]["source_ref"] = ""
+    lock["criteria"][cid]["semantic_sha"] = ""
+    assert reg.drift_check(lock, original)["verdict"] == "CLEAR"
+    for field, bad in (
+        ("threshold", entry["threshold"] + 1.0),
+        ("source_ref", entry["source_ref"] + "0"),
+        ("quantity", entry["quantity"] + "0"),
+    ):
+        changed = copy.deepcopy(original)
+        row = next(e for e in changed["criteria"] if e["criterion_id"] == cid)
+        row[field] = bad
+        result = reg.drift_check(lock, changed)
+        assert result["verdict"] == "RED"
+        assert any(f["criterion_id"] == cid and f["code"] == "source_value_mismatch"
+                   for f in result["findings"])
