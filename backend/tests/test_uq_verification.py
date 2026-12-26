@@ -284,38 +284,69 @@ def test_uq_sobol_indices():
 # ============================================================================
 @pytest.mark.uq
 def test_uq_convergence():
-    """Test MC convergence monotonic and PCE CV error first decreases then increases."""
+    """Check MC against exact moments and PCE against exact polynomial degree."""
     engine = UQEngine()
-    
     rvs = [UniformRV('x', 0, 1)]
-    
-    # MC convergence
-    mc_conv = engine.monte_carlo_convergence(
+    result = engine.monte_carlo_convergence(
         lambda x: x[0]**2, rvs, max_samples=1000, step=100, seed=42
     )
-    
-    # Check monotonic decrease in std (convergence)
-    stds = mc_conv['stds']
-    is_monotonic = all(stds[i] >= stds[i+1] - 1e-10 for i in range(len(stds)-1))
-    print(f"MC convergence stds: {stds}")
-    print(f"MC convergence monotonic: {is_monotonic}")
-    
-    # PCE CV error
-    pce_cv = engine.pce_cross_validation_error(
+    n = np.asarray(result['sample_sizes'])
+    means = np.asarray(result['means'])
+    stds = np.asarray(result['stds'])
+    se = np.asarray(result['standard_errors'])
+    # For U(0,1), E[X^2]=1/3 and Var[X^2]=4/45.
+    # Output spread does not decrease to zero with sample count.
+    exact_std = np.sqrt(4/45)
+    np.testing.assert_allclose(se, stds / np.sqrt(n-1), rtol=1e-14)
+    assert abs(stds[-1]-exact_std) < 0.02
+    assert np.all(np.abs(means-1/3) < 4*exact_std/np.sqrt(n))
+    assert se[-1] < se[0]/2
+
+    cv = engine.pce_cross_validation_error(
         lambda x: x[0]**2, rvs, max_order=5, n_samples=100, seed=42
     )
-    
-    errors = pce_cv['errors']
-    # Find minimum and check it's not at the ends
-    min_idx = np.argmin(errors)
-    is_unimodal = all(errors[i] >= errors[min_idx] for i in range(min_idx)) and \
-                  all(errors[i] >= errors[min_idx] for i in range(min_idx+1, len(errors)))
-    
-    print(f"PCE CV errors: {errors}")
-    print(f"PCE CV unimodal: {is_unimodal}")
-    
-    assert is_monotonic, "MC convergence not monotonic"
-    assert is_unimodal, "PCE CV error not unimodal"
+    assert cv['orders'] == [1, 2, 3, 4, 5]
+    # A linear fit cannot represent a quadratic. All sufficiently sampled
+    # higher degrees can; roundoff need not produce a unimodal error curve.
+    assert cv['errors'][0] > 1e-3
+    assert all(0 <= v < 1e-24 for v in cv['errors'][1:])
+
+
+@pytest.mark.uq
+def test_mc_nested_prefix_and_evaluation_budget():
+    engine = UQEngine()
+    rvs = [UniformRV('x', 0, 1)]
+    seen = []
+    def f(x):
+        seen.append(x[0])
+        return x[0]**2
+    result = engine.monte_carlo_convergence(f, rvs, max_samples=23, step=10, seed=42)
+    assert len(seen) == 23
+    assert result['sample_sizes'] == [10, 20, 23]
+    for i, n in enumerate(result['sample_sizes']):
+        y = np.asarray(seen[:n])**2
+        assert result['means'][i] == pytest.approx(y.mean())
+        assert result['stds'][i] == pytest.approx(y.std())
+        assert result['standard_errors'][i] == pytest.approx(y.std(ddof=1)/np.sqrt(n))
+
+
+@pytest.mark.uq
+@pytest.mark.parametrize('max_samples,step', [(0,1),(10,0),(10,11),(True,2),(10,2.5)])
+def test_mc_invalid_convergence_budget(max_samples, step):
+    with pytest.raises(ValueError):
+        UQEngine().monte_carlo_convergence(
+            lambda x: x[0], [UniformRV('x', 0, 1)],
+            max_samples=max_samples, step=step, seed=42
+        )
+
+
+@pytest.mark.uq
+def test_mc_single_sample_standard_error_undefined():
+    result = UQEngine().monte_carlo_convergence(
+        lambda x: x[0], [UniformRV('x', 0, 1)], max_samples=1, step=1, seed=42
+    )
+    assert result['standard_errors'] == [None]
+    assert result['stds'] == [0.0]
 
 
 # ============================================================================
