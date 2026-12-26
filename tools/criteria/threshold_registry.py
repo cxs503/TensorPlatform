@@ -923,6 +923,53 @@ def _numeric_fields(entry: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _numeric_source_matches(entry: Dict[str, Any], root: Optional[Path | str]) -> bool:
+    """Re-read harvested numeric evidence after a source change. Never import source code."""
+    ref = source_ref_parts(entry["source_ref"])
+    if ref is None:
+        return False
+    rel, pointer = ref["path"], ref["pointer"]
+    try:
+        base = Path(ROOT if root is None else root).resolve()
+        target = (base / rel).resolve()
+        target.relative_to(base)
+        raw = target.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != ref["sha256"]:
+            return False
+        if entry["criterion_id"].startswith("json/"):
+            if not pointer.startswith("/") or entry.get("quantity") != rel + pointer:
+                return False
+            value = json.loads(raw)
+            for key in pointer[1:].split("/"):
+                if isinstance(value, list):
+                    if not re.fullmatch(r"0|[1-9][0-9]*", key):
+                        return False
+                    value = value[int(key)]
+                elif isinstance(value, dict):
+                    value = value[key]
+                else:
+                    return False
+        else:
+            name, line = pointer.rsplit(":", 1)
+            if entry.get("quantity") != f"{rel}::{name}":
+                return False
+            matches = [
+                node for node in ast.parse(raw).body
+                if isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name
+            ]
+            if len(matches) != 1 or str(matches[0].lineno) != line:
+                return False
+            if not isinstance(matches[0].value, ast.Constant):
+                return False
+            value = matches[0].value.value
+        return (type(value) in (float, int) and math.isfinite(value)
+                and type(entry.get("threshold")) in (float, int)
+                and float(value) == entry["threshold"])
+    except (IndexError, KeyError, ValueError, SyntaxError, OSError, RuntimeError, OverflowError):
+        return False
+
+
 def drift_check(
     lock: Dict[str, Any],
     registry: Dict[str, Any],
@@ -934,6 +981,7 @@ def drift_check(
       * ``threshold_drift_without_source_change``：量的字段变了而 ``source_ref`` 未变；
       * ``missing_source_ref``：新增判据没有出处；
       * ``source_ref_rot``：出处指针失效（MISSING_FILE / SHA_DRIFT）。
+      * ``source_value_mismatch``：变更来源的抽样条目必须仍能从指定位置重读对应数值。
     黄（非阻塞）：删除判据、来源更新但未 bump 复核日期。
     """
     findings: List[Dict[str, Any]] = []
@@ -954,6 +1002,11 @@ def drift_check(
                     "detail": source_ref_status(entry.get("source_ref", ""), root)["detail"],
                 }
             )
+        if (ref_status == "OK" and cid.startswith(("json/", "py/"))
+                and (old is None or old.get("source_ref") != entry["source_ref"])
+                and not _numeric_source_matches(entry, root)):
+            findings.append({"criterion_id": cid, "code": "source_value_mismatch", "level": "RED"})
+            continue
         if old is None:
             findings.append({"criterion_id": cid, "code": "added", "level": "CLEAR"})
             continue
