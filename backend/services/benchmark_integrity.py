@@ -443,17 +443,34 @@ def total_resistance_coefficient(
     （``geometry.wetted_surface_m2``），其次用响应里的同名字段；两者皆无则返回
     ``None``（不猜），由调用方如实记为不可反推。
     """
-    if response.get("ct"):
-        return float(response["ct"])
-    if response.get("total_resistance_coefficient"):
-        return float(response["total_resistance_coefficient"])
-    rt = response.get("total_resistance_n", response.get("rt_n", response.get("rt")))
-    if not rt:
+    def positive(value):
+        if isinstance(value, bool):
+            return None
+        try:
+            number = float(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return number if math.isfinite(number) and number > 0 else None
+
+    density, speed = positive(rho), positive(speed_ms)
+    if density is None or speed is None:
         return None
-    area = (case.get("geometry") or {}).get("wetted_surface_m2") or response.get("wetted_surface_m2")
-    if not area:
+    for key in ("ct", "total_resistance_coefficient"):
+        value = response.get(key)
+        if value is None or (not isinstance(value, bool) and value == 0):
+            continue  # Preserve the legacy numeric-zero placeholder fallback.
+        return positive(value)
+    rt = positive(response.get("total_resistance_n", response.get("rt_n", response.get("rt"))))
+    area = positive((case.get("geometry") or {}).get("wetted_surface_m2") or response.get("wetted_surface_m2"))
+    if rt is None or area is None:
         return None
-    return float(rt) / (0.5 * float(rho) * float(area) * speed_ms ** 2)
+    try:
+        denominator = 0.5 * density * area * speed ** 2
+        if not math.isfinite(denominator) or denominator <= 0:
+            return None
+        return positive(rt / denominator)
+    except OverflowError:
+        return None
 
 
 def dataset_path() -> Path:
