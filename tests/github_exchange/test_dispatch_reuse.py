@@ -28,6 +28,54 @@ class DispatchContract(unittest.TestCase):
         self.assertNotEqual(acceptance_criteria_sha256(first["acceptance_criteria"]),
                             acceptance_criteria_sha256(second["acceptance_criteria"]))
 
+    def test_goal_preserves_raw_command_and_all_checks(self):
+        from services.criteria_computability import check_computability, check_exchange_binding
+        self.data["request"]["goal"] = "Verify the reference. Keep resistance > 1 in the narrative."
+        command = self.data["request"]["repro_command"]
+        body = build_mission(**self.data)
+        result = check_computability(body["goal"])
+        self.assertTrue(result["is_computable"])
+        self.assertEqual(result["tuple"], {
+            "measured_variable": "abs(draft_relative_error - (0))",
+            "threshold": "0.05", "comparison_direction": "<=",
+            "verification_command": command,
+        })
+        check_exchange_binding(body["goal"], body["task_key"], body["acceptance_criteria"])
+        for bad in ("task", "metric", "target", "tolerance", "command", "missing", "required"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                sample = deepcopy(body)
+                last = sample["acceptance_criteria"][-1]
+                if bad == "task":
+                    sample["task_key"] += "-changed"
+                elif bad == "command":
+                    sample["goal"] = sample["goal"].replace(command, "other")
+                elif bad == "missing":
+                    sample["acceptance_criteria"].pop()
+                else:
+                    last[bad] = {"metric": "other", "target": 1, "tolerance": .1, "required": False}[bad]
+                check_exchange_binding(sample["goal"], sample["task_key"], sample["acceptance_criteria"])
+
+    def test_goal_exact_integer_and_invalid_inputs(self):
+        from services.criteria_computability import check_computability, gate_reject_mission
+        self.data["admission"]["metrics"] = [dict(metric="compiled", target=1, tolerance=0)]
+        self.data["request"]["goal"] = "Verify the Git object and check ice <= 5 using pytest tests."
+        self.data["request"]["repro_command"] = command = "git show HEAD:README.md | wc -l"
+        goal = build_mission(**self.data)["goal"]
+        self.assertEqual(check_computability(goal)["tuple"], {
+            "measured_variable": "compiled", "threshold": "1",
+            "comparison_direction": "==", "verification_command": command,
+        })
+        for damaged in (goal + "\n" + goal, goal.replace(command, " "),
+                        goal.replace("criteria:v1", "criteria:v2"), goal.replace('"checks"', '"bad"'),
+                        goal.replace('"target":1', '"target":true'),
+                        goal.replace('"tolerance":0', '"tolerance":-1'),
+                        goal.replace('"comparison_direction":"=="', '"comparison_direction":"<"')):
+            with self.subTest(damaged=damaged):
+                self.assertIsNotNone(gate_reject_mission(damaged))
+        self.data["request"]["goal"] += "\ntensor-exchange-criteria:v1 {}"
+        with self.assertRaises(ValueError):
+            build_mission(**self.data)
+
     def test_incomplete_and_ambiguous_requests_block(self):
         for section, delta in (
             ("request", {"depends_on": ["unresolved"]}),

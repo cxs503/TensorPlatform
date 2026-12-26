@@ -12,6 +12,8 @@ Mission goal 投产前必须拆成四元组：
 """
 from __future__ import annotations
 
+import hashlib
+import math
 import re
 import json
 import logging
@@ -208,6 +210,86 @@ def extract_measured_variable(text: str) -> str:
     return ""
 
 
+# Exchange goals carry one canonical line. Never guess a command or threshold
+# from the narrative when the version marker is present.
+EXCHANGE_MARK = "tensor-exchange-criteria:"
+_EXCHANGE_V1 = EXCHANGE_MARK + "v1 "
+
+
+def _compact(data):
+    return json.dumps(data, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+def _exchange_checks(criteria):
+    checks = []
+    seen = set()
+    for row in criteria:
+        if "metric" not in row:
+            continue
+        name, target, tolerance = row["metric"], row["target"], row["tolerance"]
+        if (not isinstance(name, str) or not name.strip() or name != name.strip() or name in seen
+                or any(ord(c) < 32 for c in name) or row.get("required") is not True
+                or not all(type(n) is int or (type(n) is float and math.isfinite(n))
+                           for n in (target, tolerance)) or tolerance < 0):
+            raise ValueError("invalid mandatory exchange metric")
+        seen.add(name)
+        checks.append(dict(metric=name, target=target, tolerance=tolerance,
+                           comparison_direction="==" if tolerance == 0 else "<="))
+    if not checks:
+        raise ValueError("no mandatory exchange metrics")
+    return checks
+
+
+def exchange_line(criteria, command):
+    if (not isinstance(command, str) or not command.strip() or "\x00" in command
+            or EXCHANGE_MARK in command):
+        raise ValueError("invalid exchange verification command")
+    return _EXCHANGE_V1 + _compact(dict(checks=_exchange_checks(criteria), repro_command=command))
+
+
+def _read_exchange(goal):
+    lines = [s for s in goal.split("\n") if s.startswith(_EXCHANGE_V1)]
+    if len(lines) != 1 or goal.count(EXCHANGE_MARK) != 1:
+        raise ValueError("ambiguous or unknown exchange criteria")
+    data = json.loads(lines[0][len(_EXCHANGE_V1):])
+    rows = [dict(r, required=True) for r in data["checks"]]
+    command = data["repro_command"]
+    if lines[0] != exchange_line(rows, command):
+        raise ValueError("non-canonical exchange criteria")
+    return lines[0], command, rows
+
+
+def check_exchange_binding(goal, task_key, criteria):
+    """Check a new submission after the existing idempotency conflict check."""
+    positions = [i for i, row in enumerate(criteria) if "exchange_binding" in row]
+    if not positions and EXCHANGE_MARK not in goal and not (task_key or "").startswith("exchange:"):
+        return
+    if positions != [0]:
+        raise ValueError("missing or duplicate exchange binding")
+    binding = criteria[0]["exchange_binding"]
+    line, command, _ = _read_exchange(goal)
+    if (not isinstance(binding, dict) or not isinstance(binding.get("exchange_id"), str)
+            or not binding["exchange_id"] or task_key != "exchange:" + binding["exchange_id"]
+            or hashlib.sha256(goal.encode()).hexdigest() != binding.get("goal_sha256")
+            or line != exchange_line(criteria, command)):
+        raise ValueError("exchange identity, goal or required criteria differ")
+
+
+def _exchange_tuple(goal):
+    try:
+        _, command, rows = _read_exchange(goal)
+    except (TypeError, KeyError, ValueError, RecursionError):
+        return ComputabilityTuple()
+    # Preserve the single-tuple inspection API. Every row was checked above.
+    first = rows[0]
+    if first["tolerance"] == 0:
+        name, threshold = first["metric"], first["target"]
+    else:
+        name = f'abs({first["metric"]} - ({first["target"]}))'
+        threshold = first["tolerance"]
+    return ComputabilityTuple(name, _compact(threshold), first["comparison_direction"], command)
+
+
 def extract_criteria_tuple(goal_text: str) -> ComputabilityTuple:
     """从 mission goal 文本中抽取判据可算性四元组.
 
@@ -220,6 +302,8 @@ def extract_criteria_tuple(goal_text: str) -> ComputabilityTuple:
     if not goal_text or not goal_text.strip():
         return ComputabilityTuple()
 
+    if EXCHANGE_MARK in goal_text:
+        return _exchange_tuple(goal_text)
     measured_var = extract_measured_variable(goal_text)
     direction, threshold = extract_comparison_direction(goal_text)
     verification_cmd = extract_verification_command(goal_text)

@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from services.criteria_computability import EXCHANGE_MARK, exchange_line
 from services.breakthrough_admission import admission_decision
 from services.mission_acceptance import (
     acceptance_criteria_sha256,
@@ -32,6 +33,13 @@ def _digest(value):
 
 def _number(value):
     return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
+def _exchange_context(wp):
+    return "Exchange reference (reviewed scope):\n" + json.dumps({
+        "work_package_id": wp.work_package_id, "paths": wp.allowed_paths,
+        "profile": wp.verification_profile,
+    }, sort_keys=True, ensure_ascii=False, allow_nan=False)
 
 
 def build_mission(request, receipt, heads, admission):
@@ -87,10 +95,11 @@ def build_mission(request, receipt, heads, admission):
     verdict = admission_decision(**admission_fields)
     if not verdict["admitted"]:
         raise ValueError(f"admission rejected: {verdict['missing']}")
-    goal = wp.goal.strip() + "\nExchange reference (reviewed scope and reproduction command):\n" + (
-        json.dumps({"work_package_id": wp.work_package_id, "paths": wp.allowed_paths,
-                    "repro_command": wp.repro_command, "profile": wp.verification_profile},
-                   sort_keys=True, ensure_ascii=False, allow_nan=False))
+    context = _exchange_context(wp)
+    if EXCHANGE_MARK in wp.goal or EXCHANGE_MARK in context:
+        raise ValueError("reserved exchange marker")
+    goal = "\n".join([wp.goal.strip(), exchange_line(criteria, wp.repro_command), context])
+    criteria[0]["exchange_binding"]["goal_sha256"] = hashlib.sha256(goal.encode()).hexdigest()
     if len(goal) > 12000:
         raise ValueError("mission goal exceeds the API limit")
     return dict(repo=project, goal=goal, runner="native", origin="agent",
