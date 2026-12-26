@@ -94,3 +94,36 @@ def require_live_source_identity(args, expected_digest, package_dir=None):
     current = startup_identity(args, package_dir)
     if current["startup_package_source_sha256"] != expected_digest:
         raise RuntimeError("live daemon package source changed or unreadable; restart from verified checkout")
+
+
+def _boundary_policy_digest(scanner_path, lexicon_sha):
+    """Hash the scanner source and the exact lexicon bytes it parsed."""
+    if not isinstance(lexicon_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", lexicon_sha):
+        raise ValueError("invalid boundary policy identity")
+    scanner_sha = hashlib.sha256(Path(scanner_path).read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps(
+        {"scanner_sha256": scanner_sha, "lexicon_sha256": lexicon_sha},
+        sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")).hexdigest()
+
+
+def boundary_policy_identity(args):
+    """Observe the scanner and lexicon used by the existing boundary gate."""
+    from . import gates
+
+    try:
+        scanner = gates._import_scanner()
+        lexicon = scanner.resolve_lexicon(getattr(args, "lexicon", "") or None,
+                                          gates._REPO_ROOT)
+        return _boundary_policy_digest(scanner.__file__, lexicon.sha256)
+    except Exception:
+        raise RuntimeError("live daemon boundary policy identity unavailable") from None
+
+
+def require_live_boundary_identity(args, expected_digest):
+    """Reject drift at cycle boundaries, not an atomic runtime attestation."""
+    if (not isinstance(expected_digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", expected_digest)):
+        raise RuntimeError("live daemon startup boundary identity unavailable")
+    if boundary_policy_identity(args) != expected_digest:
+        raise RuntimeError("live daemon boundary policy changed; restart after review")
