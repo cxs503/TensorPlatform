@@ -599,8 +599,9 @@ class PlatformLedger:
         return MissionRecord(
             mission_id=int(row["id"]) if row.get("id") is not None else None,
             status=str(row.get("status") or ""),
-            accepted=bool(res.get("accepted") is True
-                          or str(res.get("accepted")).lower() == "true"),
+            # The approval API writes a JSON boolean. Text that looks true
+            # is not an authoritative approval and must not bypass G1.
+            accepted=res.get("accepted") is True,
             # Preserve the type boundary: stringifying arbitrary JSON turns
             # true, numbers, arrays and objects into apparent approvers.
             decided_by=(res["decided_by"] if isinstance(res.get("decided_by"), str)
