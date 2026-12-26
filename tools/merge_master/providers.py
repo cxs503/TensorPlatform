@@ -253,6 +253,18 @@ class GitHub:
                 blockers.extend(block("missing_required_workflows:" + ",".join(map(str, missing))))
         return blockers
 
+    def legacy_status_blockers(self, repo: str, sha: str) -> List[Dict[str, Any]]:
+        """Check legacy commit status contexts independently of Checks/Actions."""
+        from .legacy_status import legacy_status_blockers
+
+        def pages():
+            for page in range(1, 101):
+                yield self.http.request(
+                    "%s/repos/%s/%s/commits/%s/status?per_page=100&page=%d"
+                    % (self.API, self.OWNER, repo, sha, page), headers=self.headers)
+
+        return legacy_status_blockers(pages(), sha)
+
     def main_sha(self, repo: str) -> Optional[str]:
         """Return the current default-branch tip (legacy method name)."""
         root = "%s/repos/%s/%s" % (self.API, self.OWNER, repo)
@@ -383,7 +395,7 @@ class GitHubChecks:
         self._base: Dict[str, List[str]] = {}
 
     def for_sha(self, repo: str, sha: str) -> List[Dict[str, Any]]:
-        checks = self.gh.check_runs(repo, sha)
+        checks = self.gh.check_runs(repo, sha) + self.gh.legacy_status_blockers(repo, sha)
         if self._required_workflows is None:
             return checks + self.gh.pr_workflow_blockers(repo, sha)
         ids = self._required_workflows.get(repo)
