@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
+from numbers import Real
 from typing import Optional
 
 
@@ -37,6 +38,16 @@ class AdjudicatorResult:
         }
 
 
+def _finite_real(value: object) -> bool:
+    """Accept real magnitudes, not booleans or unrepresentable numbers."""
+    if isinstance(value, bool) or not isinstance(value, Real):
+        return False
+    try:
+        return isfinite(value)
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def adjudicate(
     threshold: float,
     u_ref: Optional[float],
@@ -54,14 +65,26 @@ def adjudicate(
     """
     # NaN compares false in both directions; infinities are not evidence.
     # Never let a non-finite input reach the feasibility comparison.
-    if not isfinite(threshold) or (u_ref is not None and not isfinite(u_ref)):
+    if not _finite_real(threshold) or (u_ref is not None and not _finite_real(u_ref)):
         return AdjudicatorResult(
             verdict="GAP",
             threshold=threshold,
             u_ref=u_ref,
             k=k,
             effective_floor=None,
-            explanation="Non-finite threshold or reference uncertainty; finite evidence is required.",
+            explanation="Invalid or non-finite threshold or reference uncertainty; finite real evidence is required.",
+        )
+
+    # Match the existing API coverage-factor domain (integer 1..6).
+    # Negative magnitudes and invalid factors are missing usable evidence.
+    if threshold < 0 or (u_ref is not None and u_ref < 0) or type(k) is not int or not 1 <= k <= 6:
+        return AdjudicatorResult(
+            verdict="GAP",
+            threshold=threshold,
+            u_ref=u_ref,
+            k=k,
+            effective_floor=None,
+            explanation="Nonnegative magnitudes and an integer coverage factor in [1, 6] are required.",
         )
 
     # Rule 1: u_ref missing → GAP (never default to 0)
@@ -82,6 +105,15 @@ def adjudicate(
 
     # Rule 2: effective floor = u_ref * k
     effective_floor = u_ref * k
+    if not _finite_real(effective_floor):
+        return AdjudicatorResult(
+            verdict="GAP",
+            threshold=threshold,
+            u_ref=u_ref,
+            k=k,
+            effective_floor=None,
+            explanation="Uncertainty floor overflow; finite evidence is required.",
+        )
 
     # Rule 3: if floor exceeds threshold → UNACHIEVABLE
     if effective_floor > threshold:
