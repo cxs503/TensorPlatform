@@ -70,3 +70,24 @@ def missing_workflows(runs, required_ids):
             raise ValueError("invalid workflow_id in run evidence")
         found.add(workflow_id)
     return sorted(set(required_ids) - found)
+
+
+def validate_execution_queue(entries, repos):
+    """Keep explicit/recent PRs within the job-validated execution scope."""
+    allowed = set(repos)
+    if not isinstance(entries, (list, tuple)):
+        raise ValueError("execution queue must be a sequence of PR objects")
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("invalid execution queue entry")
+        repo, number = entry.get("repo"), entry.get("number")
+        # Use the exact configured spelling: policy maps are keyed by it.
+        if not isinstance(repo, str) or repo not in allowed:
+            raise ValueError("execution queue repository outside configured scope")
+        if type(number) is not int or number <= 0:
+            raise ValueError("invalid execution queue PR number")
+        key = (repo, number)
+        if key in seen:
+            raise ValueError("duplicate execution queue PR")
+        seen.add(key)
