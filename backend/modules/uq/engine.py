@@ -4,7 +4,7 @@ Zero domain semantics.
 """
 import numpy as np
 from typing import Callable, List, Dict, Any, Optional
-from .distributions import RandomVariable, create_rv
+from .distributions import RandomVariable, UniformRV, NormalRV, create_rv
 from .samplers import get_sampler
 from .pce import PCEModel, fit_pce, adaptive_pce_order
 from .sensitivity import SensitivityAnalyzer
@@ -33,6 +33,14 @@ class UQEngine:
         sampler = get_sampler(method)
         return sampler.generate(len(rvs), n_samples, rvs, seed=seed)
     
+    @staticmethod
+    def _known_pce_measure(rvs):
+        """Use the declared laws, not the observed training design."""
+        if not all(isinstance(rv, (UniformRV, NormalRV)) for rv in rvs):
+            return None  # Preserve legacy prediction for other families.
+        return [(rv.mean(), (rv.high-rv.low)/2 if isinstance(rv, UniformRV)
+                 else rv.sigma) for rv in rvs]
+
     def run_uq_study(self, func: Callable, rvs: List[RandomVariable], 
                      n_samples: int, method: str = 'mc', 
                      pce_order: int = 3, **kwargs) -> Dict[str, Any]:
@@ -62,7 +70,8 @@ class UQEngine:
         basis_types = ['uniform' if 'uniform' in bt else 'normal' for bt in basis_types]
         
         # Fit PCE
-        pce_model = fit_pce(X, Y, basis_types, order=pce_order)
+        measure = self._known_pce_measure(rvs)
+        pce_model = fit_pce(X, Y, basis_types, order=pce_order, measure=measure)
         
         # Compute statistics
         stats = pce_model.get_statistics()
@@ -76,6 +85,8 @@ class UQEngine:
             'outputs': Y,
             'pce_model': pce_model,
             'statistics': stats,
+            'statistics_source': 'population_surrogate' if measure is not None else 'empirical_training',
+            'sensitivity_source': 'population_surrogate' if measure is not None else 'empirical_approximation',
             'sensitivity': sobol_indices,
             'n_samples': n_samples,
             'method': method,
@@ -130,13 +141,14 @@ class UQEngine:
             raise ValueError("PCE cross-validation requires finite scalar outputs")
         basis_types = ['uniform' if 'uniform' in rv.__class__.__name__.lower() else 'normal' for rv in rvs]
 
+        measure = self._known_pce_measure(rvs)
         errors = []
         for order in range(1, max_order + 1):
             squared_error = 0.0
             for held_out in folds:
                 train = np.ones(n_samples, dtype=bool)
                 train[held_out] = False
-                model = fit_pce(X[train], Y[train], basis_types, order=order)
+                model = fit_pce(X[train], Y[train], basis_types, order=order, measure=measure)
                 residual = model.predict(X[held_out]) - Y[held_out]
                 squared_error += float(residual @ residual)
             errors.append(squared_error / n_samples)

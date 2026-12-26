@@ -95,11 +95,12 @@ def test_uq_pce_ishigami():
         UniformRV('x3', -np.pi, np.pi),
     ]
     
-    # Run UQ study with PCE order 4
-    n_samples = 200
+    # Degree four cannot represent the x3^4*sin(x1) interaction.
+    # Use a converged total-degree budget (165 terms, 1024 evaluations).
+    n_samples = 1024
     result = engine.run_uq_study(
         ishigami_function, rvs, n_samples, 
-        method='lhs', pce_order=4, seed=42
+        method='lhs', pce_order=8, seed=42
     )
     
     pce_mean = result['statistics']['mean']
@@ -132,7 +133,7 @@ def resistance_model(params):
 
 @pytest.mark.uq
 def test_uq_mc_vs_pce_resistance():
-    """Test Resistance UQ: MC 10^4 vs PCE 100, mean/var error < 5%."""
+    """Compare exact moments, MC 10^4 and a degree-five PCE (256 samples)."""
     engine = UQEngine()
     
     # Define inputs: L/B/T/Cb ±1% uniform
@@ -155,16 +156,30 @@ def test_uq_mc_vs_pce_resistance():
     mc_mean = np.mean(Y_mc)
     mc_var = np.var(Y_mc)
     
-    # PCE with 100 samples
-    n_pce = 100
+    # The response is a total-degree-five polynomial. Fit all 126 terms
+    # with an explicit independent uniform population measure.
+    n_pce = 256
     X_pce = engine.sample(rvs, n_pce, method='lhs', seed=42)
     Y_pce = np.array([resistance_model(X_pce[i]) for i in range(n_pce)])
     
     basis_types = ['uniform'] * 4
-    pce_model = fit_pce(X_pce, Y_pce, basis_types, order=3)
+    centers = np.array([L_mean, B_mean, T_mean, Cb_mean])
+    pce_model = fit_pce(X_pce, Y_pce, basis_types, order=5,
+                        measure=list(zip(centers, .01*centers)))
     pce_stats = pce_model.get_statistics()
     pce_mean = pce_stats['mean']
     pce_var = pce_stats['variance']
+
+    # Independent exact uniform moments: factor the product response.
+    lo, hi = .99*centers, 1.01*centers
+    def moments(k):
+        return (hi**(k+1)-lo**(k+1))/((k+1)*(hi-lo))
+    exact_mean = 50*np.prod(moments(1)[:3])*moments(2)[3]
+    exact_var = 2500*np.prod(moments(2)[:3])*moments(4)[3] - exact_mean**2
+    assert pce_mean == pytest.approx(exact_mean, rel=1e-9)
+    assert pce_var == pytest.approx(exact_var, rel=1e-9)
+    assert abs(mc_mean-exact_mean)/exact_mean < .05
+    assert abs(mc_var-exact_var)/exact_var < .05
     
     mean_error = abs(pce_mean - mc_mean) / mc_mean
     var_error = abs(pce_var - mc_var) / mc_var
@@ -246,8 +261,8 @@ def test_uq_sobol_indices():
     
     # Run UQ study
     result = engine.run_uq_study(
-        ishigami_function, rvs, 300, 
-        method='lhs', pce_order=4, seed=42
+        ishigami_function, rvs, 1024, 
+        method='lhs', pce_order=8, seed=42
     )
     
     sobol = result['sensitivity']

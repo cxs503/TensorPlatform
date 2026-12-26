@@ -6,6 +6,7 @@ import numpy as np
 from scipy import stats
 from typing import List, Tuple, Dict, Any, Optional
 from .distributions import RandomVariable
+from .pce_measure import population_energies
 
 
 class PCEBasis:
@@ -67,6 +68,7 @@ class PCEModel:
         self.scales = None
         self.n_samples = None
         self.basis_norms = None
+        self.measure_is_explicit = False
         self._train_X = None
         self._train_Y = None
         
@@ -90,7 +92,7 @@ class PCEModel:
                                        current_index + [degree], result)
 
     def _standardize(self, X: np.ndarray) -> np.ndarray:
-        """Standardize inputs to [-1, 1] for uniform, [0, 1] for normal."""
+        """Standardize inputs to [-1, 1] for uniform, standard normal for normal."""
         X_std = np.zeros_like(X, dtype=float)
         for j in range(self.n_params):
             if self.basis_types[j] == 'uniform':
@@ -109,8 +111,13 @@ class PCEModel:
         return result
     
     def fit_regression(self, X: np.ndarray, Y: np.ndarray,
-                       basis_types: List[str], order: int = None):
-        """Fit the complete total-degree basis including the intercept."""
+                       basis_types: List[str], order: int = None, *, measure=None):
+        """Fit total-degree PCE. Optional measure gives (location, scale) per axis.
+
+        With explicit measure, uniform scale is the half-width and normal
+        scale the population standard deviation. Without it, preserve the
+        legacy sample-scaled prediction and empirical statistics API.
+        """
         if order is None:
             order = self.max_order
         X = np.asarray(X, dtype=float)
@@ -123,10 +130,21 @@ class PCEModel:
         # Invalidate any prior fit before changing the basis or training state.
         self.coefficients = None
         self.max_order = order
-        self.basis_types = basis_types
-        self.locs = np.mean(X, axis=0)
-        self.scales = np.std(X, axis=0)
-        self.scales[self.scales == 0] = 1.0
+        self.basis_types = list(basis_types)
+        self.measure_is_explicit = measure is not None
+        if measure is None:
+            self.locs = np.mean(X, axis=0)
+            self.scales = np.std(X, axis=0)
+            self.scales[self.scales == 0] = 1.0
+        else:
+            parameters = np.asarray(measure, dtype=float)
+            if (parameters.shape != (self.n_params, 2)
+                    or not np.isfinite(parameters).all()
+                    or np.any(parameters[:, 1] <= 0)
+                    or any(t not in ('uniform', 'normal') for t in basis_types)):
+                raise ValueError("Invalid explicit PCE probability measure")
+            self.locs = parameters[:, 0].copy()
+            self.scales = parameters[:, 1].copy()
         self.n_samples = X.shape[0]
         self._train_X = X
         self._train_Y = Y
@@ -158,12 +176,17 @@ class PCEModel:
         return predictions
     
     def get_statistics(self) -> Dict[str, float]:
-        """Return empirical training-output moments, not PCE quadrature moments."""
+        """Return population surrogate moments when the input measure is known."""
         if self.coefficients is None:
             raise ValueError("Model not fitted yet.")
-        # Preserve the empirical statistics API after correcting the intercept.
-        mean = float(np.mean(self._train_Y))
-        variance = float(np.var(self._train_Y))
+        if self.measure_is_explicit:
+            indices = self._get_multinomial_indices(self.max_order, self.n_params)
+            mean = float(self.coefficients[0])
+            variance = float(population_energies(
+                self.coefficients, indices, self.basis_types)[1:].sum())
+        else:
+            mean = float(np.mean(self._train_Y))
+            variance = float(np.var(self._train_Y))
         return {
             'mean': mean,
             'variance': variance,
@@ -176,48 +199,38 @@ class PCEModel:
             raise ValueError("Model not fitted yet.")
             
         multi_indices = self._get_multinomial_indices(self.max_order, self.n_params)
-        total_variance = 0.0
-        for k, alpha in enumerate(multi_indices):
-            if any(a > 0 for a in alpha):
-                total_variance += (self.coefficients[k])**2 * (self.basis_norms[k]**2 / self.n_samples)
-                
-        if total_variance == 0:
-            return {f'param_{i}': {'S_i': 0.0, 'S_Ti': 0.0} for i in range(self.n_params)}
-            
-        first_order = {}
+        energies = (population_energies(self.coefficients, multi_indices, self.basis_types)
+                    if self.measure_is_explicit else
+                    np.square(self.coefficients) * self.basis_norms**2 / self.n_samples)
+        total_variance = float(energies[1:].sum())
+        first_order, total_order = {}, {}
         for i in range(self.n_params):
-            var_i = 0.0
-            for k, alpha in enumerate(multi_indices):
-                if alpha[i] > 0 and all(alpha[j] == 0 for j in range(self.n_params) if j != i):
-                    var_i += (self.coefficients[k])**2 * (self.basis_norms[k]**2 / self.n_samples)
-            first_order[f'param_{i}'] = var_i / total_variance
-            
-        total_order = {}
-        for i in range(self.n_params):
-            var_Ti = 0.0
-            for k, alpha in enumerate(multi_indices):
-                if alpha[i] > 0:
-                    var_Ti += (self.coefficients[k])**2 * (self.basis_norms[k]**2 / self.n_samples)
-            total_order[f'param_{i}'] = var_Ti / total_variance
-            
-        return {
-            'first_order': first_order,
-            'total_order': total_order,
-        }
+            key = f'param_{i}'
+            first = sum(energies[k] for k, alpha in enumerate(multi_indices)
+                        if alpha[i] > 0 and sum(a > 0 for a in alpha) == 1)
+            total = sum(energies[k] for k, alpha in enumerate(multi_indices) if alpha[i] > 0)
+            first_order[key] = float(first / total_variance) if total_variance else 0.0
+            total_order[key] = float(total / total_variance) if total_variance else 0.0
+        return {'first_order': first_order, 'total_order': total_order}
+
 
 
 def fit_pce(X: np.ndarray, Y: np.ndarray, basis_types: List[str], 
-            order: int = 3, method: str = 'regression') -> PCEModel:
+            order: int = 3, method: str = 'regression', *, measure=None) -> PCEModel:
     """Fit PCE model."""
     n_params = X.shape[1]
     model = PCEModel(n_params, max_order=order)
-    model.fit_regression(X, Y, basis_types, order)
+    model.fit_regression(X, Y, basis_types, order, measure=measure)
     return model
 
 
 def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
-                       max_order: int = 5, n_folds: int = 5) -> Tuple[PCEModel, int]:
-    """Select order with held-out K-fold error, then refit on all samples."""
+                       max_order: int = 5, n_folds: int = 5, *, measure=None) -> Tuple[PCEModel, int]:
+    """Select order by held-out K-fold error and refit with the same measure.
+
+    With declared marginals, keep the population coordinate map fixed across
+    all folds and the final model; the legacy no-measure API is unchanged.
+    """
     from math import comb
 
     X = np.asarray(X, dtype=float)
@@ -242,7 +255,7 @@ def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
         for held_out in folds:
             train = np.ones(n_samples, dtype=bool)
             train[held_out] = False
-            model = fit_pce(X[train], Y[train], basis_types, order=order)
+            model = fit_pce(X[train], Y[train], basis_types, order=order, measure=measure)
             residual = model.predict(X[held_out]) - Y[held_out]
             squared_error += float(residual @ residual)
         mean_error = squared_error / n_samples
@@ -252,4 +265,4 @@ def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
 
     if best_order is None:
         raise ValueError("No PCE order has enough cross-validation training samples")
-    return fit_pce(X, Y, basis_types, order=best_order), best_order
+    return fit_pce(X, Y, basis_types, order=best_order, measure=measure), best_order
