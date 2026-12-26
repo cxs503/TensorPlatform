@@ -574,13 +574,13 @@ def test_seakeeping_migration_converts_angle_units(registry_v1, registry_v2, mig
     payload_v1 = {
         "wave_amplitude": 1.5, "wave_period": 8.0, "wave_length": 99.0,
         "heading_angle": 45.0, "roll_restoring_moment": 1200.0,
-        "heave_rao": 0.9, "pitch_angle": 3.2, "added_resistance": 12.0,
+        "heave_rao": 0.9, "pitch_angle": 3.2, "added_resistance": [-12.0, 0.0, 0.0],
     }
     res = apply_migrations(payload_v1, migrations[cid]["migrations"],
                            registry_v1[cid], registry_v2[cid])
     assert res.ok, [v.to_dict() for v in res.violations]
     assert math.isclose(res.payload["heading_angle"], math.pi / 4, rel_tol=1e-15)
-    assert res.payload["added_resistance_force"] == 12.0
+    assert res.payload["added_resistance_force"] == [-12.0, 0.0, 0.0]
 
 
 def test_migration_missing_required_port_is_caught(registry_v1, registry_v2, migrations):
@@ -660,3 +660,60 @@ def test_quantity_requires_frame_for_vectors():
     q = make("v", [3.0, 4.0, 0.0], "m/s", frame="hull_fixed", tensor_order=1)
     assert q.magnitude() == 5.0
     assert q.unit_vector() == (0.6, 0.8, 0.0)
+
+def test_coupling_legacy_roster_and_force_rank(registry_v1, registry_v2, frames_graph):
+    # Existing maps require nine exact ids, not any nine files.
+    assert set(registry_v1) == {
+        "solver.green_navigation", "solver.ice_navigation", "solver.manoeuvring",
+        "solver.propulsion", "solver.resistance", "solver.seakeeping",
+        "solver.stability", "solver.structure", "solver.vibration_noise",
+    }
+    assert set(registry_v2) == {
+        "solver.propulsion", "solver.resistance", "solver.seakeeping",
+    }
+    old = registry_v1["solver.seakeeping"]
+    new = registry_v2["solver.seakeeping"]
+    m = registry_v1["solver.manoeuvring"]
+    for p in (old.port("added_resistance"), new.port("added_resistance_force"),
+              m.port("hydrodynamic_force"), m.port("sway_force")):
+        assert p.tensor_order == 1 and p.frame == "hull_fixed"
+        assert p.unit == "kN"
+    for registry, mapfile in ((list(registry_v1.values()), "coupling-map.v1.json"),
+                              (load_registry_layers(DATA/"v1", DATA/"v2")[0], "coupling-map.v2.json")):
+        check = validate_registry(registry, load_edges(DATA/mapfile), frames_graph)
+        assert check.ok and check.contracts_checked == 9 and check.edges_checked == 10
+
+
+@pytest.mark.parametrize("bad_value", [12.0, [12.0], [12.0, 0.0], [12.0, 0.0, 0.0, 0.0], [[12.0, 0.0, 0.0]]])
+def test_seakeeping_migration_refuses_missing_force_direction(
+    registry_v1, registry_v2, migrations, bad_value,
+):
+    cid = "solver.seakeeping"
+    payload = {
+        "wave_amplitude": 1.5, "wave_period": 8.0, "wave_length": 99.0,
+        "heading_angle": 45.0, "roll_restoring_moment": 1200.0,
+        "heave_rao": 0.9, "pitch_angle": 3.2, "added_resistance": bad_value,
+    }
+    result = apply_migrations(payload, migrations[cid]["migrations"],
+                              registry_v1[cid], registry_v2[cid])
+    assert not result.ok
+    assert any(v.code == "MIGRATION_QUANTITY_INVALID" and v.port == "added_resistance_force"
+               for v in result.violations)
+
+
+def test_manoeuvring_native_force_unit_vector_exchange(registry_v1, frames_graph):
+    # Exercise actual MMG force computation, then the published unit/shape
+    # boundary. This is not a full coupled seakeeping/manoeuvring simulation.
+    from methods.manoeuvring import HullParameters, MMGModel
+    model = MMGModel(HullParameters(length=120., beam=18., draft=7., cb=.65,
+                                   design_speed=5.14, water_density=1025.))
+    fx, fy, yaw_moment = model.forces(5.0, .3, .01, math.radians(15.))
+    assert all(math.isfinite(v) for v in (fx, fy, yaw_moment)) and abs(fy)>0.
+    port = registry_v1["solver.manoeuvring"].port("sway_force","output")
+    q = make("sway_force", [0., fy/1000., 0.], port.unit,
+             frame=port.frame, tensor_order=port.tensor_order)
+    out = decode(encode(q),frames=frames_graph)
+    assert tuple(out.components) == (0., fy/1000., 0.)
+    assert math.isclose(convert(out.components[1], port.unit, "N"), fy, rel_tol=1e-15)
+    target = registry_v1["solver.structure"].port("applied_force","input")
+    assert (target.unit,target.tensor_order,target.frame)==(port.unit,port.tensor_order,port.frame)

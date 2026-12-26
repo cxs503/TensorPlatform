@@ -1,0 +1,84 @@
+{
+  "schema": "coupling-contract/v1",
+  "contract_id": "solver.manoeuvring",
+  "version": 1,
+  "solver": "manoeuvring-solver",
+  "discipline": "manoeuvring",
+  "description": "操纵性耦合端口候选：既有边表与 m7212 报告明确的字段，艏摇率/矩由现有 MMG 状态/受力接口支持；不宣称已接入附加阻力。",
+  "ports": [
+    {
+      "name": "forward_speed",
+      "role": "input",
+      "unit": "m/s",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "船体纵向速度"
+    },
+    {
+      "name": "water_density",
+      "role": "input",
+      "unit": "kg/m^3",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "流体密度"
+    },
+    {
+      "name": "length_overall",
+      "role": "input",
+      "unit": "m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "参考船长；由调用方明确指定，不能默认为不同的垂线间长"
+    },
+    {
+      "name": "rudder_angle",
+      "role": "input",
+      "unit": "deg",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "舵角"
+    },
+    {
+      "name": "hydrodynamic_force",
+      "role": "input",
+      "unit": "kN",
+      "tensor_order": 1,
+      "required": true,
+      "semantic": "来自上游的水动力三分量矢量",
+      "frame": "hull_fixed"
+    },
+    {
+      "name": "yaw_rate",
+      "role": "input",
+      "unit": "rad/s",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "艏摇角速度，MMG r"
+    },
+    {
+      "name": "sway_force",
+      "role": "output",
+      "unit": "kN",
+      "tensor_order": 1,
+      "required": true,
+      "semantic": "横向力以三分量矢量传递；不得将标量直接接入结构外力端口",
+      "frame": "hull_fixed"
+    },
+    {
+      "name": "yaw_moment",
+      "role": "output",
+      "unit": "kN*m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "艏摇力矩标量"
+    }
+  ],
+  "pi_groups": {
+    "hydrodynamic_force_coefficient": {
+      "hydrodynamic_force": 1,
+      "water_density": -1,
+      "forward_speed": -2,
+      "length_overall": -2
+    }
+  }
+}

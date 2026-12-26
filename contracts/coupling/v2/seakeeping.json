@@ -1,0 +1,81 @@
+{
+  "schema": "coupling-contract/v1",
+  "contract_id": "solver.seakeeping",
+  "version": 2,
+  "solver": "seakeeping-solver",
+  "discipline": "seakeeping",
+  "description": "耐波性耦合 v2：航向角 rad、附加阻力力矢量端口改名，其余继承 v1。",
+  "ports": [
+    {
+      "name": "wave_amplitude",
+      "role": "input",
+      "unit": "m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "入射波幅"
+    },
+    {
+      "name": "wave_period",
+      "role": "input",
+      "unit": "s",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "波周期"
+    },
+    {
+      "name": "wave_length",
+      "role": "input",
+      "unit": "m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "波长"
+    },
+    {
+      "name": "heading_angle",
+      "role": "input",
+      "unit": "rad",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "入射波相对航向角 (v2)"
+    },
+    {
+      "name": "roll_restoring_moment",
+      "role": "input",
+      "unit": "kN*m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "横摇恢复力矩"
+    },
+    {
+      "name": "heave_rao",
+      "role": "output",
+      "unit": "1",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "升沉位移与波幅之比"
+    },
+    {
+      "name": "pitch_angle",
+      "role": "output",
+      "unit": "deg",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "纵摇角"
+    },
+    {
+      "name": "added_resistance_force",
+      "role": "output",
+      "unit": "kN",
+      "tensor_order": 1,
+      "required": true,
+      "semantic": "附加阻力力矢量；三个分量及方向由上游提供，禁止将正标量自动当作有符号分力",
+      "frame": "hull_fixed"
+    }
+  ],
+  "pi_groups": {
+    "wave_steepness": {
+      "wave_amplitude": 1,
+      "wave_length": -1
+    }
+  }
+}
