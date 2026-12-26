@@ -484,3 +484,41 @@ def test_directory_only_policy_still_reports_existing_edge(tmp_path):
     policy = {"surface_roots": ["backend/api/domain"], "layers": {"core": ["backend/services"]}}
     assert dsm.iter_layer_files(tmp_path, policy) == [(rel, "core")]
     assert [edge["path"] for edge in dsm.scan_layers(tmp_path, policy)["edges"]] == [rel]
+
+
+@pytest.mark.parametrize("kind", ["bless", "confirm-removal"])
+@pytest.mark.parametrize("growth", ["new_edge", "expanded_edge"])
+def test_approval_scope_refuses_dependency_growth_without_writing(tmp_path, kind, growth):
+    ws = build_workspace(tmp_path)
+    build_baseline(ws)
+    manifest_before = (ws / dsm.MANIFEST_REL).read_bytes()
+    approvals_before = (ws / dsm.APPROVALS_REL).read_bytes()
+    if kind == "bless":
+        _write(ws / "backend/api/domain/alpha_kernel.py", "def helper():\n    return 'changed'\n")
+    else:
+        (ws / "backend/api/domain/beta_kernel.py").unlink()
+    if growth == "new_edge":
+        _write(ws / "backend/api/core/new_consumer.py", "from api.domain.alpha_kernel import helper\n")
+    else:
+        _write(ws / "backend/services/consumer.py",
+               "from api.domain.alpha_kernel import helper\nfrom api.domain.alpha_kernel import helper as other\n")
+    code, info = dsm.apply_change(ws, kind=kind, by="owner", ref="T-scope", issued=TODAY)
+    assert code == dsm.EXIT_FAIL
+    assert info["error"] == "dependency_growth_requires_explicit_approval"
+    assert info["detail"]["dependency_growth"]
+    assert (ws / dsm.MANIFEST_REL).read_bytes() == manifest_before
+    assert (ws / dsm.APPROVALS_REL).read_bytes() == approvals_before
+
+
+def test_dependency_summary_distinguishes_sites_from_edges(tmp_path, capsys):
+    ws = build_workspace(tmp_path)
+    _write(ws / "backend/services/consumer.py",
+           "from api.domain.alpha_kernel import helper\nfrom api.domain.alpha_kernel import helper as other\n")
+    build_baseline(ws)
+    result = dsm.check(ws, today=TODAY)
+    assert result["exit_code"] == dsm.EXIT_PASS
+    assert result["dependencies"]["observed"] == 2
+    assert result["dependencies"]["registered"] == 1
+    dsm._print_summary(result)
+    line = capsys.readouterr().out
+    assert "dependency_sites=2 registered_edges=1 unregistered_edges=0 expanded_edges=0" in line

@@ -630,6 +630,26 @@ def apply_change(root: Path, *, kind: str, by: str, ref: str, issued: str, reaso
     elif kind != "generate":
         return EXIT_FAIL, {"error": f"unknown_kind:{kind}"}
 
+    # A content-only or removal-only approval must not silently increase
+    # the dependency exemption ledger. Explicit generate is the existing
+    # owner-approved path for a baseline expansion.
+    if kind in ("bless", "confirm-removal"):
+        registered = {
+            (d["path"], d["module"], d["kind"]): d
+            for d in manifest.get("dependency_exemptions", [])
+        }
+        added_dependencies = []
+        for edge in dependency_edges(root, policy):
+            key = (edge["path"], edge["module"], edge["kind"])
+            reg = registered.get(key)
+            if reg is None or edge["sites"] > int(reg.get("allowed_sites", 0)):
+                added_dependencies.append(edge)
+        if added_dependencies:
+            return EXIT_FAIL, {
+                "error": "dependency_growth_requires_explicit_approval",
+                "detail": {**detail, "dependency_growth": added_dependencies},
+            }
+
     new_manifest = write_state(root, policy, kind=kind, by=by, ref=ref, issued=issued,
                                reason=reason or policy.get("default_approval_reason", ""), detail=detail)
     return EXIT_PASS, {
@@ -648,7 +668,10 @@ def apply_change(root: Path, *, kind: str, by: str, ref: str, issued: str, reaso
 def _print_summary(result: dict) -> None:
     print(f"[domain-surface] verdict={result['verdict']} exit={result['exit_code']} "
           f"modules={result['manifest']['module_count']}/on_disk={len(result['surface']['on_disk'])} "
-          f"deps={result['dependencies']['observed']}/{result['dependencies']['registered']}")
+          f"dependency_sites={result['dependencies']['observed']} "
+          f"registered_edges={result['dependencies']['registered']} "
+          f"unregistered_edges={len(result['dependencies']['unregistered'])} "
+          f"expanded_edges={len(result['dependencies']['expanded'])}")
     for rel in result["surface"]["added"]:
         print(f"  + surface_growth  {rel}")
     for rel in result["surface"]["missing"]:
