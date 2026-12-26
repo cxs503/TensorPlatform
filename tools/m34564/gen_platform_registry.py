@@ -77,8 +77,8 @@ def main() -> None:
                 "claimed_level": level,
                 "previous_level": "STUB",
                 "level_rule": ("REAL iff tools/m34564/lsm/verdict.json all_pass "
-                               "AND backend/tests/test_mission_lsm_formal.py is "
-                               "producer tests (C1–C6) green; C7 validates the "
+                               "AND backend/tests/test_mission_lsm_formal.py "
+                               "producer tests (C1–C6) are green; C7 validates the "
                                "generated evidence independently; otherwise STUB (fail-closed)."),
                 "evidence": [
                     {
