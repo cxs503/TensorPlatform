@@ -555,3 +555,48 @@ def test_runtime_identity_preserves_digest_for_regular_nested_sources(tmp_path):
     assert result["source_error"] is None
     assert result["startup_package_file_count"] == 2
     assert result["startup_package_source_sha256"] == expected
+
+
+def test_live_daemon_source_guard_accepts_unchanged_package(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity, require_live_source_identity
+
+    package = tmp_path / "merge_master"
+    package.mkdir()
+    (package / "engine.py").write_text("value = 1\n", encoding="utf-8")
+    args = SimpleNamespace(execute=True, repos=[], required_check=[])
+    initial = startup_identity(args, package)["startup_package_source_sha256"]
+    (tmp_path / "unrelated.md").write_text("not executable source\n", encoding="utf-8")
+    require_live_source_identity(args, initial, package)
+
+
+@pytest.mark.parametrize("change", ["edit", "add", "delete", "symlink", "empty", "missing_pin"])
+def test_live_daemon_source_guard_refuses_drift(tmp_path, change):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import startup_identity, require_live_source_identity
+
+    package = tmp_path / "merge_master"
+    package.mkdir()
+    engine = package / "engine.py"
+    engine.write_text("value = 1\n", encoding="utf-8")
+    helper = package / "helper.py"
+    helper.write_text("value = 2\n", encoding="utf-8")
+    args = SimpleNamespace(execute=True, repos=[], required_check=[])
+    initial = startup_identity(args, package)["startup_package_source_sha256"]
+    if change == "edit":
+        engine.write_text("value = 3\n", encoding="utf-8")
+    elif change == "add":
+        (package / "plugin.py").write_text("value = 4\n", encoding="utf-8")
+    elif change == "delete":
+        helper.unlink()
+    elif change == "symlink":
+        external = tmp_path / "external.py"
+        external.write_text("value = 4\n", encoding="utf-8")
+        (package / "plugin.py").symlink_to(external)
+    elif change == "empty":
+        engine.unlink()
+        helper.unlink()
+    elif change == "missing_pin":
+        initial = None
+    with pytest.raises(RuntimeError, match="live daemon .*source"):
+        require_live_source_identity(args, initial, package)
