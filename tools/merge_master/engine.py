@@ -154,12 +154,15 @@ class Reconciler:
 
     # ------------------------------------------------------------------ 状态
     def _load_state(self) -> Dict[str, Any]:
-        if self.state_path and os.path.exists(self.state_path):
-            try:
-                return json.load(open(self.state_path, "r", encoding="utf-8"))
-            except ValueError:
-                return {}
-        return {}
+        if not self.state_path or not os.path.lexists(self.state_path):
+            return {}
+        # A damaged durable receipt is not equivalent to a first startup.
+        # Refuse before any cycle can replace the original state or merge.
+        with open(self.state_path, "r", encoding="utf-8") as fh:
+            state = json.load(fh)
+        if not isinstance(state, dict):
+            raise ValueError("Merge Master state must be a JSON object")
+        return state
 
     def _save_state(self) -> None:
         if not self.state_path:
