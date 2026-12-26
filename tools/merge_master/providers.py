@@ -681,6 +681,11 @@ class PlatformLedger:
     def find(self, repo: str, pr: int) -> Optional[MissionRecord]:
         return self.index().get("%s#%d" % (repo.lower(), int(pr)))
 
+    def find_fresh(self, repo: str, pr: int) -> Optional[MissionRecord]:
+        """Rebuild the authoritative index before an irreversible action."""
+        self._index = None
+        return self.find(repo, pr)
+
     # -- 回写 -------------------------------------------------------------
     def writeback(self, mission_id: int, state: str, repo: str, pr: int,
                   sha: Optional[str], note: str) -> Dict[str, Any]:
