@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from . import gates as G
 from .audit import AuditLog, now_iso
+from .acceptance_refresh import refresh_acceptance
 from .cycle_window import select_window
 from .merge_receipt import matching_receipt, prior_execution_matches
 from .model import (ACTION_LEAVE, ACTION_MERGE, ACTION_SKIP, Decision,
@@ -220,6 +221,7 @@ class Reconciler:
         mission = self.ledger.find(pr.repo, pr.number) if self.ledger else None
         d.mission_id = mission.mission_id if mission else None
         d.mission_status = mission.status if mission else ""
+        acceptance_snapshot = mission.to_json() if mission is not None else None
 
         # 1) An external merge is a GitHub fact, not an acceptance receipt.
         # Retry only the same locally executed merge; never substitute the PR head
@@ -322,12 +324,16 @@ class Reconciler:
         # adapter's independent PR/default-branch identity preflight.
         current_checks = self.checks.for_sha(pr.repo, pr.head_sha) \
             if (self.checks and pr.head_sha) else []
+        current_quality = G.gate_quality(
+            current_checks, self.checks.main_failing(pr.repo) if self.checks else [],
+            head_sha=pr.head_sha,
+            required_checks=self.gates.required_checks_for(pr.repo))
+        current_acceptance, current_mission = refresh_acceptance(
+            self.ledger, pr, acceptance_snapshot)
         refreshed = [
-            G.gate_quality(
-                current_checks, self.checks.main_failing(pr.repo) if self.checks else [],
-                head_sha=pr.head_sha,
-                required_checks=self.gates.required_checks_for(pr.repo)),
-            G.gate_tests(mission, current_checks,
+            current_acceptance,
+            current_quality,
+            G.gate_tests(current_mission, current_checks,
                          min_passed=self.gates.min_tests_passed, head_sha=pr.head_sha),
         ]
         by_gate = {o.gate: o for o in refreshed}
@@ -344,6 +350,7 @@ class Reconciler:
             self._remember(d, prev)
             return self._finish(d)
 
+        mission = current_mission
         res = self.merger.merge_checked(pr, self.method) or {}
         if not res.get("ok"):
             d.reasons = [Reason.MERGE_FAILED]
