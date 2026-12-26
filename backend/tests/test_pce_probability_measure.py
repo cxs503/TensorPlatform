@@ -4,7 +4,7 @@ import pytest
 from scipy.special import eval_legendre, eval_hermitenorm, roots_hermitenorm
 
 from modules.uq import UQEngine, UniformRV, NormalRV
-from modules.uq.pce import fit_pce
+from modules.uq.pce import fit_pce, adaptive_pce_order
 from modules.uq.pce_measure import population_energies
 
 
@@ -62,3 +62,16 @@ def test_constant_sobol_schema_and_invalid_measure():
     assert model.get_sobol_indices() == {'first_order':{'param_0':0.},'total_order':{'param_0':0.}}
     with pytest.raises(ValueError, match='Invalid explicit PCE probability measure'):
         fit_pce(x, x[:,0], ['uniform'], order=1, measure=[(.5,0.)])
+
+
+def test_adaptive_order_preserves_declared_population():
+    x = np.linspace(.7, 1., 60)[:, None]
+    y = x[:, 0]**2
+    model, order = adaptive_pce_order(x, y, ['uniform'], max_order=4,
+                                      measure=[(.5, .5)])
+    assert order >= 2
+    assert model.measure_is_explicit
+    assert model.get_statistics()['mean'] == pytest.approx(1/3, abs=1e-10)
+    assert model.get_statistics()['variance'] == pytest.approx(4/45, abs=1e-10)
+    np.testing.assert_allclose(model.predict(np.array([[0.], [.2], [1.]])),
+                               [0., .04, 1.], atol=1e-9)

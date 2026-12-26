@@ -225,8 +225,12 @@ def fit_pce(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
 
 
 def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
-                       max_order: int = 5, n_folds: int = 5) -> Tuple[PCEModel, int]:
-    """Select order with held-out K-fold error, then refit on all samples."""
+                       max_order: int = 5, n_folds: int = 5, *, measure=None) -> Tuple[PCEModel, int]:
+    """Select order by held-out K-fold error and refit with the same measure.
+
+    With declared marginals, keep the population coordinate map fixed across
+    all folds and the final model; the legacy no-measure API is unchanged.
+    """
     from math import comb
 
     X = np.asarray(X, dtype=float)
@@ -251,7 +255,7 @@ def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
         for held_out in folds:
             train = np.ones(n_samples, dtype=bool)
             train[held_out] = False
-            model = fit_pce(X[train], Y[train], basis_types, order=order)
+            model = fit_pce(X[train], Y[train], basis_types, order=order, measure=measure)
             residual = model.predict(X[held_out]) - Y[held_out]
             squared_error += float(residual @ residual)
         mean_error = squared_error / n_samples
@@ -261,4 +265,4 @@ def adaptive_pce_order(X: np.ndarray, Y: np.ndarray, basis_types: List[str],
 
     if best_order is None:
         raise ValueError("No PCE order has enough cross-validation training samples")
-    return fit_pce(X, Y, basis_types, order=best_order), best_order
+    return fit_pce(X, Y, basis_types, order=best_order, measure=measure), best_order
