@@ -21,4 +21,4 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install "pytest>=8,<10"
       - name: Verify merge evidence and execution opt-in
-        run: python -m pytest -q tests/test_merge_master.py tests/test_merge_master_evidence.py tests/test_merge_master_report_errors.py tests/test_merge_master_workflow_runs.py tests/test_merge_master_required_manifest.py tests/test_merge_master_live_queue.py tests/test_merge_master_workflow_manifest.py tests/test_merge_master_report_publish.py tests/test_merge_master_audit_startup.py tests/test_merge_master_acceptance_refresh.py
+        run: python -m pytest -q tests/test_merge_master.py tests/test_merge_master_evidence.py tests/test_merge_master_report_errors.py tests/test_merge_master_workflow_runs.py tests/test_merge_master_required_manifest.py tests/test_merge_master_live_queue.py tests/test_merge_master_workflow_manifest.py tests/test_merge_master_report_publish.py tests/test_merge_master_audit_startup.py tests/test_merge_master_acceptance_refresh.py tests/test_merge_master_writeback_acceptance.py

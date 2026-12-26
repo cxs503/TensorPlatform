@@ -388,12 +388,24 @@ class Reconciler:
         # The merge already happened. A transport/decoding exception during
         # task writeback must not turn that real merge into a failed merge
         # decision or lose the durable retry receipt.
-        try:
-            res = self.ledger.writeback(mission.mission_id, "merged", d.pr.repo,
-                                       d.pr.number, d.pr.head_sha, note)
-        except Exception:
-            # Do not persist exception text: it may contain credentials.
-            res = {"ok": False, "status": None, "error": "writeback_exception"}
+        # A successful GitHub merge is not continuing authorization to
+        # mark a mission succeeded. Re-read acceptance again before the
+        # task-system POST, including retries of a durable merge receipt.
+        acceptance, current = refresh_acceptance(self.ledger, d.pr, mission.to_json())
+        self.audit.append("pre_writeback_acceptance_recheck", {
+            "pr": d.pr.key, "sha": d.pr.head_sha, "merge_commit": d.merge_commit,
+            "mission_id": mission.mission_id, "gate": acceptance.to_json()})
+        if not acceptance.ok:
+            if Reason.ACCEPTANCE_MISSING not in d.reasons:
+                d.reasons.append(Reason.ACCEPTANCE_MISSING)
+            res = {"ok": False, "status": None, "error": "acceptance_invalidated"}
+        else:
+            try:
+                res = self.ledger.writeback(current.mission_id, "merged", d.pr.repo,
+                                           d.pr.number, d.pr.head_sha, note)
+            except Exception:
+                # Do not persist exception text: it may contain credentials.
+                res = {"ok": False, "status": None, "error": "writeback_exception"}
         if not isinstance(res, dict):
             res = {"ok": False, "status": None, "error": "invalid_writeback_response"}
         d.mission_status = str(res.get("mission_status") or d.mission_status)
