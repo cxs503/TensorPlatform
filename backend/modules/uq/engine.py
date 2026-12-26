@@ -84,25 +84,30 @@ class UQEngine:
     def monte_carlo_convergence(self, func: Callable, rvs: List[RandomVariable],
                                 max_samples: int = 10000, step: int = 100,
                                 **kwargs) -> Dict[str, Any]:
-        """Compute MC convergence curve."""
-        n_params = len(rvs)
+        """Nested MC estimates; output spread and mean standard error are distinct."""
+        if (any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer))
+                for v in (max_samples, step)) or not 1 <= step <= max_samples or not rvs):
+            raise ValueError("Invalid MC convergence inputs")
         sample_sizes = list(range(step, max_samples + 1, step))
-        
-        means = []
-        stds = []
-        
+        if sample_sizes[-1] != max_samples:
+            sample_sizes.append(max_samples)
+        X = self.sample(rvs, max_samples, method='mc', seed=kwargs.get('seed'))
+        Y = np.asarray([func(x, **kwargs.get('func_kwargs', {})) for x in X], dtype=float)
+        if Y.shape != (max_samples,) or not np.isfinite(Y).all():
+            raise ValueError("MC convergence requires finite scalar outputs")
+        means, stds, standard_errors = [], [], []
         for n in sample_sizes:
-            X = self.sample(rvs, n, method='mc', seed=kwargs.get('seed'))
-            Y = np.array([func(X[i], **kwargs.get('func_kwargs', {})) for i in range(n)])
-            means.append(float(np.mean(Y)))
-            stds.append(float(np.std(Y)))
-            
+            prefix = Y[:n]
+            means.append(float(np.mean(prefix)))
+            stds.append(float(np.std(prefix)))
+            standard_errors.append(float(np.std(prefix, ddof=1) / np.sqrt(n)) if n > 1 else None)
         return {
             'sample_sizes': sample_sizes,
             'means': means,
             'stds': stds,
+            'standard_errors': standard_errors,
         }
-    
+
     def pce_cross_validation_error(self, func: Callable, rvs: List[RandomVariable],
                                    max_order: int = 5, **kwargs) -> Dict[str, Any]:
         """Compute pooled held-out K-fold mean squared error for each order."""
