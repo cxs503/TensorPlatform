@@ -21,6 +21,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from mission_goals import regression_goal
+
 from services.factory_bootstrap import (
     BASE_PREFIX,
     MIGRATIONS_DIR,
@@ -118,10 +120,16 @@ def _replay_migration(engine, filename):
 
 def test_acceptance_compatibility_migration_preserves_snapshots_and_trigger_on_replay(factory):
     for criteria in (None, [{"statement": "Retain this declared acceptance contract"}]):
-        response = factory["client"].post("/api/v1/tensor/missions", headers=factory["headers"](2),
-                                          json={"goal": "Verify forward migration compatibility",
-                                                "repo": "factory-project",
-                                                "acceptance_criteria": criteria})
+        response = factory["client"].post(
+            "/api/v1/tensor/missions", headers=factory["headers"](2), json={
+                "goal": regression_goal(
+                    "Preserve acceptance snapshots and the integrity trigger on migration replay.",
+                    test_acceptance_compatibility_migration_preserves_snapshots_and_trigger_on_replay,
+                ),
+                "repo": "factory-project",
+                "acceptance_criteria": criteria,
+            },
+        )
         assert response.status_code == 200, response.text
     with factory["engine"].begin() as db:
         # Preserve the pre-111-compatible default as well as the two API contracts.
@@ -227,8 +235,13 @@ def test_task_key_report_debt_gate_remains_enforced_and_tenant_scoped(factory):
                 VALUES (:id, 1, 'Prior anchored mission fixture', 'factory-project',
                         :key, 'succeeded', now())
             """), {"id": prior_id, "key": slug + "-previous"})
-        body = {"goal": "Continue the same anchored work after recording its report",
-                "repo": "factory-project", "task_key": slug + "-next"}
+        body = {
+            "goal": regression_goal(
+                "Continue anchored work only after clearing report debt in the correct tenant.",
+                test_task_key_report_debt_gate_remains_enforced_and_tenant_scoped,
+            ),
+            "repo": "factory-project", "task_key": slug + "-next",
+        }
         denied = factory["client"].post("/api/v1/tensor/missions",
                                         headers=factory["headers"](2), json=body)
         assert denied.status_code == 422, denied.text

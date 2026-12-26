@@ -10,6 +10,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from mission_goals import regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
@@ -78,7 +80,10 @@ def _request(factory, method, path, ident=2, **kwargs):
 
 def _create(factory, **fields):
     body = {
-        "goal": "Preserve the declared acceptance contract for this task",
+        "goal": regression_goal(
+            "Preserve the declared acceptance contract in HTTP and PostgreSQL.",
+            test_declared_criteria_are_frozen_in_http_and_postgres,
+        ),
         "repo": "factory-project",
         "runner": "native",
         **fields,

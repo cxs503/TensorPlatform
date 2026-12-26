@@ -19,6 +19,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
+from mission_goals import regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 SOUL = '/api/v1/tensor/soul'
 
@@ -65,7 +67,11 @@ def _observe(client, headers, agent_id, *, key, source='agent-model-output',
 
 
 def _task(client, headers, task_key):
-    body = {'goal': '核对能耗数据缺失率并给出证据', 'repo': 'factory-project',
+    goal = regression_goal(
+        "验证能耗数据核对任务与智能体身份在独立会话间连续。",
+        test_agent_identity_and_unfinished_task_survive_independent_sessions,
+    )
+    body = {'goal': goal, 'repo': 'factory-project',
             'runner': 'native', 'task_key': task_key}
     r = client.post('/api/v1/tensor/missions', headers=headers(2), json=body)
     assert r.status_code == 200, r.text

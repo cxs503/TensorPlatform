@@ -1,6 +1,9 @@
 import importlib.util
 from pathlib import Path
 
+from mission_goals import regression_goal
+
+
 def create(f, name='resident-a', model='gpt-6.1-sol', uid=3):
     c=f['client']; h=f['headers']
     r=c.post('/api/v1/tensor/factory/agents',headers=h(1),json={'worker_id':name,'role':'data','model':model,'user_id':uid})
@@ -23,7 +26,12 @@ def test_session_identity_and_model_change_preserve_memory(factory):
 
 def test_session_claim_routing_and_idempotency(factory):
     f=factory;c=f['client'];h=f['headers'];sid=create(f); second=create(f,'resident-b','gpt-6-sol',4)
-    body={'goal':'修复空数据质量判定并运行回归测试','repo':'factory-project','runner':'native','agent_session_id':sid,'task_key':'test:quality'}
+    goal = regression_goal(
+        "检查空数据质量修复任务的常驻会话路由和幂等性。",
+        test_session_claim_routing_and_idempotency,
+    )
+    body = {'goal': goal, 'repo': 'factory-project', 'runner': 'native',
+            'agent_session_id': sid, 'task_key': 'test:quality'}
     r=c.post('/api/v1/tensor/missions',headers=h(2),json=body);assert r.status_code==200,r.text
     assert c.post('/api/v1/tensor/missions',headers=h(2),json=body).json()['id']==r.json()['id']
     assert c.post('/api/v1/tensor/missions',headers=h(2),json={**body,'agent_session_id':second}).status_code==409

@@ -8,6 +8,8 @@ import sys
 from sqlalchemy import text
 import pytest
 
+from mission_goals import measured_goal, regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -16,9 +18,15 @@ def request(f, method, path, ident=1, **kwargs):
 
 
 def create(f):
-    r = request(f, "POST", "/tensor/missions", ident=2,
-                json={"goal": "Audit the specified energy dataset and produce a verified report",
-                      "repo": "factory-project", "runner": "native"})
+    r = request(f, "POST", "/tensor/missions", ident=2, json={
+        "goal": measured_goal(
+            "Audit the specified energy dataset and produce a verified report.",
+            "energy_kwh_trapezoidal", 14,
+            "python tools/factory/check_energy_data.py "
+            "examples/factory-pilot/energy_measurements.csv --output energy-report.json",
+        ),
+        "repo": "factory-project", "runner": "native",
+    })
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -54,6 +62,21 @@ def test_login_and_scope_configuration(factory):
     assert "state_root" not in config
     assert c.post("/api/v1/auth/register", json={}).status_code == 404
     assert c.get("/api/v1/tensorphysics/runs").status_code == 404
+
+
+def test_incomplete_goal_is_rejected_before_mission_creation(factory):
+    response = request(factory, "POST", "/tensor/missions", ident=2, json={
+        "goal": "Audit the specified energy dataset and produce a verified report",
+        "repo": "factory-project", "runner": "native",
+    })
+    assert response.status_code == 422, response.text
+    detail = response.json()["detail"]
+    assert detail["rejected"] is True
+    assert set(detail["missing_fields"]) == {
+        "measured_variable", "comparison_direction", "threshold", "verification_command",
+    }
+    with factory["engine"].connect() as db:
+        assert db.execute(text("SELECT count(*) FROM tensor_dev_missions")).scalar_one() == 0
 
 
 def test_project_allowlist_and_viewer_cannot_submit(factory):
@@ -208,7 +231,10 @@ def test_stale_claim_reaping_does_not_touch_another_organization(factory, monkey
     monkeypatch.setattr(tensor_missions, '_CLAIM_REAP_BOOT_AT',
                         datetime.now(timezone.utc) - timedelta(hours=1))
     r = request(factory, "POST", "/tensor/missions", 7, json={
-        "goal": "Other organization owns this isolated task", "repo": "factory-project", "runner": "native"})
+        "goal": regression_goal(
+            "Check that stale claim recovery respects organization ownership.",
+            test_stale_claim_reaping_does_not_touch_another_organization,
+        ), "repo": "factory-project", "runner": "native"})
     mid = r.json()["id"]
     claim(factory, 6)
     with factory["engine"].begin() as db:
@@ -245,7 +271,13 @@ def test_native_mission_api_remains_usable_without_factory_profile(factory,monke
     monkeypatch.setitem(tensor_missions._REPO_ALIASES, 'TensorFVM', str(ROOT))
     monkeypatch.delenv('FACTORY_PROFILE',raising=False)
     c=factory['client'];h=factory['headers']
-    created=c.post('/api/v1/tensor/missions',headers=h(2),json={'goal':'Inspect TensorFVM regression results and report actual evidence','repo':'TensorFVM','runner':'native'})
+    created = c.post('/api/v1/tensor/missions', headers=h(2), json={
+        'goal': regression_goal(
+            "Confirm that a native worker can claim a TensorFVM task without a factory profile.",
+            test_native_mission_api_remains_usable_without_factory_profile,
+        ),
+        'repo': 'TensorFVM', 'runner': 'native',
+    })
     assert created.status_code==200,created.text
     claimed=c.post('/api/v1/tensor/missions/claim',headers=h(3),json={'agent_id':'upstream-native-worker','runner':'native'})
     assert claimed.status_code==200,claimed.text

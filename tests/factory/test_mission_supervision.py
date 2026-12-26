@@ -10,6 +10,8 @@ import threading
 import pytest
 from sqlalchemy import text
 
+from mission_goals import regression_goal
+
 from services.mission_supervision import MissionSupervisor, mission_supervision_lifespan
 
 
@@ -22,7 +24,10 @@ def _supervisor(factory, **kwargs):
 def _mission(factory, *, ident=2, worker=3):
     client, headers = factory["client"], factory["headers"]
     created = client.post("/api/v1/tensor/missions", headers=headers(ident), json={
-        "goal": "Verify a bounded generic work item with inspectable evidence",
+        "goal": regression_goal(
+            "Settle each expired claim once even with concurrent supervisors.",
+            test_concurrent_supervisors_settle_each_claim_once,
+        ),
         "repo": "factory-project", "runner": "native",
     })
     assert created.status_code == 200, created.text
