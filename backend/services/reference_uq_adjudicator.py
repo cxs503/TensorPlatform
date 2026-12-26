@@ -64,6 +64,18 @@ def adjudicate(
             explanation="Non-finite threshold or reference uncertainty; finite evidence is required.",
         )
 
+    # Match the existing API coverage-factor domain (integer 1..6).
+    # Negative magnitudes and invalid factors are missing usable evidence.
+    if threshold < 0 or (u_ref is not None and u_ref < 0) or type(k) is not int or not 1 <= k <= 6:
+        return AdjudicatorResult(
+            verdict="GAP",
+            threshold=threshold,
+            u_ref=u_ref,
+            k=k,
+            effective_floor=None,
+            explanation="Nonnegative magnitudes and an integer coverage factor in [1, 6] are required.",
+        )
+
     # Rule 1: u_ref missing → GAP (never default to 0)
     if u_ref is None:
         return AdjudicatorResult(
@@ -82,6 +94,15 @@ def adjudicate(
 
     # Rule 2: effective floor = u_ref * k
     effective_floor = u_ref * k
+    if not isfinite(effective_floor):
+        return AdjudicatorResult(
+            verdict="GAP",
+            threshold=threshold,
+            u_ref=u_ref,
+            k=k,
+            effective_floor=None,
+            explanation="Uncertainty floor overflow; finite evidence is required.",
+        )
 
     # Rule 3: if floor exceeds threshold → UNACHIEVABLE
     if effective_floor > threshold:
