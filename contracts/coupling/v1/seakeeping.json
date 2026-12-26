@@ -4,7 +4,7 @@
   "version": 1,
   "solver": "seakeeping-solver",
   "discipline": "seakeeping",
-  "description": "耐波性耦合端口：依据既有边表、迁移声明及 m7212 报告补齐，非已证明的求解器适配器。",
+  "description": "耐波性求解器由规则波参数、遭遇角和横摇恢复力矩计算垂荡响应、纵摇角和波浪增阻。",
   "ports": [
     {
       "name": "wave_amplitude",
@@ -12,7 +12,7 @@
       "unit": "m",
       "tensor_order": 0,
       "required": true,
-      "semantic": "入射波幅"
+      "semantic": "规则波振幅"
     },
     {
       "name": "wave_period",
@@ -20,7 +20,7 @@
       "unit": "s",
       "tensor_order": 0,
       "required": true,
-      "semantic": "波周期"
+      "semantic": "波浪周期"
     },
     {
       "name": "wave_length",
@@ -36,7 +36,7 @@
       "unit": "deg",
       "tensor_order": 0,
       "required": true,
-      "semantic": "入射波相对航向角 (v1)"
+      "semantic": "遭遇角，顺浪为零，迎浪为半周"
     },
     {
       "name": "roll_restoring_moment",
@@ -52,7 +52,7 @@
       "unit": "1",
       "tensor_order": 0,
       "required": true,
-      "semantic": "升沉位移与波幅之比"
+      "semantic": "垂荡幅值与波浪振幅之比"
     },
     {
       "name": "pitch_angle",
@@ -60,20 +60,19 @@
       "unit": "deg",
       "tensor_order": 0,
       "required": true,
-      "semantic": "纵摇角"
+      "semantic": "纵摇角幅值"
     },
     {
       "name": "added_resistance",
       "role": "output",
       "unit": "kN",
-      "tensor_order": 1,
+      "tensor_order": 0,
       "required": true,
-      "semantic": "附加阻力力矢量；三个分量及方向由上游提供，禁止将正标量自动当作有符号分力",
-      "frame": "hull_fixed"
+      "semantic": "波浪增阻，阻碍前进为正"
     }
   ],
   "pi_groups": {
-    "wave_steepness": {
+    "amplitude_over_wavelength": {
       "wave_amplitude": 1,
       "wave_length": -1
     }

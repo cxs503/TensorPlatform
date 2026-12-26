@@ -574,13 +574,13 @@ def test_seakeeping_migration_converts_angle_units(registry_v1, registry_v2, mig
     payload_v1 = {
         "wave_amplitude": 1.5, "wave_period": 8.0, "wave_length": 99.0,
         "heading_angle": 45.0, "roll_restoring_moment": 1200.0,
-        "heave_rao": 0.9, "pitch_angle": 3.2, "added_resistance": [-12.0, 0.0, 0.0],
+        "heave_rao": 0.9, "pitch_angle": 3.2, "added_resistance": 12.0,
     }
     res = apply_migrations(payload_v1, migrations[cid]["migrations"],
                            registry_v1[cid], registry_v2[cid])
     assert res.ok, [v.to_dict() for v in res.violations]
     assert math.isclose(res.payload["heading_angle"], math.pi / 4, rel_tol=1e-15)
-    assert res.payload["added_resistance_force"] == [-12.0, 0.0, 0.0]
+    assert res.payload["added_resistance_force"] == 12.0
 
 
 def test_migration_missing_required_port_is_caught(registry_v1, registry_v2, migrations):
@@ -675,17 +675,19 @@ def test_coupling_legacy_roster_and_force_rank(registry_v1, registry_v2, frames_
     new = registry_v2["solver.seakeeping"]
     m = registry_v1["solver.manoeuvring"]
     for p in (old.port("added_resistance"), new.port("added_resistance_force"),
-              m.port("hydrodynamic_force"), m.port("sway_force")):
-        assert p.tensor_order == 1 and p.frame == "hull_fixed"
-        assert p.unit == "kN"
+              m.port("hydrodynamic_force")):
+        # Legacy wave-added resistance is a scalar magnitude, not a vector.
+        assert p.tensor_order == 0 and p.frame is None and p.unit == "kN"
+    sway = m.port("sway_force")
+    assert sway.tensor_order == 1 and sway.frame == "hull_fixed" and sway.unit == "kN"
     for registry, mapfile in ((list(registry_v1.values()), "coupling-map.v1.json"),
                               (load_registry_layers(DATA/"v1", DATA/"v2")[0], "coupling-map.v2.json")):
         check = validate_registry(registry, load_edges(DATA/mapfile), frames_graph)
         assert check.ok and check.contracts_checked == 9 and check.edges_checked == 10
 
 
-@pytest.mark.parametrize("bad_value", [12.0, [12.0], [12.0, 0.0], [12.0, 0.0, 0.0, 0.0], [[12.0, 0.0, 0.0]]])
-def test_seakeeping_migration_refuses_missing_force_direction(
+@pytest.mark.parametrize("bad_value", [[], [12.0], [12.0, 0.0], [12.0, 0.0, 0.0], [[12.0, 0.0, 0.0]]])
+def test_seakeeping_migration_refuses_non_scalar_force(
     registry_v1, registry_v2, migrations, bad_value,
 ):
     cid = "solver.seakeeping"
@@ -717,3 +719,22 @@ def test_manoeuvring_native_force_unit_vector_exchange(registry_v1, frames_graph
     assert math.isclose(convert(out.components[1], port.unit, "N"), fy, rel_tol=1e-15)
     target = registry_v1["solver.structure"].port("applied_force","input")
     assert (target.unit,target.tensor_order,target.frame)==(port.unit,port.tensor_order,port.frame)
+
+
+def test_resistance_vector_migration_refuses_finite_scalar(registry_v1, registry_v2, migrations):
+    cid = "solver.resistance"
+    payload = {
+        "advance_speed_in": 5.14, "water_density": 1025.0,
+        "kinematic_viscosity": 1.19e-6, "waterline_length": 120.0,
+        "resistance_force": 250.0, "friction_coefficient": 0.0015,
+        "wetted_area": 2100.0, "wake_speed": 4.2,
+    }
+    result = apply_migrations(payload, migrations[cid]["migrations"],
+                              registry_v1[cid], registry_v2[cid])
+    assert not result.ok
+    assert any(v.code == "MIGRATION_QUANTITY_INVALID" and v.port == "resistance_force"
+               for v in result.violations)
+    payload["resistance_force"] = [250.0, 0.0, 0.0]
+    result = apply_migrations(payload, migrations[cid]["migrations"],
+                              registry_v1[cid], registry_v2[cid])
+    assert result.ok and result.payload["resistance_force"] == [250.0, 0.0, 0.0]

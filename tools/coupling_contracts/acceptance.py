@@ -226,7 +226,7 @@ PAYLOADS_V1 = {
     "solver.seakeeping": {
         "wave_amplitude": 1.5, "wave_period": 8.0, "wave_length": 99.0,
         "heading_angle": 45.0, "roll_restoring_moment": 1200.0, "heave_rao": 0.9,
-        "pitch_angle": 3.2, "added_resistance": [-12.0, 0.0, 0.0],
+        "pitch_angle": 3.2, "added_resistance": 12.0,
     },
     "solver.propulsion": {
         "inflow_speed": 4.2, "rotation_rate": 180.0, "diameter": 4.2,

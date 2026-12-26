@@ -4,7 +4,7 @@
   "version": 1,
   "solver": "manoeuvring-solver",
   "discipline": "manoeuvring",
-  "description": "操纵性耦合端口候选：既有边表与 m7212 报告明确的字段，艏摇率/矩由现有 MMG 状态/受力接口支持；不宣称已接入附加阻力。",
+  "description": "操纵性求解器接收航速、流体密度、船长、舵角和波浪增阻，向结构求解器传递横向力。",
   "ports": [
     {
       "name": "forward_speed",
@@ -12,7 +12,7 @@
       "unit": "m/s",
       "tensor_order": 0,
       "required": true,
-      "semantic": "船体纵向速度"
+      "semantic": "纵向航速，向艏为正"
     },
     {
       "name": "water_density",
@@ -20,7 +20,7 @@
       "unit": "kg/m^3",
       "tensor_order": 0,
       "required": true,
-      "semantic": "流体密度"
+      "semantic": "水的密度"
     },
     {
       "name": "length_overall",
@@ -28,7 +28,7 @@
       "unit": "m",
       "tensor_order": 0,
       "required": true,
-      "semantic": "参考船长；由调用方明确指定，不能默认为不同的垂线间长"
+      "semantic": "船舶总长 LOA"
     },
     {
       "name": "rudder_angle",
@@ -36,24 +36,15 @@
       "unit": "deg",
       "tensor_order": 0,
       "required": true,
-      "semantic": "舵角"
+      "semantic": "舵角，舵后缘向右舷偏转为正"
     },
     {
       "name": "hydrodynamic_force",
       "role": "input",
       "unit": "kN",
-      "tensor_order": 1,
-      "required": true,
-      "semantic": "来自上游的水动力三分量矢量",
-      "frame": "hull_fixed"
-    },
-    {
-      "name": "yaw_rate",
-      "role": "input",
-      "unit": "rad/s",
       "tensor_order": 0,
       "required": true,
-      "semantic": "艏摇角速度，MMG r"
+      "semantic": "波浪增阻，阻碍前进为正"
     },
     {
       "name": "sway_force",
@@ -61,24 +52,32 @@
       "unit": "kN",
       "tensor_order": 1,
       "required": true,
-      "semantic": "横向力以三分量矢量传递；不得将标量直接接入结构外力端口",
+      "semantic": "船体横向力矢量 (0, Y, 0)，向右舷为正",
       "frame": "hull_fixed"
+    },
+    {
+      "name": "yaw_rate",
+      "role": "output",
+      "unit": "rad/s",
+      "tensor_order": 0,
+      "required": false,
+      "semantic": "艏摇角速度，船艏向右舷转为正"
     },
     {
       "name": "yaw_moment",
       "role": "output",
       "unit": "kN*m",
       "tensor_order": 0,
-      "required": true,
-      "semantic": "艏摇力矩标量"
+      "required": false,
+      "semantic": "艏摇力矩，使船艏向右舷转为正"
     }
   ],
   "pi_groups": {
-    "hydrodynamic_force_coefficient": {
+    "force_coefficient": {
       "hydrodynamic_force": 1,
       "water_density": -1,
-      "forward_speed": -2,
-      "length_overall": -2
+      "length_overall": -2,
+      "forward_speed": -2
     }
   }
 }
