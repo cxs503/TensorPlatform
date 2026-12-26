@@ -26,5 +26,7 @@ def test_producer_subprocess_never_counts_consumer_or_nonpassing_run(tmp_path, m
     path.parent.mkdir(parents=True)
     path.write_text(body + "\ndef test_c7_capability_bit_is_real_and_consistent():\n    assert False\n",
                     encoding="utf-8")
+    # Reproduce the actual repo's quiet config; report must not depend on terminal text.
+    (tmp_path / "pytest.ini").write_text("[pytest]\naddopts = -qq\n", encoding="utf-8")
     monkeypatch.setattr(producer, "REPO_ROOT", tmp_path)
     assert producer._pytest_green() == expected

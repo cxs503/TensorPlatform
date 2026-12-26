@@ -160,11 +160,13 @@ jobs:
           PYTHONPATH: .:backend
         run: TENSOR_FULL_REPLAY_DSN="$DATABASE_URL" python -m tools.audit.full_migration_postgres_ci
       - name: Generate Mission LSM evidence from current checkout
+        id: mission_lsm_evidence
         working-directory: .
         env:
           PYTHONPATH: .:backend
         run: python -m tools.m34564.gen_platform_registry
       - name: Run backend tests
+        if: ${{ success() || steps.mission_lsm_evidence.outcome == 'failure' }}
         # Tee the run: the ratchet gate below parses this log instead of
         # re-running the suite (one run, one bill). pytest's own exit code is
         # written to ../backend-pytest.rc — the Actions runner sometimes

@@ -14,9 +14,10 @@ green.  Re-running after a regression flips it back to STUB (fail-closed).
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,23 +28,31 @@ OUT = REPO_ROOT / "artifacts" / "capability_ledger" / "platform_capability_regis
 
 def _pytest_green() -> tuple[bool, int]:
     """Run the LSM formal-verification pytest gate; return (green, passed_count)."""
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest",
-         str(REPO_ROOT / "backend" / "tests" / "test_mission_lsm_formal.py"),
-         "-k", "not test_c7_capability_bit_is_real_and_consistent",
-         "-p", "no:cacheprovider", "-q"],
-        capture_output=True, text=True, cwd=str(REPO_ROOT),
-    )
-    m = re.search(r"(\d+) passed", proc.stdout)
-    passed = int(m.group(1)) if m else 0
-    print(proc.stdout, end="")
-    if proc.stderr:
-        print(proc.stderr, file=sys.stderr, end="")
-    # C7 consumes the registry; it is independently run by the full suite.
-    # A skipped or empty producer run is not positive evidence.
-    green = (proc.returncode == 0 and passed > 0
-             and not re.search(r"\d+ (?:skipped|xfailed|xpassed)", proc.stdout))
-    return green, passed
+    # Use the machine-readable report: repo addopts=-q plus CLI -q can
+    # suppress the terminal summary even when all tests actually pass.
+    with tempfile.TemporaryDirectory(prefix="mission-lsm-pytest-") as tmp:
+        report = Path(tmp) / "junit.xml"
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest",
+             str(REPO_ROOT / "backend" / "tests" / "test_mission_lsm_formal.py"),
+             "-k", "not test_c7_capability_bit_is_real_and_consistent",
+             "-p", "no:cacheprovider", "-o", "xfail_strict=true",
+             "--junitxml", str(report)],
+            capture_output=True, text=True, cwd=str(REPO_ROOT),
+        )
+        print(proc.stdout, end="")
+        if proc.stderr:
+            print(proc.stderr, file=sys.stderr, end="")
+        try:
+            cases = list(ET.parse(report).getroot().iter("testcase"))
+        except (OSError, ET.ParseError):
+            return False, 0
+        passed = sum(not any(child.tag in {"failure", "error", "skipped"}
+                             for child in case) for case in cases)
+        consumer = any("test_c7_capability_bit_is_real_and_consistent"
+                       in case.get("name", "") for case in cases)
+        green = proc.returncode == 0 and passed > 0 and passed == len(cases) and not consumer
+        return green, passed
 
 
 def main() -> None:
