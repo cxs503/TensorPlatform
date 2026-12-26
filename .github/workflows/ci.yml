@@ -212,6 +212,13 @@ jobs:
             backend-pytest.rc
           if-no-files-found: warn
 
+      - name: Platform contract-source migration compatibility
+        # Exercise the actual API package with its installed backend dependencies.
+        # Keep this mandatory even if the inherited backend ratchet fails.
+        if: always()
+        working-directory: .
+        run: python -m pytest -q tests/test_contract_sources_core_migration.py
+
   frontend:
     name: frontend
     runs-on: ubuntu-latest
