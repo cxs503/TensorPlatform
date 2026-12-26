@@ -26,6 +26,9 @@ class ScriptedHttp:
         self.urls.append(url)
         if "/check-runs?" in url:
             return {"status": 200, "json": {"check_runs": [JOB], "total_count": 1}}
+        if f"/commits/{SHA}/status?" in url:
+            return {"status": 200, "json": {"sha": SHA, "state": "pending",
+                                            "total_count": 0, "statuses": []}}
         assert f"/actions/runs?event=pull_request&head_sha={SHA}&per_page=100" in url
         return self.workflows
 
