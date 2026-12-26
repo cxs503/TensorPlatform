@@ -8,6 +8,8 @@ import sys
 import pytest
 from sqlalchemy import text
 
+from mission_goals import regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/factory'))
 from auto_acceptance import review_delivery
@@ -37,7 +39,11 @@ def approve(prompt, schema):
 
 def delivery(factory, tmp_path, *, criteria=None, summary_extra=None):
     c = factory['client']; h = factory['headers']
-    body = {'goal': 'Read source and deliver a bounded static-review report',
+    goal = regression_goal(
+        "Deliver a bounded static-review report and check rejection of damaged evidence.",
+        test_bad_evidence_is_rejected_without_model_review,
+    )
+    body = {'goal': goal,
             'repo': 'factory-project', 'runner': 'native', 'task_key': 'auto-review-test'}
     if criteria:
         body['acceptance_criteria'] = criteria

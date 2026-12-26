@@ -10,6 +10,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from mission_goals import regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = ROOT / "backend/migrations/128_mission_execution_attempts.sql"
 
@@ -23,7 +25,10 @@ def _request(factory, method, path, *, ident=1, **kwargs):
 
 def _create(factory):
     response = _request(factory, "POST", "", ident=2, json={
-        "goal": "Implement and independently verify an execution protocol change",
+        "goal": regression_goal(
+            "Preserve attempt identity through claim, heartbeat and submission.",
+            test_claim_start_heartbeat_and_submission_keep_one_execution_identity,
+        ),
         "repo": "factory-project", "runner": "native",
         "acceptance_criteria": [{
             "criterion_id": "single-active-attempt", "metric": "active_attempt_count",

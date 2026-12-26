@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from mission_goals import regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("platform_evidence", ROOT / "tools/factory/platform_evidence.py")
 evidence = importlib.util.module_from_spec(spec)
@@ -45,7 +47,10 @@ def test_targeted_claim_preserves_other_tasks_and_tenant_scope(factory):
 
     def create():
         response = client.post("/api/v1/tensor/missions", headers=headers(2), json={
-            "goal": "Read-only exploration of the selected platform", "repo": "factory-project", "runner": "native", "model": "test-model"})
+            "goal": regression_goal(
+                "Limit a read-only exploration claim to the targeted task and tenant.",
+                test_targeted_claim_preserves_other_tasks_and_tenant_scope,
+            ), "repo": "factory-project", "runner": "native", "model": "test-model"})
         assert response.status_code == 200
         return response.json()["id"]
 

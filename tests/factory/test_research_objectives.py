@@ -3,6 +3,8 @@ import json
 from sqlalchemy import text
 from api import factory_objectives
 
+from mission_goals import regression_goal
+
 
 def call(f, method, path, ident=1, **kw):
     return f['client'].request(method,'/api/v1'+path,headers=f['headers'](ident),**kw)
@@ -15,7 +17,11 @@ def setup(f, monkeypatch):
     r=call(f,'POST','/tensor/factory/agents',json={'worker_id':'researcher','role':'platform','model':'gpt-6.1-sol','user_id':3})
     assert r.status_code==200,r.text
     sid=r.json()['agent_session_id']
-    r=call(f,'POST','/tensor/missions',json={'repo':'factory-project','goal':'Repair existing solver until qualification passes',
+    goal = regression_goal(
+        "Stop further solver work only after a mechanically verified qualification.",
+        test_verified_goal_closes_without_dispatching_more_work,
+    )
+    r = call(f, 'POST', '/tensor/missions', json={'repo': 'factory-project', 'goal': goal,
         'runner':'native','model':'gpt-6.1-sol','agent_session_id':sid})
     assert r.status_code==200,r.text
     mid=r.json()['id']

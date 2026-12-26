@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
+from mission_goals import regression_goal
+
 from services.factory_profile import get_factory_profile
 
 
@@ -16,7 +18,10 @@ def call(f, method, path, ident=1, **kwargs):
 
 def running(f):
     r = call(f, 'POST', '/tensor/missions', 2, json={
-        'goal': 'Compare existing configurations and report measured evidence',
+        'goal': regression_goal(
+            "Verify and archive the original report before acknowledging completion.",
+            test_original_report_is_verified_archived_and_linked_at_completion,
+        ),
         'repo': 'factory-project', 'runner': 'native', 'model': 'test-model'})
     assert r.status_code == 200, r.text
     mid = r.json()['id']

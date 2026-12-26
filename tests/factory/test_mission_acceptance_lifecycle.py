@@ -10,6 +10,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from mission_goals import regression_goal
+
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
@@ -34,8 +36,14 @@ def test_criteria_survive_create_claim_start_complete_and_cannot_be_mutated(fact
     created = client.post(
         "/api/v1/tensor/missions",
         headers=factory["headers"](2),
-        json={"goal": "Implement a verifiable numerical feature", "repo": "TensorPlatform",
-              "acceptance_criteria": criteria},
+        json={
+            "goal": regression_goal(
+                "Keep numerical acceptance criteria immutable from submission through completion.",
+                test_criteria_survive_create_claim_start_complete_and_cannot_be_mutated,
+            ),
+            "repo": "TensorPlatform",
+            "acceptance_criteria": criteria,
+        },
     )
     assert created.status_code == 200, created.text
     mission_id = created.json()["id"]
