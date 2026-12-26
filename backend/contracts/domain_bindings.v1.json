@@ -1,0 +1,55 @@
+{
+  "contract": "domain_bindings",
+  "version": 1,
+  "owner_repo": "TensorPlatform",
+  "bindings": {
+    "benchmark.breakdown": {
+      "target": "api.domain.ship_resistance:resistance_breakdown",
+      "owner_repo": "ship-performance-platform"
+    },
+    "benchmark.friction": {
+      "target": "api.domain.ship_resistance:ittc57_cf",
+      "owner_repo": "ship-performance-platform"
+    },
+    "contracts.events.consumer": {
+      "target": "api.domain.contract_sources:EventConsumer",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.events.drift": {
+      "target": "api.domain.contract_sources:SchemaDriftError",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.events.load": {
+      "target": "api.domain.contract_sources:event_schema_contract",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.registry.checker": {
+      "target": "api.domain.contract_sources:RegistryCompletenessChecker",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.registry.load": {
+      "target": "api.domain.contract_sources:capability_registry_contract",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.tasks.consumer": {
+      "target": "api.domain.contract_sources:TaskVocabularyConsumer",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.tasks.load": {
+      "target": "api.domain.contract_sources:task_vocabulary_contract",
+      "owner_repo": "TensorPlatform"
+    },
+    "contracts.violation": {
+      "target": "api.domain.contract_sources:ContractViolation",
+      "owner_repo": "TensorPlatform"
+    },
+    "mission.transition.check": {
+      "target": "api.domain.mission_state_machine:assert_transition",
+      "owner_repo": "TensorPlatform"
+    },
+    "mission.transition.error": {
+      "target": "api.domain.mission_state_machine:InvalidTransition",
+      "owner_repo": "TensorPlatform"
+    }
+  }
+}

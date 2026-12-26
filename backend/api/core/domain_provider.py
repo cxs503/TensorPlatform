@@ -153,11 +153,21 @@ def _resolve(provider: DomainProvider) -> Any:
 
 
 def provide_domain(name: str, /, *args: Any, **kwargs: Any) -> Any:
-    """Resolve and call capability ``name``; fail closed when undeclared."""
+    """Resolve a capability. Reference bindings return the object uncalled.
+
+    A declaration with ``meta={"as_reference": True}`` exposes the target
+    itself, e.g. an exception class. Other callable targets are invoked.
+    """
     provider = _REGISTRY.get(name)
     if provider is None:
         raise DomainNotProvided(f"no capability declared under {name!r}")
     resolved = _resolve(provider)
+    # A reference binding preserves class and exception identity. Calling
+    # such a target here would instantiate it before the consumer can use it.
+    if provider.meta.get("as_reference") is True:
+        if args or kwargs:
+            raise DomainNotProvided(f"reference binding {name!r} takes no arguments")
+        return resolved
     if callable(resolved):
         return resolved(*args, **kwargs)
     if args or kwargs:

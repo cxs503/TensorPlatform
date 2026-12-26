@@ -17,17 +17,17 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from api.core.domain_bindings import bind_declared
 from api.deps import require_auth
-from api.domain.contract_sources import (
-    ContractViolation,
-    EventConsumer,
-    RegistryCompletenessChecker,
-    SchemaDriftError,
-    TaskVocabularyConsumer,
-    capability_registry_contract,
-    event_schema_contract,
-    task_vocabulary_contract,
-)
+
+ContractViolation = bind_declared("contracts.violation")
+EventConsumer = bind_declared("contracts.events.consumer")
+RegistryCompletenessChecker = bind_declared("contracts.registry.checker")
+SchemaDriftError = bind_declared("contracts.events.drift")
+TaskVocabularyConsumer = bind_declared("contracts.tasks.consumer")
+capability_registry_contract = bind_declared("contracts.registry.load")
+event_schema_contract = bind_declared("contracts.events.load")
+task_vocabulary_contract = bind_declared("contracts.tasks.load")
 
 router = APIRouter(prefix="/contract-sources", tags=["contract-sources"])
 

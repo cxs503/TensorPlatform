@@ -48,9 +48,7 @@ import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-# Use relative imports for backend modules
-from api.domain.ship_resistance import resistance_breakdown, ittc57_cf
-from api.domain.hull_geometry import PUBLISHED_GEOMETRY, axisymmetric_cb_effective
+from api.core.domain_bindings import bind_declared
 from services.benchmark_integrity import (
     check_froude_closure,
     check_displacement_closure,
@@ -58,6 +56,9 @@ from services.benchmark_integrity import (
     check_form_bands,
     PASS, WITHHELD, WARN, FAIL,
 )
+
+resistance_breakdown = bind_declared("benchmark.breakdown")
+ittc57_cf = bind_declared("benchmark.friction")
 
 # ---------------------------------------------------------------------------
 # 基准数据（v2：带 provenance 和 applicability gate）

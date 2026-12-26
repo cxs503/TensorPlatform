@@ -21,7 +21,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from api.deps import require_auth
-from api.domain.tensor_common import resolved_org
 from api.tenant_access import is_admin
 from database.config import get_db
 
