@@ -39,7 +39,7 @@
           "kind": "rename",
           "port": "added_resistance",
           "to_port": "added_resistance_force",
-          "note": "v2 明确该输出是力(矢量方向另见 frame), 名字带 _force"
+          "note": "v2 明确该输出为波浪增阻的标量力值，阻碍前进为正；改名不将其转换为矢量"
         }
       ]
     },

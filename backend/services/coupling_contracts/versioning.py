@@ -29,6 +29,7 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 from .contract import Contract, Port, Violation
 from .dimension import DimensionError, format_dim
 from .frames import FrameError, FrameGraph
+from .quantity import QuantityError, make
 from .units import UnknownUnitError, convert, conversion_factor
 
 MIGRATION_KINDS = (
@@ -442,6 +443,16 @@ def apply_migrations(
         if not _finite(value):
             violations.append(Violation(
                 "MIGRATION_NON_FINITE", f"端口 {name!r} 值非有限: {value!r}", cid, name))
+            continue
+        # Migration must honor the same scalar/vector/tensor shape contract
+        # as normal quantity ingestion. A rename cannot create a direction.
+        try:
+            make(name, value, p.unit, frame=p.frame,
+                 tensor_order=p.tensor_order, declared_dim=p.declared_dim)
+        except (QuantityError, DimensionError, UnknownUnitError) as exc:
+            violations.append(Violation(
+                "MIGRATION_QUANTITY_INVALID",
+                f"迁移后端口 {name!r} 的量/张量声明不匹配: {exc}", cid, name))
     return MigrationResult(dict(data), tuple(applied), tuple(violations))
 
 
