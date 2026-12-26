@@ -17,28 +17,55 @@ from api.core.domain_provider import (
 _DECLARATIONS = Path(__file__).resolve().parents[2] / "contracts" / "domain_bindings.v1.json"
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """JSON's default last-write-wins rule could silently replace a guard."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DomainNotProvided(f"duplicate key {key!r} in {_DECLARATIONS.name}")
+        result[key] = value
+    return result
+
+
+def _token(value: Any) -> bool:
+    return isinstance(value, str) and bool(value) and not any(c.isspace() for c in value)
+
+
 @cache
-def _declarations() -> dict[str, dict[str, str]]:
+def _declarations(path: Path = _DECLARATIONS) -> dict[str, dict[str, str]]:
     try:
-        doc = json.loads(_DECLARATIONS.read_text(encoding="utf-8"))
+        doc = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     except (OSError, ValueError) as exc:
-        raise DomainNotProvided(f"cannot load {_DECLARATIONS.name}") from exc
+        raise DomainNotProvided(f"cannot load {path.name}") from exc
     if (
         not isinstance(doc, dict)
         or doc.get("contract") != "domain_bindings"
-        or doc.get("version") != 1
+        or type(doc.get("version")) is not int
+        or doc["version"] != 1
+        or not _token(doc.get("owner_repo"))
         or not isinstance(doc.get("bindings"), dict)
+        or not doc["bindings"]
     ):
-        raise DomainNotProvided(f"invalid {_DECLARATIONS.name}")
+        raise DomainNotProvided(f"invalid {path.name}")
+    # Validate the complete document before registering even the first name.
+    for name, spec in doc["bindings"].items():
+        if (
+            not _token(name)
+            or not isinstance(spec, dict)
+            or not _token(spec.get("owner_repo"))
+            or not _token(spec.get("target"))
+        ):
+            raise DomainNotProvided(f"invalid binding for {name!r}")
+        module, _, attr = spec["target"].partition(":")
+        if not attr.isidentifier() or not all(part.isidentifier() for part in module.split(".")):
+            raise DomainNotProvided(f"invalid target for {name!r}")
     return doc["bindings"]
 
 
 def bind_declared(name: str) -> Any:
     """Resolve a named reference, refusing an unrelated runtime registration."""
     spec = _declarations().get(name)
-    if not isinstance(spec, dict) or not all(
-        isinstance(spec.get(field), str) and spec[field] for field in ("target", "owner_repo")
-    ):
+    if spec is None:
         raise DomainNotProvided(f"missing or invalid binding for {name!r}")
     binding = {
         "target": spec["target"],
