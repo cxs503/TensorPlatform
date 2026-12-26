@@ -90,10 +90,10 @@ ADVERSARIAL_CORPUS: List[Dict[str, Any]] = [
      "desc": "k=None → default 2, floor 1.2 > 1.0 → UNACHIEVABLE"},
 
     # --- Negative thresholds ---
-    {"id": 18, "threshold": -1.0, "u_ref": 0.1, "k": 2, "expected": "UNACHIEVABLE",
-     "desc": "negative threshold, positive floor → UNACHIEVABLE"},
-    {"id": 19, "threshold": -1.0, "u_ref": -0.5, "k": 2, "expected": "PASS",
-     "desc": "negative threshold, negative floor → PASS"},
+    {"id": 18, "threshold": -1.0, "u_ref": 0.1, "k": 2, "expected": "GAP",
+     "desc": "negative acceptance magnitude is invalid → GAP"},
+    {"id": 19, "threshold": -1.0, "u_ref": -0.5, "k": 2, "expected": "GAP",
+     "desc": "negative acceptance and uncertainty magnitudes are invalid → GAP"},
 
     # --- Very small values ---
     {"id": 20, "threshold": 1e-10, "u_ref": 1e-11, "k": 2, "expected": "PASS",
@@ -143,6 +143,9 @@ class TestAdjudicatorCorpus:
                 u_ref=case["u_ref"],
                 k=k,
             )
+            if case["threshold"] < 0 or (case["u_ref"] is not None and case["u_ref"] < 0):
+                assert result.verdict == "GAP"
+                assert result.effective_floor is None
             if result.verdict == case["expected"]:
                 passed += 1
             else:
