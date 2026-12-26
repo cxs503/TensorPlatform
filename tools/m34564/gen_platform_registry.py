@@ -30,21 +30,33 @@ def _pytest_green() -> tuple[bool, int]:
     proc = subprocess.run(
         [sys.executable, "-m", "pytest",
          str(REPO_ROOT / "backend" / "tests" / "test_mission_lsm_formal.py"),
-         "-p", "no:cacheprovider"],
+         "-k", "not test_c7_capability_bit_is_real_and_consistent",
+         "-p", "no:cacheprovider", "-q"],
         capture_output=True, text=True, cwd=str(REPO_ROOT),
     )
     m = re.search(r"(\d+) passed", proc.stdout)
     passed = int(m.group(1)) if m else 0
-    return proc.returncode == 0, passed
+    print(proc.stdout, end="")
+    if proc.stderr:
+        print(proc.stderr, file=sys.stderr, end="")
+    # C7 consumes the registry; it is independently run by the full suite.
+    # A skipped or empty producer run is not positive evidence.
+    green = (proc.returncode == 0 and passed > 0
+             and not re.search(r"\d+ (?:skipped|xfailed|xpassed)", proc.stdout))
+    return green, passed
 
 
 def main() -> None:
+    green, passed = _pytest_green()
+    # The producer tests regenerate the verdict; read it only after execution.
     verdict = json.loads((LSM_DIR / "verdict.json").read_text(encoding="utf-8"))
     table = json.loads((LSM_DIR / "table.json").read_text(encoding="utf-8"))
     cov = json.loads((LSM_DIR / "coverage.json").read_text(encoding="utf-8"))
-    green, passed = _pytest_green()
 
-    all_pass = bool(verdict.get("all_pass")) and green
+    all_pass = (verdict.get("all_pass") is True and cov.get("pass") is True
+                and green and all(verdict.get(key, {}).get("pass") is True for key in (
+                    "c1_deadlock_free", "c2_illegal_transition_interception",
+                    "c3_budget_exhaustion_safe_termination", "c5_counterexample_generation")))
     level = "REAL" if all_pass else "STUB"
 
     registry = {
@@ -66,7 +78,8 @@ def main() -> None:
                 "previous_level": "STUB",
                 "level_rule": ("REAL iff tools/m34564/lsm/verdict.json all_pass "
                                "AND backend/tests/test_mission_lsm_formal.py is "
-                               "green; otherwise STUB (fail-closed)."),
+                               "producer tests (C1–C6) green; C7 validates the "
+                               "generated evidence independently; otherwise STUB (fail-closed)."),
                 "evidence": [
                     {
                         "kind": "artifact",
@@ -114,6 +127,13 @@ def main() -> None:
             }
         ],
     }
+    if OUT.exists():
+        existing = json.loads(OUT.read_text(encoding="utf-8"))
+        if existing.get("schema_version") != 1 or not isinstance(existing.get("capabilities"), list):
+            raise ValueError("incompatible platform registry schema; migration required")
+        registry["capabilities"].extend(
+            cap for cap in existing["capabilities"] if cap["id"] != "platform.mission_lsm"
+        )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
@@ -124,6 +144,8 @@ def main() -> None:
         "pytest_green": green,
         "pytest_passed": passed,
     }, ensure_ascii=False))
+    if not all_pass:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
