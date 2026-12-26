@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from services.reference_uq_adjudicator import adjudicate, AdjudicatorResult
+from services.reference_uq_adjudicator import adjudicate, AdjudicatorResult, _finite_real
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +72,15 @@ def _extract_error_entries(report_markdown: str) -> List[Dict[str, Any]]:
                     entries.append(entry)
 
     return entries
+
+
+def _json_magnitude(value: Any) -> Optional[float]:
+    """Expose unusable nonnumeric/nonfinite magnitudes as null, not JSON NaN.
+
+    Preserve finite values (including negative values for diagnosis); the
+    verdict already records their validity. The stored report is unchanged.
+    """
+    return value if type(value) in (int, float) and _finite_real(value) else None
 
 
 def scan_reports_for_unachievable(
@@ -151,8 +160,8 @@ def scan_reports_for_unachievable(
                 results.append({
                     "report_id": report_id,
                     "criterion_name": criterion_name,
-                    "threshold": threshold,
-                    "u_ref": u_ref,
+                    "threshold": _json_magnitude(threshold),
+                    "u_ref": _json_magnitude(u_ref),
                     "verdict": result.verdict,
                     "artifact_ref": artifact_ref,
                     "explanation": result.explanation,
