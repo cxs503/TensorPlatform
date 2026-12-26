@@ -80,3 +80,17 @@ def startup_identity(args, package_dir=None):
         "startup_workflow_manifest_sha256": manifest_digest,
         "manifest_error": manifest_error,
     }
+
+
+def require_live_source_identity(args, expected_digest, package_dir=None):
+    """Refuse a live cycle if the mounted Python package no longer matches startup.
+
+    This is a disk-content check, not proof of imported bytecode, a live lease,
+    or an atomic guarantee against concurrent checkout edits during a cycle.
+    An unrelated repository commit does not invalidate an unchanged package.
+    """
+    if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+        raise RuntimeError("live daemon startup source identity unavailable")
+    current = startup_identity(args, package_dir)
+    if current["startup_package_source_sha256"] != expected_digest:
+        raise RuntimeError("live daemon package source changed or unreadable; restart from verified checkout")

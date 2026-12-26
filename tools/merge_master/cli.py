@@ -243,8 +243,11 @@ def cmd_cycle(args) -> int:
 @exclusive_command
 def cmd_daemon(args) -> int:
     _guard(args)
-    from .runtime_identity import startup_identity
+    from .runtime_identity import startup_identity, require_live_source_identity
     identity = startup_identity(args)
+    source_sha256 = identity['startup_package_source_sha256']
+    if args.execute and not source_sha256:
+        raise SystemExit('refused: live daemon requires readable startup source identity')
     manifest_sha256 = identity["startup_workflow_manifest_sha256"]
     if args.execute and not manifest_sha256:
         raise SystemExit("refused: live daemon requires readable startup manifest identity")
@@ -253,6 +256,8 @@ def cmd_daemon(args) -> int:
     n = 0
     while True:
         try:
+            if args.execute:
+                require_live_source_identity(args, source_sha256)
             # The ledger caches its index. A new provider per cycle makes newly
             # accepted missions visible and avoids reusing revoked acceptance.
             env = _ledger_and_audit(args)
@@ -263,6 +268,8 @@ def cmd_daemon(args) -> int:
                     entries.append({"repo": r["repo"], "number": r["number"]})
             rec = _build_reconciler(args, env, dry_run=not args.execute,
                                     entries=entries, **policy_pin)
+            if args.execute:
+                require_live_source_identity(args, source_sha256)
             rep = rec.run_cycle(limit=args.limit)
             _write(os.path.join(args.outdir, "last_cycle.json"), rep.to_json())
             _write(hb, {"pid": os.getpid(), "cycle": rep.cycle,
