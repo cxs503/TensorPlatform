@@ -123,3 +123,61 @@ def test_distinct_repository_identity_keeps_separate_policy(tmp_path):
     assert load_required_workflows(p, ["TensorPlatform", "TensorLBM"]) == {
         "TensorPlatform": (1,), "TensorLBM": (2,),
     }
+
+
+@pytest.mark.parametrize("entry", [
+    {"repo": "B", "number": 1},
+    {"repo": "a", "number": 1},
+    {"repo": "A", "number": True},
+    {"repo": "A", "number": "1"},
+    {"repo": "A", "number": 0},
+    {"repo": "A"},
+])
+def test_execution_queue_rejects_unscoped_or_invalid_pr(tmp_path, entry):
+    from tools.merge_master import workflow_manifest as policy
+
+    manifest = tmp_path / "required.json"
+    manifest.write_text(json.dumps({"A": {"workflow_ids": [1],
+                                         "required_checks": ["test"]}, "B": [2]}))
+    workflows, jobs = policy.load_required_policy(manifest, ["A"])
+    assert "B" in workflows and "B" not in jobs
+    queue = tmp_path / "queue.json"
+    queue.write_text(json.dumps([entry]))
+    with pytest.raises(ValueError):
+        policy.validate_execution_queue(json.loads(queue.read_text()), ["A"])
+
+
+def test_execution_queue_allows_configured_prs_and_empty_queue():
+    from tools.merge_master import workflow_manifest as policy
+
+    policy.validate_execution_queue([], ["A"])
+    policy.validate_execution_queue([{"repo": "A", "number": 1},
+                                     {"repo": "B", "number": 1}], ["A", "B"])
+
+
+def test_execution_queue_rejects_duplicate_pr():
+    from tools.merge_master import workflow_manifest as policy
+
+    row = {"repo": "A", "number": 1}
+    with pytest.raises(ValueError, match="duplicate"):
+        policy.validate_execution_queue([row, dict(row)], ["A"])
+
+
+def test_live_reconciler_rejects_extra_repo_before_provider_access(tmp_path):
+    from tools.merge_master.cli import _build_reconciler, build_parser
+
+    manifest = tmp_path / "required.json"
+    manifest.write_text(json.dumps({
+        "TensorPlatform": {"workflow_ids": [1], "required_checks": ["test"]},
+        "TensorLBM": [2],
+    }))
+    queue = tmp_path / "queue.json"
+    queue.write_text(json.dumps([{"repo": "TensorLBM", "number": 1}]))
+    args = build_parser().parse_args([
+        "cycle", "--execute", "--repos", "TensorPlatform",
+        "--workflow-manifest", str(manifest), "--queue", str(queue),
+    ])
+    # No provider credentials or provider instances are supplied: this must
+    # fail at the scope guard, before the reconciler can access any provider.
+    with pytest.raises(ValueError, match="outside configured scope"):
+        _build_reconciler(args, {}, False, json.loads(queue.read_text()))

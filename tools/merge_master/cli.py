@@ -29,7 +29,7 @@ from .model import PullRequest
 from .providers import (GitHub, GitHubChecks, GitHubDiffs, GitHubMerger,
                         GitHubQueue, PlatformLedger, platform_from_env)
 from .rehearsal import RecordingLedger, RecordingMerger
-from .workflow_manifest import load_required_policy
+from .workflow_manifest import load_required_policy, validate_execution_queue
 from .execution_lock import exclusive_command
 
 DEFAULT_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts",
@@ -111,6 +111,7 @@ def _build_reconciler(args, env: Dict[str, Any], dry_run: bool,
         if manifest else (None, {}))
     if args.execute:
         _guard_job_coverage(args, required_jobs)
+        validate_execution_queue(entries, args.repos)
     gh = env["gh"]
     # A recent ledger entry is a supplement, not a replacement for live PR discovery.
     # Only an explicitly supplied snapshot selects the offline queue.
