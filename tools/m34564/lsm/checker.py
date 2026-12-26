@@ -211,7 +211,10 @@ def check_deadlock_free(g: dict[str, Any]) -> dict[str, Any]:
 # ── C2: illegal-transition interception ─────────────────────────────────────
 def check_illegal_interception(g: dict[str, Any]) -> dict[str, Any]:
     """Exhaustive 12x12 matrix: the guard accepts exactly the contract edges."""
-    from api.domain.mission_state_machine import assert_transition, InvalidTransition
+    from api.core.domain_bindings import bind_declared
+
+    assert_transition = bind_declared("mission.transition.check")
+    InvalidTransition = bind_declared("mission.transition.error")
 
     states = g["states"]
     contract_edges = {(s, t) for s, dsts in g["edges"].items() for t in dsts}
