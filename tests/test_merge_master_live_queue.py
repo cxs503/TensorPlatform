@@ -278,3 +278,19 @@ def test_ledger_rejects_malformed_linked_pr_identity(ledger_http, pr):
     with pytest.raises(RuntimeError, match="invalid linked PR identity"):
         ledger.find("TensorPlatform", 42)
     assert ledger._index is None
+
+@pytest.mark.parametrize("flag,expected", [
+    (True, True), (False, False), ("true", False), ("TRUE", False),
+    ("True", False), (1, False), (0, False), (None, False),
+    (["true"], False), ({"accepted": True}, False),
+])
+def test_live_ledger_preserves_boolean_acceptance_authority(ledger_http, flag, expected):
+    from tools.merge_master.gates import gate_acceptance
+    from tools.merge_master.model import PullRequest
+
+    rows, _, _, make = ledger_http
+    rows.append(_linked_mission(9, 42, "awaiting_pr_merge", flag))
+    record = make().find("TensorPlatform", 42)
+    assert record.accepted is expected
+    pr = PullRequest("TensorPlatform", 42, "a" * 40)
+    assert gate_acceptance(record, pr=pr).ok is expected
