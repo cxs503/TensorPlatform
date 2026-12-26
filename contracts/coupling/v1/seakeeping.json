@@ -1,0 +1,80 @@
+{
+  "schema": "coupling-contract/v1",
+  "contract_id": "solver.seakeeping",
+  "version": 1,
+  "solver": "seakeeping-solver",
+  "discipline": "seakeeping",
+  "description": "耐波性求解器由规则波参数、遭遇角和横摇恢复力矩计算垂荡响应、纵摇角和波浪增阻。",
+  "ports": [
+    {
+      "name": "wave_amplitude",
+      "role": "input",
+      "unit": "m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "规则波振幅"
+    },
+    {
+      "name": "wave_period",
+      "role": "input",
+      "unit": "s",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "波浪周期"
+    },
+    {
+      "name": "wave_length",
+      "role": "input",
+      "unit": "m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "波长"
+    },
+    {
+      "name": "heading_angle",
+      "role": "input",
+      "unit": "deg",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "遭遇角，顺浪为零，迎浪为半周"
+    },
+    {
+      "name": "roll_restoring_moment",
+      "role": "input",
+      "unit": "kN*m",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "横摇恢复力矩"
+    },
+    {
+      "name": "heave_rao",
+      "role": "output",
+      "unit": "1",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "垂荡幅值与波浪振幅之比"
+    },
+    {
+      "name": "pitch_angle",
+      "role": "output",
+      "unit": "deg",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "纵摇角幅值"
+    },
+    {
+      "name": "added_resistance",
+      "role": "output",
+      "unit": "kN",
+      "tensor_order": 0,
+      "required": true,
+      "semantic": "波浪增阻，阻碍前进为正"
+    }
+  ],
+  "pi_groups": {
+    "amplitude_over_wavelength": {
+      "wave_amplitude": 1,
+      "wave_length": -1
+    }
+  }
+}
