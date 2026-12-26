@@ -445,3 +445,42 @@ def test_c7_new_core_package_is_additive_only():
     assert imported == ["__future__", "importlib", "dataclasses", "typing"], (
         f"core 接缝只依赖标准库，实际 {imported}"
     )
+
+
+def test_single_file_layer_reports_domain_dependency(tmp_path):
+    rel = "backend/services/consumer.py"
+    _write(tmp_path / rel, "from api.domain.alpha_kernel import helper\n")
+    policy = {"surface_roots": ["backend/api/domain"], "layers": {"core": [rel]}}
+    assert dsm.iter_layer_files(tmp_path, policy) == [(rel, "core")]
+    assert dsm.scan_layers(tmp_path, policy)["edges"] == [
+        {"path": rel, "module": "api.domain.alpha_kernel", "kind": "from", "sites": 1, "lines": [1]}
+    ]
+
+
+def test_mixed_layer_roots_preserve_precedence_and_exclusions(tmp_path):
+    rel = "backend/services/consumer.py"
+    seam = "backend/services/provider.py"
+    excluded = "backend/services/excluded.py"
+    domain = "backend/api/domain/alpha.py"
+    non_python = "backend/services/notes.txt"
+    for path in (rel, excluded, domain, non_python):
+        _write(tmp_path / path, "import api.domain.alpha\n")
+    _write(tmp_path / seam, "from api.core.domain_provider import provide_domain\n")
+    policy = {
+        "surface_roots": ["backend/api/domain"],
+        "layer_exclude": [excluded],
+        "layers": {"core": [rel, excluded, domain, non_python, "absent.py"],
+                   "route": ["backend/services", "backend/api/domain"]},
+    }
+    assert dsm.iter_layer_files(tmp_path, policy) == [(rel, "core"), (seam, "route")]
+    result = dsm.scan_layers(tmp_path, policy)
+    assert result["provider_seam_files"] == [seam]
+    assert [edge["path"] for edge in result["edges"]] == [rel]
+
+
+def test_directory_only_policy_still_reports_existing_edge(tmp_path):
+    rel = "backend/services/consumer.py"
+    _write(tmp_path / rel, "import api.domain.alpha\n")
+    policy = {"surface_roots": ["backend/api/domain"], "layers": {"core": ["backend/services"]}}
+    assert dsm.iter_layer_files(tmp_path, policy) == [(rel, "core")]
+    assert [edge["path"] for edge in dsm.scan_layers(tmp_path, policy)["edges"]] == [rel]

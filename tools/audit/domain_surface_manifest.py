@@ -153,9 +153,12 @@ def iter_layer_files(root: Path, policy: dict) -> list[tuple[str, str]]:
     for layer, paths in policy.get("layers", {}).items():
         for rel_root in paths:
             d = root / rel_root
-            if not d.is_dir():
+            if d.is_file():
+                candidates = [d]
+            elif d.is_dir():
+                candidates = sorted(d.rglob("*.py"))
+            else:
                 continue
-            candidates = [d] if d.is_file() else sorted(d.rglob("*.py"))
             for p in candidates:
                 if not p.is_file() or p.suffix != ".py":
                     continue
