@@ -17,6 +17,16 @@ from typing import Any, Dict, List, Optional, Tuple
 GENESIS = "0" * 64
 
 
+def _unique_object(pairs):
+    """Reject duplicate JSON keys, including nested payload objects."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate audit object key")
+        result[key] = value
+    return result
+
+
 def _canon(payload: Any) -> str:
     return json.dumps(payload, sort_keys=True, ensure_ascii=False,
                       separators=(",", ":"))
@@ -76,7 +86,7 @@ class AuditLog:
             for line in fh:
                 line = line.strip()
                 if line:
-                    out.append(json.loads(line))
+                    out.append(json.loads(line, object_pairs_hook=_unique_object))
         return out
 
     @property
@@ -107,12 +117,12 @@ def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:
                 first_bad = {"line": i, "reason": "unterminated_record"}
                 break
             try:
-                rec = json.loads(raw.decode("utf-8"))
+                rec = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
                 if (not isinstance(rec, dict)
                         or type(rec.get("seq")) is not int
                         or not isinstance(rec.get("ts"), str)
                         or not isinstance(rec.get("kind"), str)
-                        or "payload" not in rec):
+                        or set(rec) != {"seq", "ts", "kind", "payload", "prev", "hash"}):
                     raise ValueError("invalid record")
                 want = _digest(prev, rec["seq"], rec["ts"], rec["kind"],
                                rec["payload"])
