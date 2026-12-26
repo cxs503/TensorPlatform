@@ -1079,3 +1079,27 @@ def test_g1_link_identity(field, value, expected):
     assert result.ok is expected
     if not expected:
         assert result.evidence["reason"] in (Reason.ACCEPTANCE_MISSING, Reason.NO_MISSION)
+
+
+@pytest.mark.parametrize("raw", [b'{"writeback_pending":', b'null', b'[]', b'42'])
+def test_damaged_durable_state_is_not_fresh_state(tmp_path, raw):
+    path = tmp_path / "state.json"
+    path.write_bytes(raw)
+    rec = Reconciler.__new__(Reconciler)
+    rec.state_path = str(path)
+    with pytest.raises(ValueError):
+        rec._load_state()
+    assert path.read_bytes() == raw
+
+
+def test_missing_state_is_fresh_but_valid_receipt_is_preserved(tmp_path):
+    path = tmp_path / "state.json"
+    rec = Reconciler.__new__(Reconciler)
+    rec.state_path = str(path)
+    assert rec._load_state() == {}
+    receipt = {"writeback_pending": {"TensorPlatform#1": {"sha": "a" * 40}},
+               "live_window_cursor_execute": "TensorPlatform#1"}
+    raw = json.dumps(receipt).encode("utf-8")
+    path.write_bytes(raw)
+    assert rec._load_state() == receipt
+    assert path.read_bytes() == raw
