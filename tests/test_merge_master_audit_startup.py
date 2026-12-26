@@ -70,3 +70,39 @@ def test_new_or_empty_log_starts_at_genesis(tmp_path, exists):
     assert log.head == (0, GENESIS)
     assert log.append("cycle_start", {})["seq"] == 1
     assert verify(str(path))["ok"] is True
+
+
+def test_live_boundary_lexicon_content_drift(tmp_path):
+    from types import SimpleNamespace
+    from tools.merge_master.runtime_identity import (
+        boundary_policy_identity, require_live_boundary_identity,
+    )
+
+    path = tmp_path / "lexicon.json"
+    path.write_text(json.dumps({"schema": "tp.boundary.pr_gate_lexicon/v1",
+                                "version": "first"}), encoding="utf-8")
+    args = SimpleNamespace(lexicon=str(path))
+    pinned = boundary_policy_identity(args)
+    require_live_boundary_identity(args, pinned)
+    path.write_text(json.dumps({"schema": "tp.boundary.pr_gate_lexicon/v1",
+                                "version": "second"}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="boundary policy changed"):
+        require_live_boundary_identity(args, pinned)
+    path.unlink()
+    with pytest.raises(RuntimeError, match="boundary policy identity unavailable"):
+        require_live_boundary_identity(args, pinned)
+
+
+def test_boundary_scanner_bytes_are_part_of_identity(tmp_path):
+    import hashlib
+    from tools.merge_master.runtime_identity import _boundary_policy_digest
+
+    source = tmp_path / "scan.py"
+    source.write_bytes(b"verdict = 'FAIL'\n")
+    lexicon_sha = hashlib.sha256(b"policy").hexdigest()
+    initial = _boundary_policy_digest(source, lexicon_sha)
+    assert initial == _boundary_policy_digest(source, lexicon_sha)
+    source.write_bytes(b"verdict = 'PASS'\n")
+    assert initial != _boundary_policy_digest(source, lexicon_sha)
+    with pytest.raises(ValueError):
+        _boundary_policy_digest(source, "")
