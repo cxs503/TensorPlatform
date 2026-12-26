@@ -13,6 +13,7 @@ All domain semantics are injected via API payloads / external artifacts.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from typing import Optional
 
 
@@ -51,6 +52,18 @@ def adjudicate(
     Returns:
         AdjudicatorResult with verdict and explanation.
     """
+    # NaN compares false in both directions; infinities are not evidence.
+    # Never let a non-finite input reach the feasibility comparison.
+    if not isfinite(threshold) or (u_ref is not None and not isfinite(u_ref)):
+        return AdjudicatorResult(
+            verdict="GAP",
+            threshold=threshold,
+            u_ref=u_ref,
+            k=k,
+            effective_floor=None,
+            explanation="Non-finite threshold or reference uncertainty; finite evidence is required.",
+        )
+
     # Rule 1: u_ref missing → GAP (never default to 0)
     if u_ref is None:
         return AdjudicatorResult(
