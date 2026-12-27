@@ -238,6 +238,9 @@ def gate_conflict(pr: PullRequest) -> GateOutcome:
     if pr.state == "closed":
         return GateOutcome(G4, False, "PR 已关闭未合并",
                            {"reason": Reason.PR_CLOSED})
+    if pr.state != "open":
+        return GateOutcome(G4, False, "PR 状态未明确为 open",
+                           {"state": pr.state, "reason": Reason.CONFLICT})
     if pr.mergeable is False or (pr.mergeable_state or "") in (
             "dirty", "conflicting"):
         return GateOutcome(G4, False,

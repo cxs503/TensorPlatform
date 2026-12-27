@@ -24,7 +24,7 @@ import urllib.request
 from urllib.parse import quote
 from typing import Any, Dict, List, Optional, Protocol, Sequence
 
-from .model import MissionRecord, PullRequest
+from .model import MissionRecord, PullRequest, github_mergeable_state
 from .workflow_manifest import missing_workflows
 
 
@@ -341,10 +341,10 @@ class GitHubQueue:
             repo=repo, number=int(d["number"]),
             head_sha=((d.get("head") or {}).get("sha") or ""),
             branch=((d.get("head") or {}).get("ref") or ""),
-            state=str(d.get("state") or "open"),
+            state=str(d.get("state") or ""),
             merged=bool(d.get("merged") or d.get("merged_at")),
             mergeable=d.get("mergeable"),
-            mergeable_state=str(d.get("mergeable_state") or ""),
+            mergeable_state=github_mergeable_state(d),
             base_ref=((d.get("base") or {}).get("ref") or "main"),
             base_sha=((d.get("base") or {}).get("sha") or ""),
             title=str(d.get("title") or "")[:120],

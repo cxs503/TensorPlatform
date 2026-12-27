@@ -36,6 +36,21 @@ ACTION_LEAVE = "LEAVE"
 ACTION_SKIP = "SKIP"
 
 
+def github_mergeable_state(data: Dict[str, Any]) -> str:
+    """Preserve explicit draft evidence before interpreting the merge oracle.
+
+    The REST mergeable boolean only describes conflicts. Missing or malformed
+    draft evidence must not become an eligible recommendation, even if the
+    reported mergeable_state is clean. The live PUT preflight still rechecks.
+    """
+    if data.get("draft") is True:
+        return "draft"
+    if data.get("draft") is not False:
+        return "unknown"
+    state = data.get("mergeable_state")
+    return state if isinstance(state, str) else ""
+
+
 @dataclass
 class PullRequest:
     repo: str

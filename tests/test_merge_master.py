@@ -1119,3 +1119,39 @@ def test_valid_check_names_preserve_policy(name, required, conclusion, ok):
                               "status": "completed", "conclusion": conclusion}],
                             head_sha="a"*40, required_checks=required)
     assert result.ok is ok
+
+
+@pytest.mark.parametrize("draft_fields,expected", [
+    ({"draft": False}, True),
+    ({"draft": True}, False),
+    ({}, False),
+    ({"draft": None}, False),
+    ({"draft": "false"}, False),
+    ({"draft": 0}, False),
+])
+def test_live_queue_draft_evidence_cannot_inherit_clean_oracle(draft_fields, expected):
+    from tools.merge_master.providers import GitHubQueue
+    from tools.merge_master.model import github_mergeable_state
+
+    data = {"number": 42, "state": "open", "mergeable": True,
+            "mergeable_state": "clean", "head": {"sha": "a" * 40},
+            "base": {"sha": "b" * 40, "ref": "main"}, **draft_fields}
+    # Exercise the actual pure decoder and queue parser, without network mocks.
+    pr = GitHubQueue(None, [REPO])._mk(REPO, data)
+    assert pr.mergeable_state == github_mergeable_state(data)
+    assert G.gate_conflict(pr).ok is expected
+
+
+@pytest.mark.parametrize("state", ["", "unknown", "pending", "OPEN"])
+def test_non_open_pr_state_cannot_inherit_clean_oracle(state):
+    pr = mk_pr(42, state=state)
+    assert not G.gate_conflict(pr).ok
+
+
+def test_live_queue_missing_state_is_not_open():
+    from tools.merge_master.providers import GitHubQueue
+    data = {"number": 42, "draft": False, "mergeable": True,
+            "mergeable_state": "clean", "head": {"sha": "a" * 40},
+            "base": {"sha": "b" * 40, "ref": "main"}}
+    pr = GitHubQueue(None, [REPO])._mk(REPO, data)
+    assert not G.gate_conflict(pr).ok
