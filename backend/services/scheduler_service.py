@@ -232,21 +232,39 @@ class SchedulerService:
             self._save_locked()
             return True
 
+    def _claim_locked(self, schedule_id: str) -> tuple[Optional[TaskExecution], Optional[str]]:
+        """Atomically reserve a schedule for one execution.
+
+        Must be called with ``self._lock`` held.  The running-set reservation
+        happens in the *same* critical section as the caller's dispatch
+        decision, so two concurrent callers can never both claim the same
+        schedule: a running (or just-dispatched) task is never dispatched
+        twice.  Returns ``(execution, None)`` on success or
+        ``(None, error_message)`` when the claim is refused.
+        """
+        schedule = self.schedules.get(schedule_id)
+        if not schedule:
+            return None, "Schedule not found"
+        if schedule_id in self._running:
+            return None, "任务正在执行，请等待当前执行完成"
+        execution = TaskExecution(schedule_id)
+        execution.status = TaskStatus.RUNNING
+        execution.start_time = _now().isoformat()
+        self.executions.setdefault(schedule_id, []).append(execution)
+        self.executions[schedule_id] = self.executions[schedule_id][-MAX_EXECUTION_HISTORY:]
+        self._running.add(schedule_id)
+        self._save_locked()
+        return execution, None
+
+    def _start_execution(self, schedule_id: str, execution: TaskExecution) -> None:
+        threading.Thread(target=self._run_execution, args=(schedule_id, execution), daemon=True).start()
+
     def trigger_schedule(self, schedule_id: str) -> Dict[str, Any]:
         with self._lock:
-            schedule = self.schedules.get(schedule_id)
-            if not schedule:
-                return {"error": "Schedule not found"}
-            if schedule_id in self._running:
-                return {"error": "任务正在执行，请等待当前执行完成"}
-            execution = TaskExecution(schedule_id)
-            execution.status = TaskStatus.RUNNING
-            execution.start_time = _now().isoformat()
-            self.executions.setdefault(schedule_id, []).append(execution)
-            self.executions[schedule_id] = self.executions[schedule_id][-MAX_EXECUTION_HISTORY:]
-            self._running.add(schedule_id)
-            self._save_locked()
-        threading.Thread(target=self._run_execution, args=(schedule_id, execution), daemon=True).start()
+            execution, error = self._claim_locked(schedule_id)
+        if error is not None:
+            return {"error": error}
+        self._start_execution(schedule_id, execution)
         return execution.to_dict()
 
     # Backward-compatible name used by the existing API.
@@ -327,21 +345,31 @@ class SchedulerService:
             return [record.to_dict() for record in records[-max(1, min(limit, MAX_EXECUTION_HISTORY)):]][::-1]
 
     def dispatch_due_schedules(self) -> int:
+        """Dispatch every due schedule exactly once, race-free.
+
+        Due-detection and the running-set reservation happen in one critical
+        section (via :meth:`_claim_locked`).  The previous implementation
+        collected the due list under the lock but triggered outside it, so a
+        stale due-list could re-claim a schedule that a concurrent caller had
+        already dispatched and finished — a running task dispatched twice.
+        Returns the number of executions actually started.
+        """
         now = _now()
-        due: list[str] = []
+        claimed: list[tuple[str, TaskExecution]] = []
         with self._lock:
             for schedule in self.schedules.values():
                 if not schedule.enabled or schedule.id in self._running or not schedule.next_run:
                     continue
                 try:
                     if datetime.fromisoformat(schedule.next_run) <= now:
-                        due.append(schedule.id)
+                        execution, error = self._claim_locked(schedule.id)
+                        if error is None:
+                            claimed.append((schedule.id, execution))
                 except ValueError:
                     schedule.next_run = schedule._calculate_next_run()
-            self._save_locked()
-        for schedule_id in due:
-            self.trigger_schedule(schedule_id)
-        return len(due)
+        for schedule_id, execution in claimed:
+            self._start_execution(schedule_id, execution)
+        return len(claimed)
 
 
 _scheduler_service: Optional[SchedulerService] = None
