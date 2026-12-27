@@ -367,3 +367,33 @@ def test_valid_serialized_denial_is_not_hidden(ledger_http):
     rows.extend([newer, _linked_mission(3, 42, "succeeded", True)])
     record = make(page=1).find("TensorPlatform", 42)
     assert record.mission_id == 9 and not record.accepted
+
+
+@pytest.mark.parametrize("raw", [
+    '{"accepted":false,"accepted":true,"pr_gate":{"pr":42}}',
+    '{"pr_gate":{"pr":42},"pr_gate":{}}',
+    '{"pr_gate":{"pr":42,"pr":43}}',
+    '{"pr_gate":{"repo":"TensorPlatform","repo":"TensorPhysics","pr":42}}',
+    '{"decided_by":"","decided_by":"reviewer","pr_gate":{"pr":42}}',
+])
+def test_duplicate_serialized_keys_cannot_override_ledger_evidence(ledger_http, raw):
+    rows, _, _, make = ledger_http
+    rows.extend([
+        {"id": 9, "repo": "TensorPlatform", "status": "revoked", "result": raw},
+        _linked_mission(3, 42, "succeeded", True),
+    ])
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="invalid mission result JSON"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None
+
+
+def test_distinct_nested_json_objects_may_reuse_key_names(ledger_http):
+    import json
+    rows, _, _, make = ledger_http
+    newer = _linked_mission(9, 42, "revoked", False)
+    newer["result"]["evidence"] = {"pr": 42}
+    newer["result"] = json.dumps(newer["result"])
+    rows.extend([newer, _linked_mission(3, 42, "succeeded", True)])
+    rec = make(page=1).find("TensorPlatform", 42)
+    assert rec.mission_id == 9 and not rec.accepted

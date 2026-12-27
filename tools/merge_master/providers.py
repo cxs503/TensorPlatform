@@ -593,6 +593,15 @@ class PlatformLedger:
         return primary or linked or ""
 
     @staticmethod
+    def _unique_json_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate mission JSON key")
+            result[key] = value
+        return result
+
+    @staticmethod
     def _result_and_gate(row: Dict[str, Any]):
         """Decode acceptance evidence without hiding a newer unreadable record."""
         res = row.get("result")
@@ -600,7 +609,7 @@ class PlatformLedger:
             res = {}
         if isinstance(res, str):
             try:
-                res = json.loads(res)
+                res = json.loads(res, object_pairs_hook=PlatformLedger._unique_json_object)
             except ValueError:
                 raise RuntimeError("invalid mission result JSON") from None
         if not isinstance(res, dict):
