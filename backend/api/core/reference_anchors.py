@@ -14,7 +14,6 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from api.deps import require_auth
-from api.domain.tensor_common import resolved_org
 from database.config import get_db
 from models.reference_anchors import ReferenceAnchor
 from schemas.reference_anchors import (

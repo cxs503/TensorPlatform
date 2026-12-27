@@ -446,7 +446,7 @@ app.include_router(tensor.router, prefix="/api/v1")
 
 # ── m34265: Reference Anchors (uncertainty floor gate) ─────────────────────
 try:  # pragma: no cover - 环境相关
-    from api.domain.reference_anchors import router as _ref_anchors_router
+    from api.core.reference_anchors import router as _ref_anchors_router
     app.include_router(_ref_anchors_router, prefix="/api/v1")
     logger.info("reference-anchors API mounted at /api/v1/reference-anchors")
 except Exception:  # pragma: no cover

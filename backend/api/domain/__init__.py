@@ -3,10 +3,12 @@ from importlib import import_module
 import sys as _sys
 
 from api.core import contract_sources as contract_sources
+from api.core import reference_anchors as reference_anchors
 
 # Compatibility for existing imports and persisted v1 provider targets.
 # There is one implementation, now owned by the platform core.
 _sys.modules[__name__ + ".contract_sources"] = contract_sources
+_sys.modules[__name__ + ".reference_anchors"] = reference_anchors
 
 __all__ = [
     "data_router",
