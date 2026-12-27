@@ -296,7 +296,8 @@ class TestDomainWordScan:
             "backend/schemas/reference_anchors.py",
             "backend/services/reference_uq_adjudicator.py",
             "backend/services/reference_uq_retrospective.py",
-            "backend/api/domain/reference_anchors.py",
+            # The platform implementation moved to api.core in #1666.
+            "backend/api/core/reference_anchors.py",
         ]
 
         # Resolve the checkout containing this test, not an agent's workspace.
