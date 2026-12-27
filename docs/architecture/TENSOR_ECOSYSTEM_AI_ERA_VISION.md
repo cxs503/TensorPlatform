@@ -2,7 +2,7 @@
 
 **Vision 2.0:** [Strategic entry point](../../VISION.md) · [Principles](../../PRINCIPLES.md) · [World-model theory](../../WORLD_MODEL_THEORY.md) · [Research roadmap](../../RESEARCH_ROADMAP.md)
 
-The strategic entry point extends the north star; this existing document remains the detailed boundary contract and stable link for all repositories. No domain responsibilities are narrowed or transferred.
+The strategic entry point clarifies recursive holistic cognition (autonomous whole formation and relations that may become new wholes) as a research aim, not a mandatory masked-prediction architecture. Prediction, contrast, reconstruction, composition and other mechanisms are alternatives subject to evidence. The strategic entry point extends the north star; this existing document remains the detailed boundary contract and stable link for all repositories. No domain responsibilities are narrowed or transferred.
 
 **Status:** strategic north star and repository-boundary contract  
 **Audience:** maintainers, contributors, autonomous coding agents, domain agents, and future project owners  

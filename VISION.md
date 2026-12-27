@@ -10,19 +10,23 @@
 
 Tensor retains its AI-era infrastructure mission: agents discover and compose capabilities, build missing tools, coordinate complex work, evaluate outcomes and preserve knowledge. Science and engineering are the first rigorous proving grounds, not the outer boundary. Creative work, education, humanities and other domains retain their own methods and evaluators.
 
-## World learning / 世界认知
+## World learning / 世界认知：递归整体认知优先
 
 Text, images, audio, video, geometry, equations, fields, tensors, graphs, time series, programs, actions, experimental and numerical records, and derived knowledge are different forms of observation. This is an extensible research framing, not a claim that all data types are currently supported or that all sources are equally trustworthy.
 
-A label is an observation occupying a target role rather than an intrinsically different kind of data. In the conditional prediction formulation, supervised learning fixes the label as the prediction target; autoregression fixes a causal ordering; within-modality and cross-modality masks differ in selection rather than in their abstract prediction objective. We aspire to learn relationships across arbitrary available observation subsets rather than fixing tasks in advance.
+**Core research direction: recursive holistic cognition (RHC, working name).** Observe the world, infer coherent wholes, infer relationships among wholes, and let wholes plus their relationships become new wholes. Newly formed wholes can participate in further association, revision, decomposition and composition. A relationship can itself be an object of cognition; the resulting structure may overlap, cross scales and form networks rather than a fixed tree. Objects, states, events, processes, concepts and candidate laws are possible wholes; their grouping is not presumed given.
 
-我们研究从观测关系中自主形成事件整体、概念与规律；将已形成的知识作为更高层次观测，递归组织、组合和修正；继承已有模型，在新经验中积累认知。上述自主形成、递归组织、持续认知增益是待证伪的研究假设。关联不等于因果，模型输出不等于科学真理。
+**核心不是遮蔽预测，而是整体的认知与关联的递归发生。** 从任意观测中自主形成整体，整体之间发生关联，关联及参与关联的整体又可形成新的整体；已有整体可被新观测修正、拆分和重新组织。认知的递归不预设模态、固定层数、固定类别或唯一树形结构。整体不是简单的拼接、聚类编号或全局向量。
+
+Masked and unmasked prediction, contrastive learning, generative reconstruction, temporal coherence, abstraction/compression, relational composition, interventions and active exploration are candidate means, not the definition of cognition or mandatory steps. In conditional prediction, supervision can fix the label as target and autoregression can fix ordering; these are illustrative special cases of that framework, not a reduction of all learning to masking. Methods may be replaced when evidence favors alternatives. No single loss or architecture is privileged by this vision.
+
+整体形成、递归组合、跨情境抽象及持续认知增益是待证伪的研究假设。关联不等于因果，整体表征不等于真实世界，模型输出不等于科学真理。
 
 ## The scientific intelligence loop / 科学智能闭环
 
 ```text
 Question / goal -> authorized agents -> experiment / numerical solver
- -> governed observations and provenance -> world-model learning
+ -> governed observations and provenance -> whole/relationship learning and recursion
  -> prediction / hypothesis / proposed tool improvement
  -> independent physical and engineering evaluation
  -> governed knowledge + approved model/tool release -> next question
@@ -44,4 +48,4 @@ The accountable maintainer approves strategic changes through PRs. Other reposit
 
 ## Success
 
-Measure durable verified capability, learning and transfer efficiency, physical correctness and calibration, reproducible independent evidence, effective total cost, recovery, knowledge reuse, and domain-neutral composability—not parameter count, modality count, PR volume or agent count. Universal cognition, general autonomous discovery and deployment readiness are aspirations, not achievements.
+Measure autonomous whole formation, novel relational composition, revision and retention alongside durable verified capability, learning and transfer efficiency, physical correctness and calibration, reproducible independent evidence, effective total cost, recovery, knowledge reuse, and domain-neutral composability—not parameter count, modality count, PR volume or agent count. Universal cognition, general autonomous discovery and deployment readiness are aspirations, not achievements.
