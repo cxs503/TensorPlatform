@@ -665,6 +665,7 @@ class PlatformLedger:
     def _scan_index(self) -> Dict[str, Any]:
         idx: Dict[str, Any] = {}
         latest_running: Dict[tuple, int] = {}
+        unresolved_repo_prs: Dict[int, int] = {}
         snapshot_total = None
         previous_id = None
         for p in range(self.max_pages):
@@ -696,8 +697,6 @@ class PlatformLedger:
                 if pr is None or (isinstance(pr, str) and pr == ""):
                     continue
                 repo = self._linked_repo(row, gate)
-                if not repo:
-                    continue
                 # GitHub repository names are case-insensitive; decimal PR
                 # strings and integer PR numbers identify the same PR. Index
                 # both consistently so a newer denial cannot be hidden by an alias.
@@ -706,6 +705,13 @@ class PlatformLedger:
                              isinstance(pr, str) and re.fullmatch(r"[0-9]+", pr)) or
                         int(pr) <= 0):
                     raise RuntimeError("invalid linked PR identity")
+                if not repo:
+                    # A linked PR without a repository may be a newer denial.
+                    # Do not guess the repo or discard it. Quarantine only the
+                    # matching PR number, until a newer known record supersedes it.
+                    unresolved_repo_prs[int(pr)] = max(
+                        row["id"], unresolved_repo_prs.get(int(pr), 0))
+                    continue
                 key = "%s#%d" % (repo.lower(), int(pr))
                 rec = self._record(row)
                 # API orders by id DESC. Never let an older accepted task
@@ -722,6 +728,7 @@ class PlatformLedger:
             if len(items) < self.page:
                 break
         idx["__running__"] = latest_running
+        idx["__unresolved_repo_prs__"] = unresolved_repo_prs
         return idx
 
     def index(self) -> Dict[str, Any]:
@@ -730,7 +737,12 @@ class PlatformLedger:
         return self._index
 
     def find(self, repo: str, pr: int) -> Optional[MissionRecord]:
-        return self.index().get("%s#%d" % (repo.lower(), int(pr)))
+        idx = self.index()
+        rec = idx.get("%s#%d" % (repo.lower(), int(pr)))
+        unresolved = idx["__unresolved_repo_prs__"].get(int(pr), 0)
+        if unresolved and (rec is None or unresolved >= rec.mission_id):
+            raise RuntimeError("unresolved linked repository identity")
+        return rec
 
     def find_fresh(self, repo: str, pr: int) -> Optional[MissionRecord]:
         """Rebuild the authoritative index before an irreversible action."""
