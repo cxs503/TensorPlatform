@@ -1,5 +1,9 @@
 # Tensor Ecosystem: Vision for the AI Era
 
+**Vision 2.0:** [Strategic entry point](../../VISION.md) · [Principles](../../PRINCIPLES.md) · [World-model theory](../../WORLD_MODEL_THEORY.md) · [Research roadmap](../../RESEARCH_ROADMAP.md)
+
+The strategic entry point extends the north star; this existing document remains the detailed boundary contract and stable link for all repositories. No domain responsibilities are narrowed or transferred.
+
 **Status:** strategic north star and repository-boundary contract  
 **Audience:** maintainers, contributors, autonomous coding agents, domain agents, and future project owners  
 **Scope:** the entire Tensor ecosystem, not only TensorPlatform or scientific computing

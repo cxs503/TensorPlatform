@@ -2,6 +2,8 @@
 
 TensorPlatform is the **general-purpose AI-era infrastructure layer** for the Tensor ecosystem: shared runtime and integration primitives that let agents discover and compose capabilities, coordinate work, persist task state, use governed tools and resources, and preserve auditable artifacts. Scientific computing is a major first domain, not the boundary of the platform.
 
+**Tensor Vision 2.0 (strategic entry point):** [Vision](VISION.md) · [Principles](PRINCIPLES.md) · [World-model theory](WORLD_MODEL_THEORY.md) · [Research roadmap](RESEARCH_ROADMAP.md).
+
 **Canonical Tensor ecosystem vision and repository boundaries:** [Tensor Ecosystem: Vision for the AI Era](docs/architecture/TENSOR_ECOSYSTEM_AI_ERA_VISION.md). This is the strategic reference for maintainers and autonomous development agents across Tensor repositories.
 
 **System-wide science/engineering overview:** [Tensor Ecosystem System Overview](https://github.com/cxs503/TensorPhysics/blob/main/docs/SYSTEM_OVERVIEW.md) — architecture, repository boundaries, shared contracts, end-to-end workflow and icebreaker application roadmap.
