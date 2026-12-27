@@ -294,3 +294,37 @@ def test_live_ledger_preserves_boolean_acceptance_authority(ledger_http, flag, e
     assert record.accepted is expected
     pr = PullRequest("TensorPlatform", 42, "a" * 40)
     assert gate_acceptance(record, pr=pr).ok is expected
+
+
+@pytest.mark.parametrize("row_repo,gate_repo", [
+    ("TensorPlatform", "TensorPhysics"),
+    ("TensorPhysics", "TensorPlatform"),
+    (True, "TensorPlatform"),
+    ("TensorPlatform", 7),
+    (" ", "TensorPlatform"),
+])
+def test_record_rejects_ambiguous_repository_identity(row_repo, gate_repo):
+    from tools.merge_master.providers import PlatformLedger
+
+    row = _linked_mission(9, 42, "revoked", False)
+    row["repo"] = row_repo
+    row["result"]["pr_gate"]["repo"] = gate_repo
+    with pytest.raises(RuntimeError, match="linked repositor"):
+        PlatformLedger._record(row)
+
+
+@pytest.mark.parametrize("row_repo,gate_repo", [
+    ("TensorPlatform", "tensorplatform"),
+    ("TensorPlatform", None),
+    (None, "TensorPlatform"),
+])
+def test_record_preserves_unambiguous_repository_identity(row_repo, gate_repo):
+    from tools.merge_master.providers import PlatformLedger
+
+    row = _linked_mission(9, 42, "awaiting_pr_merge", True)
+    row["repo"] = row_repo
+    row["result"]["pr_gate"]["repo"] = gate_repo
+    record = PlatformLedger._record(row)
+    assert record.repo.casefold() == "tensorplatform"
+    assert record.pr_number == 42
+    assert record.accepted is True

@@ -577,6 +577,22 @@ class PlatformLedger:
 
     # -- 索引 -------------------------------------------------------------
     @staticmethod
+    def _linked_repo(row: Dict[str, Any], gate: Dict[str, Any]) -> str:
+        """Resolve one repository identity for indexing and acceptance.
+
+        Conflicting identities could otherwise hide a newer revocation
+        from the index of the repository named in the mission row.
+        """
+        primary, linked = row.get("repo"), gate.get("repo")
+        for name in (primary, linked):
+            if name is not None and name != "" and (
+                    not isinstance(name, str) or not name.strip()):
+                raise RuntimeError("invalid linked repository identity")
+        if primary and linked and primary.casefold() != linked.casefold():
+            raise RuntimeError("conflicting linked repository identities")
+        return primary or linked or ""
+
+    @staticmethod
     def _record(row: Dict[str, Any]) -> MissionRecord:
         res = row.get("result") or {}
         if isinstance(res, str):
@@ -609,7 +625,7 @@ class PlatformLedger:
             checks_text=str(res.get("checks") or ""),
             report_id=report_id if isinstance(report_id, int) else None,
             pr_number=(int(gate["pr"]) if gate.get("pr") else None),
-            repo=str(row.get("repo") or gate.get("repo") or ""),
+            repo=PlatformLedger._linked_repo(row, gate),
             notes=str(res.get("decision_note") or "")[:200])
 
     def _build_index(self) -> Dict[str, Any]:
@@ -657,8 +673,11 @@ class PlatformLedger:
                     except ValueError:
                         res = {}
                 gate = res.get("pr_gate") or {}
-                pr, repo = gate.get("pr"), gate.get("repo") or row.get("repo")
-                if not pr or not repo:
+                pr = gate.get("pr")
+                if not pr:
+                    continue
+                repo = self._linked_repo(row, gate)
+                if not repo:
                     continue
                 # GitHub repository names are case-insensitive; decimal PR
                 # strings and integer PR numbers identify the same PR. Index
