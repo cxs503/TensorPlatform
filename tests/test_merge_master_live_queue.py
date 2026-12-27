@@ -328,3 +328,42 @@ def test_record_preserves_unambiguous_repository_identity(row_repo, gate_repo):
     assert record.repo.casefold() == "tensorplatform"
     assert record.pr_number == 42
     assert record.accepted is True
+
+@pytest.mark.parametrize("bad_result", [
+    '{"accepted":false,', "not-json", [], False, 0, "null",
+    '{"pr_gate":false}', {"pr_gate": []},
+])
+def test_unreadable_newer_result_cannot_expose_old_acceptance(ledger_http, bad_result):
+    rows, _, _, make = ledger_http
+    rows.extend([
+        {"id": 9, "repo": "TensorPlatform", "status": "revoked",
+         "result": bad_result},
+        _linked_mission(3, 42, "succeeded", True),
+    ])
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="invalid mission"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger._index is None
+
+    # Restore the actual newer denial and re-read it, not the old approval.
+    rows[0] = _linked_mission(9, 42, "revoked", False)
+    current = ledger.find_fresh("TensorPlatform", 42)
+    assert current.mission_id == 9 and current.accepted is False
+
+
+@pytest.mark.parametrize("empty_result", [None, "", {}, {"pr_gate": None}])
+def test_legacy_empty_unlinked_result_remains_valid(ledger_http, empty_result):
+    rows, _, _, make = ledger_http
+    rows.extend([{"id": 9, "result": empty_result},
+                 _linked_mission(3, 42, "succeeded", True)])
+    assert make(page=1).find("TensorPlatform", 42).mission_id == 3
+
+
+def test_valid_serialized_denial_is_not_hidden(ledger_http):
+    import json
+    rows, _, _, make = ledger_http
+    newer = _linked_mission(9, 42, "revoked", False)
+    newer["result"] = json.dumps(newer["result"])
+    rows.extend([newer, _linked_mission(3, 42, "succeeded", True)])
+    record = make(page=1).find("TensorPlatform", 42)
+    assert record.mission_id == 9 and not record.accepted

@@ -593,14 +593,28 @@ class PlatformLedger:
         return primary or linked or ""
 
     @staticmethod
-    def _record(row: Dict[str, Any]) -> MissionRecord:
-        res = row.get("result") or {}
+    def _result_and_gate(row: Dict[str, Any]):
+        """Decode acceptance evidence without hiding a newer unreadable record."""
+        res = row.get("result")
+        if res is None or res == "":
+            res = {}
         if isinstance(res, str):
             try:
                 res = json.loads(res)
             except ValueError:
-                res = {}
-        gate = res.get("pr_gate") or {}
+                raise RuntimeError("invalid mission result JSON") from None
+        if not isinstance(res, dict):
+            raise RuntimeError("invalid mission result object")
+        gate = res.get("pr_gate")
+        if gate is None or gate == "":
+            gate = {}
+        if not isinstance(gate, dict):
+            raise RuntimeError("invalid mission pr_gate object")
+        return res, gate
+
+    @staticmethod
+    def _record(row: Dict[str, Any]) -> MissionRecord:
+        res, gate = PlatformLedger._result_and_gate(row)
         ev = res.get("evidence") or {}
         if isinstance(ev, str):
             ev = {}
@@ -666,13 +680,7 @@ class PlatformLedger:
                 if previous_id is not None and row["id"] >= previous_id:
                     raise _LedgerSnapshotChanged("mission ledger pagination changed")
                 previous_id = row["id"]
-                res = row.get("result") or {}
-                if isinstance(res, str):
-                    try:
-                        res = json.loads(res)
-                    except ValueError:
-                        res = {}
-                gate = res.get("pr_gate") or {}
+                res, gate = self._result_and_gate(row)
                 pr = gate.get("pr")
                 if not pr:
                     continue
