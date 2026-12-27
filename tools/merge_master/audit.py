@@ -94,12 +94,25 @@ class AuditLog:
         return self._seq, self._last
 
 
-def verify(path: str) -> Dict[str, Any]:
-    """校验哈希链；返回 {ok, records, first_bad, head}。"""
+def verify(path: str, *, expected_head: Optional[str] = None) -> Dict[str, Any]:
+    """Verify internal integrity and optionally an independently retained exact head.
+
+    A valid prefix alone cannot detect tail truncation. A trusted checkpoint
+    must be obtained outside the file being verified. This is an exact
+    snapshot comparison, not a proof of who executed the actions.
+    """
+    if expected_head is not None and (
+            not isinstance(expected_head, str) or len(expected_head) != 64
+            or any(ch not in "0123456789abcdef" for ch in expected_head)):
+        raise ValueError("invalid expected audit head")
     if not os.path.exists(path):
         return {"ok": False, "records": 0, "first_bad": None,
                 "error": "audit file missing", "head": None}
-    return _scan_chain(path)[0]
+    report = _scan_chain(path)[0]
+    if expected_head is not None and report["ok"] and report["head"] != expected_head:
+        return dict(report, ok=False, error="audit head mismatch",
+                    expected_head=expected_head)
+    return report
 
 
 def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:

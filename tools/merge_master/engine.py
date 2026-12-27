@@ -497,10 +497,6 @@ class Reconciler:
                 self.audit.append("engine_error",
                                   {"pr": pr.key, "error": repr(exc)[:300]})
                 rep.decisions.append(d)
-        seq, head = self.audit.head
-        rep.audit = {"path": self.audit.path, "seq": seq, "head": head}
-        if discovery_errors:
-            rep.audit["queue_discovery_errors"] = discovery_errors
         if prs is None:
             self.state[cursor_key] = next_cursor
         self.state["last_cycle"] = rep.to_json()["counts"]
@@ -510,4 +506,9 @@ class Reconciler:
             "merges": [d.pr.key for d in rep.merges()],
             "planned": [d.pr.key for d in rep.plans()],
             "leaves": {d.pr.key: d.reasons for d in rep.leaves()}})
+        # Publish the completed cycle, including its terminal audit record.
+        seq, head = self.audit.head
+        rep.audit = {"path": self.audit.path, "seq": seq, "head": head}
+        if discovery_errors:
+            rep.audit["queue_discovery_errors"] = discovery_errors
         return rep

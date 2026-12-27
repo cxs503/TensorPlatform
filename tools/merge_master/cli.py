@@ -285,6 +285,7 @@ def cmd_daemon(args) -> int:
                         "at": rep.generated_at, "counts": rep.counts(),
                         "dry_run": rep.dry_run,
                         "audit_seq": rep.audit.get("seq", 0),
+                        "audit_head": rep.audit.get("head"),
                         "startup_identity": identity})
         except Exception as exc:  # 常驻进程不得被单轮异常打死
             _write(hb, {"pid": os.getpid(), "at": time.time(),
@@ -297,7 +298,7 @@ def cmd_daemon(args) -> int:
 
 
 def cmd_verify_audit(args) -> int:
-    res = verify(args.audit)
+    res = verify(args.audit, expected_head=getattr(args, "expected_head", None))
     print(json.dumps(res, ensure_ascii=False, indent=1))
     return 0 if res.get("ok") else 2
 
@@ -359,8 +360,9 @@ def build_parser() -> argparse.ArgumentParser:
     common(d)
     d.add_argument("--interval", type=int, default=300)
     d.add_argument("--max-cycles", type=int, default=0)
-    sub.add_parser("verify-audit").add_argument("--audit", default=os.path.join(
-        DEFAULT_ROOT, "audit.jsonl"))
+    va = sub.add_parser("verify-audit")
+    va.add_argument("--audit", default=os.path.join(DEFAULT_ROOT, "audit.jsonl"))
+    va.add_argument("--expected-head", help="independently retained exact audit head SHA-256")
     sc = sub.add_parser("selfcheck")
     sc.add_argument("--audit", default=os.path.join(DEFAULT_ROOT, "audit.jsonl"))
     sc.add_argument("--lexicon", default="")
