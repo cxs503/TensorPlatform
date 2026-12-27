@@ -269,7 +269,8 @@ def test_ledger_aliases_do_not_merge_distinct_prs(ledger_http):
     assert ledger.find("TensorPlatform", 43).mission_id == 3
 
 
-@pytest.mark.parametrize("pr", [True, 42.5, "42.5", "-42", " 42"])
+@pytest.mark.parametrize("pr", [True, 42.5, "42.5", "-42", " 42",
+                                 False, 0, 0.0, [], {}])
 def test_ledger_rejects_malformed_linked_pr_identity(ledger_http, pr):
     rows, _, _, make = ledger_http
     rows.extend([_linked_mission(9, pr, "revoked", False),

@@ -691,7 +691,9 @@ class PlatformLedger:
                 previous_id = row["id"]
                 res, gate = self._result_and_gate(row)
                 pr = gate.get("pr")
-                if not pr:
+                # Only explicit legacy absence is unlinked; malformed falsey
+                # values must not silently expose an older acceptance.
+                if pr is None or (isinstance(pr, str) and pr == ""):
                     continue
                 repo = self._linked_repo(row, gate)
                 if not repo:
