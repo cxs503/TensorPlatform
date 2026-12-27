@@ -1,0 +1,39 @@
+{
+  "mission_id": 35622,
+  "load": {
+    "schedules": 8,
+    "threads": 16,
+    "ticks_per_thread": 3,
+    "latency_seconds": 0.05
+  },
+  "pre_fix": {
+    "per_schedule": {
+      "load0": 4,
+      "load1": 4,
+      "load2": 4,
+      "load3": 4,
+      "load4": 4,
+      "load5": 4,
+      "load6": 4,
+      "load7": 3
+    },
+    "total_dispatches": 31,
+    "double_dispatched": 8,
+    "completed": 31
+  },
+  "post_fix": {
+    "per_schedule": {
+      "load0": 1,
+      "load1": 1,
+      "load2": 1,
+      "load3": 1,
+      "load4": 1,
+      "load5": 1,
+      "load6": 1,
+      "load7": 1
+    },
+    "total_dispatches": 8,
+    "double_dispatched": 0,
+    "completed": 8
+  }
+}
