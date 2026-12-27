@@ -588,19 +588,48 @@ class PlatformLedger:
             if name is not None and name != "" and (
                     not isinstance(name, str) or not name.strip()):
                 raise RuntimeError("invalid linked repository identity")
+        # A padded identity is not a GitHub repository name. Do not silently
+        # index it under an unreachable key or infer the intended repository.
+        # The scan's unresolved-identity quarantine scopes this to the PR.
+        if any(isinstance(name, str) and name != name.strip()
+               for name in (primary, linked)):
+            return ""
         if primary and linked and primary.casefold() != linked.casefold():
             raise RuntimeError("conflicting linked repository identities")
         return primary or linked or ""
 
     @staticmethod
-    def _record(row: Dict[str, Any]) -> MissionRecord:
-        res = row.get("result") or {}
+    def _unique_json_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate mission JSON key")
+            result[key] = value
+        return result
+
+    @staticmethod
+    def _result_and_gate(row: Dict[str, Any]):
+        """Decode acceptance evidence without hiding a newer unreadable record."""
+        res = row.get("result")
+        if res is None or res == "":
+            res = {}
         if isinstance(res, str):
             try:
-                res = json.loads(res)
+                res = json.loads(res, object_pairs_hook=PlatformLedger._unique_json_object)
             except ValueError:
-                res = {}
-        gate = res.get("pr_gate") or {}
+                raise RuntimeError("invalid mission result JSON") from None
+        if not isinstance(res, dict):
+            raise RuntimeError("invalid mission result object")
+        gate = res.get("pr_gate")
+        if gate is None or gate == "":
+            gate = {}
+        if not isinstance(gate, dict):
+            raise RuntimeError("invalid mission pr_gate object")
+        return res, gate
+
+    @staticmethod
+    def _record(row: Dict[str, Any]) -> MissionRecord:
+        res, gate = PlatformLedger._result_and_gate(row)
         ev = res.get("evidence") or {}
         if isinstance(ev, str):
             ev = {}
@@ -642,6 +671,7 @@ class PlatformLedger:
     def _scan_index(self) -> Dict[str, Any]:
         idx: Dict[str, Any] = {}
         latest_running: Dict[tuple, int] = {}
+        unresolved_repo_prs: Dict[int, int] = {}
         snapshot_total = None
         previous_id = None
         for p in range(self.max_pages):
@@ -666,19 +696,13 @@ class PlatformLedger:
                 if previous_id is not None and row["id"] >= previous_id:
                     raise _LedgerSnapshotChanged("mission ledger pagination changed")
                 previous_id = row["id"]
-                res = row.get("result") or {}
-                if isinstance(res, str):
-                    try:
-                        res = json.loads(res)
-                    except ValueError:
-                        res = {}
-                gate = res.get("pr_gate") or {}
+                res, gate = self._result_and_gate(row)
                 pr = gate.get("pr")
-                if not pr:
+                # Only explicit legacy absence is unlinked; malformed falsey
+                # values must not silently expose an older acceptance.
+                if pr is None or (isinstance(pr, str) and pr == ""):
                     continue
                 repo = self._linked_repo(row, gate)
-                if not repo:
-                    continue
                 # GitHub repository names are case-insensitive; decimal PR
                 # strings and integer PR numbers identify the same PR. Index
                 # both consistently so a newer denial cannot be hidden by an alias.
@@ -687,6 +711,13 @@ class PlatformLedger:
                              isinstance(pr, str) and re.fullmatch(r"[0-9]+", pr)) or
                         int(pr) <= 0):
                     raise RuntimeError("invalid linked PR identity")
+                if not repo:
+                    # A linked PR without a repository may be a newer denial.
+                    # Do not guess the repo or discard it. Quarantine only the
+                    # matching PR number, until a newer known record supersedes it.
+                    unresolved_repo_prs[int(pr)] = max(
+                        row["id"], unresolved_repo_prs.get(int(pr), 0))
+                    continue
                 key = "%s#%d" % (repo.lower(), int(pr))
                 rec = self._record(row)
                 # API orders by id DESC. Never let an older accepted task
@@ -703,6 +734,7 @@ class PlatformLedger:
             if len(items) < self.page:
                 break
         idx["__running__"] = latest_running
+        idx["__unresolved_repo_prs__"] = unresolved_repo_prs
         return idx
 
     def index(self) -> Dict[str, Any]:
@@ -711,7 +743,12 @@ class PlatformLedger:
         return self._index
 
     def find(self, repo: str, pr: int) -> Optional[MissionRecord]:
-        return self.index().get("%s#%d" % (repo.lower(), int(pr)))
+        idx = self.index()
+        rec = idx.get("%s#%d" % (repo.lower(), int(pr)))
+        unresolved = idx["__unresolved_repo_prs__"].get(int(pr), 0)
+        if unresolved and (rec is None or unresolved >= rec.mission_id):
+            raise RuntimeError("unresolved linked repository identity")
+        return rec
 
     def find_fresh(self, repo: str, pr: int) -> Optional[MissionRecord]:
         """Rebuild the authoritative index before an irreversible action."""
