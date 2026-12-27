@@ -199,20 +199,23 @@ def gate_boundary(diff_text: Optional[str],
 def gate_tests(mission: Optional[MissionRecord],
                checks: Sequence[Dict[str, Any]] = (),
                *, min_passed: int = 1, head_sha: str = "") -> GateOutcome:
-    # G2 rejects malformed check identities, but G3 is evaluated independently.
-    # Keep this PR on hold instead of raising and interrupting the cycle.
-    checks = list(checks or [])
-    if any(not isinstance(c, dict) or not isinstance(c.get("name"), str)
-           or not c["name"].strip() for c in checks):
-        return GateOutcome(G3, False, "invalid CI check identity",
-                           {"head_sha": head_sha, "ci": "invalid_check_identity",
-                            "reason": Reason.TESTS_MISSING})
     text = (mission.checks_text if mission else "") or ""
     passed = _int_first(_PASSED_RE, text)
     # Any reported nonzero failure count is blocking, even after a zero summary.
     # Do not sum repeated summaries of the same run.
     failed = max((int(m.group(1)) for m in _FAILED_RE.finditer(text)), default=None)
     errors = max((int(m.group(1)) for m in _ERROR_RE.finditer(text)), default=None)
+    # G2 rejects malformed check identities, but G3 is evaluated independently.
+    # Fail closed while retaining the existing diagnostic evidence schema.
+    checks = list(checks or [])
+    if any(not isinstance(c, dict) or not isinstance(c.get("name"), str)
+           or not c["name"].strip() for c in checks):
+        return GateOutcome(G3, False, "invalid CI check identity",
+                           {"pytest_passed": passed, "pytest_failed": failed,
+                            "pytest_errors": errors, "head_sha": head_sha,
+                            "test_checks_green": [], "test_checks_total": 0,
+                            "ci": "invalid_check_identity",
+                            "reason": Reason.TESTS_MISSING})
     test_checks = [c for c in (checks or [])
                    if isinstance(c.get("name"), str)
                    and TEST_CHECK_RE.search(c["name"])]
