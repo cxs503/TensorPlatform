@@ -236,9 +236,25 @@ def decide_approval(
     if row["kind"] == "dev_acceptance":
         # mission acceptance: approve -> succeeded, reject -> failed; the mission
         # session closes with the decision event (append-only audit chain).
-        mission = db.execute(text("SELECT status FROM tensor_dev_missions WHERE id=:mid FOR UPDATE"), {"mid": row["mission_id"]}).scalar()
-        if mission != "awaiting_acceptance":
+        locked_mission = db.execute(
+            text("SELECT status, result FROM tensor_dev_missions WHERE id=:mid FOR UPDATE"),
+            {"mid": row["mission_id"]},
+        ).mappings().first()
+        if not locked_mission or locked_mission["status"] != "awaiting_acceptance":
             raise HTTPException(status_code=409, detail="mission is no longer awaiting acceptance")
+        # A reviewer may have inspected the approval snapshot before the mission
+        # evidence changed. Recheck the authoritative mission result under its
+        # write lock, not the earlier LEFT JOIN snapshot.
+        if body.decision == "approved" and body.expected_evidence_sha256 is not None:
+            result = locked_mission["result"]
+            evidence = result.get("evidence") if isinstance(result, dict) else None
+            try:
+                matches = (isinstance(evidence, dict) and
+                           approval_evidence_sha256(evidence) == body.expected_evidence_sha256)
+            except (TypeError, ValueError):
+                matches = False
+            if not matches:
+                raise HTTPException(status_code=409, detail="mission evidence changed; review again")
         mission_status = "succeeded" if body.decision == "approved" else "failed"
         db.execute(
             text("""
@@ -275,7 +291,7 @@ def decide_approval(
             # delta row — agent-declared if provided, else an honest
             # no_substantive_delta (never a fabricated one). Unique index on
             # mission_id keeps replays idempotent.
-            declared = _declared_capability_delta(row["mission_result"])
+            declared = _declared_capability_delta(locked_mission["result"])
             delta = declared or {"category": "no_substantive_delta",
                                  "summary": "mission accepted without a declared capability delta",
                                  "reason": "capability_delta was not declared at complete",
