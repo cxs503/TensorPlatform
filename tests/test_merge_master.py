@@ -1103,3 +1103,19 @@ def test_missing_state_is_fresh_but_valid_receipt_is_preserved(tmp_path):
     path.write_bytes(raw)
     assert rec._load_state() == receipt
     assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize("name,required", [(123, ("123",)), (None, ("None",)), (True, ("True",)), ("", ()), ("   ", ()), ([], ()), ({}, ())])
+def test_invalid_check_name_is_not_merge_evidence(name, required):
+    result = G.gate_quality([{"id": 1, "name": name, "head_sha": "a"*40,
+                              "status": "completed", "conclusion": "success"}],
+                            head_sha="a"*40, required_checks=required)
+    assert not result.ok
+
+
+@pytest.mark.parametrize("name,required,conclusion,ok", [("123", ("123",), "success", True), ("tests", ("tests",), "success", True), ("tests", ("tests",), "failure", False), ("tests", ("tests",), "skipped", False), ("tests", ("other",), "success", False)])
+def test_valid_check_names_preserve_policy(name, required, conclusion, ok):
+    result = G.gate_quality([{"id": 1, "name": name, "head_sha": "a"*40,
+                              "status": "completed", "conclusion": conclusion}],
+                            head_sha="a"*40, required_checks=required)
+    assert result.ok is ok

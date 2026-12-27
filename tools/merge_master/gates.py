@@ -112,6 +112,12 @@ def gate_quality(checks: Sequence[Dict[str, Any]],
                             "required_checks": sorted(set(required_checks)),
                             "baseline_failing": sorted(baseline),
                             "reason": Reason.QUALITY_MISSING})
+    # Do not coerce malformed API evidence into a required check name.
+    if any(not isinstance(c, dict) or not isinstance(c.get("name"), str)
+           or not c["name"].strip() for c in checks):
+        return GateOutcome(G2, False, "invalid CI check name",
+                           {"ci": "invalid_check_identity", "head_sha": head_sha,
+                            "reason": Reason.QUALITY_RED})
     failed = failing_names(checks)
     new_red = [n for n in failed if n not in baseline]
     pending = [str(c.get("name")) for c in checks
