@@ -132,6 +132,21 @@ def verify_frozen_acceptance_criteria(criteria: Any, expected_sha256: str | None
         return False
 
 
+def _exact_json_value(actual: Any, expected: Any) -> bool:
+    """Preserve JSON value types at every level, not just the root."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(
+            _exact_json_value(actual[key], item) for key, item in expected.items()
+        )
+    if isinstance(expected, list):
+        return len(actual) == len(expected) and all(
+            _exact_json_value(a, b) for a, b in zip(actual, expected)
+        )
+    return actual == expected
+
+
 def criterion_evidence_matches(criterion: Mapping[str, Any], evidence: Mapping[str, Any]) -> bool:
     """Evaluate an exact, declared JSON-pointer evidence assertion.
 
@@ -155,4 +170,7 @@ def criterion_evidence_matches(criterion: Mapping[str, Any], evidence: Mapping[s
     except (KeyError, IndexError, TypeError, ValueError):
         return False
     expected = criterion["expected"]
-    return type(value) is type(expected) and value == expected
+    try:
+        return _exact_json_value(value, expected)
+    except RecursionError:
+        return False

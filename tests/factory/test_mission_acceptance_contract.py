@@ -21,6 +21,7 @@ from services.mission_acceptance import (
     AcceptanceCriteriaError,
     acceptance_criteria_sha256,
     canonicalize_acceptance_criteria,
+    criterion_evidence_matches,
     verify_frozen_acceptance_criteria,
 )
 
@@ -263,3 +264,24 @@ def test_campaign_dispatch_persists_task_criteria_at_creation(factory):
         assert snapshot["acceptance_criteria_sha256"] == acceptance_criteria_sha256(expected)
         assert snapshot["acceptance_criteria_frozen_at"] is not None
         assert snapshot["acceptance_criteria_freeze_source"] == "mission_created"
+
+
+@pytest.mark.parametrize("actual,expected,match", [
+    ({"passed": True}, {"passed": 1}, False),
+    ([1], [True], False),
+    ({"nested": [{"n": 1.0}]}, {"nested": [{"n": 1}]}, False),
+    ([{"n": False}], [{"n": 0}], False),
+    ([1.0], [1], False),
+    ({"n": 0}, {"n": False}, False),
+    ({"n": 1, "ok": True}, {"ok": True, "n": 1}, True),
+    ([{"n": 1.0}, None, False], [{"n": 1.0}, None, False], True),
+    ([1, 2], [2, 1], False),
+    ({"n": 1}, {"n": 1, "extra": None}, False),
+    (True, 1, False),
+    (None, None, True),
+])
+def test_structured_evidence_preserves_exact_leaf_types(actual, expected, match):
+    assert criterion_evidence_matches(
+        {"evidence_pointer": "/result", "expected": expected},
+        {"result": actual},
+    ) is match
