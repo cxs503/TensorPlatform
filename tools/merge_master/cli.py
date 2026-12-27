@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Sequence
 from . import gates as G
 from .audit import AuditLog, verify
 from .engine import (ALL_REPOS, Budget, Reconciler, build_rollback)
-from .model import PullRequest
+from .model import PullRequest, github_mergeable_state
 from .providers import (GitHub, GitHubChecks, GitHubDiffs, GitHubMerger,
                         GitHubQueue, PlatformLedger, platform_from_env)
 from .rehearsal import RecordingLedger, RecordingMerger
@@ -58,10 +58,10 @@ class FileQueue:
                 repo=repo, number=num,
                 head_sha=((d.get("head") or {}).get("sha") or ""),
                 branch=((d.get("head") or {}).get("ref") or ""),
-                state=str(d.get("state") or "open"),
+                state=str(d.get("state") or ""),
                 merged=bool(d.get("merged") or d.get("merged_at")),
                 mergeable=d.get("mergeable"),
-                mergeable_state=str(d.get("mergeable_state") or ""),
+                mergeable_state=github_mergeable_state(d),
                 base_ref=((d.get("base") or {}).get("ref") or "main"),
                 base_sha=((d.get("base") or {}).get("sha") or ""),
                 title=str(d.get("title") or "")[:120],
