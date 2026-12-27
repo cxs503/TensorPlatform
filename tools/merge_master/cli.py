@@ -174,8 +174,12 @@ def _summarize(rep, path: str) -> Dict[str, Any]:
 def _guard_job_coverage(args, required_jobs):
     if any(not name.strip() for name in args.required_check):
         raise SystemExit("refused: --execute requires explicit nonempty --required-check names")
+    # A shared check name cannot establish complete job coverage for
+    # heterogeneous repositories. Keep the legacy single-repo CLI policy
+    # compatible; in multi-repo execution global names are only additive.
+    multi_repo = len(args.repos) > 1
     missing = [repo for repo in args.repos
-               if not args.required_check and not required_jobs.get(repo)]
+               if not required_jobs.get(repo) and (multi_repo or not args.required_check)]
     if missing:
         raise SystemExit("refused: --execute requires explicit nonempty --required-check names or repository required_checks for: "
                          + ",".join(sorted(missing)))
