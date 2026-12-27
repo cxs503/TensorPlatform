@@ -445,7 +445,7 @@ class Reconciler:
                              d.merge_commit or prev.get("merge_commit")),
             "mission_id": d.mission_id,
         }
-        q = self.state.setdefault("queue", {})
+        q = self.state.setdefault("planned_queue" if self.dry_run else "queue", {})
         if d.action == ACTION_MERGE and not self.dry_run:
             q.pop(d.pr.key, None)
         elif d.action == ACTION_LEAVE or d.reasons:
@@ -499,7 +499,7 @@ class Reconciler:
                 # An exception can occur after a successful remote merge.
                 # Never replace decided/writeback_pending execution receipts.
                 # Persist only a retry observation before advancing the cursor.
-                queue = self.state.setdefault("queue", {})
+                queue = self.state.setdefault("planned_queue" if self.dry_run else "queue", {})
                 previous = queue.get(pr.key) or {}
                 queue[pr.key] = {
                     "reasons": d.reasons, "at": d.decided_at,

@@ -1,0 +1,54 @@
+"""Disk-backed plan/live retry queue isolation; no network or fake providers."""
+import json
+
+import pytest
+
+from tools.merge_master.audit import AuditLog
+from tools.merge_master.engine import Reconciler
+from tools.merge_master.model import ACTION_LEAVE, ACTION_MERGE, Decision, PullRequest, Reason
+
+
+def engine(tmp_path, *, dry_run):
+    state = tmp_path / "state.json"
+    prior = {"sha": "a" * 40, "attempts": 7, "reasons": ["writeback_failed"]}
+    state.write_text(json.dumps({"queue": {"TensorPlatform#1": prior}}))
+    rec = Reconciler(queue=None, ledger=None, checks=None, diffs=None,
+                     merger=None, audit=AuditLog(str(tmp_path / "audit.jsonl")),
+                     state_path=str(state), dry_run=dry_run)
+    return rec, state, prior
+
+
+@pytest.mark.parametrize("action,reasons", [
+    (ACTION_LEAVE, [Reason.QUALITY_RED]), (ACTION_MERGE, [Reason.DRY_RUN]),
+])
+def test_plan_does_not_overwrite_live_retry(tmp_path, action, reasons):
+    rec, state, prior = engine(tmp_path, dry_run=True)
+    pr = PullRequest("TensorPlatform", 1, "b" * 40)
+    rec._remember(Decision(pr=pr, action=action, reasons=reasons), {})
+    saved = json.loads(state.read_text())
+    assert saved["queue"][pr.key] == prior
+    assert saved["planned_queue"][pr.key]["sha"] == pr.head_sha
+
+
+@pytest.mark.parametrize("action", [ACTION_LEAVE, ACTION_MERGE])
+def test_live_retry_behavior_preserved(tmp_path, action):
+    rec, state, _ = engine(tmp_path, dry_run=False)
+    pr = PullRequest("TensorPlatform", 1, "b" * 40)
+    rec._remember(Decision(pr=pr, action=action, reasons=[Reason.QUALITY_RED]), {})
+    saved = json.loads(state.read_text())
+    if action == ACTION_MERGE:
+        assert pr.key not in saved["queue"]
+    else:
+        assert saved["queue"][pr.key]["sha"] == pr.head_sha
+    assert "planned_queue" not in saved
+
+
+def test_plan_reconcile_error_does_not_overwrite_live_retry(tmp_path):
+    rec, state, prior = engine(tmp_path, dry_run=True)
+    pr = PullRequest("TensorPlatform", 1, "b" * 40)
+    # Missing ledger is a real local configuration failure, no remote request.
+    report = rec.run_cycle(prs=[pr])
+    assert Reason.MERGE_FAILED in report.decisions[0].reasons
+    saved = json.loads(state.read_text())
+    assert saved["queue"][pr.key] == prior
+    assert saved["planned_queue"][pr.key]["sha"] == pr.head_sha
