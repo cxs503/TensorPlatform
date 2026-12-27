@@ -588,6 +588,12 @@ class PlatformLedger:
             if name is not None and name != "" and (
                     not isinstance(name, str) or not name.strip()):
                 raise RuntimeError("invalid linked repository identity")
+        # A padded identity is not a GitHub repository name. Do not silently
+        # index it under an unreachable key or infer the intended repository.
+        # The scan's unresolved-identity quarantine scopes this to the PR.
+        if any(isinstance(name, str) and name != name.strip()
+               for name in (primary, linked)):
+            return ""
         if primary and linked and primary.casefold() != linked.casefold():
             raise RuntimeError("conflicting linked repository identities")
         return primary or linked or ""

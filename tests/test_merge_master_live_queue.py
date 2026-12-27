@@ -446,3 +446,35 @@ def test_invalid_pr_without_repo_is_not_silently_skipped(ledger_http, pr):
     with pytest.raises(RuntimeError, match="invalid linked PR identity"):
         ledger.find("TensorPlatform", 42)
     assert ledger._index is None
+
+
+@pytest.mark.parametrize("primary,gate_repo", [
+    (" TensorPlatform", " TensorPlatform"),
+    ("TensorPlatform ", "TensorPlatform "),
+    ("TensorPlatform\t", "TensorPlatform\t"),
+    (" TensorPlatform", None),
+    (None, "TensorPlatform "),
+    ("TensorPlatform", "TensorPlatform "),
+])
+def test_padded_repository_quarantines_only_matching_pr(ledger_http, primary, gate_repo):
+    rows, _, _, make = ledger_http
+    newer = _linked_mission(9, 42, "revoked", False)
+    newer["repo"] = primary
+    newer["result"]["pr_gate"]["repo"] = gate_repo
+    rows.extend([newer, _linked_mission(5, 43, "succeeded", True),
+                 _linked_mission(3, 42, "succeeded", True)])
+    ledger = make(page=1)
+    with pytest.raises(RuntimeError, match="unresolved linked repository identity"):
+        ledger.find("TensorPlatform", 42)
+    assert ledger.find("TensorPlatform", 43).mission_id == 5
+    rows[0] = _linked_mission(9, 42, "revoked", False)
+    assert ledger.find_fresh("TensorPlatform", 42).accepted is False
+
+
+def test_older_padded_repository_does_not_hide_newer_known_record(ledger_http):
+    rows, _, _, make = ledger_http
+    older = _linked_mission(3, 42, "revoked", False)
+    older["repo"] = "TensorPlatform "
+    older["result"]["pr_gate"]["repo"] = "TensorPlatform "
+    rows.extend([_linked_mission(9, 42, "succeeded", True), older])
+    assert make(page=1).find("TensorPlatform", 42).mission_id == 9
