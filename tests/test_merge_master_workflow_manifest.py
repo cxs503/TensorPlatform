@@ -181,3 +181,56 @@ def test_live_reconciler_rejects_extra_repo_before_provider_access(tmp_path):
     # fail at the scope guard, before the reconciler can access any provider.
     with pytest.raises(ValueError, match="outside configured scope"):
         _build_reconciler(args, {}, False, json.loads(queue.read_text()))
+
+
+def test_policy_audit_real_example_reports_missing_repositories():
+    from pathlib import Path
+    from tools.merge_master.policy_audit import audit_policy_coverage
+
+    p = Path(__file__).resolve().parents[1] / "config/merge_master/required_workflows.example.json"
+    result = audit_policy_coverage(p, ["TensorPlatform", "TensorLBM", "TensorPhysics"])
+    assert result["covered_repositories"] == ["TensorPlatform"]
+    assert result["missing_workflow_policy"] == ["TensorLBM", "TensorPhysics"]
+    assert not result["coverage_complete"]
+    assert not result["approval_verified"]
+
+
+def test_policy_audit_distinguishes_workflow_only_and_extra(tmp_path):
+    from tools.merge_master.policy_audit import audit_policy_coverage
+
+    p = tmp_path / "policy.json"
+    p.write_text(json.dumps({"A": [1], "B": {"workflow_ids": [2], "required_checks": ["tests"]}}))
+    result = audit_policy_coverage(p, ["A", "C"])
+    assert result["missing_workflow_policy"] == ["C"]
+    assert result["missing_job_policy"] == ["A"]
+    assert result["outside_inventory"] == ["B"]
+    assert not result["coverage_complete"]
+
+
+def test_policy_audit_complete_is_not_approval(tmp_path):
+    from tools.merge_master.policy_audit import audit_policy_coverage
+
+    p = tmp_path / "policy.json"
+    p.write_text('{"A":{"workflow_ids":[1],"required_checks":["tests"]}}')
+    result = audit_policy_coverage(p, ["A"])
+    assert result["coverage_complete"] is True
+    assert result["approval_verified"] is False
+
+
+@pytest.mark.parametrize("inventory", [[], ["A", "a"], [True], ["owner/A"], "A"])
+def test_policy_audit_rejects_invalid_inventory(tmp_path, inventory):
+    from tools.merge_master.policy_audit import audit_policy_coverage
+
+    p = tmp_path / "policy.json"
+    p.write_text('{"A":[1]}')
+    with pytest.raises(ValueError):
+        audit_policy_coverage(p, inventory)
+
+
+def test_policy_audit_rejects_invalid_manifest(tmp_path):
+    from tools.merge_master.policy_audit import audit_policy_coverage
+
+    p = tmp_path / "policy.json"
+    p.write_text('{"A":[1],"A":[2]}')
+    with pytest.raises(ValueError):
+        audit_policy_coverage(p, ["A"])
