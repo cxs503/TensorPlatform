@@ -489,13 +489,29 @@ class Reconciler:
         for pr in window:
             try:
                 rep.decisions.append(self.reconcile_pr(pr))
-            except Exception as exc:  # 单张异常不得中断整轮
+            except Exception:  # 单张异常不得中断整轮
+                # External exception bodies may include credentials or private
+                # data. Keep a stable recheck reason, not the raw exception.
                 d = Decision(pr=pr, action=ACTION_LEAVE,
                              reasons=[Reason.MERGE_FAILED],
-                             detail="engine error: %r" % (exc,)[:200],
+                             detail="engine error: reconcile_failed",
                              decided_at=now_iso())
+                # An exception can occur after a successful remote merge.
+                # Never replace decided/writeback_pending execution receipts.
+                # Persist only a retry observation before advancing the cursor.
+                queue = self.state.setdefault("queue", {})
+                previous = queue.get(pr.key) or {}
+                queue[pr.key] = {
+                    "reasons": d.reasons, "at": d.decided_at,
+                    "detail": d.detail, "sha": pr.head_sha,
+                    "base_sha": pr.base_sha,
+                    "attempts": int(previous.get("attempts", 0)) + 1,
+                }
+                self._save_state()
                 self.audit.append("engine_error",
-                                  {"pr": pr.key, "error": repr(exc)[:300]})
+                                  {"pr": pr.key, "head_sha": pr.head_sha,
+                                   "base_sha": pr.base_sha,
+                                   "error": "reconcile_failed"})
                 rep.decisions.append(d)
         if prs is None:
             self.state[cursor_key] = next_cursor
