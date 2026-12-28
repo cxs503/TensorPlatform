@@ -50,14 +50,13 @@ limiter = Limiter(
 
 
 async def rate_limit_exception_handler(request: Request, exc: RateLimitExceeded):
-    """限流异常处理"""
-    return JSONResponse(
-        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-        content={
-            "detail": "请求过于频繁，请稍后再试",
-            "error_code": "RATE_LIMIT_EXCEEDED",
-            "retry_after": exc.detail,
-        },
+    """限流异常处理 —— 与其他 4xx/5xx 响应共用统一错误信封。"""
+    return ErrorResponse.make_response(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "请求过于频繁，请稍后再试",
+        "RATE_LIMIT_EXCEEDED",
+        request_id=ensure_request_id(request),
+        retry_after=exc.detail,
     )
 
 
@@ -151,16 +150,56 @@ async def log_requests(request: Request, call_next: Callable):
 
 # ============== 统一错误响应 ==============
 
+#: HTTP 状态码 → 稳定错误码字符串。所有 4xx/5xx 响应都必须携带 error_code，
+#: 客户端不再需要猜测错误类别（此前 auth_guard 有 error_code，而全局异常处理器
+#: 只返回 {"detail": ...}，404/500 格式不统一）。
+ERROR_CODES_BY_STATUS = {
+    400: "BAD_REQUEST",
+    401: "UNAUTHORIZED",
+    403: "FORBIDDEN",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    409: "CONFLICT",
+    422: "VALIDATION_ERROR",
+    429: "TOO_MANY_REQUESTS",
+}
+
+
+def error_code_for_status(status_code: int) -> str:
+    """由 HTTP 状态码推导错误码；未登记状态码按 5xx/4xx 兜底。"""
+    code = int(status_code)
+    if code in ERROR_CODES_BY_STATUS:
+        return ERROR_CODES_BY_STATUS[code]
+    return "INTERNAL_ERROR" if code >= 500 else "HTTP_ERROR"
+
+
+def ensure_request_id(request: Request) -> str:
+    """取（或生成）请求 ID；对非真实 Request（如测试 MagicMock）保持健壮。"""
+    state = getattr(request, "state", None)
+    request_id = getattr(state, "request_id", None)
+    if not isinstance(request_id, str) or not request_id:
+        request_id = str(uuid.uuid4())
+        try:
+            state.request_id = request_id
+        except Exception:  # pragma: no cover - 只读 state 的极端情形
+            pass
+    return request_id
+
 
 class ErrorResponse:
-    """统一错误响应格式"""
+    """统一错误响应格式
+
+    信封字段：``detail``（人类可读详情）、``status_code``（与 HTTP 状态一致）、
+    ``error_code``（稳定机器码）、``request_id``（可选，用于日志对账）。
+    """
 
     @staticmethod
     def make_response(
         status_code: int,
-        detail: str,
+        detail,
         error_code: str = None,
         request_id: str = None,
+        headers: dict = None,
         **extra,
     ):
         """
@@ -169,20 +208,23 @@ class ErrorResponse:
         Args:
             status_code: HTTP状态码
             detail: 错误详情
-            error_code: 应用内部错误码
+            error_code: 应用内部错误码（缺省由状态码推导）
             request_id: 请求ID
+            headers: 附加响应头（如 WWW-Authenticate / Allow）
             **extra: 其他附加信息
         """
-        content = {"detail": detail, "status_code": status_code}
+        content = {
+            "detail": detail,
+            "status_code": int(status_code),
+            "error_code": error_code or error_code_for_status(status_code),
+        }
 
-        if error_code:
-            content["error_code"] = error_code
         if request_id:
             content["request_id"] = request_id
 
         content.update(extra)
 
-        return JSONResponse(status_code=status_code, content=content)
+        return JSONResponse(status_code=status_code, content=content, headers=headers)
 
     @staticmethod
     def bad_request(detail: str, **extra):

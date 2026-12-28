@@ -11,7 +11,6 @@ os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
 os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
 
 import time
-import uuid
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
@@ -19,7 +18,6 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -48,6 +46,7 @@ from sqlalchemy.orm import Session
 from utils.security_middleware import (
     ErrorResponse,
     add_request_id,
+    ensure_request_id,
     add_security_headers,
     limiter,
     log_requests,
@@ -671,8 +670,9 @@ async def add_security_headers_middleware(request: Request, call_next):
 # 请求 ID
 @app.middleware("http")
 async def add_request_id_middleware(request: Request, call_next):
-    request_id = str(uuid.uuid4())
-    request.state.request_id = request_id
+    # 复用外层（auth_guard/错误处理器）已分配的 ID，保证同一请求的
+    # 成功响应与错误响应的 request_id 一致。
+    request_id = ensure_request_id(request)
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
     return response
@@ -808,9 +808,13 @@ async def request_validation_exception_handler(request: Request, exc: RequestVal
     """Log invalid request fields so browser upload errors are diagnosable."""
     raw_errors = exc.errors()
     logger.warning("Request validation failed: %s %s errors=%s", request.method, request.url.path, raw_errors)
-    return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content={"detail": _sanitize_errors(raw_errors)},
+    # detail 仍保持 FastAPI 的字段错误列表形状（既有客户端契约），外层信封统一补齐
+    # status_code / error_code / request_id。
+    return ErrorResponse.make_response(
+        status.HTTP_422_UNPROCESSABLE_ENTITY,
+        _sanitize_errors(raw_errors),
+        "VALIDATION_ERROR",
+        request_id=ensure_request_id(request),
     )
 
 
@@ -818,7 +822,12 @@ async def request_validation_exception_handler(request: Request, exc: RequestVal
 async def http_exception_handler(request: Request, exc: HTTPException):
     """Keep client-facing validation detail and record it for upload diagnostics."""
     logger.warning("HTTP error: %s %s status=%s detail=%s", request.method, request.url.path, exc.status_code, exc.detail)
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
+    return ErrorResponse.make_response(
+        exc.status_code,
+        exc.detail,
+        request_id=ensure_request_id(request),
+        headers=exc.headers,
+    )
 
 
 # ── 能力证据自动升级管线（P218-N01）─────────────────────────────────────────
@@ -943,7 +952,7 @@ except Exception:  # pragma: no cover
 
 @app.exception_handler(StarletteHTTPException)
 async def starlette_http_exception_handler(request: Request, exc: StarletteHTTPException):
-    """Record multipart/parser errors that are raised before route validation."""
+    """Router-level HTTP errors (unknown path → 404, wrong verb → 405, ...)."""
     logger.warning(
         "HTTP parser error: %s %s status=%s detail=%s",
         request.method,
@@ -951,15 +960,23 @@ async def starlette_http_exception_handler(request: Request, exc: StarletteHTTPE
         exc.status_code,
         exc.detail,
     )
-    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
+    return ErrorResponse.make_response(
+        exc.status_code,
+        exc.detail,
+        request_id=ensure_request_id(request),
+        headers=exc.headers,
+    )
 
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    """全局异常处理"""
+    """未捕获异常 → 统一 500 JSON 信封（完整堆栈仅进日志，不回显给客户端）。"""
     logger.error(f"Global exception: {exc}", exc_info=True)
-    return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content={"detail": str(exc)}
+    return ErrorResponse.make_response(
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+        "Internal Server Error",
+        "INTERNAL_ERROR",
+        request_id=ensure_request_id(request),
     )
 
 
