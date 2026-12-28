@@ -1350,53 +1350,19 @@ def start_mission(
     db: Session = Depends(get_db),
     user: dict = Depends(require_auth),
 ):
-    """Atomically transition a claimed mission to running.
-
-    Uses a single UPDATE ... RETURNING to combine authorization (claim_token
-    check) and status transition into one atomic operation.  This prevents
-    the classic TOCTOU race where two concurrent starts both read status='claimed'
-    and both succeed.
-
-    See: TP-SCHEDULER-RACE (m35740)
-    """
-    # ── atomic claim_token check + status transition ──────────────────────
-    row = db.execute(
-        text("""
-            UPDATE tensor_dev_missions
-            SET status = 'running', heartbeat_at = now()
-            WHERE id = :mid
-              AND status = 'claimed'
-              AND claim_token = :tok
-            RETURNING id, goal, repo, base_ref, co_repos, budget, runner, origin,
-                      model, session_id, organization_id, worker_role, task_key,
-                      agent_session_id, campaign_id, campaign_phase,
-                      acceptance_criteria, acceptance_criteria_sha256,
-                      acceptance_criteria_frozen_at, acceptance_criteria_freeze_source,
-                      acceptance_criteria_version, claimed_by
-        """),
-        {"mid": mission_id, "tok": body.claim_token},
-    ).mappings().first()
-
-    if not row:
-        # Row not found, or status != 'claimed', or claim_token mismatch
-        # Try to read the current status for a better error message
-        current = db.execute(
-            text("SELECT status FROM tensor_dev_missions WHERE id = :mid"),
-            {"mid": mission_id},
-        ).mappings().first()
-        if current is None:
-            raise HTTPException(status_code=404, detail="mission not found")
-        if current["status"] != "claimed":
-            raise HTTPException(status_code=409, detail=f"cannot start from status {current['status']}")
-        raise HTTPException(status_code=403, detail="invalid claim token")
-
-    # ── acceptance criteria handling ──────────────────────────────────────
+    row = _authorize_agent(db, mission_id, body.claim_token, user)
+    if row["status"] != "claimed":
+        raise HTTPException(status_code=409, detail=f"cannot start from status {row['status']}")
     criteria = row.get("acceptance_criteria") or []
     digest = row.get("acceptance_criteria_sha256")
     frozen_at = row.get("acceptance_criteria_frozen_at")
     if frozen_at is not None:
         if not verify_frozen_acceptance_criteria(criteria, digest):
             raise HTTPException(status_code=409, detail="frozen acceptance criteria fingerprint mismatch")
+        db.execute(
+            text("UPDATE tensor_dev_missions SET status='running', heartbeat_at=now() WHERE id=:mid"),
+            {"mid": mission_id},
+        )
     else:
         # Legacy rows predate immutable acceptance snapshots. Freeze the stored
         # value now, but do not pretend it was declared before work started.
@@ -1411,13 +1377,13 @@ def start_mission(
                 SET acceptance_criteria = CAST(:criteria AS jsonb),
                     acceptance_criteria_sha256 = :digest,
                     acceptance_criteria_frozen_at = now(),
-                    acceptance_criteria_freeze_source = 'legacy_start'
+                    acceptance_criteria_freeze_source = 'legacy_start',
+                    status = 'running', heartbeat_at = now()
                 WHERE id = :mid
                 RETURNING acceptance_criteria_frozen_at
             """),
             {"criteria": _dumps(criteria), "digest": digest, "mid": mission_id},
         ).scalar() or datetime.now(timezone.utc)
-
     if row["session_id"]:
         append_event(db, row["session_id"], "note", {
             "subtype": "mission_started",
