@@ -307,8 +307,13 @@ class GateSuite:
 
     def required_checks_for(self, repo: str) -> tuple[str, ...]:
         """Combine global and repository-specific requirements consistently."""
-        return tuple(dict.fromkeys(self.required_checks +
-                                   self.required_checks_by_repo.get(repo, ())))
+        # GitHub owner/repository identity is case-insensitive. Union aliases
+        # rather than letting one spelling silently remove another's gates.
+        names = list(self.required_checks)
+        for registered_repo, required in self.required_checks_by_repo.items():
+            if registered_repo.casefold() == repo.casefold():
+                names.extend(required)
+        return tuple(dict.fromkeys(names))
 
     def evaluate(self, pr: PullRequest,
                  mission: Optional[MissionRecord],

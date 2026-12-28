@@ -1155,3 +1155,25 @@ def test_live_queue_missing_state_is_not_open():
             "base": {"sha": "b" * 40, "ref": "main"}}
     pr = GitHubQueue(None, [REPO])._mk(REPO, data)
     assert not G.gate_conflict(pr).ok
+
+
+@pytest.mark.parametrize("repo,expected", [
+    ("cxs503/TensorPlatform", ("common", "contract", "merge master")),
+    ("CXS503/TENSORPLATFORM", ("common", "contract", "merge master")),
+    ("cxs503/tensorplatform", ("common", "contract", "merge master")),
+    ("cxs503/TensorLBM", ("common", "numerics")),
+    ("CXS503/tensorlbm", ("common", "numerics")),
+    ("cxs503/TensorFEM", ("common",)),
+])
+def test_required_checks_repository_case_aliases(repo, expected):
+    suite = G.GateSuite(required_checks=["common"], required_checks_by_repo={
+        "cxs503/TensorPlatform": ["contract", "common"],
+        "CXS503/TENSORPLATFORM": ["merge master"],
+        "cxs503/TensorLBM": ["numerics"],
+    })
+    assert suite.required_checks_for(repo) == expected
+    checks = [{"name": "common", "status": "completed",
+               "conclusion": "success", "head_sha": "a" * 40}]
+    verdict = G.gate_quality(checks, head_sha="a" * 40,
+                             required_checks=suite.required_checks_for(repo))
+    assert verdict.ok == (expected == ("common",))
