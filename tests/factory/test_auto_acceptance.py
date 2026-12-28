@@ -192,12 +192,15 @@ def test_cycle_processes_all_development_tasks_and_skips_other_approval_kinds(tm
     outcomes = runner.run_cycle(Pending(), tmp_path, tmp_path / 'receipts', approve)
     assert [o['mission_id'] for o in outcomes] == [1, 2]
 
+@pytest.mark.parametrize("with_digest", [True, False])
 @pytest.mark.parametrize("replacement", [{"revision": 2}, None, [], "invalid"])
-def test_approval_rechecks_locked_mission_evidence(factory, tmp_path, replacement):
+def test_approval_rechecks_locked_mission_evidence(factory, tmp_path, replacement, with_digest):
     api, state, folder, mission, approval = delivery(factory, tmp_path)
     digest = approval_evidence_sha256(approval["evidence"])
     endpoint = f"/api/v1/tensor/approvals/{approval['id']}/decide"
-    body = {"decision": "approved", "expected_evidence_sha256": digest}
+    body = {"decision": "approved"}
+    if with_digest:
+        body["expected_evidence_sha256"] = digest
     # Change only the live mission, not the immutable approval snapshot.
     with factory["engine"].begin() as db:
         db.execute(text("UPDATE tensor_dev_missions SET result=result || CAST(:patch AS jsonb) WHERE id=:id"),

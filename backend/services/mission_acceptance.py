@@ -19,6 +19,16 @@ def approval_evidence_sha256(evidence: dict) -> str:
     ).encode("utf-8")).hexdigest()
 
 
+def approval_evidence_matches(snapshot, current) -> bool:
+    """Compare the stored approval snapshot with current locked mission evidence."""
+    if not isinstance(snapshot, dict) or not isinstance(current, dict):
+        return False
+    try:
+        return approval_evidence_sha256(snapshot) == approval_evidence_sha256(current)
+    except (TypeError, ValueError):
+        return False
+
+
 def canonicalize_acceptance_criteria(value: Any) -> list[dict[str, Any]]:
     """Validate criteria and assign deterministic IDs without changing their meaning.
 

@@ -245,15 +245,14 @@ def decide_approval(
         # A reviewer may have inspected the approval snapshot before the mission
         # evidence changed. Recheck the authoritative mission result under its
         # write lock, not the earlier LEFT JOIN snapshot.
-        if body.decision == "approved" and body.expected_evidence_sha256 is not None:
+        if body.decision == "approved":
+            from services.mission_acceptance import approval_evidence_matches
             result = locked_mission["result"]
             evidence = result.get("evidence") if isinstance(result, dict) else None
-            try:
-                matches = (isinstance(evidence, dict) and
-                           approval_evidence_sha256(evidence) == body.expected_evidence_sha256)
-            except (TypeError, ValueError):
-                matches = False
-            if not matches:
+            # Legacy/manual clients may omit the optional expected digest.
+            # They still must approve the same evidence that was frozen in
+            # the approval request. Never substitute the live evidence.
+            if not approval_evidence_matches(row["evidence"], evidence):
                 raise HTTPException(status_code=409, detail="mission evidence changed; review again")
         mission_status = "succeeded" if body.decision == "approved" else "failed"
         db.execute(
