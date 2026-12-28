@@ -37,8 +37,13 @@ def test_reconcile_failure_persists_exact_pins_without_replacing_receipts(tmp_pa
                      base_sha="b" * 40, mergeable=True, mergeable_state="clean")
     receipt = {"sha": pr.head_sha, "action": "MERGE", "merge_commit": "c" * 40}
     pending = {"merge_commit": "c" * 40, "mission_id": 17}
+    queue_key = "planned_queue" if dry_run else "queue"
+    other_queue_key = "queue" if dry_run else "planned_queue"
+    other_queue = {pr.key: {"sha": "d" * 40, "base_sha": "e" * 40,
+                           "attempts": 7, "reasons": [Reason.QUALITY_RED]}}
     state_path.write_text(json.dumps({"decided": {pr.key: receipt},
-                                      "writeback_pending": {pr.key: pending}}))
+                                      "writeback_pending": {pr.key: pending},
+                                      other_queue_key: other_queue}))
     try:
         for attempt in (1, 2):
             ledger = PlatformLedger("http://127.0.0.1:%d" % server.server_port,
@@ -51,7 +56,8 @@ def test_reconcile_failure_persists_exact_pins_without_replacing_receipts(tmp_pa
             assert report.decisions[0].reasons == [Reason.MERGE_FAILED]
             assert report.decisions[0].detail == "engine error: reconcile_failed"
             state = json.loads(state_path.read_text())
-            entry = state["queue"][pr.key]
+            assert state[other_queue_key] == other_queue
+            entry = state[queue_key][pr.key]
             assert entry["sha"] == pr.head_sha and entry["base_sha"] == pr.base_sha
             assert entry["attempts"] == attempt
             assert entry["reasons"] == [Reason.MERGE_FAILED]
