@@ -285,3 +285,33 @@ def test_structured_evidence_preserves_exact_leaf_types(actual, expected, match)
         {"evidence_pointer": "/result", "expected": expected},
         {"result": actual},
     ) is match
+
+
+@pytest.mark.parametrize("pointer,evidence,expected,match", [
+    ("/runs/01", {"runs": [0, 3]}, 3, False),
+    ("/runs/00", {"runs": [3]}, 3, False),
+    ("/runs/١", {"runs": [0, 3]}, 3, False),
+    ("/runs/１", {"runs": [0, 3]}, 3, False),
+    ("/runs/-", {"runs": [3]}, 3, False),
+    ("/a~2b", {"a~2b": 3}, 3, False),
+    ("/a~", {"a~": 3}, 3, False),
+    ("/" + "x" * 512, {"x" * 512: 3}, 3, False),
+    ("/runs/0", {"runs": [3]}, 3, True),
+    ("/runs/1", {"runs": [0, 3]}, 3, True),
+    ("/runs/01", {"runs": {"01": 3}}, 3, True),
+    ("/a~1b/~0", {"a/b": {"~": 3}}, 3, True),
+    ("/~01", {"~1": 3}, 3, True),
+    ("/", {"": 3}, 3, True),
+])
+def test_evidence_pointer_exact_resolution(pointer, evidence, expected, match):
+    assert criterion_evidence_matches(
+        {"evidence_pointer": pointer, "expected": expected}, evidence,
+    ) is match
+
+
+@pytest.mark.parametrize("pointer", ["/a~2b", "/a~", "/a~~0", "/" + "x" * 512])
+def test_invalid_pointer_cannot_be_frozen(pointer):
+    with pytest.raises(AcceptanceCriteriaError):
+        canonicalize_acceptance_criteria([
+            {"statement": "Exact evidence", "evidence_pointer": pointer, "expected": 3},
+        ])

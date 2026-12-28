@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from typing import Any, Mapping
 
 
@@ -27,6 +28,12 @@ def approval_evidence_matches(snapshot, current) -> bool:
         return approval_evidence_sha256(snapshot) == approval_evidence_sha256(current)
     except (TypeError, ValueError):
         return False
+
+
+def _valid_evidence_pointer(pointer: Any) -> bool:
+    """Validate the supported non-root, bounded RFC 6901 pointer syntax."""
+    return (isinstance(pointer, str) and pointer.startswith("/")
+            and len(pointer) <= 512 and re.search(r"~(?![01])", pointer) is None)
 
 
 def canonicalize_acceptance_criteria(value: Any) -> list[dict[str, Any]]:
@@ -94,7 +101,7 @@ def canonicalize_acceptance_criteria(value: Any) -> list[dict[str, Any]]:
                 raise AcceptanceCriteriaError(f"criterion {index} {refs_field} must be an array of non-empty strings")
         if "evidence_pointer" in item:
             pointer = item["evidence_pointer"]
-            if not isinstance(pointer, str) or not pointer.startswith("/") or len(pointer) > 512:
+            if not _valid_evidence_pointer(pointer):
                 raise AcceptanceCriteriaError(f"criterion {index} evidence_pointer must be a bounded JSON pointer")
             if "expected" not in item:
                 raise AcceptanceCriteriaError(f"criterion {index} evidence_pointer requires expected")
@@ -165,7 +172,7 @@ def criterion_evidence_matches(criterion: Mapping[str, Any], evidence: Mapping[s
     without asking a reviewer model to infer whether a value is present.
     """
     pointer = criterion.get("evidence_pointer")
-    if not isinstance(pointer, str) or not pointer.startswith("/") or "expected" not in criterion:
+    if not _valid_evidence_pointer(pointer) or "expected" not in criterion:
         return False
     value: Any = evidence
     try:
@@ -173,7 +180,7 @@ def criterion_evidence_matches(criterion: Mapping[str, Any], evidence: Mapping[s
             token = token.replace("~1", "/").replace("~0", "~")
             if isinstance(value, Mapping):
                 value = value[token]
-            elif isinstance(value, list) and token.isdigit():
+            elif isinstance(value, list) and re.fullmatch(r"0|[1-9][0-9]*", token):
                 value = value[int(token)]
             else:
                 return False
