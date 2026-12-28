@@ -224,3 +224,26 @@ def test_blank_global_name_still_refused():
         _guard_job_coverage(args(["TensorPlatform", "TensorLBM"], [" "]), {
             "TensorPlatform": ["backend suite"], "TensorLBM": ["Numerical integrity"],
         })
+
+@pytest.mark.parametrize("mode", ["plan", "cycle", "daemon"])
+def test_live_guard_pins_reviewed_manifest(mode, tmp_path):
+    import hashlib
+    from tools.merge_master.workflow_manifest import load_required_policy
+    path = tmp_path / "required.json"
+    path.write_text('{"TensorPlatform":{"workflow_ids":[123,456],"required_checks":["backend suite","contract tests"]}}')
+    args = build_parser().parse_args([mode, "--execute", "--workflow-manifest", str(path)])
+    pin = _guard(args)
+    assert pin == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert load_required_policy(path, args.repos, expected_sha256=pin)[0]["TensorPlatform"] == (123, 456)
+
+
+@pytest.mark.parametrize("mode", ["plan", "cycle", "daemon"])
+def test_guard_pin_rejects_policy_replacement(mode, tmp_path):
+    from tools.merge_master.workflow_manifest import load_required_policy
+    path = tmp_path / "required.json"
+    path.write_text('{"TensorPlatform":{"workflow_ids":[123,456],"required_checks":["backend suite","contract tests"]}}')
+    args = build_parser().parse_args([mode, "--execute", "--workflow-manifest", str(path)])
+    pin = _guard(args)
+    path.write_text('{"TensorPlatform":{"workflow_ids":[123],"required_checks":["backend suite"]}}')
+    with pytest.raises(ValueError, match="workflow manifest changed"):
+        load_required_policy(path, args.repos, expected_sha256=pin)
