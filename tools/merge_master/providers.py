@@ -210,23 +210,38 @@ class GitHub:
                      "status": "completed", "conclusion": "failure",
                      "error": error}]
 
-        r = self.http.request(
-            "%s/repos/%s/%s/actions/runs?event=pull_request&head_sha=%s&per_page=100"
-            % (self.API, self.OWNER, repo, sha), headers=self.headers)
-        if r.get("status") != 200:
-            return block("workflow_runs_unavailable")
-        body = r.get("json")
-        if not isinstance(body, dict):
-            return block("invalid_workflow_response")
-        runs, count = body.get("workflow_runs"), body.get("total_count")
-        if (not isinstance(runs, list) or not runs or type(count) is not int
-                or count != len(runs)):
+        # GitHub's filtered workflow search is capped at 1,000 results.
+        # Only use a complete, consistent snapshot strictly below that cap.
+        runs = []
+        total = None
+        for page in range(1, 11):
+            r = self.http.request(
+                "%s/repos/%s/%s/actions/runs?event=pull_request&head_sha=%s&per_page=100&page=%d"
+                % (self.API, self.OWNER, repo, sha, page), headers=self.headers)
+            if r.get("status") != 200:
+                return block("workflow_runs_unavailable")
+            body = r.get("json")
+            if not isinstance(body, dict):
+                return block("invalid_workflow_response")
+            batch, count = body.get("workflow_runs"), body.get("total_count")
+            if (type(count) is not int or not 0 < count < 1000
+                    or not isinstance(batch, list) or not batch or len(batch) > 100):
+                return block("missing_or_incomplete_workflow_runs")
+            if total is not None and total != count:
+                return block("workflow_runs_changed_during_pagination")
+            total = count
+            if len(batch) != min(100, total - len(runs)):
+                return block("missing_or_incomplete_workflow_runs")
+            runs.extend(batch)
+            if len(runs) == total:
+                break
+        else:
             return block("missing_or_incomplete_workflow_runs")
         seen = set()
         blockers = []
         for run in runs:
             if (not isinstance(run, dict) or type(run.get("id")) is not int
-                    or run["id"] in seen or run.get("head_sha") != sha
+                    or run["id"] <= 0 or run["id"] in seen or run.get("head_sha") != sha
                     or run.get("event") != "pull_request"):
                 return block("invalid_workflow_identity")
             seen.add(run["id"])
