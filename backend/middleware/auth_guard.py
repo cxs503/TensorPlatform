@@ -9,12 +9,12 @@ from typing import Set
 
 from dotenv import load_dotenv
 from fastapi import Request
-from fastapi.responses import JSONResponse
 from services.llm_trace_context import reset_llm_request_context, set_llm_request_context
 from jose import JWTError, jwt
 from jose.exceptions import ExpiredSignatureError
 from sqlalchemy import text
 from utils.jwt_utils import JWT_SECRET_KEY
+from utils.security_middleware import ErrorResponse, ensure_request_id
 
 load_dotenv()
 
@@ -242,13 +242,11 @@ async def auth_guard_middleware(request: Request, call_next):
 
     if not token:
         logger.warning(f"未授权访问: {request.method} {path} — 缺少Authorization header")
-        return JSONResponse(
-            status_code=401,
-            content={
-                "detail": "未提供认证令牌，请先登录",
-                "error_code": "UNAUTHORIZED",
-                "status_code": 401,
-            },
+        return ErrorResponse.make_response(
+            401,
+            "未提供认证令牌，请先登录",
+            "UNAUTHORIZED",
+            request_id=ensure_request_id(request),
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -257,13 +255,11 @@ async def auth_guard_middleware(request: Request, call_next):
 
     if not payload:
         logger.warning(f"认证失败: {request.method} {path} — token无效或已过期")
-        return JSONResponse(
-            status_code=401,
-            content={
-                "detail": "认证令牌无效或已过期，请重新登录",
-                "error_code": "UNAUTHORIZED",
-                "status_code": 401,
-            },
+        return ErrorResponse.make_response(
+            401,
+            "认证令牌无效或已过期，请重新登录",
+            "UNAUTHORIZED",
+            request_id=ensure_request_id(request),
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -271,9 +267,11 @@ async def auth_guard_middleware(request: Request, call_next):
     # 非安全方法一律 403（/papers 免密直入的 GET 浏览不受影响）。
     if payload.get("auto") and request.method.upper() not in _SAFE_METHODS:
         logger.warning(f"public auto-login write attempt: {request.method} {path}")
-        return JSONResponse(
-            status_code=403,
-            content={"detail": "公开免登令牌为只读", "error_code": "FORBIDDEN", "status_code": 403},
+        return ErrorResponse.make_response(
+            403,
+            "公开免登令牌为只读",
+            "FORBIDDEN",
+            request_id=ensure_request_id(request),
         )
 
     # 注入 current_user 到 request.state
