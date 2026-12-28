@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -655,7 +656,14 @@ class PlatformLedger:
             report_id=report_id if isinstance(report_id, int) else None,
             pr_number=(int(gate["pr"]) if gate.get("pr") else None),
             repo=PlatformLedger._linked_repo(row, gate),
-            notes=str(res.get("decision_note") or "")[:200])
+            notes=str(res.get("decision_note") or "")[:200],
+            # The refresh check compares MissionRecord snapshots. Bind the
+            # actual evidence, not just its report ID or human-readable checks.
+            # Keep raw evidence out of the audit snapshot.
+            evidence_sha256=hashlib.sha256(json.dumps(
+                {"present": "evidence" in res, "value": res.get("evidence")},
+                sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")).hexdigest())
 
     def _build_index(self) -> Dict[str, Any]:
         # A concurrent insert/delete shifts OFFSET pages. Retry a detected
