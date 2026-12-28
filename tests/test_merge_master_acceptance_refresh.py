@@ -12,12 +12,15 @@ from tools.merge_master.providers import PlatformLedger
 
 @pytest.mark.parametrize("change", [
     "unchanged", "revoked", "missing", "new_mission", "new_checks", "http_error",
+    "new_head_evidence", "new_metric", "new_type", "removed_evidence", "reordered_evidence",
 ])
 def test_refresh_acceptance_reads_authoritative_http_after_cached_green(change):
     pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40)
     row = {"id": 123, "repo": pr.repo, "status": "awaiting_pr_merge",
            "result": {"accepted": True, "decided_by": "independent-review",
-                      "checks": "12 passed", "pr_gate": {"pr": pr.number}}}
+                      "checks": "12 passed", "pr_gate": {"pr": pr.number},
+                      "evidence": {"head_commit": "a" * 40,
+                                   "metrics": {"error": 0.01, "converged": True}}}}
     state = {"items": [row], "error": False, "reads": 0}
 
     class Handler(BaseHTTPRequestHandler):
@@ -68,12 +71,24 @@ def test_refresh_acceptance_reads_authoritative_http_after_cached_green(change):
             row["result"]["checks"] = "12 passed, 1 failed"
         elif change == "http_error":
             state["error"] = True
+        elif change == "new_head_evidence":
+            row["result"]["evidence"]["head_commit"] = "b" * 40
+        elif change == "new_metric":
+            row["result"]["evidence"]["metrics"]["error"] = 0.5
+        elif change == "new_type":
+            row["result"]["evidence"]["metrics"]["converged"] = 1
+        elif change == "removed_evidence":
+            del row["result"]["evidence"]
+        elif change == "reordered_evidence":
+            row["result"]["evidence"] = dict(reversed(list(row["result"]["evidence"].items())))
         assert ledger.find(pr.repo, pr.number).accepted
         assert state["reads"] == 1
         gate, current = refresh_acceptance(ledger, pr, snapshot)
         assert state["reads"] == 2
-        assert gate.ok is (change == "unchanged")
-        if change == "unchanged":
+        assert len(snapshot["evidence_sha256"]) == 64
+        assert "evidence" not in snapshot
+        assert gate.ok is (change in ("unchanged", "reordered_evidence"))
+        if change in ("unchanged", "reordered_evidence"):
             assert current.to_json() == snapshot
         else:
             assert gate.evidence["reason"] in (Reason.ACCEPTANCE_MISSING, Reason.NO_MISSION)
