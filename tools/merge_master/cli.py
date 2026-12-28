@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import stat
@@ -185,14 +186,19 @@ def _guard_job_coverage(args, required_jobs):
                          + ",".join(sorted(missing)))
 
 
-def _guard(args) -> None:
+def _guard(args) -> str | None:
     """执行路径不接受「关掉判据」：消融只允许在 plan/排练里跑。"""
     if args.cmd == "daemon" and args.queue:
         raise SystemExit("refused: daemon requires live PR discovery; use plan/cycle for --queue")
     required_jobs = {}
+    manifest_pin = None
     if getattr(args, "workflow_manifest", ""):
         try:
-            _, required_jobs = load_required_policy(args.workflow_manifest, args.repos)
+            if args.execute:
+                with open(args.workflow_manifest, "rb") as manifest_file:
+                    manifest_pin = hashlib.sha256(manifest_file.read()).hexdigest()
+            _, required_jobs = load_required_policy(
+                args.workflow_manifest, args.repos, expected_sha256=manifest_pin)
         except (ValueError, OSError) as exc:
             raise SystemExit("refused: invalid workflow manifest: " + str(exc)) from exc
     if args.execute and args.disable_gate:
@@ -203,11 +209,12 @@ def _guard(args) -> None:
         _guard_job_coverage(args, required_jobs)
     if args.execute and not getattr(args, "workflow_manifest", ""):
         raise SystemExit("refused: --execute requires explicit --workflow-manifest covering configured repos")
+    return manifest_pin
 
 
 @exclusive_command
 def cmd_plan(args) -> int:
-    _guard(args)
+    manifest_pin = _guard(args)
     env = _ledger_and_audit(args)
     entries: List[Dict[str, Any]] = []
     if args.queue:
@@ -223,7 +230,8 @@ def cmd_plan(args) -> int:
                                 "history_status": r.get("status")})
     # 排练=真实判据+记录式写桩 → 执行链路全跑一遍（安全，因为桩不触网）
     live_write = bool(args.execute or getattr(args, "rehearse", False))
-    rec = _build_reconciler(args, env, dry_run=not live_write, entries=entries)
+    policy_pin = {"expected_manifest_sha256": manifest_pin} if args.execute else {}
+    rec = _build_reconciler(args, env, dry_run=not live_write, entries=entries, **policy_pin)
     rep = rec.run_cycle(limit=args.limit)
     out = os.path.join(args.outdir, args.out or "plan.json")
     _write(out, rep.to_json())
@@ -246,7 +254,7 @@ def cmd_cycle(args) -> int:
 
 @exclusive_command
 def cmd_daemon(args) -> int:
-    _guard(args)
+    reviewed_manifest_pin = _guard(args)
     from .runtime_identity import (startup_identity, require_live_source_identity,
                                    boundary_policy_identity, require_live_boundary_identity)
     identity = startup_identity(args)
@@ -258,6 +266,8 @@ def cmd_daemon(args) -> int:
     manifest_sha256 = identity["startup_workflow_manifest_sha256"]
     if args.execute and not manifest_sha256:
         raise SystemExit("refused: live daemon requires readable startup manifest identity")
+    if args.execute and manifest_sha256 != reviewed_manifest_pin:
+        raise SystemExit("refused: workflow manifest changed after entry validation; restart after review")
     policy_pin = {"expected_manifest_sha256": manifest_sha256} if args.execute else {}
     hb = os.path.join(args.outdir, "heartbeat.json")
     n = 0
