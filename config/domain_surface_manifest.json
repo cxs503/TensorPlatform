@@ -30,7 +30,7 @@
   "modules": [
     {
       "path": "backend/api/domain/__init__.py",
-      "sha256": "6a93adeb09a314e0515e36bafc8eb551fc10b92473af69b692d83377ea53c156",
+      "sha256": "2ab5f26ba54c9f1f85b99ec69f7e983f3b2088575f18e30a7051a674b53b17bd",
       "owner_repo": "TensorPlatform",
       "target_layer": "backend/api/core",
       "status": "DECLARED-exempt",
@@ -90,7 +90,7 @@
     },
     {
       "path": "backend/api/domain/holtrop_mennen.py",
-      "sha256": "a9f1c51a6f4b1e843ebb7a1d1e75036923b0e1fe6d180dc9f360d786b19e8494",
+      "sha256": "66f5db7ed7467a3f2814afe5c6c5a0516c768cb49aac5a9038b89056eaecabee",
       "owner_repo": "ship-performance-platform",
       "target_layer": "domains/ship_performance",
       "status": "DECLARED-exempt",
@@ -310,7 +310,7 @@
     },
     {
       "path": "backend/api/domain/ship_benchmark.py",
-      "sha256": "ac318c7daa2f23c3e0ac657056e7b805d55fae695a85d1c5686ca7b2d0ef6cc0",
+      "sha256": "ddc0580e456556687b0bd68d4fc3cfeb95f2aa2744f4015ea3e86ba7e57ad059",
       "owner_repo": "ship-performance-platform",
       "target_layer": "domains/ship_performance",
       "status": "DECLARED-exempt",
@@ -390,7 +390,7 @@
     },
     {
       "path": "backend/api/domain/tensor.py",
-      "sha256": "7daf6b3b618016fba799c9e2718e0ebc976d47056f394d4ee7ae630f1089204c",
+      "sha256": "7a1bccaa244e39b60106982f68bb8de825f007c8ec02ce42e824cb431d77f06b",
       "owner_repo": "TensorPlatform",
       "target_layer": "backend/api/core",
       "status": "DECLARED-exempt",
@@ -653,7 +653,7 @@
       "sites": 2,
       "lines": [
         18,
-        258
+        273
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -773,8 +773,8 @@
       "kind": "from",
       "sites": 2,
       "lines": [
-        733,
-        1168
+        814,
+        1249
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -786,7 +786,7 @@
       "kind": "from",
       "sites": 1,
       "lines": [
-        83
+        86
       ],
       "expiry": "2027-03-31",
       "reason": "存量依赖：路由层/工具层直连域模块，属历史接线；按 C2 登记为带到期豁免，新增依赖一律判红。",
@@ -1109,7 +1109,7 @@
     }
   ],
   "integrity": {
-    "content_sha256": "b226c50657de114aab338373e90354840fa00e9effcbb832ee670cd5234b69b5",
+    "content_sha256": "40571889c77be108720c9984e3e7be10fed65dfe749f2eec0b657769f6a9aa13",
     "algorithm": "sha256/canonical-json"
   }
 }
