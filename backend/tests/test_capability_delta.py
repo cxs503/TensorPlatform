@@ -19,7 +19,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fastapi import HTTPException
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import JSON, create_engine, event, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -56,6 +56,17 @@ class _PgDialectShim:
         st = getattr(stmt, "text", None)
         if st and "FOR UPDATE" in st:
             stmt = text(st.replace(" FOR UPDATE OF a", "").replace(" FOR UPDATE", ""))
+            # PostgreSQL JSONB reads return objects; SQLite TEXT reads do not.
+            # Use SQLAlchemy's actual JSON result processor on these SELECTs.
+            if "a.evidence" in st and "m.result AS mission_result" in st:
+                stmt = stmt.columns(evidence=JSON, mission_result=JSON)
+            elif "SELECT status, result FROM tensor_dev_missions" in st:
+                stmt = stmt.columns(result=JSON)
+        if st and "result = result || CAST(:patch AS jsonb)" in st:
+            # Use SQLite's native JSON operation rather than text concatenation.
+            # This fixture uses non-null top-level patch values.
+            stmt = text(st.replace("result = result || CAST(:patch AS jsonb)",
+                                   "result = json_patch(result, :patch)"))
         return (
             self._session.execute(stmt, params)
             if params is not None
@@ -166,7 +177,10 @@ ADMIN = {"id": 9, "username": "decider", "role": "ADMIN", "organization_id": 1}
 
 
 def _seed_mission(session, mid: int, result: dict | str | None) -> None:
-    blob = result if isinstance(result, str) else json.dumps(result or {})
+    # A positive decision requires the same evidence in the mission and the
+    # frozen approval snapshot. This is test fixture data, not scientific evidence.
+    evidence = {"fixture": "capability-delta"}
+    blob = result if isinstance(result, str) else json.dumps({**(result or {}), "evidence": evidence})
     session.execute(
         text("""
         INSERT INTO tensor_dev_missions (id, organization_id, goal, repo, status, result)
@@ -176,10 +190,10 @@ def _seed_mission(session, mid: int, result: dict | str | None) -> None:
     )
     session.execute(
         text("""
-        INSERT INTO tensor_approval_requests (id, organization_id, mission_id, kind, status)
-        VALUES (:aid, 1, :mid, 'dev_acceptance', 'pending')
+        INSERT INTO tensor_approval_requests (id, organization_id, mission_id, kind, status, evidence)
+        VALUES (:aid, 1, :mid, 'dev_acceptance', 'pending', :evidence)
     """),
-        {"aid": mid * 10, "mid": mid},
+        {"aid": mid * 10, "mid": mid, "evidence": json.dumps(evidence)},
     )
     session.commit()
 
@@ -284,6 +298,26 @@ class TestDecideHooks:
         assert len(rows) == 1
         assert rows[0]["category"] == "new_capability"
         assert rows[0]["reviewer"] == "decider"
+        stored = json.loads(db.execute(text("SELECT result FROM tensor_dev_missions WHERE id=1")).scalar())
+        assert stored["accepted"] is True
+        assert stored["evidence"] == {"fixture": "capability-delta"}
+
+    @pytest.mark.parametrize("missing_snapshot", [False, True])
+    def test_evidence_drift_or_missing_snapshot_blocks_delta(self, db, missing_snapshot):
+        _seed_mission(db, 11, {"headline": "test only"})
+        if missing_snapshot:
+            db.execute(text("UPDATE tensor_approval_requests SET evidence=NULL WHERE id=110"))
+        else:
+            db.execute(text("UPDATE tensor_dev_missions SET result=:res WHERE id=11"),
+                       {"res": json.dumps({"evidence": {"fixture": "changed"}})})
+        db.commit()
+        with pytest.raises(HTTPException) as e:
+            _decide(db, 110)
+        assert e.value.status_code == 409
+        db.rollback()
+        assert db.execute(text("SELECT status FROM tensor_approval_requests WHERE id=110")).scalar() == "pending"
+        assert db.execute(text("SELECT status FROM tensor_dev_missions WHERE id=11")).scalar() == "awaiting_acceptance"
+        assert db.execute(text("SELECT count(*) FROM tensor_capability_deltas")).scalar() == 0
 
     def test_approve_without_declaration_books_honest_default(self, db):
         _seed_mission(db, 2, {"headline": "no delta declared"})
