@@ -1350,19 +1350,53 @@ def start_mission(
     db: Session = Depends(get_db),
     user: dict = Depends(require_auth),
 ):
-    row = _authorize_agent(db, mission_id, body.claim_token, user)
-    if row["status"] != "claimed":
-        raise HTTPException(status_code=409, detail=f"cannot start from status {row['status']}")
+    """Atomically transition a claimed mission to running.
+
+    Uses a single UPDATE ... RETURNING to combine authorization (claim_token
+    check) and status transition into one atomic operation.  This prevents
+    the classic TOCTOU race where two concurrent starts both read status='claimed'
+    and both succeed.
+
+    See: TP-SCHEDULER-RACE (m35740)
+    """
+    # ── atomic claim_token check + status transition ──────────────────────
+    row = db.execute(
+        text("""
+            UPDATE tensor_dev_missions
+            SET status = 'running', heartbeat_at = now()
+            WHERE id = :mid
+              AND status = 'claimed'
+              AND claim_token = :tok
+            RETURNING id, goal, repo, base_ref, co_repos, budget, runner, origin,
+                      model, session_id, organization_id, worker_role, task_key,
+                      agent_session_id, campaign_id, campaign_phase,
+                      acceptance_criteria, acceptance_criteria_sha256,
+                      acceptance_criteria_frozen_at, acceptance_criteria_freeze_source,
+                      acceptance_criteria_version, claimed_by
+        """),
+        {"mid": mission_id, "tok": body.claim_token},
+    ).mappings().first()
+
+    if not row:
+        # Row not found, or status != 'claimed', or claim_token mismatch
+        # Try to read the current status for a better error message
+        current = db.execute(
+            text("SELECT status FROM tensor_dev_missions WHERE id = :mid"),
+            {"mid": mission_id},
+        ).mappings().first()
+        if current is None:
+            raise HTTPException(status_code=404, detail="mission not found")
+        if current["status"] != "claimed":
+            raise HTTPException(status_code=409, detail=f"cannot start from status {current['status']}")
+        raise HTTPException(status_code=403, detail="invalid claim token")
+
+    # ── acceptance criteria handling ──────────────────────────────────────
     criteria = row.get("acceptance_criteria") or []
     digest = row.get("acceptance_criteria_sha256")
     frozen_at = row.get("acceptance_criteria_frozen_at")
     if frozen_at is not None:
         if not verify_frozen_acceptance_criteria(criteria, digest):
             raise HTTPException(status_code=409, detail="frozen acceptance criteria fingerprint mismatch")
-        db.execute(
-            text("UPDATE tensor_dev_missions SET status='running', heartbeat_at=now() WHERE id=:mid"),
-            {"mid": mission_id},
-        )
     else:
         # Legacy rows predate immutable acceptance snapshots. Freeze the stored
         # value now, but do not pretend it was declared before work started.
@@ -1377,13 +1411,13 @@ def start_mission(
                 SET acceptance_criteria = CAST(:criteria AS jsonb),
                     acceptance_criteria_sha256 = :digest,
                     acceptance_criteria_frozen_at = now(),
-                    acceptance_criteria_freeze_source = 'legacy_start',
-                    status = 'running', heartbeat_at = now()
+                    acceptance_criteria_freeze_source = 'legacy_start'
                 WHERE id = :mid
                 RETURNING acceptance_criteria_frozen_at
             """),
             {"criteria": _dumps(criteria), "digest": digest, "mid": mission_id},
         ).scalar() or datetime.now(timezone.utc)
+
     if row["session_id"]:
         append_event(db, row["session_id"], "note", {
             "subtype": "mission_started",
@@ -1668,7 +1702,7 @@ def complete_mission(
                     result = result || CAST(:summary AS jsonb),
                     report_id = :report_id, report_owed = FALSE,
                     budget_used = CAST(:bu AS jsonb)
-                WHERE id = :mid
+                WHERE id = :mid AND status = 'running'
             """),
             {"mid": mission_id,
              "summary": _dumps({**body.summary, "evidence": evidence}),
@@ -1699,7 +1733,7 @@ def complete_mission(
                 report_owed = :ro,
                 budget_used = CAST(:bu AS jsonb),
                 worktree_recyclable = TRUE
-            WHERE id = :mid
+            WHERE id = :mid AND status = 'running'
         """),
         {"st": body.status, "mid": mission_id,
          "summary": _dumps({**body.summary, "evidence": evidence}),
@@ -1777,7 +1811,7 @@ def stop_mission(
         text("""
             UPDATE tensor_dev_missions
             SET status = 'stopped', finished_at = now()
-            WHERE id = :mid
+            WHERE id = :mid AND status NOT IN ('succeeded', 'failed', 'stopped')
         """),
         {"mid": mission_id},
     )
@@ -1835,7 +1869,7 @@ def reclaim_mission(
         text("""
             UPDATE tensor_dev_missions
             SET claim_token = :tok, heartbeat_at = now(), status = :st
-            WHERE id = :mid
+            WHERE id = :mid AND status IN ('claimed', 'running')
         """),
         {"tok": token, "st": new_status, "mid": mission_id},
     )
