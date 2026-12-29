@@ -31,6 +31,32 @@ def _repo(obj):
     return name.casefold()
 
 
+def _association(pr, run):
+    """Separate exact-head evidence from an explicit GitHub PR association."""
+    refs = run.get("pull_requests")
+    if refs is None or refs == []:
+        return "head_only"
+    if not isinstance(refs, list) or any(
+            not isinstance(ref, dict) or type(ref.get("number")) is not int
+            or ref["number"] <= 0 for ref in refs):
+        raise ValueError("invalid workflow PR association")
+    matches = [ref for ref in refs if ref["number"] == pr["number"]]
+    if len(matches) != 1:
+        raise ValueError("workflow PR association missing or ambiguous")
+    ref = matches[0]
+    head, base = ref.get("head"), ref.get("base")
+    if not isinstance(head, dict) or not isinstance(base, dict):
+        raise ValueError("incomplete workflow PR association")
+    if head.get("sha") != pr["head"]["sha"]:
+        raise ValueError("workflow PR association head mismatch")
+    if not pr["base"].get("ref") or base.get("ref") != pr["base"]["ref"]:
+        raise ValueError("workflow PR association base mismatch")
+    repo_id = pr["base"].get("repo", {}).get("id")
+    if type(repo_id) is not int or repo_id <= 0 or base.get("repo", {}).get("id") != repo_id:
+        raise ValueError("workflow PR association repository mismatch")
+    return "explicit_pr"
+
+
 def audit_merge_timeline(pr, runs):
     """Classify exact-head PR runs; incomplete evidence never establishes compliance.
 
@@ -57,6 +83,7 @@ def audit_merge_timeline(pr, runs):
         if (_repo(run.get("repository")) != repo or run.get("head_sha") != sha
                 or run.get("event") != "pull_request"):
             raise ValueError("workflow run is not bound to this PR head and repository")
+        association = _association(pr, run)
         for key in ("workflow_id", "run_attempt"):
             if type(run.get(key)) is not int or run[key] <= 0:
                 raise ValueError("invalid workflow or attempt identity")
@@ -70,7 +97,7 @@ def audit_merge_timeline(pr, runs):
         else:
             classification = "failure_timing_unproven"
         evidence.append({"id": run["id"], "workflow_id": run["workflow_id"],
-                         "run_attempt": run["run_attempt"],
+                         "run_attempt": run["run_attempt"], "association": association,
                          "status": run.get("status"), "conclusion": run.get("conclusion"),
                          "updated_at": run["updated_at"], "classification": classification,
                          "merge_minus_update_seconds": (merged - updated).total_seconds()})
