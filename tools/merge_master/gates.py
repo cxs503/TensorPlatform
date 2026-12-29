@@ -92,6 +92,8 @@ def gate_acceptance(mission: Optional[MissionRecord], *,
     channel = approval_channel(mission.notes)
     if channel == "blanket_auto_approval":
         problems.append("blanket_auto_approval_not_independent")
+    elif channel == "other_auto_approval_unverified":
+        problems.append("auto_approval_channel_unverified")
     ok = not problems
     return GateOutcome(
         G1, ok,

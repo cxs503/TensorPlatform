@@ -56,3 +56,23 @@ def test_blanket_approval_cannot_authorize_merge_even_with_matching_sha():
     assert outcome.evidence["commit_binding_verified"]
     assert outcome.evidence["approval_channel"] == "blanket_auto_approval"
     assert "blanket_auto_approval_not_independent" in outcome.detail
+
+
+@pytest.mark.parametrize("note", [
+    "[auto-approve] OTHER_POLICY: approved",
+    "  [AUTO-APPROVE]  another policy: approved",
+    "[auto-approve]",
+])
+def test_unverified_automatic_channel_cannot_authorize_merge(note):
+    record = PlatformLedger._record({
+        "id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",
+        "result": {"accepted": True, "decided_by": "reviewer",
+                   "decision_note": note, "pr_gate": {"pr": 42},
+                   "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40}}})
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40,
+                     base_sha="b" * 40)
+    outcome = gate_acceptance(record, pr=pr)
+    assert not outcome.ok
+    assert outcome.evidence["commit_binding_verified"]
+    assert outcome.evidence["approval_channel"] == "other_auto_approval_unverified"
+    assert "auto_approval_channel_unverified" in outcome.detail
