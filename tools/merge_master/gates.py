@@ -23,6 +23,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 from .model import GateOutcome, MissionRecord, PullRequest, Reason
 from .report_counts import report_counts
 from .commit_binding import binding_status
+from .approval_channel import approval_channel
 
 G1 = "G1_acceptance"
 G2 = "G2_quality"
@@ -84,6 +85,13 @@ def gate_acceptance(mission: Optional[MissionRecord], *,
     # A report-only or whitespace-only record is not acceptance evidence.
     if not isinstance(mission.decided_by, str) or not mission.decided_by.strip():
         problems.append("no_decider")
+    # A service-account username alone does not identify an independent
+    # reviewer. The blanket taskplane policy approves every pending delivery
+    # without inspecting its contents. Do not treat that known channel as
+    # independent merge authorization. Other channels remain unverified.
+    channel = approval_channel(mission.notes)
+    if channel == "blanket_auto_approval":
+        problems.append("blanket_auto_approval_not_independent")
     ok = not problems
     return GateOutcome(
         G1, ok,
@@ -94,6 +102,7 @@ def gate_acceptance(mission: Optional[MissionRecord], *,
          "linked_repo": mission.repo, "linked_pr_number": mission.pr_number,
          "head_commit_binding": head_binding, "base_commit_binding": base_binding,
          "commit_binding_verified": head_binding == base_binding == "matched",
+         "approval_channel": channel,
          "reason": "" if ok else Reason.ACCEPTANCE_MISSING})
 
 
