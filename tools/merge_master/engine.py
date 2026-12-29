@@ -264,13 +264,16 @@ class Reconciler:
             elif not matching_receipt(observed, **ident):
                 d.reasons.append(Reason.MERGE_EVIDENCE_MISSING)
                 d.detail += "；外部合并或历史执行凭证未核实，不回写任务成功"
-            self._remember(d, prev)
-            return self._finish(d)
-
-        # Execution cannot inherit ablation settings from a plan or direct caller.
-        if not self.dry_run and self.gates.disabled:
-            d.reasons = [Reason.QUALITY_MISSING]
-            d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
+                # A temporary mission lookup failure or inconsistent merge
+                # observation must not erase a valid same-head local receipt.
+                # Keep its original mission/merge identity, without treating
+                # the current observation as acceptance or writing it back.
+                if not self.dry_run and prior_execution_matches(
+                        prev, head_sha=pr.head_sha,
+                        merge_sha=prev.get("merge_commit"),
+                        mission_id=prev.get("mission_id")):
+                    self._remember_receipt_retry(d)
+                    return self._finish(d)
             self._remember(d, prev)
             return self._finish(d)
 
@@ -279,10 +282,31 @@ class Reconciler:
         if (prev.get("action") == ACTION_MERGE and prev.get("sha") == pr.head_sha
                 and not self.dry_run and prev.get("merge_commit")
                 and Reason.DRY_RUN not in (prev.get("reasons") or [])):
-            d.action = ACTION_SKIP
-            d.reasons = [Reason.ALREADY_DECIDED]
-            d.detail = "同 head SHA 已合并（决策账本）"
-            d.merge_commit = prev.get("merge_commit")
+            # Keep the original execution record across repeated stale open
+            # observations. Replacing MERGE with SKIP would make a third cycle
+            # eligible to execute again, and a changed mission cannot inherit it.
+            same_identity = prior_execution_matches(
+                prev, head_sha=pr.head_sha, merge_sha=prev.get("merge_commit"),
+                mission_id=d.mission_id)
+            if self.gates.disabled:
+                # Refuse execution without replacing the durable receipt.
+                d.reasons = [Reason.QUALITY_MISSING]
+                d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
+            elif same_identity:
+                d.action = ACTION_SKIP
+                d.reasons = [Reason.ALREADY_DECIDED]
+                d.detail = "同 head SHA 已执行；等待 GitHub 合并事实"
+                d.merge_commit = prev.get("merge_commit")
+            else:
+                d.reasons = [Reason.MERGE_EVIDENCE_MISSING]
+                d.detail = "历史执行凭证与当前任务不一致；等待独立复核"
+            self._remember_receipt_retry(d)
+            return self._finish(d)
+
+        # Execution cannot inherit ablation settings from a plan or direct caller.
+        if not self.dry_run and self.gates.disabled:
+            d.reasons = [Reason.QUALITY_MISSING]
+            d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
             self._remember(d, prev)
             return self._finish(d)
 
@@ -428,6 +452,16 @@ class Reconciler:
             self._save_state()
 
     # ---------------------------------------------------------------- 记账
+    def _remember_receipt_retry(self, d: Decision) -> None:
+        """Record a retry without overwriting the local execution receipt."""
+        queue = self.state.setdefault("queue", {})
+        key = d.pr.key
+        previous = queue.get(key) or {}
+        queue[key] = {"reasons": d.reasons, "at": d.decided_at,
+                      "detail": d.detail[:300], "sha": d.pr.head_sha,
+                      "attempts": int(previous.get("attempts", 0)) + 1}
+        self._save_state()
+
     def _remember(self, d: Decision, prev: Dict[str, Any]) -> None:
         # Planning must not replace a durable execution receipt. In particular,
         # observing a merged PR during a plan must not destroy the evidence

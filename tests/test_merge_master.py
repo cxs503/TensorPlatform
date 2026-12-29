@@ -361,8 +361,10 @@ def test_dry_run_never_merges_or_writes_back(tmp_path):
 # 7. 幂等：同 head SHA 第二轮不重复合并
 # --------------------------------------------------------------------------- #
 def test_second_cycle_is_idempotent(tmp_path):
-    pr = mk_pr(701)
-    merger = FakeMerger()
+    # This legacy unit test must supply valid Git object identities: the
+    # execution receipt verifier deliberately rejects short placeholders.
+    pr = mk_pr(701, sha="a" * 40)
+    merger = FakeMerger(commit="b" * 37)
     rec, ledger, _ = make(tmp_path, [pr], {"%s#701" % REPO: mission(9701, pr=701)},
                           merger=merger)
     rec.run_cycle()
