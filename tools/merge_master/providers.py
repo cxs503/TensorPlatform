@@ -792,10 +792,15 @@ class PlatformLedger:
         r = self.post("/tensor/missions/%d/pr-gate" % int(mission_id),
                       {"state": state, "repo": repo, "pr": int(pr),
                        "sha": (sha or None), "note": note[:480]})
-        ok = r.get("status") == 200
-        return {"ok": ok, "status": r.get("status"),
-                "mission_status": (r.get("json") or {}).get("status"),
-                "error": (r.get("error") or "")[:300]}
+        from .writeback_receipt import confirmed_writeback
+
+        ok = confirmed_writeback(r, mission_id=int(mission_id), state=state,
+                                 repo=repo, pr=int(pr), sha=(sha or None))
+        # An HTTP acknowledgement alone is not proof that the requested
+        # mission/PR/commit was recorded. Preserve retry evidence on ambiguity.
+        return {"ok": ok, "status": r.get("status") if isinstance(r, dict) else None,
+                "mission_status": (r["json"]["status"] if ok else None),
+                "error": "" if ok else "writeback_receipt_unconfirmed"}
 
 
 def platform_from_env(**kw: Any) -> PlatformLedger:

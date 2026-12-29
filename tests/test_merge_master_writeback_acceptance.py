@@ -13,6 +13,7 @@ from tools.merge_master.providers import PlatformLedger
 
 @pytest.mark.parametrize("change", [
     "unchanged", "revoked", "missing", "new_mission", "new_checks", "http_error",
+    "incomplete_receipt",
 ])
 def test_writeback_rechecks_authority_after_cached_green(change, tmp_path):
     pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40)
@@ -37,7 +38,12 @@ def test_writeback_rechecks_authority_after_cached_green(change, tmp_path):
             elif (self.path == "/tensor/missions/123/pr-gate"
                   and self.headers.get("Authorization") == "Bearer local-test-only"):
                 state["posts"].append(data)
-                self.send_json(200, {"status": "succeeded"})
+                if change == "incomplete_receipt":
+                    self.send_json(200, {"status": "succeeded"})
+                else:
+                    # Match backend/api/tensor_mission_lifecycle.py pr_gate_mission.
+                    self.send_json(200, {"id": 123, "status": "succeeded",
+                                         "pr_gate": {**data, "history": []}})
             else:
                 self.send_json(404, {})
 
@@ -85,13 +91,25 @@ def test_writeback_rechecks_authority_after_cached_green(change, tmp_path):
         assert state["reads"] == 2
         events = audit.records()
         assert events[0]["kind"] == "pre_writeback_acceptance_recheck"
-        assert events[0]["payload"]["gate"]["ok"] is (change == "unchanged")
+        assert events[0]["payload"]["gate"]["ok"] is (change in ("unchanged", "incomplete_receipt"))
         if change == "unchanged":
             assert len(state["posts"]) == 1
             assert state["posts"][0]["sha"] == pr.head_sha
             assert state["posts"][0]["state"] == "merged"
             assert d.mission_status == "succeeded"
             assert not d.reasons
+        elif change == "incomplete_receipt":
+            assert len(state["posts"]) == 1
+            assert d.mission_status == "awaiting_pr_merge"
+            assert d.action == ACTION_MERGE
+            assert d.merge_commit == "b" * 40
+            assert Reason.WRITEBACK_FAILED in d.reasons
+            assert Reason.ACCEPTANCE_MISSING not in d.reasons
+            receipt = json.loads(state_path.read_text())["writeback_pending"][pr.key]
+            assert receipt["mission_id"] == 123
+            assert receipt["sha"] == pr.head_sha
+            assert receipt["merge_commit"] == d.merge_commit
+            assert receipt["error"] == "writeback_receipt_unconfirmed"
         else:
             assert not state["posts"]
             assert d.action == ACTION_MERGE
