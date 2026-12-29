@@ -1,0 +1,42 @@
+"""Regression through the real ledger decoder and G1 gate, no live merges."""
+import pytest
+
+from tools.merge_master.gates import gate_acceptance
+from tools.merge_master.model import PullRequest
+from tools.merge_master.providers import PlatformLedger
+
+
+@pytest.mark.parametrize("evidence, expected, head_state, base_state", [
+    ({"head_commit": "a" * 40, "base_commit": "b" * 40}, True, "matched", "matched"),
+    ({"head_commit": "c" * 40, "base_commit": "b" * 40}, False, "mismatch", "matched"),
+    ({"head_commit": "a" * 40, "base_commit": "c" * 40}, False, "matched", "mismatch"),
+    ({"head_commit": True}, False, "invalid", "missing"),
+    ({}, True, "missing", "missing"),
+])
+def test_ledger_declared_commits(evidence, expected, head_state, base_state):
+    row = {"id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",
+           "result": {"accepted": True, "decided_by": "reviewer", "pr_gate": {"pr": 42},
+                      "evidence": evidence}}
+    record = PlatformLedger._record(row)
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40, base_sha="b" * 40)
+    outcome = gate_acceptance(record, pr=pr)
+    assert outcome.ok is expected
+    assert outcome.evidence["head_commit_binding"] == head_state
+    assert outcome.evidence["base_commit_binding"] == base_state
+    assert outcome.evidence["commit_binding_verified"] is (
+        head_state == base_state == "matched")
+    assert record.to_json()["evidence_head_commit"] == record.evidence_head_commit
+    assert record.to_json()["evidence_base_commit"] == record.evidence_base_commit
+
+
+def test_merged_pr_base_tip_is_not_historical_approval_base():
+    record = PlatformLedger._record({
+        "id": 123, "repo": "TensorPlatform", "status": "succeeded",
+        "result": {"accepted": True, "decided_by": "reviewer", "pr_gate": {"pr": 42},
+                   "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40}}})
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40,
+                     base_sha="c" * 40, state="closed", merged=True)
+    outcome = gate_acceptance(record, pr=pr)
+    assert outcome.ok
+    assert outcome.evidence["base_commit_binding"] == "not_checked_after_merge"
+    assert not outcome.evidence["commit_binding_verified"]
