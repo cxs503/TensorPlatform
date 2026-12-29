@@ -28,6 +28,7 @@ from typing import Any, Dict, List, Optional, Protocol, Sequence
 from .model import MissionRecord, PullRequest, github_mergeable_state
 from .workflow_manifest import missing_workflows
 from .ledger_coverage import scan_coverage, require_complete_for_absence
+from .queue_identity import canonical_queue_inputs
 
 
 class Queue(Protocol):
@@ -349,8 +350,7 @@ class GitHubQueue:
     def __init__(self, gh: GitHub, repos: Sequence[str],
                  extra_prs: Optional[Sequence[Sequence[Any]]] = None):
         self.gh = gh
-        self.repos = list(repos)
-        self.extra = [(str(r), int(n)) for r, n in (extra_prs or [])]
+        self.repos, self.extra = canonical_queue_inputs(repos, extra_prs)
         self.discovery_errors: Dict[str, str] = {}
 
     def _mk(self, repo: str, d: Dict[str, Any]) -> PullRequest:
