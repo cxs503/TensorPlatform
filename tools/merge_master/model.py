@@ -94,6 +94,8 @@ class MissionRecord:
     repo: str = ""
     notes: str = ""
     evidence_sha256: str = ""
+    evidence_head_commit: Optional[str] = None
+    evidence_base_commit: Optional[str] = None
 
     def to_json(self) -> Dict[str, Any]:
         return {
@@ -102,6 +104,8 @@ class MissionRecord:
             "report_id": self.report_id, "pr_number": self.pr_number,
             "repo": self.repo,
             "evidence_sha256": self.evidence_sha256,
+            "evidence_head_commit": self.evidence_head_commit,
+            "evidence_base_commit": self.evidence_base_commit,
             "checks_text_sha256": hashlib.sha256(
                 (self.checks_text or "").encode("utf-8")).hexdigest(),
         }
