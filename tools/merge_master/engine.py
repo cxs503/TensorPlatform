@@ -440,8 +440,12 @@ class Reconciler:
         decided[d.pr.key] = {
             "sha": d.pr.head_sha, "action": d.action, "reasons": d.reasons,
             "at": d.decided_at, "attempts": attempts,
+            # Never relabel an old merge object as a receipt for a new
+            # head or mission. Durable pending receipts have their own ledger.
             "merge_commit": (d.merge_commit if d.pr.merged else
-                             d.merge_commit or prev.get("merge_commit")),
+                             d.merge_commit or (prev.get("merge_commit")
+                                 if prev.get("sha") == d.pr.head_sha
+                                 and prev.get("mission_id") == d.mission_id else None)),
             "mission_id": d.mission_id,
         }
         q = self.state.setdefault("planned_queue" if self.dry_run else "queue", {})
