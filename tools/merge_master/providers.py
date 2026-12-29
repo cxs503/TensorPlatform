@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional, Protocol, Sequence
 
 from .model import MissionRecord, PullRequest, github_mergeable_state
 from .workflow_manifest import missing_workflows
+from .ledger_coverage import scan_coverage, require_complete_for_absence
 
 
 class Queue(Protocol):
@@ -696,6 +697,7 @@ class PlatformLedger:
         latest_running: Dict[tuple, int] = {}
         unresolved_repo_prs: Dict[int, int] = {}
         snapshot_total = None
+        scanned = 0
         previous_id = None
         for p in range(self.max_pages):
             d = self.get("/tensor/missions?limit=%d&offset=%d"
@@ -711,6 +713,7 @@ class PlatformLedger:
             if (total != snapshot_total or
                     len(items) != min(self.page, max(0, total - p * self.page))):
                 raise _LedgerSnapshotChanged("mission ledger pagination changed")
+            scanned += len(items)
             if not items:
                 break
             for row in items:
@@ -758,6 +761,7 @@ class PlatformLedger:
                 break
         idx["__running__"] = latest_running
         idx["__unresolved_repo_prs__"] = unresolved_repo_prs
+        idx["__scan_coverage__"] = scan_coverage(snapshot_total, scanned)
         return idx
 
     def index(self) -> Dict[str, Any]:
@@ -771,6 +775,10 @@ class PlatformLedger:
         unresolved = idx["__unresolved_repo_prs__"].get(int(pr), 0)
         if unresolved and (rec is None or unresolved >= rec.mission_id):
             raise RuntimeError("unresolved linked repository identity")
+        # A valid descending prefix establishes the latest record when found,
+        # but cannot establish that an unseen linked mission does not exist.
+        if rec is None:
+            require_complete_for_absence(idx.get("__scan_coverage__"))
         return rec
 
     def find_fresh(self, repo: str, pr: int) -> Optional[MissionRecord]:
