@@ -52,3 +52,18 @@ def test_plan_reconcile_error_does_not_overwrite_live_retry(tmp_path):
     saved = json.loads(state.read_text())
     assert saved["queue"][pr.key] == prior
     assert saved["planned_queue"][pr.key]["sha"] == pr.head_sha
+
+
+@pytest.mark.parametrize("head_changed,mission_changed", [(True, False), (False, True), (True, True), (False, False)])
+def test_merge_receipt_not_relabelled_for_different_identity(tmp_path, head_changed, mission_changed):
+    rec, state, _ = engine(tmp_path, dry_run=False)
+    previous = {"sha": "a" * 40, "mission_id": 42, "merge_commit": "c" * 40,
+                "action": ACTION_MERGE, "reasons": [], "attempts": 1}
+    pr = PullRequest("TensorPlatform", 1, ("b" if head_changed else "a") * 40)
+    decision = Decision(pr=pr, action=ACTION_LEAVE, reasons=[Reason.QUALITY_RED],
+                        mission_id=43 if mission_changed else 42)
+    rec._remember(decision, previous)
+    saved = json.loads(state.read_text())["decided"][pr.key]
+    assert saved["merge_commit"] == (None if head_changed or mission_changed else "c" * 40)
+    assert saved["sha"] == pr.head_sha
+    assert saved["mission_id"] == decision.mission_id
