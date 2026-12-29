@@ -26,6 +26,7 @@ from urllib.parse import quote
 from typing import Any, Dict, List, Optional, Protocol, Sequence
 
 from .model import MissionRecord, PullRequest, github_mergeable_state
+from .commit_binding import declared_sha
 from .workflow_manifest import missing_workflows
 from .ledger_coverage import scan_coverage, require_complete_for_absence
 
@@ -673,6 +674,8 @@ class PlatformLedger:
             pr_number=(int(gate["pr"]) if gate.get("pr") else None),
             repo=PlatformLedger._linked_repo(row, gate),
             notes=str(res.get("decision_note") or "")[:200],
+            evidence_head_commit=declared_sha(ev.get("head_commit")) if isinstance(ev, dict) else None,
+            evidence_base_commit=declared_sha(ev.get("base_commit")) if isinstance(ev, dict) else None,
             # The refresh check compares MissionRecord snapshots. Bind the
             # actual evidence, not just its report ID or human-readable checks.
             # Keep raw evidence out of the audit snapshot.
