@@ -96,6 +96,7 @@ class MissionRecord:
     evidence_sha256: str = ""
     evidence_head_commit: Optional[str] = None
     evidence_base_commit: Optional[str] = None
+    decision_note_sha256: str = ""
 
     def to_json(self) -> Dict[str, Any]:
         return {
@@ -106,6 +107,10 @@ class MissionRecord:
             "evidence_sha256": self.evidence_sha256,
             "evidence_head_commit": self.evidence_head_commit,
             "evidence_base_commit": self.evidence_base_commit,
+            # Refresh must detect note changes even when the gate still passes.
+            # Never place the raw decision note in the audit snapshot.
+            "decision_note_sha256": self.decision_note_sha256 or hashlib.sha256(
+                (self.notes or "").encode("utf-8")).hexdigest(),
             "checks_text_sha256": hashlib.sha256(
                 (self.checks_text or "").encode("utf-8")).hexdigest(),
         }
