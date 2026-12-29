@@ -69,7 +69,8 @@ def test_merge_receipt_not_relabelled_for_different_identity(tmp_path, head_chan
     assert saved["mission_id"] == decision.mission_id
 
 
-def test_stale_open_observation_preserves_execution_identity_across_restarts(tmp_path):
+@pytest.mark.parametrize("initial_attempts", [0, 7])
+def test_stale_open_observation_preserves_execution_identity_across_restarts(tmp_path, initial_attempts):
     rec, state, _ = engine(tmp_path, dry_run=False)
     pr = PullRequest("TensorPlatform", 1, "a" * 40)
     prior = {"sha": pr.head_sha, "mission_id": 42, "merge_commit": "c" * 40,
@@ -77,6 +78,10 @@ def test_stale_open_observation_preserves_execution_identity_across_restarts(tmp
     # A disk-backed receipt from an earlier execution; current mission ledger
     # is unavailable. No network, mock providers or merge calls are involved.
     rec.state["decided"] = {pr.key: prior}
+    if initial_attempts == 0:
+        rec.state["queue"].pop(pr.key, None)
+    else:
+        assert rec.state["queue"][pr.key]["attempts"] == initial_attempts
     rec._save_state()
     for attempt in range(1, 4):
         rec = Reconciler(queue=None, ledger=None, checks=None, diffs=None,
@@ -89,4 +94,4 @@ def test_stale_open_observation_preserves_execution_identity_across_restarts(tmp
         saved = json.loads(state.read_text())
         assert saved["decided"][pr.key] == prior
         assert saved["queue"][pr.key]["reasons"] == decision.reasons
-    assert saved["queue"][pr.key]["attempts"] == 3
+    assert saved["queue"][pr.key]["attempts"] == initial_attempts + 3
