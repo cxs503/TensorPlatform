@@ -279,11 +279,26 @@ class Reconciler:
         if (prev.get("action") == ACTION_MERGE and prev.get("sha") == pr.head_sha
                 and not self.dry_run and prev.get("merge_commit")
                 and Reason.DRY_RUN not in (prev.get("reasons") or [])):
-            d.action = ACTION_SKIP
-            d.reasons = [Reason.ALREADY_DECIDED]
-            d.detail = "同 head SHA 已合并（决策账本）"
-            d.merge_commit = prev.get("merge_commit")
-            self._remember(d, prev)
+            # Keep the original execution record across repeated stale open
+            # observations. Replacing MERGE with SKIP would make a third cycle
+            # eligible to execute again, and a changed mission cannot inherit it.
+            same_identity = prior_execution_matches(
+                prev, head_sha=pr.head_sha, merge_sha=prev.get("merge_commit"),
+                mission_id=d.mission_id)
+            if same_identity:
+                d.action = ACTION_SKIP
+                d.reasons = [Reason.ALREADY_DECIDED]
+                d.detail = "同 head SHA 已执行；等待 GitHub 合并事实"
+                d.merge_commit = prev.get("merge_commit")
+            else:
+                d.reasons = [Reason.MERGE_EVIDENCE_MISSING]
+                d.detail = "历史执行凭证与当前任务不一致；等待独立复核"
+            queue = self.state.setdefault("queue", {})
+            previous = queue.get(key) or {}
+            queue[key] = {"reasons": d.reasons, "at": d.decided_at,
+                          "detail": d.detail, "sha": pr.head_sha,
+                          "attempts": int(previous.get("attempts", 0)) + 1}
+            self._save_state()
             return self._finish(d)
 
         # 3) 判据
