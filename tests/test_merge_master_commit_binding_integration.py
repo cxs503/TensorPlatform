@@ -76,3 +76,22 @@ def test_unverified_automatic_channel_cannot_authorize_merge(note):
     assert outcome.evidence["commit_binding_verified"]
     assert outcome.evidence["approval_channel"] == "other_auto_approval_unverified"
     assert "auto_approval_channel_unverified" in outcome.detail
+
+@pytest.mark.parametrize("prefix", [" " * 200, "\t\n" * 101, "\u2003" * 201])
+@pytest.mark.parametrize("note, channel", [
+    ("[auto-approve] TP_AUTO_APPROVE_DEV_ACCEPTANCE: approved", "blanket_auto_approval"),
+    ("[AUTO-APPROVE] OTHER_POLICY: approved", "other_auto_approval_unverified"),
+])
+def test_bounded_ledger_note_keeps_explicit_automatic_approval_marker(prefix, note, channel):
+    record = PlatformLedger._record({
+        "id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",
+        "result": {"accepted": True, "decided_by": "reviewer",
+                   "decision_note": prefix + note, "pr_gate": {"pr": 42},
+                   "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40}}})
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40,
+                     base_sha="b" * 40)
+    outcome = gate_acceptance(record, pr=pr)
+    assert len(record.notes) <= 200
+    assert not outcome.ok
+    assert outcome.evidence["approval_channel"] == channel
+    assert outcome.evidence["commit_binding_verified"]

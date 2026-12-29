@@ -673,7 +673,9 @@ class PlatformLedger:
             report_id=report_id if isinstance(report_id, int) else None,
             pr_number=(int(gate["pr"]) if gate.get("pr") else None),
             repo=PlatformLedger._linked_repo(row, gate),
-            notes=str(res.get("decision_note") or "")[:200],
+            # Preserve the approval marker before bounding the diagnostic note.
+            # Leading whitespace must not hide a policy from G1 classification.
+            notes=str(res.get("decision_note") or "").lstrip()[:200],
             evidence_head_commit=declared_sha(ev.get("head_commit")) if isinstance(ev, dict) else None,
             evidence_base_commit=declared_sha(ev.get("base_commit")) if isinstance(ev, dict) else None,
             # The refresh check compares MissionRecord snapshots. Bind the
