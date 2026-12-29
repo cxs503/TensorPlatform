@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from . import gates as G
 from .audit import AuditLog, now_iso
 from .acceptance_refresh import refresh_acceptance
+from .ledger_coverage import LedgerScanIncomplete
 from .cycle_window import select_window
 from .merge_receipt import matching_receipt, prior_execution_matches
 from .model import (ACTION_LEAVE, ACTION_MERGE, ACTION_SKIP, Decision,
@@ -489,12 +490,14 @@ class Reconciler:
         for pr in window:
             try:
                 rep.decisions.append(self.reconcile_pr(pr))
-            except Exception:  # 单张异常不得中断整轮
+            except Exception as exc:  # 单张异常不得中断整轮
                 # External exception bodies may include credentials or private
                 # data. Keep a stable recheck reason, not the raw exception.
+                incomplete = isinstance(exc, LedgerScanIncomplete)
+                code = "mission_ledger_scan_incomplete" if incomplete else "reconcile_failed"
                 d = Decision(pr=pr, action=ACTION_LEAVE,
-                             reasons=[Reason.MERGE_FAILED],
-                             detail="engine error: reconcile_failed",
+                             reasons=[Reason.ACCEPTANCE_MISSING if incomplete else Reason.MERGE_FAILED],
+                             detail="engine error: " + code,
                              decided_at=now_iso())
                 # An exception can occur after a successful remote merge.
                 # Never replace decided/writeback_pending execution receipts.
@@ -511,7 +514,7 @@ class Reconciler:
                 self.audit.append("engine_error",
                                   {"pr": pr.key, "head_sha": pr.head_sha,
                                    "base_sha": pr.base_sha,
-                                   "error": "reconcile_failed"})
+                                   "error": code})
                 rep.decisions.append(d)
         if prs is None:
             self.state[cursor_key] = next_cursor
