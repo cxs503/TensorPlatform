@@ -22,6 +22,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
 from .model import GateOutcome, MissionRecord, PullRequest, Reason
 from .report_counts import report_counts
+from .commit_binding import binding_status
 
 G1 = "G1_acceptance"
 G2 = "G2_quality"
@@ -65,6 +66,15 @@ def gate_acceptance(mission: Optional[MissionRecord], *,
         if (type(mission.pr_number) is not int or type(pr.number) is not int
                 or mission.pr_number <= 0 or mission.pr_number != pr.number):
             problems.append("pr_identity_mismatch")
+    # Mission evidence may name an earlier commit even when the mission itself
+    # has not changed. Refuse explicit contradictions. Legacy missing fields
+    # remain visible as unbound; they are not independent approval proof.
+    head_binding = binding_status(mission.evidence_head_commit, pr.head_sha) if pr is not None else "not_checked"
+    base_binding = binding_status(mission.evidence_base_commit, pr.base_sha) if pr is not None and not pr.merged else (
+        "not_checked_after_merge" if pr is not None else "not_checked")
+    for name, status in (("head", head_binding), ("base", base_binding)):
+        if status in ("invalid", "mismatch", "current_unavailable"):
+            problems.append(name + "_commit_" + status)
     # Only the two post-acceptance states in the mission lifecycle contract
     # are eligible. A reopened/revoked/stopped task can retain old evidence.
     # Unknown or missing state is not proof of current acceptance.
@@ -82,6 +92,8 @@ def gate_acceptance(mission: Optional[MissionRecord], *,
          "accepted": mission.accepted, "decided_by": mission.decided_by,
          "report_id": mission.report_id,
          "linked_repo": mission.repo, "linked_pr_number": mission.pr_number,
+         "head_commit_binding": head_binding, "base_commit_binding": base_binding,
+         "commit_binding_verified": head_binding == base_binding == "matched",
          "reason": "" if ok else Reason.ACCEPTANCE_MISSING})
 
 
