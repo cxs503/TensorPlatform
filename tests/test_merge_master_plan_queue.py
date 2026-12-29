@@ -123,3 +123,32 @@ def test_disabled_gate_refusal_preserves_execution_receipt_on_disk(tmp_path):
     assert decision.action == ACTION_LEAVE
     assert Reason.MERGE_EVIDENCE_MISSING in decision.reasons
     assert json.loads(state.read_text())["decided"][pr.key] == prior
+
+
+@pytest.mark.parametrize("observed_merge_sha", ["c" * 40, "d" * 40, ""])
+def test_merged_observation_without_mission_keeps_original_execution_receipt(
+        tmp_path, observed_merge_sha):
+    rec, state, _ = engine(tmp_path, dry_run=False)
+    pr = PullRequest("TensorPlatform", 1, "a" * 40)
+    prior = {"sha": pr.head_sha, "mission_id": 42, "merge_commit": "c" * 40,
+             "action": ACTION_MERGE, "reasons": [], "attempts": 1}
+    rec.state["decided"] = {pr.key: prior}
+    rec._save_state()
+    observed = PullRequest("TensorPlatform", 1, pr.head_sha, state="closed",
+                           merged=True, merge_commit_sha=observed_merge_sha)
+    decision = rec.reconcile_pr(observed)
+    assert Reason.MERGE_EVIDENCE_MISSING in decision.reasons
+    assert decision.mission_id is None
+    saved = json.loads(state.read_text())
+    assert saved["decided"][pr.key] == prior
+    assert not saved.get("writeback_pending")
+    assert not saved.get("observed_merge_receipts")
+    # A stale open observation after restart must not re-enter the executor.
+    rec = Reconciler(queue=None, ledger=None, checks=None, diffs=None,
+                     merger=None, audit=AuditLog(str(tmp_path / "audit.jsonl")),
+                     state_path=str(state), dry_run=False)
+    decision = rec.reconcile_pr(pr)
+    assert decision.action == ACTION_LEAVE
+    assert Reason.MERGE_EVIDENCE_MISSING in decision.reasons
+    assert decision.merge_commit is None
+    assert json.loads(state.read_text())["decided"][pr.key] == prior

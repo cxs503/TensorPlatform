@@ -264,6 +264,16 @@ class Reconciler:
             elif not matching_receipt(observed, **ident):
                 d.reasons.append(Reason.MERGE_EVIDENCE_MISSING)
                 d.detail += "；外部合并或历史执行凭证未核实，不回写任务成功"
+                # A temporary mission lookup failure or inconsistent merge
+                # observation must not erase a valid same-head local receipt.
+                # Keep its original mission/merge identity, without treating
+                # the current observation as acceptance or writing it back.
+                if not self.dry_run and prior_execution_matches(
+                        prev, head_sha=pr.head_sha,
+                        merge_sha=prev.get("merge_commit"),
+                        mission_id=prev.get("mission_id")):
+                    self._remember_receipt_retry(d)
+                    return self._finish(d)
             self._remember(d, prev)
             return self._finish(d)
 
@@ -290,12 +300,7 @@ class Reconciler:
             else:
                 d.reasons = [Reason.MERGE_EVIDENCE_MISSING]
                 d.detail = "历史执行凭证与当前任务不一致；等待独立复核"
-            queue = self.state.setdefault("queue", {})
-            previous = queue.get(key) or {}
-            queue[key] = {"reasons": d.reasons, "at": d.decided_at,
-                          "detail": d.detail, "sha": pr.head_sha,
-                          "attempts": int(previous.get("attempts", 0)) + 1}
-            self._save_state()
+            self._remember_receipt_retry(d)
             return self._finish(d)
 
         # Execution cannot inherit ablation settings from a plan or direct caller.
@@ -447,6 +452,16 @@ class Reconciler:
             self._save_state()
 
     # ---------------------------------------------------------------- 记账
+    def _remember_receipt_retry(self, d: Decision) -> None:
+        """Record a retry without overwriting the local execution receipt."""
+        queue = self.state.setdefault("queue", {})
+        key = d.pr.key
+        previous = queue.get(key) or {}
+        queue[key] = {"reasons": d.reasons, "at": d.decided_at,
+                      "detail": d.detail[:300], "sha": d.pr.head_sha,
+                      "attempts": int(previous.get("attempts", 0)) + 1}
+        self._save_state()
+
     def _remember(self, d: Decision, prev: Dict[str, Any]) -> None:
         # Planning must not replace a durable execution receipt. In particular,
         # observing a merged PR during a plan must not destroy the evidence
