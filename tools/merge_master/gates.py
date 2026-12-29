@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set
 
 from .model import GateOutcome, MissionRecord, PullRequest, Reason
+from .report_counts import report_counts
 
 G1 = "G1_acceptance"
 G2 = "G2_quality"
@@ -200,11 +201,8 @@ def gate_tests(mission: Optional[MissionRecord],
                checks: Sequence[Dict[str, Any]] = (),
                *, min_passed: int = 1, head_sha: str = "") -> GateOutcome:
     text = (mission.checks_text if mission else "") or ""
-    passed = _int_first(_PASSED_RE, text)
-    # Any reported nonzero failure count is blocking, even after a zero summary.
-    # Do not sum repeated summaries of the same run.
-    failed = max((int(m.group(1)) for m in _FAILED_RE.finditer(text)), default=None)
-    errors = max((int(m.group(1)) for m in _ERROR_RE.finditer(text)), default=None)
+    # Preserve nonzero vetoes across grouped counts and case variants.
+    passed, failed, errors = report_counts(text)
     # G2 rejects malformed check identities, but G3 is evaluated independently.
     # Fail closed while retaining the existing diagnostic evidence schema.
     checks = list(checks or [])
