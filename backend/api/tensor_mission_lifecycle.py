@@ -536,7 +536,15 @@ def pr_gate_mission(
     result = row["result"] or {}
     if isinstance(result, str):
         result = json.loads(result)
-    gate = dict(result.get("pr_gate") or {})
+    from services.pr_gate_linkage import linkage_problem
+
+    gate = result.get("pr_gate")
+    if gate is None:
+        gate = {}
+    problem = linkage_problem(gate, repo=body.repo, pr=body.pr,
+                              state=body.state, sha=body.sha)
+    if problem:
+        raise HTTPException(409, "pr-gate: " + problem)
     history = list(gate.get("history") or []) + [detail]
 
     if body.state == "open":
