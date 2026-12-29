@@ -96,10 +96,24 @@ def audit_merge_timeline(pr, runs):
             classification = "failure_observed_before_merge"
         else:
             classification = "failure_timing_unproven"
+        # Creation after the merge rules out this run as pre-merge evidence.
+        # A still-pending first attempt observed after merge is distinct from a
+        # pending rerun, which may have an earlier completed attempt. Neither
+        # observation establishes which workflows were required or who merged.
+        timing = "timing_unproven"
+        if created > merged:
+            timing = "run_created_after_merge"
+        elif (run["run_attempt"] == 1 and run.get("conclusion") is None
+              and run.get("status") in ("queued", "in_progress", "pending", "waiting", "requested")):
+            timing = "first_attempt_still_incomplete"
+        elif run.get("status") == "completed" and run.get("conclusion") == "success" and updated < merged:
+            timing = "success_observed_before_merge"
         evidence.append({"id": run["id"], "workflow_id": run["workflow_id"],
                          "run_attempt": run["run_attempt"], "association": association,
                          "status": run.get("status"), "conclusion": run.get("conclusion"),
-                         "updated_at": run["updated_at"], "classification": classification,
+                         "created_at": run["created_at"], "updated_at": run["updated_at"],
+                         "classification": classification, "timing_evidence": timing,
+                         "merge_minus_creation_seconds": (merged - created).total_seconds(),
                          "merge_minus_update_seconds": (merged - updated).total_seconds()})
     return {"repo": repo, "pr": pr["number"], "head_sha": sha,
             "merge_sha": pr["merge_commit_sha"], "merged_at": pr["merged_at"],
