@@ -40,3 +40,19 @@ def test_merged_pr_base_tip_is_not_historical_approval_base():
     assert outcome.ok
     assert outcome.evidence["base_commit_binding"] == "not_checked_after_merge"
     assert not outcome.evidence["commit_binding_verified"]
+
+
+def test_blanket_approval_cannot_authorize_merge_even_with_matching_sha():
+    record = PlatformLedger._record({
+        "id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",
+        "result": {"accepted": True, "decided_by": "eco_admin",
+                   "decision_note": "[auto-approve] TP_AUTO_APPROVE_DEV_ACCEPTANCE: approved",
+                   "pr_gate": {"pr": 42},
+                   "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40}}})
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40,
+                     base_sha="b" * 40)
+    outcome = gate_acceptance(record, pr=pr)
+    assert not outcome.ok
+    assert outcome.evidence["commit_binding_verified"]
+    assert outcome.evidence["approval_channel"] == "blanket_auto_approval"
+    assert "blanket_auto_approval_not_independent" in outcome.detail
