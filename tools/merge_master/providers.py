@@ -676,6 +676,12 @@ class PlatformLedger:
             # Preserve the approval marker before bounding the diagnostic note.
             # Leading whitespace must not hide a policy from G1 classification.
             notes=str(res.get("decision_note") or "").lstrip()[:200],
+            # Bind the full raw note, including its type and presence, before
+            # truncating the display value. Do not export the note itself.
+            decision_note_sha256=hashlib.sha256(json.dumps(
+                {"present": "decision_note" in res, "value": res.get("decision_note")},
+                sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")).hexdigest(),
             evidence_head_commit=declared_sha(ev.get("head_commit")) if isinstance(ev, dict) else None,
             evidence_base_commit=declared_sha(ev.get("base_commit")) if isinstance(ev, dict) else None,
             # The refresh check compares MissionRecord snapshots. Bind the

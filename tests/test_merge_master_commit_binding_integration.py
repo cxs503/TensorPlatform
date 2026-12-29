@@ -95,3 +95,38 @@ def test_bounded_ledger_note_keeps_explicit_automatic_approval_marker(prefix, no
     assert not outcome.ok
     assert outcome.evidence["approval_channel"] == channel
     assert outcome.evidence["commit_binding_verified"]
+
+
+@pytest.mark.parametrize("before, after", [
+    ("review A", "review B"),
+    ("x" * 200 + "approved scope A", "x" * 200 + "approved scope B"),
+    (None, ""),
+    ("review", " review"),
+])
+def test_refresh_snapshot_binds_full_decision_note(before, after):
+    def record(note):
+        return PlatformLedger._record({
+            "id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",
+            "result": {"accepted": True, "decided_by": "reviewer",
+                       "decision_note": note, "pr_gate": {"pr": 42},
+                       "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40}}})
+    first, second = record(before), record(after)
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40,
+                     base_sha="b" * 40)
+    assert gate_acceptance(first, pr=pr).ok
+    assert gate_acceptance(second, pr=pr).ok
+    assert first.evidence_sha256 == second.evidence_sha256
+    assert first.to_json() != second.to_json()
+    assert first.to_json() == record(before).to_json()
+    assert "notes" not in first.to_json()
+    assert len(first.to_json()["decision_note_sha256"]) == 64
+
+
+def test_refresh_snapshot_binds_decision_note_presence():
+    row = {"id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",
+           "result": {"accepted": True, "decided_by": "reviewer", "pr_gate": {"pr": 42}}}
+    absent = PlatformLedger._record(row)
+    row["result"]["decision_note"] = None
+    explicit_null = PlatformLedger._record(row)
+    assert absent.notes == explicit_null.notes
+    assert absent.to_json() != explicit_null.to_json()
