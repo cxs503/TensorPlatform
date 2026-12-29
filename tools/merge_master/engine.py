@@ -22,6 +22,7 @@ from . import gates as G
 from .audit import AuditLog, now_iso
 from .acceptance_refresh import refresh_acceptance
 from .ledger_coverage import LedgerScanIncomplete
+from .state_json import load_state_json
 from .cycle_window import select_window
 from .merge_receipt import matching_receipt, prior_execution_matches
 from .model import (ACTION_LEAVE, ACTION_MERGE, ACTION_SKIP, Decision,
@@ -161,10 +162,7 @@ class Reconciler:
         # A damaged durable receipt is not equivalent to a first startup.
         # Refuse before any cycle can replace the original state or merge.
         with open(self.state_path, "r", encoding="utf-8") as fh:
-            state = json.load(fh)
-        if not isinstance(state, dict):
-            raise ValueError("Merge Master state must be a JSON object")
-        return state
+            return load_state_json(fh)
 
     def _save_state(self) -> None:
         if not self.state_path:
