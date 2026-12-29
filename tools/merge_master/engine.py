@@ -267,13 +267,6 @@ class Reconciler:
             self._remember(d, prev)
             return self._finish(d)
 
-        # Execution cannot inherit ablation settings from a plan or direct caller.
-        if not self.dry_run and self.gates.disabled:
-            d.reasons = [Reason.QUALITY_MISSING]
-            d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
-            self._remember(d, prev)
-            return self._finish(d)
-
         # 2) 幂等：同 head SHA 已判过并执行过 → 不再动远端
         # A plan records MERGE as a recommendation, not as a remote mutation.
         if (prev.get("action") == ACTION_MERGE and prev.get("sha") == pr.head_sha
@@ -285,7 +278,11 @@ class Reconciler:
             same_identity = prior_execution_matches(
                 prev, head_sha=pr.head_sha, merge_sha=prev.get("merge_commit"),
                 mission_id=d.mission_id)
-            if same_identity:
+            if self.gates.disabled:
+                # Refuse execution without replacing the durable receipt.
+                d.reasons = [Reason.QUALITY_MISSING]
+                d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
+            elif same_identity:
                 d.action = ACTION_SKIP
                 d.reasons = [Reason.ALREADY_DECIDED]
                 d.detail = "同 head SHA 已执行；等待 GitHub 合并事实"
@@ -299,6 +296,13 @@ class Reconciler:
                           "detail": d.detail, "sha": pr.head_sha,
                           "attempts": int(previous.get("attempts", 0)) + 1}
             self._save_state()
+            return self._finish(d)
+
+        # Execution cannot inherit ablation settings from a plan or direct caller.
+        if not self.dry_run and self.gates.disabled:
+            d.reasons = [Reason.QUALITY_MISSING]
+            d.detail = "execution refused: disabled gates: " + ",".join(sorted(self.gates.disabled))
+            self._remember(d, prev)
             return self._finish(d)
 
         # 3) 判据

@@ -95,3 +95,31 @@ def test_stale_open_observation_preserves_execution_identity_across_restarts(tmp
         assert saved["decided"][pr.key] == prior
         assert saved["queue"][pr.key]["reasons"] == decision.reasons
     assert saved["queue"][pr.key]["attempts"] == initial_attempts + 3
+
+
+def test_disabled_gate_refusal_preserves_execution_receipt_on_disk(tmp_path):
+    from tools.merge_master.gates import GateSuite
+
+    rec, state, _ = engine(tmp_path, dry_run=False)
+    pr = PullRequest("TensorPlatform", 1, "a" * 40)
+    prior = {"sha": pr.head_sha, "mission_id": 42, "merge_commit": "c" * 40,
+             "action": ACTION_MERGE, "reasons": [], "attempts": 1}
+    rec.state["decided"] = {pr.key: prior}
+    rec._save_state()
+    rec = Reconciler(queue=None, ledger=None, checks=None, diffs=None,
+                     merger=None, audit=AuditLog(str(tmp_path / "audit.jsonl")),
+                     state_path=str(state), dry_run=False,
+                     gates=GateSuite(disabled=["G1"]))
+    refused = rec.reconcile_pr(pr)
+    assert refused.action == ACTION_LEAVE
+    assert refused.reasons == [Reason.QUALITY_MISSING]
+    assert refused.merge_commit is None
+    assert json.loads(state.read_text())["decided"][pr.key] == prior
+    # Restoring the configuration still cannot execute the same stale PR.
+    rec = Reconciler(queue=None, ledger=None, checks=None, diffs=None,
+                     merger=None, audit=AuditLog(str(tmp_path / "audit.jsonl")),
+                     state_path=str(state), dry_run=False)
+    decision = rec.reconcile_pr(pr)
+    assert decision.action == ACTION_LEAVE
+    assert Reason.MERGE_EVIDENCE_MISSING in decision.reasons
+    assert json.loads(state.read_text())["decided"][pr.key] == prior
