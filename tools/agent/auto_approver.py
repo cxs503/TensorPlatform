@@ -205,9 +205,12 @@ def enumerate_failures(wt: str, python: str) -> list[str] | None:
     code, out = sh(
         f"PYTHONPATH={repo_pythonpath(wt)} {python} -m pytest"
         f" -q --tb=no tests", cwd=wt, timeout=2400)
-    if code == 124:
+    if code not in (0, 1):
         return None
-    return re.findall(r"^(?:FAILED|ERROR) (\S+)", out, re.M)
+    ids = re.findall(r"^(?:FAILED|ERROR) (\S+)", out, re.M)
+    if (code == 1 and not ids) or (code == 0 and ids):
+        return None
+    return ids
 
 
 def baseline_failures(repo_dir: str, base: str, python: str,
@@ -463,8 +466,8 @@ def verify_dev_acceptance(api: API, mission: dict,
     n_base_red = 0
     if t_code != 0:
         head_ids = enumerate_failures(wt, python)
-        if head_ids is None:
-            return "escalate", "默认套件复跑红且失败枚举不可得——归因不明，留人工"
+        if not head_ids:
+            return "escalate", "默认套件复跑红且失败枚举不可得或为空——归因不明，留人工"
         base_ids = baseline_failures(repo_dir, base, python, head_ids)
         if base_ids is None:
             return "escalate", "基线归因机制故障（worktree/pytest 异常）——留人工"
