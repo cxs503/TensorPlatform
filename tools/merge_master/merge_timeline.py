@@ -106,8 +106,17 @@ def audit_merge_timeline(pr, runs):
         elif (run["run_attempt"] == 1 and run.get("conclusion") is None
               and run.get("status") in ("queued", "in_progress", "pending", "waiting", "requested")):
             timing = "first_attempt_still_incomplete"
-        elif run.get("status") == "completed" and run.get("conclusion") == "success" and updated < merged:
-            timing = "success_observed_before_merge"
+        elif run.get("status") == "completed" and updated < merged:
+            conclusion = run.get("conclusion")
+            if conclusion == "success":
+                timing = "success_observed_before_merge"
+            elif conclusion == "failure":
+                timing = "failure_observed_before_merge"
+            elif conclusion in ("cancelled", "timed_out", "action_required", "neutral",
+                                "skipped", "stale", "startup_failure"):
+                # A non-success is not necessarily a scientific failure or a
+                # required check. Preserve that distinction in classification.
+                timing = "terminal_non_success_observed_before_merge"
         evidence.append({"id": run["id"], "workflow_id": run["workflow_id"],
                          "run_attempt": run["run_attempt"], "association": association,
                          "status": run.get("status"), "conclusion": run.get("conclusion"),
