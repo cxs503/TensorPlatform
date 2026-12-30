@@ -68,13 +68,16 @@ def gate_acceptance(mission: Optional[MissionRecord], *,
                 or mission.pr_number <= 0 or mission.pr_number != pr.number):
             problems.append("pr_identity_mismatch")
     # Mission evidence may name an earlier commit even when the mission itself
-    # has not changed. Refuse explicit contradictions. Legacy missing fields
-    # remain visible as unbound; they are not independent approval proof.
+    # has not changed. A new merge requires both immutable commit bindings.
+    # Historical merged PRs retain diagnostic/recovery behavior: the current
+    # base tip is not evidence of the historical approval base.
     head_binding = binding_status(mission.evidence_head_commit, pr.head_sha) if pr is not None else "not_checked"
     base_binding = binding_status(mission.evidence_base_commit, pr.base_sha) if pr is not None and not pr.merged else (
         "not_checked_after_merge" if pr is not None else "not_checked")
+    binding_required = pr is not None and not pr.merged and pr.state == "open"
     for name, status in (("head", head_binding), ("base", base_binding)):
-        if status in ("invalid", "mismatch", "current_unavailable"):
+        if status in ("invalid", "mismatch", "current_unavailable") or (
+                binding_required and status != "matched"):
             problems.append(name + "_commit_" + status)
     # Only the two post-acceptance states in the mission lifecycle contract
     # are eligible. A reopened/revoked/stopped task can retain old evidence.

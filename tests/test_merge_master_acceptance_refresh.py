@@ -15,11 +15,11 @@ from tools.merge_master.providers import PlatformLedger
     "new_head_evidence", "new_metric", "new_type", "removed_evidence", "reordered_evidence",
 ])
 def test_refresh_acceptance_reads_authoritative_http_after_cached_green(change):
-    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40)
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40, base_sha="b" * 40)
     row = {"id": 123, "repo": pr.repo, "status": "awaiting_pr_merge",
            "result": {"accepted": True, "decided_by": "independent-review",
                       "checks": "12 passed", "pr_gate": {"pr": pr.number},
-                      "evidence": {"head_commit": "a" * 40,
+                      "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40,
                                    "metrics": {"error": 0.01, "converged": True}}}}
     state = {"items": [row], "error": False, "reads": 0}
 
