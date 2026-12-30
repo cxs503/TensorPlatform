@@ -30,10 +30,13 @@ def _rows(snapshot, key, sha):
     return rows
 
 
-def audit_observation(manifest, repo, sha, workflows_snapshot, checks_snapshot):
+def audit_observation(manifest, repo, sha, workflows_snapshot, checks_snapshot, *, policy_owner):
     """Compare observed IDs/names with an existing manifest, without inferring it."""
     if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("invalid full repository name")
+    if (not isinstance(policy_owner, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", policy_owner)
+            or policy_owner in (".", "..") or repo.split("/")[0].casefold() != policy_owner.casefold()):
+        raise ValueError("policy owner mismatch")
     if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha) or sha == "0" * 40:
         raise ValueError("invalid head SHA")
     digest = hashlib.sha256(Path(manifest).read_bytes()).hexdigest()
@@ -63,6 +66,7 @@ def audit_observation(manifest, repo, sha, workflows_snapshot, checks_snapshot):
     return {
         "schema": "tp.merge_master.policy_observation/v1",
         "repository": repo, "head_sha": sha, "policy_sha256": digest,
+        "declared_policy_owner": policy_owner,
         "configured_workflow_and_job_policy": configured,
         "observed_workflow_count": len(runs), "observed_check_count": len(checks),
         "missing_required_workflow_ids": missing_ids,
@@ -82,6 +86,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest")
     parser.add_argument("repo", help="owner/name")
+    parser.add_argument("--policy-owner", required=True, help="declared owner scope of the repository-name manifest")
     parser.add_argument("head_sha")
     parser.add_argument("workflows_json", help="complete exact-head pull_request runs REST response")
     parser.add_argument("checks_json", help="complete exact-head latest check-runs REST response")
@@ -89,7 +94,8 @@ def main():
     try:
         report = audit_observation(args.manifest, args.repo, args.head_sha,
                                    json.loads(Path(args.workflows_json).read_text(encoding="utf-8")),
-                                   json.loads(Path(args.checks_json).read_text(encoding="utf-8")))
+                                   json.loads(Path(args.checks_json).read_text(encoding="utf-8")),
+                                   policy_owner=args.policy_owner)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"policy observation failed: {exc}\n")
     print(json.dumps(report, indent=2, sort_keys=True))

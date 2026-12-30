@@ -54,7 +54,7 @@ def lbm():
 
 
 def test_real_platform_observation_matches_example_not_authorization():
-    report = audit_observation(MANIFEST, PLATFORM, SHA, *platform())
+    report = audit_observation(MANIFEST, PLATFORM, SHA, *platform(), policy_owner="cxs503")
     assert report["observations_match_manifest"]
     assert report["observed_workflow_count"] == 4
     assert report["observed_check_count"] == 9
@@ -62,7 +62,7 @@ def test_real_platform_observation_matches_example_not_authorization():
 
 
 def test_real_lbm_observation_cannot_infer_policy():
-    report = audit_observation(MANIFEST, LBM, LBM_SHA, *lbm())
+    report = audit_observation(MANIFEST, LBM, LBM_SHA, *lbm(), policy_owner="cxs503")
     assert not report["configured_workflow_and_job_policy"]
     assert len(report["non_success_workflow_run_ids"]) == 5
     assert len(report["non_success_check_run_ids"]) == 17
@@ -75,7 +75,7 @@ def test_missing_required_workflow_and_check():
     w["total_count"] -= 1
     c["check_runs"].pop()
     c["total_count"] -= 1
-    report = audit_observation(MANIFEST, PLATFORM, SHA, w, c)
+    report = audit_observation(MANIFEST, PLATFORM, SHA, w, c, policy_owner="cxs503")
     assert report["missing_required_workflow_ids"] == [420974145]
     assert report["missing_required_check_names"] == ["drift"]
     assert not report["observations_match_manifest"]
@@ -85,7 +85,7 @@ def test_missing_required_workflow_and_check():
 def test_non_success_is_not_green(field, value):
     w, c = platform()
     c["check_runs"][0][field] = value
-    report = audit_observation(MANIFEST, PLATFORM, SHA, w, c)
+    report = audit_observation(MANIFEST, PLATFORM, SHA, w, c, policy_owner="cxs503")
     assert report["non_success_check_run_ids"] == [163165693463]
     assert not report["observations_match_manifest"]
 
@@ -106,4 +106,26 @@ def test_invalid_evidence_rejected(kind):
     else:
         w["workflow_runs"][0]["workflow_id"] = None
     with pytest.raises(ValueError):
-        audit_observation(MANIFEST, PLATFORM, SHA, w, c)
+        audit_observation(MANIFEST, PLATFORM, SHA, w, c, policy_owner="cxs503")
+
+
+def test_foreign_owner_cannot_reuse_policy():
+    w, c = platform()
+    foreign = "other-owner/TensorPlatform"
+    for run in w["workflow_runs"]:
+        run["repository"]["full_name"] = foreign
+    with pytest.raises(ValueError, match="policy owner mismatch"):
+        audit_observation(MANIFEST, foreign, SHA, w, c, policy_owner="cxs503")
+
+
+def test_policy_owner_case_insensitive_and_reported():
+    report = audit_observation(MANIFEST, PLATFORM, SHA, *platform(), policy_owner="CXS503")
+    assert report["observations_match_manifest"]
+    assert report["declared_policy_owner"] == "CXS503"
+    assert not report["merge_authorized"]
+
+
+@pytest.mark.parametrize("owner", ["", None, "cxs503/TensorPlatform", "other-owner"])
+def test_invalid_policy_owner_rejected(owner):
+    with pytest.raises(ValueError, match="policy owner mismatch"):
+        audit_observation(MANIFEST, PLATFORM, SHA, *platform(), policy_owner=owner)
