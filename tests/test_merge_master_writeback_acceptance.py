@@ -16,10 +16,12 @@ from tools.merge_master.providers import PlatformLedger
     "incomplete_receipt",
 ])
 def test_writeback_rechecks_authority_after_cached_green(change, tmp_path):
-    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40)
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a" * 40,
+                     base_sha="b" * 40)
     row = {"id": 123, "repo": pr.repo, "status": "awaiting_pr_merge",
            "result": {"accepted": True, "decided_by": "independent-review",
-                      "checks": "12 passed", "pr_gate": {"pr": pr.number}}}
+                      "checks": "12 passed", "pr_gate": {"pr": pr.number},
+                      "evidence": {"head_commit": "a" * 40, "base_commit": "b" * 40}}}
     state = {"items": [row], "error": False, "reads": 0, "posts": []}
 
     class Handler(BaseHTTPRequestHandler):

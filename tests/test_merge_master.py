@@ -137,15 +137,26 @@ def bad_diff() -> str:
             "+VALUE = \"%s_payload\"\n" % t)
 
 
+# Fixed synthetic commit identities for software regression only. Never derive
+# production approval pins from a live PR. Historical tests opt out explicitly.
+FIXTURE_BASE = "f" * 40
+
+
+def fixture_head(num):
+    return format(num, "040x")
+
+
 def mission(pid, *, accepted=True, status="awaiting_pr_merge",
             checks="pytest tests/test_x.py -q => 12 passed", pr=1,
-            decided_by="eco_admin"):
+            decided_by="eco_admin", approved_head=None, historical=False):
     return MissionRecord(mission_id=pid, status=status, accepted=accepted,
                          decided_by=decided_by, checks_text=checks,
-                         pr_number=pr, repo=REPO)
+                         pr_number=pr, repo=REPO,
+                         evidence_head_commit=None if historical else (approved_head or fixture_head(pr)),
+                         evidence_base_commit=None if historical else FIXTURE_BASE)
 
 
-def green_checks(sha="sha1"):
+def green_checks(sha=fixture_head(1)):
     return [{"name": "backend suite", "status": "completed",
              "conclusion": "success", "head_sha": sha},
             {"name": "pytest main", "status": "completed",
@@ -153,7 +164,8 @@ def green_checks(sha="sha1"):
 
 
 def mk_pr(num, *, sha=None, mergeable=True, state="open", merged=False):
-    return PullRequest(repo=REPO, number=num, head_sha=sha or ("sha%d" % num),
+    return PullRequest(repo=REPO, number=num, head_sha=sha or fixture_head(num),
+                       base_sha=FIXTURE_BASE,
                        branch="agent/m%d" % num, state=state, merged=merged,
                        mergeable=mergeable, mergeable_state="clean")
 
@@ -365,11 +377,11 @@ def test_second_cycle_is_idempotent(tmp_path):
     # execution receipt verifier deliberately rejects short placeholders.
     pr = mk_pr(701, sha="a" * 40)
     merger = FakeMerger(commit="b" * 37)
-    rec, ledger, _ = make(tmp_path, [pr], {"%s#701" % REPO: mission(9701, pr=701)},
+    rec, ledger, _ = make(tmp_path, [pr], {"%s#701" % REPO: mission(9701, pr=701, approved_head="a" * 40)},
                           merger=merger)
     rec.run_cycle()
     rec2, _l2, _a2 = make(tmp_path, [pr],
-                          {"%s#701" % REPO: mission(9701, pr=701)},
+                          {"%s#701" % REPO: mission(9701, pr=701, approved_head="a" * 40)},
                           merger=merger)
     rep2 = rec2.run_cycle()
     assert rep2.decisions[0].action == ACTION_SKIP
@@ -382,7 +394,7 @@ def test_second_cycle_is_idempotent(tmp_path):
 # --------------------------------------------------------------------------- #
 def test_writeback_failure_is_retried_on_next_cycle(tmp_path):
     pr = mk_pr(801, sha="a" * 40)
-    missions = {"%s#801" % REPO: mission(9801, pr=801)}
+    missions = {"%s#801" % REPO: mission(9801, pr=801, approved_head="a" * 40)}
     ledger = FakeLedger(missions, writeback_ok=False)
     rec, _l, _a = make(tmp_path, [pr], missions, ledger=ledger,
                        merger=FakeMerger(commit="b" * 37))
@@ -416,7 +428,7 @@ def test_writeback_transport_failure_preserves_actual_merge(tmp_path, failure):
             return super().writeback(*args, **kwargs)
 
     pr = mk_pr(802, sha="a" * 40)
-    missions = {pr.key: mission(9802, pr=802)}
+    missions = {pr.key: mission(9802, pr=802, approved_head="a" * 40)}
     ledger = FaultLedger(missions, writeback_ok=False)
     merger = FakeMerger(commit="b" * 37)
     rec, _, _ = make(tmp_path, [pr], missions, ledger=ledger, merger=merger)
@@ -709,7 +721,7 @@ def test_observed_external_merge_does_not_promote_task(tmp_path):
     merged_sha = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
     pr = mk_pr(685, sha=head, state="closed", merged=True)
     pr.merge_commit_sha = merged_sha
-    missions = {"%s#685" % REPO: mission(1, pr=685)}
+    missions = {"%s#685" % REPO: mission(1, pr=685, historical=True)}
     rec, ledger, _ = make(tmp_path, [pr], missions)
     d = rec.run_cycle().decisions[0]
     assert d.merge_commit == merged_sha and d.merge_commit != head
@@ -796,7 +808,7 @@ def test_plan_observation_preserves_live_merge_receipt_across_restart(tmp_path):
     merge = "6f568c95f45aa96042837c326c0fe962d8ad5e09"
     pr = mk_pr(685, sha=head, state="closed", merged=True)
     pr.merge_commit_sha = merge
-    missions = {pr.key: mission(1, pr=685)}
+    missions = {pr.key: mission(1, pr=685, historical=True)}
     receipt = {"sha": head, "merge_commit": merge, "mission_id": 1,
                "action": ACTION_MERGE, "reasons": [], "attempts": 1}
     (tmp_path / "state.json").write_text(
@@ -982,7 +994,8 @@ def test_recovery_holds_invalidated_acceptance(tmp_path, status, accepted, decid
     # A previous local execution receipt does not authorize a withdrawn task.
     pr = mk_pr(890, sha="a" * 40, state="closed", merged=True)
     pr.merge_commit_sha = "b" * 40
-    m = mission(9890, pr=890, status=status, accepted=accepted, decided_by=decider)
+    m = mission(9890, pr=890, status=status, accepted=accepted,
+                decided_by=decider, historical=True)
     missions = {pr.key: m}
     receipt = {"sha": pr.head_sha, "merge_commit": pr.merge_commit_sha,
                "mission_id": m.mission_id}
@@ -1073,9 +1086,11 @@ def test_execute_rechecks_current_head_ci_after_initial_green(tmp_path, change):
     ("decided_by", " ", False),
 ])
 def test_g1_link_identity(field, value, expected):
-    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a"*40)
+    pr = PullRequest(repo="TensorPlatform", number=42, head_sha="a"*40,
+                     base_sha="b"*40)
     record = MissionRecord(mission_id=100, status="awaiting_pr_merge", accepted=True,
-                           decided_by="independent-review", repo=pr.repo, pr_number=pr.number)
+                           decided_by="independent-review", repo=pr.repo, pr_number=pr.number,
+                           evidence_head_commit="a"*40, evidence_base_commit="b"*40)
     setattr(record, field, value)
     result = G.gate_acceptance(record, pr=pr)
     assert result.ok is expected

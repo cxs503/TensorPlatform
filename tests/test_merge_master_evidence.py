@@ -9,11 +9,11 @@ from tools.merge_master import gates as G
 from tools.merge_master.cli import _build_reconciler, build_parser
 from tools.merge_master.model import ACTION_LEAVE, Reason
 from tools.merge_master.providers import GitHub
-from test_merge_master import CLEAN_DIFF, REPO, make, mission, mk_pr
+from test_merge_master import CLEAN_DIFF, REPO, fixture_head, make, mission, mk_pr
 
 
 def check(**changes):
-    return dict({"id": 1, "name": "unit-tests", "head_sha": "sha1",
+    return dict({"id": 1, "name": "unit-tests", "head_sha": fixture_head(1),
                  "status": "completed", "conclusion": "success"}, **changes)
 
 
@@ -143,9 +143,9 @@ def test_failed_101st_check_is_not_lost():
         page([check(id=i) for i in range(1, 101)], 101),
         page([check(id=101, name="critical", conclusion="failure")], 101),
     ])
-    checks = GitHub(http=http, token="").check_runs(REPO, "sha1")
+    checks = GitHub(http=http, token="").check_runs(REPO, fixture_head(1))
     assert len(checks) == 101
-    assert not G.gate_quality(checks, head_sha="sha1").ok
+    assert not G.gate_quality(checks, head_sha=fixture_head(1)).ok
     assert all("filter=latest" in url for url in http.urls)
     assert http.urls[1].endswith("page=2")
 
@@ -157,9 +157,9 @@ def test_failed_101st_check_is_not_lost():
 ])
 def test_partial_or_changing_results_cannot_return_a_green_prefix(second):
     http = ScriptedHttp([page([check(id=i) for i in range(1, 101)], 101), second])
-    checks = GitHub(http=http, token="").check_runs(REPO, "sha1")
-    assert not G.gate_quality(checks, head_sha="sha1").ok
-    assert not G.gate_tests(mission(1), checks, head_sha="sha1").ok
+    checks = GitHub(http=http, token="").check_runs(REPO, fixture_head(1))
+    assert not G.gate_quality(checks, head_sha=fixture_head(1)).ok
+    assert not G.gate_tests(mission(1), checks, head_sha=fixture_head(1)).ok
 
 
 @pytest.mark.parametrize("response", [
@@ -169,14 +169,14 @@ def test_partial_or_changing_results_cannot_return_a_green_prefix(second):
     page([check(), check()], 2),
 ])
 def test_unavailable_or_malformed_response_blocks(response):
-    checks = GitHub(http=ScriptedHttp([response]), token="").check_runs(REPO, "sha1")
-    assert not G.gate_quality(checks, head_sha="sha1").ok
+    checks = GitHub(http=ScriptedHttp([response]), token="").check_runs(REPO, fixture_head(1))
+    assert not G.gate_quality(checks, head_sha=fixture_head(1)).ok
 
 
 def test_empty_response_is_missing_evidence():
-    checks = GitHub(http=ScriptedHttp([page([], 0)]), token="").check_runs(REPO, "sha1")
+    checks = GitHub(http=ScriptedHttp([page([], 0)]), token="").check_runs(REPO, fixture_head(1))
     assert checks == []
-    assert G.gate_quality(checks, head_sha="sha1").evidence["reason"] == Reason.QUALITY_MISSING
+    assert G.gate_quality(checks, head_sha=fixture_head(1)).evidence["reason"] == Reason.QUALITY_MISSING
 
 
 def run_daemon(tmp_path, value, mode, repos=None):
@@ -316,7 +316,7 @@ def test_both_queue_paths_capture_base_sha():
     ("12 passed, 1 failed\n3 failed\n3 failed", 3),
 ])
 def test_any_reported_failure_blocks_current_green_check(summary, failed):
-    result = G.gate_tests(mission(1, checks=summary), [check()], head_sha="sha1")
+    result = G.gate_tests(mission(1, checks=summary), [check()], head_sha=fixture_head(1))
     assert not result.ok
     assert result.evidence["pytest_failed"] == failed
     assert result.evidence["reason"] == Reason.TESTS_MISSING
@@ -328,7 +328,7 @@ def test_any_reported_failure_blocks_current_green_check(summary, failed):
     ("", None),
 ])
 def test_no_reported_failures_preserves_current_ci_gate(summary, failed):
-    result = G.gate_tests(mission(1, checks=summary), [check()], head_sha="sha1")
+    result = G.gate_tests(mission(1, checks=summary), [check()], head_sha=fixture_head(1))
     assert result.ok
     assert result.evidence["pytest_failed"] == failed
 
@@ -337,12 +337,12 @@ def test_no_reported_failures_preserves_current_ci_gate(summary, failed):
                                     [check(conclusion="failure")]])
 def test_zero_failures_does_not_replace_current_green_ci(checks):
     assert not G.gate_tests(mission(1, checks="12 passed, 0 failed"),
-                            checks, head_sha="sha1").ok
+                            checks, head_sha=fixture_head(1)).ok
 
 
 def test_existing_minimum_passed_unchanged():
     assert not G.gate_tests(mission(1, checks="1 passed, 0 failed"),
-                            [check()], head_sha="sha1", min_passed=2).ok
+                            [check()], head_sha=fixture_head(1), min_passed=2).ok
 
 
 @pytest.mark.parametrize("summary", [
