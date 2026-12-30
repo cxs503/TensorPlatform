@@ -85,6 +85,7 @@ def test_criteria_survive_create_claim_start_complete_and_cannot_be_mutated(fact
             "acceptance": True,
             "branch": "feat/acceptance-contract-test",
             "head_commit": "a" * 40,
+            "base_commit": "B" * 40,
             "summary": {
                 "headline": "Contract persistence integration test",
                 "quality_gate": {"passed": True, "artifacts": []},
@@ -96,6 +97,16 @@ def test_criteria_survive_create_claim_start_complete_and_cannot_be_mutated(fact
 
     after = client.get(f"/api/v1/tensor/missions/{mission_id}", headers=factory["headers"](1))
     evidence = after.json()["approval"]["evidence"]
+    assert evidence["head_commit"] == "a" * 40
+    assert evidence["base_commit"] == "b" * 40
+    with factory["engine"].connect() as db:
+        stored = db.execute(
+            text("SELECT result FROM tensor_dev_missions WHERE id=:mid"),
+            {"mid": mission_id},
+        ).scalar_one()["evidence"]
+    from services.mission_acceptance import approval_evidence_matches
+    assert approval_evidence_matches(evidence, stored)
+    assert not approval_evidence_matches(evidence, {**stored, "base_commit": "c" * 40})
     assert evidence["acceptance_criteria"] == criteria
     assert evidence["acceptance_criteria_sha256"] == digest
     assert evidence["acceptance_criteria_integrity"] == "verified"
@@ -130,3 +141,19 @@ def test_legacy_mission_cannot_be_promoted_to_predeclared(factory):
                     acceptance_criteria_freeze_source='mission_created'
                 WHERE id=:mid
             """), {"criteria": criteria, "digest": digest, "mid": mission_id})
+
+
+@pytest.mark.parametrize("value", ["0" * 40, "a" * 39, "a" * 41, "g" * 40, "main", ""])
+def test_complete_rejects_invalid_base_commit(factory, value):
+    from api.tensor_missions import CompleteRequest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        CompleteRequest(claim_token="test-token", status="succeeded", base_commit=value)
+
+
+def test_complete_allows_legacy_omission_without_fabricating_base(factory):
+    from api.tensor_missions import CompleteRequest
+
+    body = CompleteRequest(claim_token="test-token", status="succeeded")
+    assert body.base_commit is None

@@ -11,7 +11,9 @@ from tools.merge_master.providers import PlatformLedger
     ({"head_commit": "c" * 40, "base_commit": "b" * 40}, False, "mismatch", "matched"),
     ({"head_commit": "a" * 40, "base_commit": "c" * 40}, False, "matched", "mismatch"),
     ({"head_commit": True}, False, "invalid", "missing"),
-    ({}, True, "missing", "missing"),
+    ({}, False, "missing", "missing"),
+    ({"head_commit": "a" * 40}, False, "matched", "missing"),
+    ({"base_commit": "b" * 40}, False, "missing", "matched"),
 ])
 def test_ledger_declared_commits(evidence, expected, head_state, base_state):
     row = {"id": 123, "repo": "TensorPlatform", "status": "awaiting_pr_merge",

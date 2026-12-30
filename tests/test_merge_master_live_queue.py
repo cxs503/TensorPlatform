@@ -290,10 +290,12 @@ def test_live_ledger_preserves_boolean_acceptance_authority(ledger_http, flag, e
     from tools.merge_master.model import PullRequest
 
     rows, _, _, make = ledger_http
-    rows.append(_linked_mission(9, 42, "awaiting_pr_merge", flag))
+    row = _linked_mission(9, 42, "awaiting_pr_merge", flag)
+    row["result"]["evidence"] = {"head_commit": "a" * 40, "base_commit": "b" * 40}
+    rows.append(row)
     record = make().find("TensorPlatform", 42)
     assert record.accepted is expected
-    pr = PullRequest("TensorPlatform", 42, "a" * 40)
+    pr = PullRequest("TensorPlatform", 42, "a" * 40, base_sha="b" * 40)
     assert gate_acceptance(record, pr=pr).ok is expected
 
 

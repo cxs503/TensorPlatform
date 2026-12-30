@@ -24,7 +24,7 @@ from typing import Any
 
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -1459,6 +1459,10 @@ class CompleteRequest(BaseModel):
     summary: dict[str, Any] = Field(default_factory=dict)
     branch: str | None = Field(default=None, max_length=200)
     head_commit: str | None = Field(default=None, max_length=64)
+    # Optional for legacy/non-PR missions; Merge Master's G1 requires it for
+    # new open-PR execution. This must be the evaluated base, never today's tip.
+    base_commit: str | None = Field(default=None, min_length=40, max_length=40,
+                                    pattern=r"^[0-9a-fA-F]{40}$")
     checks: dict[str, Any] = Field(default_factory=dict)
     report_id: int | None = Field(default=None, ge=1)  # Report gate: link to published report
     # Lifecycle: fail_stage is mandatory for failed missions (095)
@@ -1469,6 +1473,13 @@ class CompleteRequest(BaseModel):
     usage: dict[str, Any] | None = Field(
         default=None,
         description="Agent-declared usage {tool_calls, tokens, wall_seconds}; persisted to budget_used")
+
+    @field_validator("base_commit")
+    @classmethod
+    def validate_base_commit(cls, value: str | None) -> str | None:
+        if value == "0" * 40:
+            raise ValueError("base_commit must identify a nonzero Git commit")
+        return value.lower() if value is not None else None
 
 
 _SHA_RE = re.compile(r"^[0-9a-f]{40,64}$")
@@ -1610,6 +1621,11 @@ def complete_mission(
             else "not_declared" if not criteria else "legacy_unfrozen"
         ),
     }
+
+    # Preserve the evaluated base in both frozen review and mission evidence.
+    # Do not look up or backfill a branch tip for submissions that omit it.
+    if body.base_commit is not None:
+        evidence["base_commit"] = body.base_commit
 
     # Archive in the same transaction, before acknowledging a finished delivery.
     # Reuses the existing catalog and preserves the original report where available.
