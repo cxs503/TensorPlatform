@@ -27,8 +27,8 @@ BASE = os.environ.get("TENSOR_API_BASE", "http://localhost:3000/api/v1").rstrip(
 WORK_ROOT = "/srv/tensor/shared/tensor_eco/agent_work"
 OFF_SWITCH = "/srv/tensor/shared/tensor_eco/agent_work/auto_approver.OFF"
 
-# owner 2026-10-23 指令「取消人工审批环节，默认全部审批通过」：
-# 开关文件存在 → 每轮把全部 pending（含停车场）默认批准，不再走 LLM 裁决/停车。rm 此文件即恢复原裁决流。
+# Historical marker retained for diagnostics only. The 2026-12-20 owner policy
+# requires independent acceptance; the marker never authorizes a decision.
 PASS_ALL_SWITCH = "/srv/tensor/shared/tensor_eco/agent_work/auto_approver.PASS_ALL"
 
 GRACE_SECONDS = 120          # 刚创建的审批先留给人类 2 分钟
@@ -205,9 +205,12 @@ def enumerate_failures(wt: str, python: str) -> list[str] | None:
     code, out = sh(
         f"PYTHONPATH={repo_pythonpath(wt)} {python} -m pytest"
         f" -q --tb=no tests", cwd=wt, timeout=2400)
-    if code == 124:
+    if code not in (0, 1):
         return None
-    return re.findall(r"^(?:FAILED|ERROR) (\S+)", out, re.M)
+    ids = re.findall(r"^(?:FAILED|ERROR) (\S+)", out, re.M)
+    if (code == 1 and not ids) or (code == 0 and ids):
+        return None
+    return ids
 
 
 def baseline_failures(repo_dir: str, base: str, python: str,
@@ -463,8 +466,8 @@ def verify_dev_acceptance(api: API, mission: dict,
     n_base_red = 0
     if t_code != 0:
         head_ids = enumerate_failures(wt, python)
-        if head_ids is None:
-            return "escalate", "默认套件复跑红且失败枚举不可得——归因不明，留人工"
+        if not head_ids:
+            return "escalate", "默认套件复跑红且失败枚举不可得或为空——归因不明，留人工"
         base_ids = baseline_failures(repo_dir, base, python, head_ids)
         if base_ids is None:
             return "escalate", "基线归因机制故障（worktree/pytest 异常）——留人工"
@@ -649,27 +652,7 @@ def main() -> None:
         return
     api = API()
     if os.path.exists(PASS_ALL_SWITCH):
-        code, data = api.call("GET", "/tensor/approvals?status=pending&limit=50")
-        if code != 200:
-            log(f"PASS_ALL list failed: {code}")
-            return
-        n = 0
-        for ap in data.get("items", []):
-            try:
-                decide(api, ap["id"], "approved",
-                       "PASS_ALL：owner 2026-10-23 指令「取消人工审批环节，"
-                       "默认全部审批通过」——机械默认批准，未走逐案裁决")
-                n += 1
-            except Exception as e:                    # noqa: BLE001
-                log(f"PASS_ALL approval {ap['id']} 失败 {type(e).__name__}")
-        # 停车场随之清空（全部默认批准语义）
-        try:
-            Path("/srv/tensor/shared/tensor_eco/agent_work/approver_escalated.json"
-                 ).write_text("{}", encoding="utf-8")
-        except OSError:
-            pass
-        log(f"PASS_ALL 模式：本轮默认批准 {n} 项，停车场已清空")
-        return
+        log("PASS_ALL legacy switch ignored; independent verification remains required")
     code, data = api.call("GET", "/tensor/approvals?status=pending&limit=50")
     if code != 200:
         log(f"list pending failed: {code} {str(data)[:150]}")
