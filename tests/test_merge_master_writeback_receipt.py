@@ -53,3 +53,17 @@ def test_other_lifecycle_states(state, status):
     r["json"]["status"] = status
     r["json"]["pr_gate"].update(state=state, sha=None)
     assert confirmed_writeback(r, **dict(ARGS, state=state, sha=None))
+
+
+@pytest.mark.parametrize("sha", [None, "", "a" * 7, "0" * 40, "0" * 64, "g" * 40, True, 123])
+def test_merged_receipt_requires_real_commit_identity(sha):
+    r = response()
+    r["json"]["pr_gate"]["sha"] = sha
+    assert not confirmed_writeback(r, **dict(ARGS, sha=sha))
+
+
+def test_merged_receipt_accepts_full_sha256_identity():
+    sha = "b" * 64
+    r = response()
+    r["json"]["pr_gate"]["sha"] = sha
+    assert confirmed_writeback(r, **dict(ARGS, sha=sha))

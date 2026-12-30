@@ -1,8 +1,17 @@
 """Validate the actual mission pr-gate response before dropping retry evidence."""
 
 
+import re
+
+
 def confirmed_writeback(response, *, mission_id, state, repo, pr, sha):
     if not isinstance(response, dict) or response.get("status") != 200:
+        return False
+    # A matching null or malformed SHA cannot identify a completed merge.
+    # Open/closed lifecycle receipts may legitimately have no commit yet.
+    if state == "merged" and (not isinstance(sha, str)
+            or re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha) is None
+            or sha == "0" * len(sha)):
         return False
     body = response.get("json")
     if not isinstance(body, dict):
