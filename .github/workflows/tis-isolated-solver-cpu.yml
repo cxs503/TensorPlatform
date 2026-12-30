@@ -1,0 +1,174 @@
+# One-off public solver evidence transport; no solver code or acceptance
+# thresholds live in TensorPlatform. The upstream workflow is pinned by blob.
+name: TIS isolated solver CPU cross-verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/tis-isolated-solver-cpu.yml'
+      - 'tools/ops/run_pinned_workflow_steps.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tis-isolated-cpu-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONPATH: src
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  TORCH_DEVICE_BACKEND_AUTOLOAD: '0'
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        job: [collision-cpu, consensus-cpu]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: platform
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorLBM
+          ref: abfc77cf50b2557f88aadbbc13414d752611fbd0
+          path: solver
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated CPU environment
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ./solver pyyaml
+      - name: Verify actual pinned short trajectories and original gates
+        env:
+          SHORT_JOB: ${{ matrix.job }}
+        run: |
+          set -eu
+          case "$SHORT_JOB" in
+            collision-cpu)
+              python platform/tools/ops/run_pinned_workflow_steps.py --checkout solver --head abfc77cf50b2557f88aadbbc13414d752611fbd0 --workflow .github/workflows/tis-collision-precision.yml --blob 91258eccf04c4853066bb31d838f58ee1e236735 --job collision-cpu \
+                --step 'Record environment' --step 'Independent local moment regression' \
+                --step 'Real uniform and nested CPU comparisons' \
+                --step 'Report measured drift and apply experimental promotion gate'
+              ;;
+            consensus-cpu)
+              python platform/tools/ops/run_pinned_workflow_steps.py --checkout solver --head abfc77cf50b2557f88aadbbc13414d752611fbd0 --workflow .github/workflows/tis-collision-precision.yml --blob 91258eccf04c4853066bb31d838f58ee1e236735 --job consensus-cpu \
+                --step 'Record environment' --step 'Actual BGK reflection and local moment regression' \
+                --step 'Compare actual root and four-interface trajectories' \
+                --step 'Per-axis drift and experimental consensus gate'
+              ;;
+            *) exit 2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tis-cross-short-${{ matrix.job }}
+          path: |
+            solver/reports/tis-collision/
+            solver/reports/tis-consensus/
+          if-no-files-found: warn
+
+  depth8:
+    needs: short
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - case: fp64-native
+            dtype: float64
+            policy: native
+            rounding: nearest
+          - case: fp32-native
+            dtype: float32
+            policy: native
+            rounding: joint
+          - case: fp32-nearest
+            dtype: float32
+            policy: fp64_nearest
+            rounding: joint
+          - case: fp32-four-moment
+            dtype: float32
+            policy: four_moment
+            rounding: joint
+          - case: fp32-consensus
+            dtype: float32
+            policy: four_moment_consensus
+            rounding: joint
+    env:
+      CASE: ${{ matrix.case }}
+      DTYPE: ${{ matrix.dtype }}
+      POLICY: ${{ matrix.policy }}
+      ROUNDING: ${{ matrix.rounding }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: platform
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorLBM
+          ref: abfc77cf50b2557f88aadbbc13414d752611fbd0
+          path: solver
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated CPU environment
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ./solver pyyaml
+      - name: Execute pinned long trajectory
+        run: |
+          python platform/tools/ops/run_pinned_workflow_steps.py --checkout solver --head abfc77cf50b2557f88aadbbc13414d752611fbd0 --workflow .github/workflows/tis-collision-precision.yml --blob 91258eccf04c4853066bb31d838f58ee1e236735 --job depth8-long-cpu \
+            --step 'Record execution identity' \
+            --step 'Eight-interface 64-step continuous physical calculation'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tis-cross-depth8-${{ matrix.case }}
+          path: solver/reports/depth8/${{ matrix.case }}
+          if-no-files-found: warn
+
+  gate:
+    needs: [short, depth8]
+    if: ${{ always() && needs.short.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: platform
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cxs503/TensorLBM
+          ref: abfc77cf50b2557f88aadbbc13414d752611fbd0
+          path: solver
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install adapter dependency
+        run: python -m pip install pyyaml
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tis-cross-depth8-*
+          path: solver/reports/depth8-input
+      - name: Execute upstream fail-closed gate
+        run: |
+          python platform/tools/ops/run_pinned_workflow_steps.py --checkout solver --head abfc77cf50b2557f88aadbbc13414d752611fbd0 --workflow .github/workflows/tis-collision-precision.yml --blob 91258eccf04c4853066bb31d838f58ee1e236735 --job depth8-gate \
+            --step 'Fail closed on incomplete or failed evidence'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tis-cross-depth8-gate
+          path: solver/reports/depth8-gate
+          if-no-files-found: warn
