@@ -1506,7 +1506,15 @@ def _server_quality_audit(body: CompleteRequest) -> dict[str, Any]:
                 exists: bool | None = None
                 root = os.environ.get("TP_EVIDENCE_ROOT")
                 if safe and root:
-                    exists = os.path.isfile(os.path.join(root, path))
+                    # Lexical validation alone permits symlinks to escape the
+                    # evidence root. Resolve both paths before checking existence.
+                    try:
+                        resolved_root = os.path.realpath(root)
+                        resolved_path = os.path.realpath(os.path.join(root, path))
+                        safe = os.path.commonpath((resolved_root, resolved_path)) == resolved_root
+                        exists = os.path.isfile(resolved_path) if safe else None
+                    except (OSError, ValueError):
+                        safe, exists = False, None
                 checked.append({"path": path, "safe": safe, "exists": exists})
             audit["artifacts"] = checked
             audit["artifacts_ok"] = all(c["safe"] and c["exists"] is True for c in checked)

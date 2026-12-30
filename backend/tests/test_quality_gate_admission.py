@@ -105,3 +105,31 @@ class TestAdmissionPolicy:
         audit = _server_quality_audit(_body(headline="x"))
         ok, _ = _quality_gate_admission(audit, acceptance=False, enforce=True)
         assert ok is True
+
+@pytest.mark.parametrize("kind", ["direct", "directory", "prefix_collision", "internal", "regular", "dangling"])
+def test_real_artifact_containment(tmp_path, monkeypatch, kind):
+    root = tmp_path / "evidence"
+    root.mkdir()
+    outside = tmp_path / ("evidence-other" if kind == "prefix_collision" else "outside")
+    outside.mkdir()
+    (outside / "result.json").write_text("{}")
+    (root / "result.json").write_text("{}")
+    if kind == "directory":
+        (root / "alias").symlink_to(outside, target_is_directory=True)
+        path = "alias/result.json"
+    elif kind == "regular":
+        path = "result.json"
+    else:
+        target = root / "result.json" if kind == "internal" else root / "missing.json" if kind == "dangling" else outside / "result.json"
+        (root / "alias.json").symlink_to(target)
+        path = "alias.json"
+    monkeypatch.setenv("TP_EVIDENCE_ROOT", str(root))
+    body = CompleteRequest(claim_token="token-1234", status="succeeded", acceptance=True,
+                           summary={"quality_gate": {"passed": True, "artifacts": [path]}})
+    audit = _server_quality_audit(body)
+    accepted = kind in ("internal", "regular")
+    assert audit["artifacts_ok"] is accepted
+    assert _quality_gate_admission(audit, acceptance=True, enforce=True)[0] is accepted
+    if kind in ("direct", "directory", "prefix_collision"):
+        assert audit["artifacts"][0]["safe"] is False
+        assert audit["artifacts"][0]["exists"] is None
