@@ -1,0 +1,18 @@
+"""Publish cycle evidence without mistaking incomplete discovery for health."""
+
+
+def heartbeat_payload(rep, *, pid, identity):
+    payload = {"pid": pid, "cycle": rep.cycle,
+               "at": rep.generated_at, "counts": rep.counts(),
+               "dry_run": rep.dry_run,
+               "audit_seq": rep.audit.get("seq", 0),
+               "audit_head": rep.audit.get("head"),
+               "startup_identity": identity}
+    # The engine preserves discovery errors in the cycle audit summary.
+    # Keep successful work and the terminal audit receipt, but never mark
+    # incomplete discovery as healthy. Do not copy external error details.
+    errors = rep.audit.get("queue_discovery_errors")
+    if errors:
+        payload["error"] = "queue_discovery_incomplete"
+        payload["queue_discovery_error_count"] = len(errors)
+    return payload

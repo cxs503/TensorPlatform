@@ -31,6 +31,7 @@ from .providers import (GitHub, GitHubChecks, GitHubDiffs, GitHubMerger,
                         GitHubQueue, PlatformLedger, platform_from_env)
 from .rehearsal import RecordingLedger, RecordingMerger
 from .workflow_manifest import load_required_policy, validate_execution_queue
+from .heartbeat_report import heartbeat_payload
 from .execution_lock import exclusive_command
 
 DEFAULT_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "artifacts",
@@ -291,12 +292,7 @@ def cmd_daemon(args) -> int:
                 require_live_boundary_identity(args, boundary_sha256)
             rep = rec.run_cycle(limit=args.limit)
             _write(os.path.join(args.outdir, "last_cycle.json"), rep.to_json())
-            _write(hb, {"pid": os.getpid(), "cycle": rep.cycle,
-                        "at": rep.generated_at, "counts": rep.counts(),
-                        "dry_run": rep.dry_run,
-                        "audit_seq": rep.audit.get("seq", 0),
-                        "audit_head": rep.audit.get("head"),
-                        "startup_identity": identity})
+            _write(hb, heartbeat_payload(rep, pid=os.getpid(), identity=identity))
         except Exception as exc:  # 常驻进程不得被单轮异常打死
             _write(hb, {"pid": os.getpid(), "at": time.time(),
                         "error": repr(exc)[:300],
