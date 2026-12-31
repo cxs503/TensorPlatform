@@ -102,18 +102,6 @@ def _ensure_pr(full, mid, headline, detail=""):
         return f"PR 异常 {type(e).__name__}: {str(e)[:80]}"
 
 
-def _close_pr(full, rec):
-    """v5.8 F1: PR CI 红 → 自动关闭（分支保留待修/打捞）并留评说明。幂等失败仅记日志。"""
-    m = re.search(r"/pull/(\d+)", rec.get("pr", "") or "")
-    if not m:
-        return
-    n = m.group(1)
-    gh("POST", f"/repos/{full}/issues/{n}/comments",
-       {"body": "⚠️ CI 红（tp_pusher v5.8 门禁）：自动关闭本 PR，分支 agent 分支保留待修，"
-                "修复后可重开。\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"})
-    gh("PATCH", f"/repos/{full}/pulls/{n}", {"state": "closed"})
-
-
 _MAIN_RED_CACHE = {}
 
 def _reopen_module():
@@ -379,21 +367,73 @@ def handle(mid, goal, st):
         st[str(mid)] = rec
         log(f"m{mid} push 失败({rec['attempts']}/{limit}): {msg[:130]}")
 
-def ci_state(full, mid, sha12=""):
-    """分支 CI 状态: pending / success / failure / none (按 head_sha 前缀对齐, 无 sha 取该分支最新)"""
-    try:
-        s, d = gh("GET", f"/repos/{full}/actions/runs?branch=agent/m{mid}&per_page=10", None)
-        runs = (d or {}).get("workflow_runs") or []
-        if not runs:
-            return "none", ""
-        cand = [r for r in runs if not sha12 or (r.get("head_sha") or "").startswith(sha12)] or runs
-        r0 = max(cand, key=lambda r: r.get("id") or 0)
-        st_ = r0.get("status")
-        if st_ in ("queued", "in_progress", "waiting", "requested", "pending"):
-            return "pending", r0.get("html_url", "")
-        return ("success" if r0.get("conclusion") == "success" else "failure"), r0.get("html_url", "")
-    except Exception:
+def _classify_ci_runs(snapshot, sha, event):
+    """Classify complete observed exact-head runs; never authorize merging."""
+    if (not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
+            or event not in ("push", "pull_request") or not isinstance(snapshot, dict)):
+        return "pending", ""
+    runs, total = snapshot.get("workflow_runs"), snapshot.get("total_count")
+    if (type(total) is not int or not 0 <= total <= 100
+            or not isinstance(runs, list) or len(runs) != total):
+        return "pending", ""
+    if any(not isinstance(r, dict) or r.get("head_sha") != sha
+           or r.get("event") != event or type(r.get("id")) is not int
+           or r["id"] <= 0 for r in runs):
+        return "pending", ""
+    if len({r["id"] for r in runs}) != len(runs):
+        return "pending", ""
+    if not runs:
         return "none", ""
+    for r in runs:
+        if r.get("status") == "completed" and r.get("conclusion") != "success":
+            return "failure", r.get("html_url", "")
+    for r in runs:
+        if (r.get("status"), r.get("conclusion")) != ("completed", "success"):
+            return "pending", r.get("html_url", "")
+    return "success", runs[0].get("html_url", "")
+
+
+def _record_pr_ci_observation(rec, ci, run_url):
+    """Persist changed observations, not PR lifecycle or merge authorization."""
+    if ci not in ("none", "pending", "failure", "success"):
+        raise ValueError("invalid CI observation")
+    observation = {"state": ci, "run_url": run_url}
+    if rec.get("last_pr_ci_observation") == observation:
+        return False
+    rec["last_pr_ci_observation"] = observation
+    if ci == "success":
+        rec["ci"] = "observed_pr_ci_green"
+    return True
+
+
+def ci_state(full, mid, sha12="", *, event="push", pr_number=None):
+    """Observe current exact head and event. Missing evidence is not green."""
+    try:
+        branch = f"agent/m{mid}"
+        s, d = gh("GET", f"/repos/{full}/git/ref/heads/{branch}")
+        if s != 200:
+            return "pending", ""
+        sha = (d.get("object") or {}).get("sha")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            return "pending", ""
+        if event == "pull_request":
+            if type(pr_number) is not int or pr_number <= 0:
+                return "pending", ""
+            s, pr = gh("GET", f"/repos/{full}/pulls/{pr_number}")
+            head = (pr or {}).get("head") or {}
+            source = (head.get("repo") or {}).get("full_name")
+            if (s != 200 or pr.get("state") != "open" or head.get("ref") != branch
+                    or not isinstance(source, str) or source.casefold() != full.casefold()
+                    or head.get("sha") != sha):
+                return "pending", ""
+        elif event != "push" or not sha12 or not sha.startswith(sha12):
+            return "pending", ""
+        s, runs = gh("GET", f"/repos/{full}/actions/runs?head_sha={sha}&event={event}&per_page=100")
+        if s != 200:
+            return "pending", ""
+        return _classify_ci_runs(runs, sha, event)
+    except Exception:
+        return "pending", ""
 
 def _substance_classify(files):
     """实质性开发分类器 v2 (owner 2026-10-31 「复跑已验证测试=确认工作，不是开发，不推」)。
@@ -428,7 +468,7 @@ def substance(full, mid):
 
 
 def main():
-    log("tp_pusher v5.8 启动（Git Data API；PR 先开触发 CI→红自动关 + .py 重叠阻断防孤儿 + docs 图放行；main 永不直接推）")
+    log("tp_pusher v5.8 启动（Git Data API；PR 先开触发 CI→保留待复验 + .py 重叠阻断防孤儿 + docs 图放行；main 永不直接推）")
     while True:
         try:
             if OFF.exists():
@@ -494,34 +534,25 @@ def main():
                     full = _mm.group(1)
                     _sha = re.search(r"→ ([0-9a-f]{12})", rec.get("detail", ""))
                     age = time.time() - rec.get("pushed_at", 0) if rec.get("pushed_at") else 1e9
-                    ci, run_url = ci_state(full, int(mid_s), _sha.group(1) if _sha else "")
+                    awaiting = rec.get("ci") == "awaiting_pr_ci"
+                    match = re.search(r"/pull/(\d+)", rec.get("pr", "") or "") if awaiting else None
+                    ci, run_url = ci_state(full, int(mid_s), _sha.group(1) if _sha else "",
+                                           event="pull_request" if awaiting else "push",
+                                           pr_number=int(match.group(1)) if match else None)
+                    if awaiting:
+                        # Preserve failed/pending PRs for the unique Merge Master recheck.
+                        # A successful observation is not a required-policy or merge decision.
+                        if _record_pr_ci_observation(rec, ci, run_url):
+                            log(f"m{mid_s} PR CI observed {ci}; lifecycle unchanged: {run_url}")
+                            k += 1; save(st)
+                        continue
                     if ci == "pending":
-                        continue                       # CI 未出, 下轮再看
+                        continue
                     if ci == "none" and age < 1800:
-                        continue                       # 分支 push 无 CI（workflow 只跑 main/PR），稍后开 PR 触发
-                    if rec.get("ci") == "awaiting_pr_ci":
-                        # v5.8 F1: PR 已开、用 PR 事件 CI 复验——红→自动关（分支保留），绿→放行
-                        if ci == "failure":
-                            if _main_red(full):
-                                # v5.8.1 × SPEC §4.2（m5022）：main 亦红→继承红嫌疑，挂起不关；
-                                # 挂起改写正式 REOPENED 状态（引用原验收记录 + 审计行），
-                                # 不再用 pusher 私有旗标在库外复活。
-                                rec["ci"] = _reopen_module().REOPENED
-                                rec["reopen"] = _reopen_inherited_red(
-                                    int(mid_s), full, run_url)
-                                log(f"m{mid_s} PR CI 红且 main 亦红→正式重开 "
-                                    f"{rec['ci']}（{rec['reopen'].get('code')}）: {run_url}")
-                            else:
-                                _close_pr(full, rec)
-                                rec["ci"] = "red_closed"
-                                log(f"m{mid_s} PR CI 红，已自动关闭: {run_url}")
-                        elif ci == "success":
-                            rec["ci"] = "green"
-                            log(f"m{mid_s} PR CI 绿，放行待 owner 合并")
-                        k += 1; save(st); continue
+                        continue
                     if ci == "none":
                         # v5.8 F1（11-03 六仓红事故）: workflow 只在 main push/PR 触发，agent 分支
-                        # 永无 push CI——30min 无运行 = 过 substance 后先开 PR 触发 CI，下轮红→自动关
+                        # 永无 push CI——30min 无运行 = 过 substance 后先开 PR 触发 CI，下轮观测并保留待复验
                         sub_ok, sub_note = substance(full, int(mid_s))
                         if not sub_ok:
                             rec["status"] = "skipped"; rec["reason"] = sub_note
