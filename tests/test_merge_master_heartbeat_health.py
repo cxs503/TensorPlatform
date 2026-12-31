@@ -15,7 +15,7 @@ NOW = 1800000000
 def row(mode="plan", at=NOW):
     return {"pid": 1, "cycle": 1, "at": datetime.fromtimestamp(at, timezone.utc).isoformat(),
             "counts": {}, "dry_run": mode == "plan", "audit_seq": 1, "audit_head": "a" * 64,
-            "startup_identity": {"mode": mode, "startup_package_source_sha256": "b" * 64,
+            "startup_identity": {"mode": mode, "configured_repos": ["TensorPlatform"], "startup_package_source_sha256": "b" * 64,
                                  "startup_workflow_manifest_sha256": "c" * 64,
                                  "startup_boundary_policy_sha256": "d" * 64}}
 
@@ -72,7 +72,7 @@ def test_invalid_policy(tmp_path):
 def test_real_cli_exit_codes(tmp_path):
     path = tmp_path / "heartbeat.json"
     env = {**os.environ, "TP_MM_OUTDIR": str(tmp_path), "TP_MM_ALLOW_EXECUTE": "0",
-           "TP_MM_HEARTBEAT_MAX_AGE": "900"}
+           "TP_MM_HEARTBEAT_MAX_AGE": "900", "TP_MM_REPOS": "TensorPlatform"}
     cmd = [sys.executable, "-m", "tools.merge_master.heartbeat_health"]
     path.write_text(json.dumps(row(at=datetime.now(timezone.utc).timestamp())))
     ok = subprocess.run(cmd, env=env, cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
