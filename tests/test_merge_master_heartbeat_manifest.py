@@ -5,6 +5,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
+
+from tools.merge_master.runtime_identity import startup_identity
 
 import pytest
 
@@ -22,7 +25,9 @@ def test_live_manifest_identity(tmp_path, state, healthy):
            'counts': {}, 'dry_run': mode == 'plan', 'audit_seq': 1,
            'audit_head': 'a'*64, 'startup_identity': {
                'mode': mode, 'configured_repos': ['TensorPlatform'],
-               'startup_package_source_sha256': 'b'*64,
+               'startup_package_source_sha256': startup_identity(SimpleNamespace(
+                   execute=True, repos=['TensorPlatform'], required_check=[]
+               ))['startup_package_source_sha256'],
                'startup_boundary_policy_sha256': 'c'*64,
                'startup_workflow_manifest_sha256': hashlib.sha256(original).hexdigest()}}
     (tmp_path / 'heartbeat.json').write_text(json.dumps(row))
