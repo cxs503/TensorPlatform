@@ -36,13 +36,44 @@ def gh(method, path, body=None, tries=3):
             time.sleep(3 + i * 3)
     return None, {}
 
+def _classify_ci_observation(status, data, sha):
+    """Observed PR runs only; never a required-policy or merge decision."""
+    if status != 200 or not isinstance(data, dict):
+        return False, "ci:unavailable"
+    runs = data.get("workflow_runs")
+    if not isinstance(runs, list) or not runs:
+        return False, "ci:none"
+    if type(data.get("total_count")) is not int or data["total_count"] != len(runs):
+        return False, "ci:incomplete"
+    for run in runs:
+        if (not isinstance(run, dict) or run.get("head_sha") != sha
+                or run.get("event") != "pull_request"):
+            return False, "ci:identity_mismatch"
+        if run.get("status") != "completed":
+            return False, "ci:pending"
+        if run.get("conclusion") != "success":
+            return False, "ci:" + str(run.get("conclusion"))
+    return True, "ci:observed_success"
+
+
 def ci_gate(full, sha):
-    s, d = gh("GET", f"/repos/{full}/actions/runs?head_sha={sha}&per_page=5")
-    for run in d.get("workflow_runs", []):
-        if run.get("head_sha") == sha:
-            if run.get("status") != "completed": return False, "ci:pending"
-            return run.get("conclusion") == "success", "ci:" + str(run.get("conclusion"))
-    return False, "ci:none"
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False, "ci:invalid_sha"
+    s, d = gh("GET", f"/repos/{full}/actions/runs?head_sha={sha}&event=pull_request&per_page=100")
+    return _classify_ci_observation(s, d, sha)
+
+
+def _terminal_outcome(status, detail, sha):
+    """Do not turn an incomplete open-list response into a closed PR."""
+    if status != 200 or not isinstance(detail, dict) or detail.get("state") != "closed":
+        return None
+    head = detail.get("head")
+    if not isinstance(head, dict) or head.get("sha") != sha:
+        return None
+    if "merged_at" not in detail:
+        return None
+    return "merged" if detail["merged_at"] else "closed"
+
 
 def substance(full, head_ref):
     s, d = gh("GET", f"/repos/{full}/compare/main...{head_ref}")
@@ -63,14 +94,14 @@ def substance(full, head_ref):
 
 def judge(full, p):
     reasons = []
-    if p.get("draft"): return "跳过", ["draft"]
-    if p.get("mergeable") is False: reasons.append("冲突")
+    if p.get("draft") is not False: return "跳过", ["draft_or_unknown"]
+    if p.get("mergeable") is not True: reasons.append("mergeability:unconfirmed")
     sha = p["head"]["sha"]
     ok, why = ci_gate(full, sha)
     if not ok: reasons.append(why)
     ok2, why2 = substance(full, p["head"]["ref"])
     if ok2 is False: reasons.append(why2)
-    return ("可合" if not reasons else "不可合"), (reasons or ["全门通过"])
+    return ("可合" if not reasons else "不可合"), (reasons or ["observed_shadow_checks_only:not_merge_authorization"])
 
 def main():
     log("shadow merge 线启动 (只读)")
@@ -91,14 +122,21 @@ def main():
                 cur_open.add(key)
                 sha = p["head"]["sha"]
                 e = st["entries"].get(key)
-                if e and e.get("last_sha") == sha and e.get("verdict"):
-                    e["last_seen"] = ts; continue
+                # Runs and draft/mergeability may change without a new head.
                 try:
-                    v, why = judge(full, p)
+                    detail_status, detail = gh("GET", f"/repos/{full}/pulls/{p['number']}")
+                    if (detail_status != 200 or not isinstance(detail, dict)
+                            or detail.get("state") != "open"
+                            or (detail.get("head") or {}).get("sha") != sha):
+                        v, why = "不可合", ["pr:identity_unconfirmed"]
+                    else:
+                        v, why = judge(full, detail)
                 except Exception as ex:
-                    log(f"{key} judge ERR {ex}"); continue
+                    log(f"{key} judge ERR {ex}")
+                    v, why = "不可合", ["pr:observation_unavailable"]
                 st["entries"][key] = {"repo": repo, "pr": p["number"], "last_sha": sha,
                     "verdict": v, "reasons": why,
+                    "evidence_scope": "shadow_observation_v2_not_authorization",
                     "first_seen": (e or {}).get("first_seen", ts), "last_seen": ts,
                     "outcome": (e or {}).get("outcome")}
                 time.sleep(0.4)
@@ -107,8 +145,10 @@ def main():
             if e.get("outcome") or key in cur_open: continue
             try:
                 s, d = gh("GET", f"/repos/cxs503/{e['repo']}/pulls/{e['pr']}")
-                e["outcome"] = "merged" if d.get("merged_at") else "closed"
-                e["outcome_ts"] = ts
+                outcome = _terminal_outcome(s, d, e.get("last_sha"))
+                if outcome is not None:
+                    e["outcome"] = outcome
+                    e["outcome_ts"] = ts
             except Exception as ex:
                 log(f"{key} outcome ERR {ex}")
             time.sleep(0.4)
