@@ -18,7 +18,7 @@ def _unique_object(pairs):
     return result
 
 
-def heartbeat_health(path, *, expected_mode, max_age, now=None):
+def heartbeat_health(path, *, expected_mode, max_age, now=None, expected_repos=None):
     """Check a completed cycle, not mere process existence or audit integrity."""
     def fail(reason):
         return {"ok": False, "reason": reason}
@@ -46,6 +46,19 @@ def heartbeat_health(path, *, expected_mode, max_age, now=None):
     if (not isinstance(identity, dict) or identity.get("mode") != expected_mode
             or row.get("dry_run") is not (expected_mode == "plan")):
         return fail("daemon_mode_mismatch")
+    if expected_repos is not None:
+        def valid_scope(names):
+            return (isinstance(names, (list, tuple)) and bool(names)
+                    and all(isinstance(name, str) and name not in (".", "..")
+                            and re.fullmatch(r"[a-zA-Z0-9_.][a-zA-Z0-9_.-]*", name)
+                            for name in names)
+                    and len(set(names)) == len(names))
+
+        if not valid_scope(expected_repos):
+            return fail("invalid_repository_scope_policy")
+        observed = identity.get("configured_repos")
+        if not valid_scope(observed) or set(observed) != set(expected_repos):
+            return fail("daemon_repository_scope_mismatch")
     if expected_mode == "execute":
         for name in ("startup_package_source_sha256", "startup_workflow_manifest_sha256",
                      "startup_boundary_policy_sha256"):
@@ -73,8 +86,10 @@ def main():
         max_age = float(os.environ.get("TP_MM_HEARTBEAT_MAX_AGE", "900"))
     except ValueError:
         max_age = float("nan")
+    repos = os.environ.get("TP_MM_REPOS", "TensorPlatform")
+    expected_repos = [] if "\n" in repos or "\r" in repos else re.split(r"[ \t]+", repos.strip(" \t"))
     result = heartbeat_health(Path(outdir) / "heartbeat.json", expected_mode=expected,
-                              max_age=max_age)
+                              max_age=max_age, expected_repos=expected_repos)
     print(json.dumps(result))
     return 0 if result["ok"] else 2
 
