@@ -1,0 +1,83 @@
+"""Read-only daemon heartbeat health; never grants merge authorization."""
+from datetime import datetime
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sys
+import time
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate heartbeat key")
+        result[key] = value
+    return result
+
+
+def heartbeat_health(path, *, expected_mode, max_age, now=None):
+    """Check a completed cycle, not mere process existence or audit integrity."""
+    def fail(reason):
+        return {"ok": False, "reason": reason}
+
+    if (expected_mode not in ("plan", "execute") or type(max_age) not in (int, float)
+            or not math.isfinite(max_age) or max_age <= 0):
+        return fail("invalid_health_policy")
+    try:
+        row = json.loads(Path(path).read_text(encoding="utf-8"),
+                         object_pairs_hook=_unique_object)
+    except (OSError, ValueError, RecursionError):
+        return fail("heartbeat_unavailable_or_invalid")
+    if not isinstance(row, dict):
+        return fail("invalid_heartbeat")
+    if "error" in row:
+        return fail("daemon_cycle_error")
+    if (type(row.get("pid")) is not int or row["pid"] <= 0
+            or type(row.get("cycle")) is not int or row["cycle"] <= 0
+            or type(row.get("audit_seq")) is not int or row["audit_seq"] <= 0
+            or not isinstance(row.get("audit_head"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", row["audit_head"])
+            or not isinstance(row.get("counts"), dict)):
+        return fail("invalid_completed_cycle")
+    identity = row.get("startup_identity")
+    if (not isinstance(identity, dict) or identity.get("mode") != expected_mode
+            or row.get("dry_run") is not (expected_mode == "plan")):
+        return fail("daemon_mode_mismatch")
+    if expected_mode == "execute":
+        for name in ("startup_package_source_sha256", "startup_workflow_manifest_sha256",
+                     "startup_boundary_policy_sha256"):
+            value = identity.get(name)
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+                return fail("execution_identity_missing")
+    try:
+        stamp = datetime.fromisoformat(row["at"])
+        if stamp.tzinfo is None or stamp.utcoffset() is None:
+            return fail("invalid_heartbeat_time")
+        age = (time.time() if now is None else now) - stamp.timestamp()
+    except (KeyError, TypeError, ValueError, OverflowError, OSError):
+        return fail("invalid_heartbeat_time")
+    if not math.isfinite(age) or age < -5:
+        return fail("heartbeat_from_future")
+    if age > max_age:
+        return fail("stale_heartbeat")
+    return {"ok": True, "reason": "fresh_completed_cycle"}
+
+
+def main():
+    outdir = os.environ.get("TP_MM_OUTDIR", "/repo/artifacts/merge_master")
+    expected = "execute" if os.environ.get("TP_MM_ALLOW_EXECUTE") == "1" else "plan"
+    try:
+        max_age = float(os.environ.get("TP_MM_HEARTBEAT_MAX_AGE", "900"))
+    except ValueError:
+        max_age = float("nan")
+    result = heartbeat_health(Path(outdir) / "heartbeat.json", expected_mode=expected,
+                              max_age=max_age)
+    print(json.dumps(result))
+    return 0 if result["ok"] else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
