@@ -73,29 +73,33 @@ class TestD1Linearizability:
         lock = threading.Lock()
         num_writers = 40
         writes_per_round = 100
-        round_done = {"n": 0}
 
         def writer(tid):
-            local_successes = 0
             for attempt in range(300):  # enough attempts
                 with lock:
-                    if round_done["n"] >= writes_per_round:
+                    if success_count["n"] >= writes_per_round:
                         break
                 result = mgr.acquire([target_path], f"h{tid}", ttl=2.0)
                 if result.granted:
-                    current = mgr.get_file_hash(target_path)
-                    new_data = f"v{tid}_{attempt}".encode()
-                    new_hash = content_hash(new_data)
-                    accepted, _ = mgr.validate_write(
-                        target_path, f"h{tid}", current or "", new_hash,
-                        lease_id=result.lease_id
-                    )
-                    if accepted:
-                        local_successes += 1
+                    try:
+                        # Admission before acquisition is only a fast exit. A
+                        # different writer may have completed the final write
+                        # while this worker was waiting for the lease.
                         with lock:
-                            success_count["n"] += 1
-                            round_done["n"] += 1
-                    mgr.release(result.lease_id)
+                            if success_count["n"] >= writes_per_round:
+                                break
+                        current = mgr.get_file_hash(target_path)
+                        new_data = f"v{tid}_{attempt}".encode()
+                        new_hash = content_hash(new_data)
+                        accepted, _ = mgr.validate_write(
+                            target_path, f"h{tid}", current or "", new_hash,
+                            lease_id=result.lease_id
+                        )
+                        if accepted:
+                            with lock:
+                                success_count["n"] += 1
+                    finally:
+                        mgr.release(result.lease_id)
                 else:
                     time.sleep(0.002)
 
@@ -104,10 +108,16 @@ class TestD1Linearizability:
             t.start()
         for t in threads:
             t.join(timeout=30)
+        assert not any(t.is_alive() for t in threads), "Writer did not terminate"
 
         assert success_count["n"] == writes_per_round, \
             f"Expected exactly {writes_per_round} writes, got {success_count['n']}"
+        writes = [e for e in mgr.get_audit_entries() if e["event"] == "write_accepted"]
+        assert len(writes) == writes_per_round
+        assert len({e["content_hash"] for e in writes}) == writes_per_round
+        assert mgr.get_file_hash(target_path) == writes[-1]["content_hash"]
         assert len(mgr.get_lost_updates()) == 0, "Lost updates detected!"
+        assert not mgr.get_active_leases(), "Active leases remain after writers terminate"
 
     def test_d1_no_lost_updates_under_contention(self):
         """Under heavy contention, CAS prevents lost updates"""
