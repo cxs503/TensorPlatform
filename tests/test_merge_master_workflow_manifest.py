@@ -109,11 +109,11 @@ def test_platform_example_has_explicit_workflow_and_job_policy():
 
     p = Path(__file__).resolve().parents[1] / "config/merge_master/required_workflows.example.json"
     workflows, jobs = load_required_policy(p, ["TensorPlatform"])
-    assert workflows["TensorPlatform"] == (390141183, 413774292, 414025406, 420974145)
+    assert workflows["TensorPlatform"] == (390141183, 413774292, 414025406, 420974145, 475694199)
     assert set(jobs["TensorPlatform"]) == {
         "contract tests", "research factory checks", "backend suite", "frontend",
         "capability audit + regression gate", "capability evidence collection (execution evidence layer)",
-        "drift", "merge-master-tests",
+        "drift", "merge-master-tests", "source-tree",
     }
 
 
