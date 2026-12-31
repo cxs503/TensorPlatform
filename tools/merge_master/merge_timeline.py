@@ -127,3 +127,68 @@ def audit_merge_timeline(pr, runs):
     return {"repo": repo, "pr": pr["number"], "head_sha": sha,
             "merge_sha": pr["merge_commit_sha"], "merged_at": pr["merged_at"],
             "runs": evidence, "compliance_verified": False}
+
+
+def audit_merge_job_timeline(pr, run, snapshot):
+    """Audit job completion times for one exact-head workflow attempt.
+
+    A workflow's updated_at is only an upper time bound. Job completed_at
+    can establish that the observed attempt finished after a merge. Earlier
+    attempts, required policy and production authorization remain unverified.
+    Only a complete single-page REST jobs snapshot is accepted.
+    """
+    timeline = audit_merge_timeline(pr, [run])
+    merged = _time(timeline["merged_at"])
+    created = _time(run["created_at"])
+    updated = _time(run["updated_at"])
+    if not isinstance(snapshot, dict):
+        raise ValueError("invalid jobs snapshot")
+    total, jobs = snapshot.get("total_count"), snapshot.get("jobs")
+    if (type(total) is not int or not 0 <= total <= 100
+            or not isinstance(jobs, list) or len(jobs) != total):
+        raise ValueError("incomplete jobs snapshot")
+    evidence, seen = [], set()
+    for job in jobs:
+        if (not isinstance(job, dict) or type(job.get("id")) is not int
+                or job["id"] <= 0 or job["id"] in seen
+                or type(job.get("run_id")) is not int or job["run_id"] != run["id"]
+                or type(job.get("run_attempt")) is not int
+                or job["run_attempt"] != run["run_attempt"]
+                or job.get("head_sha") != timeline["head_sha"]
+                or not isinstance(job.get("name"), str) or not job["name"].strip()):
+            raise ValueError("invalid or duplicate job identity")
+        seen.add(job["id"])
+        start = _time(job["started_at"]) if job.get("started_at") is not None else None
+        finish = _time(job["completed_at"]) if job.get("completed_at") is not None else None
+        if ((start is not None and start < created)
+                or (finish is not None and (finish < created or finish > updated))
+                or (start is not None and finish is not None and start > finish)):
+            raise ValueError("inconsistent job timestamps")
+        status, conclusion = job.get("status"), job.get("conclusion")
+        if status == "completed":
+            if finish is None or not isinstance(conclusion, str) or not conclusion:
+                raise ValueError("completed job lacks completion evidence")
+            timing = ("completed_before_merge" if finish < merged else
+                      "completed_after_merge" if finish > merged else "same_second_unproven")
+        else:
+            if finish is not None or conclusion is not None:
+                raise ValueError("non-completed job has terminal evidence")
+            timing = "completion_unproven"
+        evidence.append({
+            "id": job["id"], "name": job["name"], "status": status,
+            "conclusion": conclusion, "started_at": job.get("started_at"),
+            "completed_at": job.get("completed_at"), "timing_evidence": timing,
+            "completion_minus_merge_seconds": (finish - merged).total_seconds() if finish else None,
+            "first_attempt_job_incomplete_at_merge": bool(
+                run["run_attempt"] == 1 and created <= merged and timing == "completed_after_merge"),
+        })
+    return {
+        "repo": timeline["repo"], "pr": timeline["pr"], "head_sha": timeline["head_sha"],
+        "merge_sha": timeline["merge_sha"], "merged_at": timeline["merged_at"],
+        "run_id": run["id"], "run_attempt": run["run_attempt"],
+        "association": timeline["runs"][0]["association"], "jobs": evidence,
+        "all_observed_jobs_succeeded_before_merge": bool(evidence and all(
+            j["timing_evidence"] == "completed_before_merge" and j["conclusion"] == "success"
+            for j in evidence)),
+        "required_policy_verified": False, "compliance_verified": False,
+    }
