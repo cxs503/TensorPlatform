@@ -1,0 +1,34 @@
+name: Source tree architecture gate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Real Git regression controls
+        run: python -m unittest discover -s tests -p test_source_tree_gate.py -v
+      - name: Ratchet against PR base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python tools/audit/source_tree_gate.py --canonical-root src --canonical-root backend --json source-tree-evidence.json check --base "$BASE_SHA" --head HEAD
+      - name: Manual census (not a gate)
+        if: github.event_name == 'workflow_dispatch'
+        run: python tools/audit/source_tree_gate.py --canonical-root src --canonical-root backend --json source-tree-evidence.json scan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-tree-evidence
+          path: source-tree-evidence.json
+          if-no-files-found: warn
