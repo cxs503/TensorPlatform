@@ -30,7 +30,7 @@ is reported, not used to block an unrelated PR.
 ## Run locally
 
 ```sh
-python -m unittest discover -s tests -p test_source_tree_gate.py -v
+python tests/test_source_tree_gate.py -v
 python tools/audit/source_tree_gate.py --repo . --canonical-root src \
   --canonical-root backend --json /tmp/source-census.json scan
 python tools/audit/source_tree_gate.py --repo . --canonical-root src \
@@ -105,3 +105,11 @@ copied or new dependencies introduced. Local standard-library real Git
 regression: 13 tests passed. Independent reviewer and GitHub CI are pending.
 Risk R2: new cross-domain governance capability, maintainer approval required
 before merge. No human sign-off or approval is asserted.
+
+CI follow-up: PR #1730's real Git control cases all passed, but the
+root-wide `unittest discover` also imported the unrelated
+`tests/test_coupling/__init__.py` and failed because NumPy is intentionally not
+installed in this standard-library-only job (run 52975085871). Invoke the
+specific test file directly instead. This changes no gate criteria or tests.
+The original PR was merged by existing merge-master automation before its
+source-tree check concluded; do not interpret that merge as acceptance.
