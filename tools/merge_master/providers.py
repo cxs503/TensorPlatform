@@ -183,7 +183,9 @@ class GitHub:
                 return unavailable("invalid_response")
             count, batch = body.get("total_count"), body.get("check_runs")
             if (type(count) is not int or count < 0 or not isinstance(batch, list)
+                    or len(batch) > 100
                     or any(not isinstance(c, dict) or type(c.get("id")) is not int
+                           or c["id"] <= 0 or c.get("head_sha") != sha
                            for c in batch)):
                 return unavailable("invalid_check_runs")
             if total is not None and total != count:
