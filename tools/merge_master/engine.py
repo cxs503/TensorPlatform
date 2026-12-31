@@ -523,10 +523,12 @@ class Reconciler:
             window, next_cursor = select_window(items, cap, self.state.get(cursor_key))
         else:
             window, next_cursor = items[:cap], None
+        reconciliation_error_count = 0
         for pr in window:
             try:
                 rep.decisions.append(self.reconcile_pr(pr))
             except Exception as exc:  # 单张异常不得中断整轮
+                reconciliation_error_count += 1
                 # External exception bodies may include credentials or private
                 # data. Keep a stable recheck reason, not the raw exception.
                 incomplete = isinstance(exc, LedgerScanIncomplete)
@@ -558,6 +560,7 @@ class Reconciler:
         self._save_state()
         self.audit.append("cycle_end", {
             "cycle": cycle, "counts": rep.counts(),
+            "reconciliation_error_count": reconciliation_error_count,
             "merges": [d.pr.key for d in rep.merges()],
             "planned": [d.pr.key for d in rep.plans()],
             "leaves": {d.pr.key: d.reasons for d in rep.leaves()}})
@@ -566,4 +569,6 @@ class Reconciler:
         rep.audit = {"path": self.audit.path, "seq": seq, "head": head}
         if discovery_errors:
             rep.audit["queue_discovery_errors"] = discovery_errors
+        if reconciliation_error_count:
+            rep.audit["reconciliation_error_count"] = reconciliation_error_count
         return rep
