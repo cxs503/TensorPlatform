@@ -1,6 +1,6 @@
 {
   "TensorPlatform": {
-    "workflow_ids": [390141183, 413774292, 414025406, 420974145],
+    "workflow_ids": [390141183, 413774292, 414025406, 420974145, 475694199],
     "required_checks": [
       "contract tests",
       "research factory checks",
@@ -9,7 +9,8 @@
       "capability audit + regression gate",
       "capability evidence collection (execution evidence layer)",
       "drift",
-      "merge-master-tests"
+      "merge-master-tests",
+      "source-tree"
     ]
   }
 }
