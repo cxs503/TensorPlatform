@@ -80,10 +80,14 @@ def _ensure_pr(full, mid, headline, detail=""):
     try:
         base = _default_branch(full)
         s, d = gh("GET", f"/repos/{full}/pulls?head=cxs503:agent/m{mid}&state=open")
-        if s == 200 and d:
+        if s != 200 or not isinstance(d, list):
+            return f"PR 查询失败 {s}"
+        if d:
             return f"PR 已开 {d[0]['html_url']}"
         s, d = gh("GET", f"/repos/{full}/compare/{base}...agent/m{mid}")
-        ahead = d.get("ahead_by", -1) if s == 200 else -1
+        if s != 200 or not isinstance(d, dict) or type(d.get("ahead_by")) is not int or d["ahead_by"] < 0:
+            return f"PR compare 查询失败 {s}"
+        ahead = d["ahead_by"]
         if ahead == 0:
             return "无领先提交（已全在 base）不开 PR"
         body = (f"成熟单自动上推的成果分支（tp_pusher v4）\n\n"
@@ -406,6 +410,23 @@ def _record_pr_ci_observation(rec, ci, run_url):
     return True
 
 
+def _record_pr_open_result(rec, full, result):
+    """Only a repository-bound PR URL can enter the PR CI observation queue."""
+    pattern = r"PR (?:已开 )?(https://github\.com/" + re.escape(full) + r"/pull/[1-9][0-9]*)"
+    if isinstance(result, str) and re.fullmatch(pattern, result, re.IGNORECASE):
+        rec["pr"] = result
+        rec["ci"] = "awaiting_pr_ci"
+        rec.pop("last_pr_open_error", None)
+    elif result == "无领先提交（已全在 base）不开 PR":
+        rec["pr"] = result
+        rec["ci"] = "no_ahead"
+        rec.pop("last_pr_open_error", None)
+    else:
+        rec.pop("pr", None)
+        rec["ci"] = "pending_pr_open"
+        rec["last_pr_open_error"] = result
+
+
 def ci_state(full, mid, sha12="", *, event="push", pr_number=None):
     """Observe current exact head and event. Missing evidence is not green."""
     try:
@@ -558,10 +579,10 @@ def main():
                             rec["status"] = "skipped"; rec["reason"] = sub_note
                             log(f"m{mid_s} {sub_note}，不开 PR（分支保留）")
                             k += 1; save(st); continue
-                        rec["ci"] = "awaiting_pr_ci"
-                        rec["pr"] = _ensure_pr(full, int(mid_s), _headline(int(mid_s)),
-                                               rec.get("detail", ""))
-                        log(f"m{mid_s} 分支无 push CI，已开 PR 触发 CI 复验: {str(rec['pr'])[:60]}")
+                        result = _ensure_pr(full, int(mid_s), _headline(int(mid_s)),
+                                            rec.get("detail", ""))
+                        _record_pr_open_result(rec, full, result)
+                        log(f"m{mid_s} 分支无 push CI，PR handoff {rec['ci']}: {str(result)[:60]}")
                         k += 1; time.sleep(0.5); save(st); continue
                     if ci == "failure":
                         rec["ci"] = "red"; rec["pr"] = f"CI 红，未开 PR（分支保留待修）"
@@ -572,9 +593,9 @@ def main():
                         rec["status"] = "skipped"; rec["reason"] = sub_note
                         log(f"m{mid_s} {sub_note}，不开 PR（分支保留）")
                         k += 1; save(st); continue
-                    rec["ci"] = ci
-                    rec["pr"] = _ensure_pr(full, int(mid_s), _headline(int(mid_s)),
-                                           rec.get("detail", ""))
+                    result = _ensure_pr(full, int(mid_s), _headline(int(mid_s)),
+                                        rec.get("detail", ""))
+                    _record_pr_open_result(rec, full, result)
                     k += 1
                     time.sleep(0.5)
                     save(st)
