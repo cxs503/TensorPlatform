@@ -53,9 +53,11 @@ def lbm():
                       (163189099639, "plan")], "queued", None)
 
 
-def test_real_platform_observation_matches_example_not_authorization():
+def test_historical_platform_observation_lacks_new_gate_not_authorization():
     report = audit_observation(MANIFEST, PLATFORM, SHA, *platform(), policy_owner="cxs503")
-    assert report["observations_match_manifest"]
+    assert not report["observations_match_manifest"]
+    assert report["missing_required_workflow_ids"] == [475694199]
+    assert report["missing_required_check_names"] == ["source-tree"]
     assert report["observed_workflow_count"] == 4
     assert report["observed_check_count"] == 9
     assert not report["approval_verified"] and not report["merge_authorized"]
@@ -76,8 +78,8 @@ def test_missing_required_workflow_and_check():
     c["check_runs"].pop()
     c["total_count"] -= 1
     report = audit_observation(MANIFEST, PLATFORM, SHA, w, c, policy_owner="cxs503")
-    assert report["missing_required_workflow_ids"] == [420974145]
-    assert report["missing_required_check_names"] == ["drift"]
+    assert report["missing_required_workflow_ids"] == [420974145, 475694199]
+    assert report["missing_required_check_names"] == ["drift", "source-tree"]
     assert not report["observations_match_manifest"]
 
 
@@ -120,7 +122,8 @@ def test_foreign_owner_cannot_reuse_policy():
 
 def test_policy_owner_case_insensitive_and_reported():
     report = audit_observation(MANIFEST, PLATFORM, SHA, *platform(), policy_owner="CXS503")
-    assert report["observations_match_manifest"]
+    assert not report["observations_match_manifest"]
+    assert report["missing_required_workflow_ids"] == [475694199]
     assert report["declared_policy_owner"] == "CXS503"
     assert not report["merge_authorized"]
 
