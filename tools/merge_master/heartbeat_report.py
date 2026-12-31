@@ -15,4 +15,8 @@ def heartbeat_payload(rep, *, pid, identity):
     if errors:
         payload["error"] = "queue_discovery_incomplete"
         payload["queue_discovery_error_count"] = len(errors)
+    reconcile_errors = rep.audit.get("reconciliation_error_count", 0)
+    if reconcile_errors:
+        payload.setdefault("error", "reconciliation_incomplete")
+        payload["reconciliation_error_count"] = reconcile_errors
     return payload
