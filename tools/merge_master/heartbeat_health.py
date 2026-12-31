@@ -8,6 +8,9 @@ from pathlib import Path
 import re
 import sys
 import time
+from types import SimpleNamespace
+
+from .runtime_identity import startup_identity
 
 
 def _unique_object(pairs):
@@ -20,7 +23,7 @@ def _unique_object(pairs):
 
 
 def heartbeat_health(path, *, expected_mode, max_age, now=None, expected_repos=None,
-                     expected_manifest_sha256=None):
+                     expected_manifest_sha256=None, expected_package_sha256=None):
     """Check a completed cycle, not mere process existence or audit integrity."""
     def fail(reason):
         return {"ok": False, "reason": reason}
@@ -70,6 +73,9 @@ def heartbeat_health(path, *, expected_mode, max_age, now=None, expected_repos=N
         if (expected_manifest_sha256 is not None
                 and identity["startup_workflow_manifest_sha256"] != expected_manifest_sha256):
             return fail("daemon_workflow_manifest_mismatch")
+        if (expected_package_sha256 is not None
+                and identity["startup_package_source_sha256"] != expected_package_sha256):
+            return fail("daemon_package_source_mismatch")
     try:
         stamp = datetime.fromisoformat(row["at"])
         if stamp.tzinfo is None or stamp.utcoffset() is None:
@@ -94,6 +100,7 @@ def main():
     repos = os.environ.get("TP_MM_REPOS", "TensorPlatform")
     expected_repos = [] if "\n" in repos or "\r" in repos else re.split(r"[ \t]+", repos.strip(" \t"))
     manifest_digest = None
+    package_digest = None
     if expected == "execute":
         # Compare the mounted policy bytes against the daemon's startup pin.
         # A fresh report for an old policy is not evidence of current health.
@@ -105,9 +112,18 @@ def main():
         except (OSError, ValueError):
             print(json.dumps({"ok": False, "reason": "workflow_manifest_unavailable"}))
             return 2
+        # Reuse the daemon's source digest algorithm, not a Git HEAD proxy.
+        # This verifies mounted bytes only, not running bytecode or lease ownership.
+        package_digest = startup_identity(SimpleNamespace(
+            execute=True, repos=expected_repos, required_check=()
+        ))["startup_package_source_sha256"]
+        if not package_digest:
+            print(json.dumps({"ok": False, "reason": "package_source_unavailable"}))
+            return 2
     result = heartbeat_health(Path(outdir) / "heartbeat.json", expected_mode=expected,
                               max_age=max_age, expected_repos=expected_repos,
-                              expected_manifest_sha256=manifest_digest)
+                              expected_manifest_sha256=manifest_digest,
+                              expected_package_sha256=package_digest)
     print(json.dumps(result))
     return 0 if result["ok"] else 2
 
