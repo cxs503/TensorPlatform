@@ -29,7 +29,7 @@ def _unique_object(pairs):
 
 def _canon(payload: Any) -> str:
     return json.dumps(payload, sort_keys=True, ensure_ascii=False,
-                      separators=(",", ":"))
+                      separators=(",", ":"), allow_nan=False)
 
 
 def _digest(prev: str, seq: int, ts: str, kind: str, payload: Any) -> str:
@@ -86,7 +86,10 @@ class AuditLog:
             for line in fh:
                 line = line.strip()
                 if line:
-                    out.append(json.loads(line, object_pairs_hook=_unique_object))
+                    record = json.loads(line, object_pairs_hook=_unique_object)
+                    # Reject non-finite numbers even on the read-only path.
+                    _canon(record)
+                    out.append(record)
         return out
 
     @property
