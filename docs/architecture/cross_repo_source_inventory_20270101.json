@@ -1,0 +1,366 @@
+{
+  "exact_cross_repository_groups": [],
+  "limits": [
+    "regular tracked .py files larger than 100 bytes only",
+    "exact Git blob IDs prove byte identity, not equivalent execution or ownership",
+    "same basename is triage only, not semantic equivalence",
+    "does not scan import graphs, private APIs, native code, or numerical validity",
+    "offline commit-to-tree association must be verified by the evidence collector",
+    "no retirement, migration or merge authorization"
+  ],
+  "python_file_count": 7187,
+  "repositories": [
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 383,
+      "repository": "TensorBEM",
+      "revision": "74cb27a3b450a86b00b275d6ea3df06688899f90",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "d617f4b32287616eca64f9a43afcb7d1cfe24f89"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 1003,
+      "repository": "TensorDEM",
+      "revision": "182c0d5c51e3821c6b15e6bcf7a28d45f9f1a20b",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "f511aee29b5ecb45cf73d88784e970294ef2d988"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "tensordg"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 112,
+      "repository": "TensorDG",
+      "revision": "ea4802e1c4e0e6c798f678a9aaea0e01037e7f66",
+      "trees": [
+        {
+          "prefix": "tensordg",
+          "tree_oid": "d4cc5f687ac2ebd003676f0f3ba065ae9b18cbb0"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "tensorfdm"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 43,
+      "repository": "TensorFDM",
+      "revision": "abcd7de0968db50e59840ceaf35432bb156713a1",
+      "trees": [
+        {
+          "prefix": "tensorfdm",
+          "tree_oid": "5378224d8b8c67aae23bea6ea652271dd961f1b0"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 538,
+      "repository": "TensorFEM",
+      "revision": "89accf56da1fd41343c31128031dcc98fe368354",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "e7961718d331cded439e3e3de5cc6e98fb8dbf79"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 644,
+      "repository": "TensorFVM",
+      "revision": "c7fa13c7e2767908e053fe95074057ecda43dead",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "6606040767abde9791a6ff2c846a60196a392a9c"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 1594,
+      "repository": "TensorLBM",
+      "revision": "8cfb2aef42ffe169dbcf2e31ca0461ea4e2f1154",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "bfbdb23b93b6fb38f2e5d8ace6390ea5076dbdda"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 1320,
+      "repository": "TensorPhysics",
+      "revision": "28a8fda5f93079197239613e4373426280077d34",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "a12df79df17c661dc8557926e427936f2a6e790c"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "backend",
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 1381,
+      "repository": "TensorPlatform",
+      "revision": "5d6f640019669f89d3cc1ab3715df1b2a75c0082",
+      "trees": [
+        {
+          "prefix": "backend",
+          "tree_oid": "0b45ebea1999fd8c7716a2f9f7df436b6feec77c"
+        },
+        {
+          "prefix": "src",
+          "tree_oid": "c23b605d0bf54c9c97c56571b9780dca19da4983"
+        }
+      ]
+    },
+    {
+      "canonical_roots": [
+        "src"
+      ],
+      "commit_tree_association": "supplied_not_verified_locally",
+      "kind": "offline_tree_metadata",
+      "python_files": 169,
+      "repository": "TensorSPH",
+      "revision": "5bd9b11a866dd7651b1a5f90852da3cfd5a552af",
+      "trees": [
+        {
+          "prefix": "src",
+          "tree_oid": "d0003ef9ab85b5c7e20d0e0240fe0fa2d41ad07c"
+        }
+      ]
+    }
+  ],
+  "repository_count": 10,
+  "same_basename_candidate_count": 321,
+  "schema": "tensor.cross-repo-source-inventory/v1",
+  "selected_same_basename_candidates": [
+    {
+      "basename": "conservation.py",
+      "entries": [
+        {
+          "mode": "100644",
+          "oid": "04d6bfdc5d3aec83ba6f9afa30eb80d643476c61",
+          "path": "src/tensorphysics/campaign/p66_gate/conservation.py",
+          "repository": "TensorPhysics",
+          "size": 42501
+        },
+        {
+          "mode": "100644",
+          "oid": "7d93a61d747f7b110cb834b69acb99823d5f1bf9",
+          "path": "src/tensorphysics/failure_handoff/conservation.py",
+          "repository": "TensorPhysics",
+          "size": 10012
+        },
+        {
+          "mode": "100644",
+          "oid": "6402cc11ecaeb7d581d2d61fc92066dde2d49ca4",
+          "path": "src/tensorphysics/fem_dem_conservative_mapping/conservation.py",
+          "repository": "TensorPhysics",
+          "size": 10592
+        },
+        {
+          "mode": "100644",
+          "oid": "22b355b93972afbbb1c48b37d15019b95a313854",
+          "path": "src/tensorphysics/multiphysics_mortar/conservation.py",
+          "repository": "TensorPhysics",
+          "size": 5611
+        },
+        {
+          "mode": "100644",
+          "oid": "dad69ca7866d250da3599733b46103bfe5fe3a80",
+          "path": "src/tensorphysics/nls_breather/conservation.py",
+          "repository": "TensorPhysics",
+          "size": 3829
+        },
+        {
+          "mode": "100644",
+          "oid": "22e8eb4fdcdcc22658a3bbdb61a1e2fcbc16118f",
+          "path": "backend/services/xsolver/conservation.py",
+          "repository": "TensorPlatform",
+          "size": 2954
+        },
+        {
+          "mode": "100644",
+          "oid": "8ed688da4c3271a8cc0fcf8dd1410f1b968d4c54",
+          "path": "src/coupling/conservation.py",
+          "repository": "TensorPlatform",
+          "size": 9406
+        },
+        {
+          "mode": "100644",
+          "oid": "239b4960fa6660d8b74a8f9ac0ed32cc0a3260bf",
+          "path": "src/neural_operators/conservation.py",
+          "repository": "TensorPlatform",
+          "size": 5694
+        },
+        {
+          "mode": "100644",
+          "oid": "c173d5f3b7a5cf3c0da63fb60d006bbfc48a10ec",
+          "path": "src/tensorsph/threed/conservation.py",
+          "repository": "TensorSPH",
+          "size": 5912
+        },
+        {
+          "mode": "100644",
+          "oid": "7077a94554c210e5d3f7739024d5a2d9ee98bc83",
+          "path": "src/tensorsph/verification/conservation.py",
+          "repository": "TensorSPH",
+          "size": 7551
+        }
+      ]
+    },
+    {
+      "basename": "exchange.py",
+      "entries": [
+        {
+          "mode": "100644",
+          "oid": "a33b744e2b4f6c19ded1a0cc89cf8cad6947243d",
+          "path": "src/tensorphysics/coupling_energy/exchange.py",
+          "repository": "TensorPhysics",
+          "size": 12497
+        },
+        {
+          "mode": "100644",
+          "oid": "1d6d4d0bf7918f9c219766e4f6b7d2ec91d656b3",
+          "path": "backend/services/coupling_conservation/exchange.py",
+          "repository": "TensorPlatform",
+          "size": 12545
+        },
+        {
+          "mode": "100644",
+          "oid": "6b664dc952f233b225c926b86359e96a001bcd19",
+          "path": "src/multifidelity/exchange.py",
+          "repository": "TensorPlatform",
+          "size": 13752
+        },
+        {
+          "mode": "100644",
+          "oid": "5fa04410d131d51a659ac3adb8218eed4a5deeb3",
+          "path": "src/tensorplatform/field_exchange/exchange.py",
+          "repository": "TensorPlatform",
+          "size": 5960
+        },
+        {
+          "mode": "100644",
+          "oid": "f18b554198016b1bac305e9cf247c0d9a6419ff6",
+          "path": "src/tensorplatform/field_exchange_contract/exchange.py",
+          "repository": "TensorPlatform",
+          "size": 7576
+        }
+      ]
+    },
+    {
+      "basename": "operators.py",
+      "entries": [
+        {
+          "mode": "100644",
+          "oid": "ab0c7e6e91c6d8e62892b1729d0f91a87e79ce4f",
+          "path": "src/tensordem/interface_operators/operators.py",
+          "repository": "TensorDEM",
+          "size": 9955
+        },
+        {
+          "mode": "100644",
+          "oid": "a8a979b30126466a3c6466ebfc0237dfb899dd3e",
+          "path": "tensorfdm/operators.py",
+          "repository": "TensorFDM",
+          "size": 1482
+        },
+        {
+          "mode": "100644",
+          "oid": "9d6e01b004b6f7fd95c67d7a455de3c05435f603",
+          "path": "src/tensorlbm/modelh_entry/operators.py",
+          "repository": "TensorLBM",
+          "size": 12219
+        },
+        {
+          "mode": "100644",
+          "oid": "c30cb41802d59f9ca7a01ba5c03367224a32c38b",
+          "path": "src/tensorlbm/phasefield/operators.py",
+          "repository": "TensorLBM",
+          "size": 7571
+        },
+        {
+          "mode": "100644",
+          "oid": "2261f1897c2798c1959f692847cc60c9eddc6315",
+          "path": "src/tensorphysics/interface_operators/operators.py",
+          "repository": "TensorPhysics",
+          "size": 12777
+        }
+      ]
+    },
+    {
+      "basename": "rainflow.py",
+      "entries": [
+        {
+          "mode": "100644",
+          "oid": "12352dfd0ca5def70acc4ff497eeca8b7e218f3e",
+          "path": "src/tensordem/whipping/rainflow.py",
+          "repository": "TensorDEM",
+          "size": 3920
+        },
+        {
+          "mode": "100644",
+          "oid": "1af9e06d115f06500ea6c7040ea33013dc1998cb",
+          "path": "src/tensorphysics/fatigue/rainflow.py",
+          "repository": "TensorPhysics",
+          "size": 8748
+        },
+        {
+          "mode": "100644",
+          "oid": "2382c48540938946f1fce0e4d2b3e2cda94fd301",
+          "path": "src/tensorphysics/ice_fatigue_life_chain/rainflow.py",
+          "repository": "TensorPhysics",
+          "size": 3950
+        }
+      ]
+    }
+  ],
+  "verdict": "INVENTORY_ONLY"
+}
