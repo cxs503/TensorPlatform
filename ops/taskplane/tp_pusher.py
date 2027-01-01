@@ -187,6 +187,29 @@ def _norm_terms(data: bytes) -> bytes:
     return t.encode("utf-8")
 
 
+def _main_moved_paths(status, data, base):
+    """Require complete forward comparison evidence before grafting a tree."""
+    if (status != 200 or not isinstance(data, dict)
+            or data.get("status") != "ahead"
+            or not isinstance(data.get("merge_base_commit"), dict)
+            or data["merge_base_commit"].get("sha") != base):
+        raise ValueError("main overlap comparison unavailable or divergent")
+    files = data.get("files")
+    if not isinstance(files, list) or len(files) >= 300:
+        raise ValueError("main overlap comparison incomplete or capped")
+    paths = set()
+    for f in files:
+        if not isinstance(f, dict) or not isinstance(f.get("filename"), str) or not f["filename"]:
+            raise ValueError("main overlap path evidence incomplete")
+        paths.add(f["filename"])
+        if f.get("status") == "renamed" or "previous_filename" in f:
+            old = f.get("previous_filename")
+            if not isinstance(old, str) or not old:
+                raise ValueError("main overlap rename evidence incomplete")
+            paths.add(old)
+    return paths
+
+
 def api_push(wt, mid, headline):
     """Git Data API 单分支推送。返回 (ok, msg)。"""
     url = git(wt, "remote", "get-url", "origin").stdout.strip()
@@ -196,13 +219,17 @@ def api_push(wt, mid, headline):
     owner, repo = m.group(1), m.group(2)
     full = f"{owner}/{repo}"
     # 默认分支与基点（离线：merge-base）
-    sym = git(wt, "symbolic-ref", "refs/remotes/origin/HEAD").stdout.strip()
-    dflt = sym.replace("refs/remotes/origin/", "") or "main"
+    try:
+        dflt = _default_branch(full)
+    except Exception as e:
+        return False, f"main_overlap_pending: default branch unavailable ({type(e).__name__})"
     # v5.4 刷新基点（m674/676/697 事故：worktree 快照陈旧 → 旧时代文件混进分支互撞）：
     # API 取 main tip；分支一律以当前 main tip 为父+树基（恒可合并），main 侧自
     # 本地基点后动过的文件无权覆盖（合入会回退 main —— tensor_missions.py 热文件教训）。
     s, dr = gh("GET", f"/repos/{full}/git/ref/heads/{dflt}")
-    main_tip = (dr.get("object") or {}).get("sha") if s == 200 else None
+    main_tip = (dr.get("object") or {}).get("sha") if s == 200 and isinstance(dr, dict) else None
+    if not isinstance(main_tip, str) or not re.fullmatch(r"[0-9a-f]{40}", main_tip):
+        return False, "main_overlap_pending: current default branch SHA unavailable"
     if main_tip:
         try:
             if git(wt, "fetch", "origin", main_tip, timeout=20).returncode == 0:
@@ -233,12 +260,14 @@ def api_push(wt, mid, headline):
         r'(ship|holtrop|wigley|michell|kvlcc|suboff|seakeep|manoeuv|maneuver|propeller'
         r'|hydrostatic|[/_.-](?:polar|kcs|dtmb)(?:[/_.-]|$))', re.I)
     _EXCLUDE2 = re.compile(r'\.(db|sqlite3?|png|log)$')
-    # main 侧自本地基点后动过的文件（compare API，>300 文件截断——保守取并集跳过）
+    # A missing or capped comparison cannot prove that grafting is safe.
     main_moved = set()
-    if main_tip and base and main_tip != base:
+    if main_tip != base:
         s, cmp_d = gh("GET", f"/repos/{full}/compare/{base}...{main_tip}")
-        if s == 200:
-            main_moved = {x.get("filename") for x in (cmp_d or {}).get("files") or []}
+        try:
+            main_moved = _main_moved_paths(s, cmp_d, base)
+        except ValueError as e:
+            return False, f"main_overlap_pending: {e}"
     diffs = git(wt, "diff", "--name-status", base, "HEAD").stdout.strip().splitlines()
     entries, skipped = [], []
     for ln in diffs:
@@ -365,6 +394,12 @@ def handle(mid, goal, st):
         st[str(mid)] = {"status": "pushed", "attempts": rec.get("attempts", 0) + 1,
                         "detail": msg, "pushed_at": time.time(), "ts": time.strftime("%F %T")}
         log(f"m{mid} → pushed {msg} | 待 CI 门禁")
+    elif msg.startswith("main_overlap_pending:"):
+        # Keep incomplete evidence retryable, without consuming the hard failure budget.
+        if rec.get("err") != msg:
+            log(f"m{mid} main overlap pending: {msg}")
+        rec.update(status="pending", err=msg)
+        st[str(mid)] = rec
     elif msg.startswith("code_overlap"):
         st[str(mid)] = {"status": "blocked_code_overlap", "reason": msg}
         log(f"m{mid} 阻断（实现与 main 前进重叠，须 rebase 打捞）: {msg[:120]}")
