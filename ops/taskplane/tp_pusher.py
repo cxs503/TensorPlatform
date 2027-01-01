@@ -210,6 +210,27 @@ def _main_moved_paths(status, data, base):
     return paths
 
 
+def _local_delta(wt, dflt, mid, headline):
+    """Collect a committed local delta only when each Git command succeeds."""
+    def checked(*args):
+        result = git(wt, *args)
+        if result.returncode != 0:
+            raise ValueError(f"local git {args[0]} failed ({result.returncode})")
+        return result.stdout.strip()
+
+    base = checked("merge-base", "HEAD", f"origin/{dflt}")
+    if not base:
+        raise ValueError("local merge-base unavailable")
+    if checked("status", "--porcelain"):
+        checked("add", "-A")
+        checked("-c", "user.name=tp-pusher", "-c", "user.email=tp-agent@tensor.local",
+                "commit", "-m", f"m{mid}: {headline}")
+        if checked("status", "--porcelain"):
+            raise ValueError("local worktree still dirty after commit")
+    diffs = checked("diff", "--name-status", base, "HEAD").splitlines()
+    return base, diffs
+
+
 def api_push(wt, mid, headline):
     """Git Data API 单分支推送。返回 (ok, msg)。"""
     url = git(wt, "remote", "get-url", "origin").stdout.strip()
@@ -236,21 +257,12 @@ def api_push(wt, mid, headline):
                 git(wt, "update-ref", f"refs/remotes/origin/{dflt}", main_tip)
         except Exception:
             pass   # 99 直连 GitHub 常不通（故有本 API 推送线）；树基走 API 无需本地对象
-    base = git(wt, "merge-base", "HEAD", f"origin/{dflt}").stdout.strip()
-    if not base:
-        return False, "merge-base 无法确定"
-    ahead = git(wt, "rev-list", "--count", f"{base}..HEAD").stdout.strip()
-    dirty = git(wt, "status", "--porcelain").stdout.strip()
-    if ahead == "0" and not dirty:
-        return True, "skipped_no_changes"   # 分支与基点同位，无成熟增量
-    # 未提交改动收口（add -A 尊守 .gitignore）
-    if dirty:
-        git(wt, "add", "-A")
-        git(wt, "-c", "user.name=tp-pusher", "-c", "user.email=tp-agent@tensor.local",
-            "commit", "-m", f"m{mid}: {headline}")
-        ahead = git(wt, "rev-list", "--count", f"{base}..HEAD").stdout.strip()
-        if ahead == "0":
-            return True, "skipped_no_changes"
+    try:
+        base, diffs = _local_delta(wt, dflt, mid, headline)
+    except (ValueError, OSError, subprocess.TimeoutExpired) as e:
+        return False, f"main_overlap_pending: local git evidence unavailable ({type(e).__name__})"
+    if not diffs:
+        return True, "skipped_no_changes"
     # 变更清单（v5.4 推送黑名单：纯记录区与他单产物绝不上 GitHub——artifacts/runs/根报告/
     # 路径中含 m<他单号> 段/数据库文件。成果=代码+测试+脚本+文档，记录留在平台报告线）
     _EXCLUDE = re.compile(r'^(artifacts?/|runs/|results[-/]|REPORT_GATE)')
@@ -268,7 +280,6 @@ def api_push(wt, mid, headline):
             main_moved = _main_moved_paths(s, cmp_d, base)
         except ValueError as e:
             return False, f"main_overlap_pending: {e}"
-    diffs = git(wt, "diff", "--name-status", base, "HEAD").stdout.strip().splitlines()
     entries, skipped = [], []
     for ln in diffs:
         parts = ln.split("\t")
