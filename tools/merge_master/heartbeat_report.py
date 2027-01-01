@@ -19,4 +19,8 @@ def heartbeat_payload(rep, *, pid, identity):
     if reconcile_errors:
         payload.setdefault("error", "reconciliation_incomplete")
         payload["reconciliation_error_count"] = reconcile_errors
+    pending = rep.audit.get("writeback_pending_count", 0)
+    if pending:
+        payload.setdefault("error", "mission_writeback_pending")
+        payload["writeback_pending_count"] = pending
     return payload
