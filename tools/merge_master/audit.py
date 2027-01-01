@@ -32,7 +32,15 @@ def _canon(payload: Any) -> str:
                       separators=(",", ":"), allow_nan=False)
 
 
+def _validate_digest_fields(ts: str, kind: str) -> None:
+    # The legacy digest is delimiter-separated. The writer emits ISO timestamps,
+    # so a pipe in ts can only introduce an ambiguous field boundary.
+    if not isinstance(ts, str) or "|" in ts or not isinstance(kind, str):
+        raise ValueError("invalid audit timestamp or kind")
+
+
 def _digest(prev: str, seq: int, ts: str, kind: str, payload: Any) -> str:
+    _validate_digest_fields(ts, kind)
     return hashlib.sha256(
         ("%s|%d|%s|%s|%s" % (prev, seq, ts, kind, _canon(payload)))
         .encode("utf-8")).hexdigest()
@@ -89,6 +97,9 @@ class AuditLog:
                     record = json.loads(line, object_pairs_hook=_unique_object)
                     # Reject non-finite numbers even on the read-only path.
                     _canon(record)
+                    if not isinstance(record, dict):
+                        raise ValueError("invalid audit record")
+                    _validate_digest_fields(record.get("ts"), record.get("kind"))
                     out.append(record)
         return out
 
