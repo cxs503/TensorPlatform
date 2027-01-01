@@ -474,18 +474,42 @@ def _substance_classify(files):
     return dev_hits, rec_files, rec_add
 
 
+def _substance_response(status, data):
+    """None means incomplete comparison evidence; never terminally skip it."""
+    if status != 200 or not isinstance(data, dict):
+        return None, "compare evidence unavailable (HTTP %s)" % status
+    files = data.get("files")
+    if not isinstance(files, list) or any(
+            not isinstance(f, dict) or not isinstance(f.get("filename"), str)
+            or not f["filename"] or any(type(f.get(k)) is not int or f[k] < 0
+                                        for k in ("additions", "deletions"))
+            for f in files):
+        return None, "compare file evidence incomplete"
+    dev_hits, rec_files, rec_add = _substance_classify(files)
+    if dev_hits:
+        return True, f"实质推进: {len(dev_hits)} dev 级文件 ({dev_hits[0]} 等), 另 {rec_files} 记录文件 +{rec_add}"
+    # GitHub compare returns at most 300 changed files. A full page does not
+    # prove that no qualifying code file exists beyond the returned prefix.
+    if len(files) >= 300:
+        return None, "compare file evidence at GitHub 300-file cap"
+    return False, f"确认类不推: 0 dev 级增量, {rec_files} 记录文件 +{rec_add} (复跑/报告刷新)"
+
+
+def _record_substance_hold(rec, note):
+    """Keep a pushed mission eligible for recheck; persist only changed holds."""
+    if rec.get("last_substance_error") == note:
+        return False
+    rec["last_substance_error"] = note
+    return True
+
+
 def substance(full, mid):
-    """实质性开发判据 v2 (owner 2026-10-31):
-    ≥1 个 dev 级代码文件 ±≥5 行才开 PR；纯记录/报告重生成/既有案例复跑 → 确认类不开。"""
+    """Keep the existing development threshold; retry incomplete evidence."""
     try:
         s, d = gh("GET", f"/repos/{full}/compare/main...agent/m{mid}", None)
-        files = (d or {}).get("files") or []
-        dev_hits, rec_files, rec_add = _substance_classify(files)
-        if dev_hits:
-            return True, f"实质推进: {len(dev_hits)} dev 级文件 ({dev_hits[0]} 等), 另 {rec_files} 记录文件 +{rec_add}"
-        return False, f"确认类不推: 0 dev 级增量, {rec_files} 记录文件 +{rec_add} (复跑/报告刷新)"
+        return _substance_response(s, d)
     except Exception as e:
-        return False, f"compare 查询失败拦截: {type(e).__name__}"   # v2: 查询失败不再放行（宁可少推）
+        return None, f"compare 查询失败待复验: {type(e).__name__}"
 
 
 def main():
@@ -575,6 +599,12 @@ def main():
                         # v5.8 F1（11-03 六仓红事故）: workflow 只在 main push/PR 触发，agent 分支
                         # 永无 push CI——30min 无运行 = 过 substance 后先开 PR 触发 CI，下轮观测并保留待复验
                         sub_ok, sub_note = substance(full, int(mid_s))
+                        if sub_ok is None:
+                            if _record_substance_hold(rec, sub_note):
+                                log(f"m{mid_s} compare evidence pending: {sub_note}")
+                                k += 1; save(st)
+                            continue
+                        rec.pop("last_substance_error", None)
                         if not sub_ok:
                             rec["status"] = "skipped"; rec["reason"] = sub_note
                             log(f"m{mid_s} {sub_note}，不开 PR（分支保留）")
@@ -589,6 +619,12 @@ def main():
                         log(f"m{mid_s} CI 红，不开 PR: {run_url}")
                         k += 1; save(st); continue
                     sub_ok, sub_note = substance(full, int(mid_s))
+                    if sub_ok is None:
+                        if _record_substance_hold(rec, sub_note):
+                            log(f"m{mid_s} compare evidence pending: {sub_note}")
+                            k += 1; save(st)
+                        continue
+                    rec.pop("last_substance_error", None)
                     if not sub_ok:
                         rec["status"] = "skipped"; rec["reason"] = sub_note
                         log(f"m{mid_s} {sub_note}，不开 PR（分支保留）")
