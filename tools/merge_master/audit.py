@@ -27,12 +27,37 @@ def _unique_object(pairs):
     return result
 
 
+def _validate_object_keys(payload: Any) -> None:
+    """Reject implicit JSON key coercion before the ledger is mutated."""
+    pending = [payload]
+    seen = set()
+    while pending:
+        value = pending.pop()
+        if not isinstance(value, (dict, list, tuple)) or id(value) in seen:
+            continue
+        seen.add(id(value))
+        if isinstance(value, dict):
+            if any(not isinstance(key, str) for key in value):
+                raise ValueError("audit object keys must be strings")
+            pending.extend(value.values())
+        else:
+            pending.extend(value)
+
+
 def _canon(payload: Any) -> str:
     return json.dumps(payload, sort_keys=True, ensure_ascii=False,
-                      separators=(",", ":"))
+                      separators=(",", ":"), allow_nan=False)
+
+
+def _validate_digest_fields(ts: str, kind: str) -> None:
+    # The legacy digest is delimiter-separated. The writer emits ISO timestamps,
+    # so a pipe in ts can only introduce an ambiguous field boundary.
+    if not isinstance(ts, str) or "|" in ts or not isinstance(kind, str):
+        raise ValueError("invalid audit timestamp or kind")
 
 
 def _digest(prev: str, seq: int, ts: str, kind: str, payload: Any) -> str:
+    _validate_digest_fields(ts, kind)
     return hashlib.sha256(
         ("%s|%d|%s|%s|%s" % (prev, seq, ts, kind, _canon(payload)))
         .encode("utf-8")).hexdigest()
@@ -64,6 +89,7 @@ class AuditLog:
 
     # -- 写 -----------------------------------------------------------------
     def append(self, kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        _validate_object_keys(payload)
         seq = self._seq + 1
         ts = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
         h = _digest(self._last, seq, ts, kind, payload)
@@ -79,14 +105,20 @@ class AuditLog:
 
     # -- 读 -----------------------------------------------------------------
     def records(self) -> List[Dict[str, Any]]:
-        if not os.path.exists(self.path):
-            return []
-        out = []
-        with open(self.path, "r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line:
-                    out.append(json.loads(line, object_pairs_hook=_unique_object))
+        """Return only records verified in one scan against this instance's head."""
+        out: List[Dict[str, Any]] = []
+        try:
+            report, seq = _scan_chain(self.path, records=out)
+        except FileNotFoundError:
+            if self.head == (0, GENESIS):
+                return []
+            raise ValueError("audit file missing after initialization") from None
+        if not report["ok"]:
+            bad = report["first_bad"]
+            raise ValueError("invalid audit chain at line %d: %s" %
+                             (bad["line"], bad["reason"]))
+        if (seq, report["head"]) != self.head:
+            raise ValueError("audit head mismatch")
         return out
 
     @property
@@ -115,7 +147,7 @@ def verify(path: str, *, expected_head: Optional[str] = None) -> Dict[str, Any]:
     return report
 
 
-def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:
+def _scan_chain(path: str, *, records: Optional[List[Dict[str, Any]]] = None) -> Tuple[Dict[str, Any], int]:
     """Validate from genesis and return the verified sequence and report."""
     prev, seq_expect = GENESIS, 1
     n, first_bad = 0, None
@@ -147,6 +179,8 @@ def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:
                 first_bad = {"line": i, "reason": "chain_break"}
                 break
             prev, seq_expect = rec["hash"], seq_expect + 1
+            if records is not None:
+                records.append(rec)
     return ({"ok": first_bad is None, "records": n, "first_bad": first_bad,
              "head": prev if first_bad is None else None}, seq_expect - 1)
 
