@@ -27,6 +27,23 @@ def _unique_object(pairs):
     return result
 
 
+def _validate_object_keys(payload: Any) -> None:
+    """Reject implicit JSON key coercion before the ledger is mutated."""
+    pending = [payload]
+    seen = set()
+    while pending:
+        value = pending.pop()
+        if not isinstance(value, (dict, list, tuple)) or id(value) in seen:
+            continue
+        seen.add(id(value))
+        if isinstance(value, dict):
+            if any(not isinstance(key, str) for key in value):
+                raise ValueError("audit object keys must be strings")
+            pending.extend(value.values())
+        else:
+            pending.extend(value)
+
+
 def _canon(payload: Any) -> str:
     return json.dumps(payload, sort_keys=True, ensure_ascii=False,
                       separators=(",", ":"), allow_nan=False)
@@ -72,6 +89,7 @@ class AuditLog:
 
     # -- 写 -----------------------------------------------------------------
     def append(self, kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        _validate_object_keys(payload)
         seq = self._seq + 1
         ts = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
         h = _digest(self._last, seq, ts, kind, payload)
