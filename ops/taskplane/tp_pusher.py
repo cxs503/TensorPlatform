@@ -67,13 +67,18 @@ def _headline(mid):
         pass
     return "matured mission deliverables"
 
-_DEF = {}
+def _branch_from_response(status, data):
+    """Unknown default branch is retryable, never assume main."""
+    branch = data.get("default_branch") if isinstance(data, dict) else None
+    if status != 200 or not isinstance(branch, str) or not branch or any(c.isspace() for c in branch):
+        raise ValueError("default branch evidence unavailable")
+    return branch
+
 
 def _default_branch(full):
-    if full not in _DEF:
-        _s, d = gh("GET", f"/repos/{full}")
-        _DEF[full] = (d.get("default_branch") or "main") if _s == 200 else "main"
-    return _DEF[full]
+    # Refresh on each decision: a cached default can outlive a branch rename.
+    status, data = gh("GET", f"/repos/{full}")
+    return _branch_from_response(status, data)
 
 def _ensure_pr(full, mid, headline, detail=""):
     """推送成功后自动开 PR（base=默认分支）。幂等：已有开着的 PR / 无领先提交则跳过。"""
@@ -506,7 +511,8 @@ def _record_substance_hold(rec, note):
 def substance(full, mid):
     """Keep the existing development threshold; retry incomplete evidence."""
     try:
-        s, d = gh("GET", f"/repos/{full}/compare/main...agent/m{mid}", None)
+        base = _default_branch(full)
+        s, d = gh("GET", f"/repos/{full}/compare/{base}...agent/m{mid}", None)
         return _substance_response(s, d)
     except Exception as e:
         return None, f"compare 查询失败待复验: {type(e).__name__}"
