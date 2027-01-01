@@ -558,9 +558,14 @@ class Reconciler:
             self.state[cursor_key] = next_cursor
         self.state["last_cycle"] = rep.to_json()["counts"]
         self._save_state()
+        # Count durable outstanding receipts even when their PRs are outside
+        # the current bounded reconciliation window. Plan mode does not write back.
+        pending_count = (0 if self.dry_run else
+                         len(self.state.get("writeback_pending") or {}))
         self.audit.append("cycle_end", {
             "cycle": cycle, "counts": rep.counts(),
             "reconciliation_error_count": reconciliation_error_count,
+            "writeback_pending_count": pending_count,
             "merges": [d.pr.key for d in rep.merges()],
             "planned": [d.pr.key for d in rep.plans()],
             "leaves": {d.pr.key: d.reasons for d in rep.leaves()}})
@@ -571,4 +576,6 @@ class Reconciler:
             rep.audit["queue_discovery_errors"] = discovery_errors
         if reconciliation_error_count:
             rep.audit["reconciliation_error_count"] = reconciliation_error_count
+        if pending_count:
+            rep.audit["writeback_pending_count"] = pending_count
         return rep
