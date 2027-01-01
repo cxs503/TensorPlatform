@@ -20,6 +20,8 @@ jobs:
         run: python tests/test_source_tree_gate.py -v
       - name: Snapshot retirement real Git controls
         run: python tests/test_source_snapshot_retirement.py -v
+      - name: Cross-repository source inventory real Git controls
+        run: python tests/test_cross_repo_source_inventory.py -v
       - name: Ratchet against PR base
         if: github.event_name == 'pull_request'
         env:
