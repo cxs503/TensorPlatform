@@ -105,20 +105,20 @@ class AuditLog:
 
     # -- 读 -----------------------------------------------------------------
     def records(self) -> List[Dict[str, Any]]:
-        if not os.path.exists(self.path):
-            return []
-        out = []
-        with open(self.path, "r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line:
-                    record = json.loads(line, object_pairs_hook=_unique_object)
-                    # Reject non-finite numbers even on the read-only path.
-                    _canon(record)
-                    if not isinstance(record, dict):
-                        raise ValueError("invalid audit record")
-                    _validate_digest_fields(record.get("ts"), record.get("kind"))
-                    out.append(record)
+        """Return only records verified in one scan against this instance's head."""
+        out: List[Dict[str, Any]] = []
+        try:
+            report, seq = _scan_chain(self.path, records=out)
+        except FileNotFoundError:
+            if self.head == (0, GENESIS):
+                return []
+            raise ValueError("audit file missing after initialization") from None
+        if not report["ok"]:
+            bad = report["first_bad"]
+            raise ValueError("invalid audit chain at line %d: %s" %
+                             (bad["line"], bad["reason"]))
+        if (seq, report["head"]) != self.head:
+            raise ValueError("audit head mismatch")
         return out
 
     @property
@@ -147,7 +147,7 @@ def verify(path: str, *, expected_head: Optional[str] = None) -> Dict[str, Any]:
     return report
 
 
-def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:
+def _scan_chain(path: str, *, records: Optional[List[Dict[str, Any]]] = None) -> Tuple[Dict[str, Any], int]:
     """Validate from genesis and return the verified sequence and report."""
     prev, seq_expect = GENESIS, 1
     n, first_bad = 0, None
@@ -179,6 +179,8 @@ def _scan_chain(path: str) -> Tuple[Dict[str, Any], int]:
                 first_bad = {"line": i, "reason": "chain_break"}
                 break
             prev, seq_expect = rec["hash"], seq_expect + 1
+            if records is not None:
+                records.append(rec)
     return ({"ok": first_bad is None, "records": n, "first_bad": first_bad,
              "head": prev if first_bad is None else None}, seq_expect - 1)
 
