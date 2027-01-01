@@ -7,7 +7,7 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
-from tools.merge_master.runtime_identity import startup_identity
+from tools.merge_master.runtime_identity import startup_identity, boundary_policy_identity
 
 import pytest
 
@@ -28,7 +28,7 @@ def test_live_manifest_identity(tmp_path, state, healthy):
                'startup_package_source_sha256': startup_identity(SimpleNamespace(
                    execute=True, repos=['TensorPlatform'], required_check=[]
                ))['startup_package_source_sha256'],
-               'startup_boundary_policy_sha256': 'c'*64,
+               'startup_boundary_policy_sha256': boundary_policy_identity(SimpleNamespace(lexicon="")),
                'startup_workflow_manifest_sha256': hashlib.sha256(original).hexdigest()}}
     (tmp_path / 'heartbeat.json').write_text(json.dumps(row))
     if state == 'changed':
