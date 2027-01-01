@@ -67,13 +67,18 @@ def _headline(mid):
         pass
     return "matured mission deliverables"
 
-_DEF = {}
+def _branch_from_response(status, data):
+    """Unknown default branch is retryable, never assume main."""
+    branch = data.get("default_branch") if isinstance(data, dict) else None
+    if status != 200 or not isinstance(branch, str) or not branch or any(c.isspace() for c in branch):
+        raise ValueError("default branch evidence unavailable")
+    return branch
+
 
 def _default_branch(full):
-    if full not in _DEF:
-        _s, d = gh("GET", f"/repos/{full}")
-        _DEF[full] = (d.get("default_branch") or "main") if _s == 200 else "main"
-    return _DEF[full]
+    # Refresh on each decision: a cached default can outlive a branch rename.
+    status, data = gh("GET", f"/repos/{full}")
+    return _branch_from_response(status, data)
 
 def _ensure_pr(full, mid, headline, detail=""):
     """推送成功后自动开 PR（base=默认分支）。幂等：已有开着的 PR / 无领先提交则跳过。"""
@@ -182,6 +187,50 @@ def _norm_terms(data: bytes) -> bytes:
     return t.encode("utf-8")
 
 
+def _main_moved_paths(status, data, base):
+    """Require complete forward comparison evidence before grafting a tree."""
+    if (status != 200 or not isinstance(data, dict)
+            or data.get("status") != "ahead"
+            or not isinstance(data.get("merge_base_commit"), dict)
+            or data["merge_base_commit"].get("sha") != base):
+        raise ValueError("main overlap comparison unavailable or divergent")
+    files = data.get("files")
+    if not isinstance(files, list) or len(files) >= 300:
+        raise ValueError("main overlap comparison incomplete or capped")
+    paths = set()
+    for f in files:
+        if not isinstance(f, dict) or not isinstance(f.get("filename"), str) or not f["filename"]:
+            raise ValueError("main overlap path evidence incomplete")
+        paths.add(f["filename"])
+        if f.get("status") == "renamed" or "previous_filename" in f:
+            old = f.get("previous_filename")
+            if not isinstance(old, str) or not old:
+                raise ValueError("main overlap rename evidence incomplete")
+            paths.add(old)
+    return paths
+
+
+def _local_delta(wt, dflt, mid, headline):
+    """Collect a committed local delta only when each Git command succeeds."""
+    def checked(*args):
+        result = git(wt, *args)
+        if result.returncode != 0:
+            raise ValueError(f"local git {args[0]} failed ({result.returncode})")
+        return result.stdout.strip()
+
+    base = checked("merge-base", "HEAD", f"origin/{dflt}")
+    if not base:
+        raise ValueError("local merge-base unavailable")
+    if checked("status", "--porcelain"):
+        checked("add", "-A")
+        checked("-c", "user.name=tp-pusher", "-c", "user.email=tp-agent@tensor.local",
+                "commit", "-m", f"m{mid}: {headline}")
+        if checked("status", "--porcelain"):
+            raise ValueError("local worktree still dirty after commit")
+    diffs = checked("diff", "--name-status", base, "HEAD").splitlines()
+    return base, diffs
+
+
 def api_push(wt, mid, headline):
     """Git Data API 单分支推送。返回 (ok, msg)。"""
     url = git(wt, "remote", "get-url", "origin").stdout.strip()
@@ -191,34 +240,29 @@ def api_push(wt, mid, headline):
     owner, repo = m.group(1), m.group(2)
     full = f"{owner}/{repo}"
     # 默认分支与基点（离线：merge-base）
-    sym = git(wt, "symbolic-ref", "refs/remotes/origin/HEAD").stdout.strip()
-    dflt = sym.replace("refs/remotes/origin/", "") or "main"
+    try:
+        dflt = _default_branch(full)
+    except Exception as e:
+        return False, f"main_overlap_pending: default branch unavailable ({type(e).__name__})"
     # v5.4 刷新基点（m674/676/697 事故：worktree 快照陈旧 → 旧时代文件混进分支互撞）：
     # API 取 main tip；分支一律以当前 main tip 为父+树基（恒可合并），main 侧自
     # 本地基点后动过的文件无权覆盖（合入会回退 main —— tensor_missions.py 热文件教训）。
     s, dr = gh("GET", f"/repos/{full}/git/ref/heads/{dflt}")
-    main_tip = (dr.get("object") or {}).get("sha") if s == 200 else None
+    main_tip = (dr.get("object") or {}).get("sha") if s == 200 and isinstance(dr, dict) else None
+    if not isinstance(main_tip, str) or not re.fullmatch(r"[0-9a-f]{40}", main_tip):
+        return False, "main_overlap_pending: current default branch SHA unavailable"
     if main_tip:
         try:
             if git(wt, "fetch", "origin", main_tip, timeout=20).returncode == 0:
                 git(wt, "update-ref", f"refs/remotes/origin/{dflt}", main_tip)
         except Exception:
             pass   # 99 直连 GitHub 常不通（故有本 API 推送线）；树基走 API 无需本地对象
-    base = git(wt, "merge-base", "HEAD", f"origin/{dflt}").stdout.strip()
-    if not base:
-        return False, "merge-base 无法确定"
-    ahead = git(wt, "rev-list", "--count", f"{base}..HEAD").stdout.strip()
-    dirty = git(wt, "status", "--porcelain").stdout.strip()
-    if ahead == "0" and not dirty:
-        return True, "skipped_no_changes"   # 分支与基点同位，无成熟增量
-    # 未提交改动收口（add -A 尊守 .gitignore）
-    if dirty:
-        git(wt, "add", "-A")
-        git(wt, "-c", "user.name=tp-pusher", "-c", "user.email=tp-agent@tensor.local",
-            "commit", "-m", f"m{mid}: {headline}")
-        ahead = git(wt, "rev-list", "--count", f"{base}..HEAD").stdout.strip()
-        if ahead == "0":
-            return True, "skipped_no_changes"
+    try:
+        base, diffs = _local_delta(wt, dflt, mid, headline)
+    except (ValueError, OSError, subprocess.TimeoutExpired) as e:
+        return False, f"main_overlap_pending: local git evidence unavailable ({type(e).__name__})"
+    if not diffs:
+        return True, "skipped_no_changes"
     # 变更清单（v5.4 推送黑名单：纯记录区与他单产物绝不上 GitHub——artifacts/runs/根报告/
     # 路径中含 m<他单号> 段/数据库文件。成果=代码+测试+脚本+文档，记录留在平台报告线）
     _EXCLUDE = re.compile(r'^(artifacts?/|runs/|results[-/]|REPORT_GATE)')
@@ -228,13 +272,14 @@ def api_push(wt, mid, headline):
         r'(ship|holtrop|wigley|michell|kvlcc|suboff|seakeep|manoeuv|maneuver|propeller'
         r'|hydrostatic|[/_.-](?:polar|kcs|dtmb)(?:[/_.-]|$))', re.I)
     _EXCLUDE2 = re.compile(r'\.(db|sqlite3?|png|log)$')
-    # main 侧自本地基点后动过的文件（compare API，>300 文件截断——保守取并集跳过）
+    # A missing or capped comparison cannot prove that grafting is safe.
     main_moved = set()
-    if main_tip and base and main_tip != base:
+    if main_tip != base:
         s, cmp_d = gh("GET", f"/repos/{full}/compare/{base}...{main_tip}")
-        if s == 200:
-            main_moved = {x.get("filename") for x in (cmp_d or {}).get("files") or []}
-    diffs = git(wt, "diff", "--name-status", base, "HEAD").stdout.strip().splitlines()
+        try:
+            main_moved = _main_moved_paths(s, cmp_d, base)
+        except ValueError as e:
+            return False, f"main_overlap_pending: {e}"
     entries, skipped = [], []
     for ln in diffs:
         parts = ln.split("\t")
@@ -360,6 +405,12 @@ def handle(mid, goal, st):
         st[str(mid)] = {"status": "pushed", "attempts": rec.get("attempts", 0) + 1,
                         "detail": msg, "pushed_at": time.time(), "ts": time.strftime("%F %T")}
         log(f"m{mid} → pushed {msg} | 待 CI 门禁")
+    elif msg.startswith("main_overlap_pending:"):
+        # Keep incomplete evidence retryable, without consuming the hard failure budget.
+        if rec.get("err") != msg:
+            log(f"m{mid} main overlap pending: {msg}")
+        rec.update(status="pending", err=msg)
+        st[str(mid)] = rec
     elif msg.startswith("code_overlap"):
         st[str(mid)] = {"status": "blocked_code_overlap", "reason": msg}
         log(f"m{mid} 阻断（实现与 main 前进重叠，须 rebase 打捞）: {msg[:120]}")
@@ -474,18 +525,43 @@ def _substance_classify(files):
     return dev_hits, rec_files, rec_add
 
 
+def _substance_response(status, data):
+    """None means incomplete comparison evidence; never terminally skip it."""
+    if status != 200 or not isinstance(data, dict):
+        return None, "compare evidence unavailable (HTTP %s)" % status
+    files = data.get("files")
+    if not isinstance(files, list) or any(
+            not isinstance(f, dict) or not isinstance(f.get("filename"), str)
+            or not f["filename"] or any(type(f.get(k)) is not int or f[k] < 0
+                                        for k in ("additions", "deletions"))
+            for f in files):
+        return None, "compare file evidence incomplete"
+    dev_hits, rec_files, rec_add = _substance_classify(files)
+    if dev_hits:
+        return True, f"实质推进: {len(dev_hits)} dev 级文件 ({dev_hits[0]} 等), 另 {rec_files} 记录文件 +{rec_add}"
+    # GitHub compare returns at most 300 changed files. A full page does not
+    # prove that no qualifying code file exists beyond the returned prefix.
+    if len(files) >= 300:
+        return None, "compare file evidence at GitHub 300-file cap"
+    return False, f"确认类不推: 0 dev 级增量, {rec_files} 记录文件 +{rec_add} (复跑/报告刷新)"
+
+
+def _record_substance_hold(rec, note):
+    """Keep a pushed mission eligible for recheck; persist only changed holds."""
+    if rec.get("last_substance_error") == note:
+        return False
+    rec["last_substance_error"] = note
+    return True
+
+
 def substance(full, mid):
-    """实质性开发判据 v2 (owner 2026-10-31):
-    ≥1 个 dev 级代码文件 ±≥5 行才开 PR；纯记录/报告重生成/既有案例复跑 → 确认类不开。"""
+    """Keep the existing development threshold; retry incomplete evidence."""
     try:
-        s, d = gh("GET", f"/repos/{full}/compare/main...agent/m{mid}", None)
-        files = (d or {}).get("files") or []
-        dev_hits, rec_files, rec_add = _substance_classify(files)
-        if dev_hits:
-            return True, f"实质推进: {len(dev_hits)} dev 级文件 ({dev_hits[0]} 等), 另 {rec_files} 记录文件 +{rec_add}"
-        return False, f"确认类不推: 0 dev 级增量, {rec_files} 记录文件 +{rec_add} (复跑/报告刷新)"
+        base = _default_branch(full)
+        s, d = gh("GET", f"/repos/{full}/compare/{base}...agent/m{mid}", None)
+        return _substance_response(s, d)
     except Exception as e:
-        return False, f"compare 查询失败拦截: {type(e).__name__}"   # v2: 查询失败不再放行（宁可少推）
+        return None, f"compare 查询失败待复验: {type(e).__name__}"
 
 
 def main():
@@ -575,6 +651,12 @@ def main():
                         # v5.8 F1（11-03 六仓红事故）: workflow 只在 main push/PR 触发，agent 分支
                         # 永无 push CI——30min 无运行 = 过 substance 后先开 PR 触发 CI，下轮观测并保留待复验
                         sub_ok, sub_note = substance(full, int(mid_s))
+                        if sub_ok is None:
+                            if _record_substance_hold(rec, sub_note):
+                                log(f"m{mid_s} compare evidence pending: {sub_note}")
+                                k += 1; save(st)
+                            continue
+                        rec.pop("last_substance_error", None)
                         if not sub_ok:
                             rec["status"] = "skipped"; rec["reason"] = sub_note
                             log(f"m{mid_s} {sub_note}，不开 PR（分支保留）")
@@ -589,6 +671,12 @@ def main():
                         log(f"m{mid_s} CI 红，不开 PR: {run_url}")
                         k += 1; save(st); continue
                     sub_ok, sub_note = substance(full, int(mid_s))
+                    if sub_ok is None:
+                        if _record_substance_hold(rec, sub_note):
+                            log(f"m{mid_s} compare evidence pending: {sub_note}")
+                            k += 1; save(st)
+                        continue
+                    rec.pop("last_substance_error", None)
                     if not sub_ok:
                         rec["status"] = "skipped"; rec["reason"] = sub_note
                         log(f"m{mid_s} {sub_note}，不开 PR（分支保留）")
