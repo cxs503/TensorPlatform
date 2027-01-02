@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 
+from .state_json import load_state_json
 from .workflow_manifest import load_required_policy, missing_workflows
 
 
@@ -92,10 +93,11 @@ def main():
     parser.add_argument("checks_json", help="complete exact-head latest check-runs REST response")
     args = parser.parse_args()
     try:
-        report = audit_observation(args.manifest, args.repo, args.head_sha,
-                                   json.loads(Path(args.workflows_json).read_text(encoding="utf-8")),
-                                   json.loads(Path(args.checks_json).read_text(encoding="utf-8")),
-                                   policy_owner=args.policy_owner)
+        with Path(args.workflows_json).open(encoding="utf-8") as workflows, \
+                Path(args.checks_json).open(encoding="utf-8") as checks:
+            report = audit_observation(args.manifest, args.repo, args.head_sha,
+                                       load_state_json(workflows), load_state_json(checks),
+                                       policy_owner=args.policy_owner)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"policy observation failed: {exc}\n")
     print(json.dumps(report, indent=2, sort_keys=True))
