@@ -55,7 +55,35 @@ def load():
     return json.loads(STATE_F.read_text()) if STATE_F.exists() else {}
 
 def save(st):
-    STATE_F.write_text(json.dumps(st, ensure_ascii=False, indent=1))
+    """Publish a complete queue snapshot atomically on the same filesystem."""
+    import stat
+    import tempfile
+
+    payload = json.dumps(st, ensure_ascii=False, indent=1)
+    try:
+        mode = stat.S_IMODE(STATE_F.stat().st_mode)
+    except FileNotFoundError:
+        mode = None
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=STATE_F.parent,
+                                         prefix=f".{STATE_F.name}.", delete=False) as f:
+            tmp = pathlib.Path(f.name)
+            if mode is not None:
+                os.fchmod(f.fileno(), mode)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, STATE_F)
+        # Persist the rename as well as the file data on the Linux taskplane.
+        fd = os.open(STATE_F.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 def _headline(mid):
     try:
