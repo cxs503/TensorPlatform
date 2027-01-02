@@ -130,10 +130,12 @@ def audit_merge_timeline(pr, runs):
 
 
 def audit_merge_job_timeline(pr, run, snapshot):
-    """Audit job completion times for one exact-head workflow attempt.
+    """Audit job start and completion times for one exact-head workflow attempt.
 
     A workflow's updated_at is only an upper time bound. Job completed_at
-    can establish that the observed attempt finished after a merge. Earlier
+    can establish that the observed attempt finished after a merge. A running
+    or completed job with a later start also proves it did not finish before
+    the merge, even when completed_at is absent. Earlier
     attempts, required policy and production authorization remain unverified.
     Only a complete single-page REST jobs snapshot is accepted.
     """
@@ -160,7 +162,7 @@ def audit_merge_job_timeline(pr, run, snapshot):
         seen.add(job["id"])
         start = _time(job["started_at"]) if job.get("started_at") is not None else None
         finish = _time(job["completed_at"]) if job.get("completed_at") is not None else None
-        if ((start is not None and start < created)
+        if ((start is not None and (start < created or start > updated))
                 or (finish is not None and (finish < created or finish > updated))
                 or (start is not None and finish is not None and start > finish)):
             raise ValueError("inconsistent job timestamps")
@@ -174,13 +176,21 @@ def audit_merge_job_timeline(pr, run, snapshot):
             if finish is not None or conclusion is not None:
                 raise ValueError("non-completed job has terminal evidence")
             timing = "completion_unproven"
+        # Queued jobs may expose timestamps that do not establish execution.
+        start_timing = "start_unproven"
+        if start is not None and status in ("in_progress", "completed"):
+            start_timing = ("started_before_merge" if start < merged else
+                            "started_after_merge" if start > merged else "same_second_unproven")
         evidence.append({
             "id": job["id"], "name": job["name"], "status": status,
             "conclusion": conclusion, "started_at": job.get("started_at"),
             "completed_at": job.get("completed_at"), "timing_evidence": timing,
+            "start_timing_evidence": start_timing,
+            "start_minus_merge_seconds": (start - merged).total_seconds() if start_timing != "start_unproven" else None,
             "completion_minus_merge_seconds": (finish - merged).total_seconds() if finish else None,
             "first_attempt_job_incomplete_at_merge": bool(
-                run["run_attempt"] == 1 and created <= merged and timing == "completed_after_merge"),
+                run["run_attempt"] == 1 and created <= merged and
+                (timing == "completed_after_merge" or start_timing == "started_after_merge")),
         })
     return {
         "repo": timeline["repo"], "pr": timeline["pr"], "head_sha": timeline["head_sha"],
