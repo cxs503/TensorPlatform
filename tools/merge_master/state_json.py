@@ -24,6 +24,12 @@ def _finite_float(value):
     return number
 
 
+def decode_json(payload):
+    """Decode JSON evidence without duplicate keys or non-finite numbers."""
+    return json.loads(payload, object_pairs_hook=_unique_object,
+                      parse_constant=_reject_constant, parse_float=_finite_float)
+
+
 def load_state_json(stream):
     """Reject ambiguous receipts rather than silently selecting a duplicate.
 
