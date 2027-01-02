@@ -695,7 +695,11 @@ def main():
                 if k >= 8:
                     break
                 if rec.get("status") == "pushed" and (not rec.get("pr")
-                                               or rec.get("ci") == "awaiting_pr_ci"):
+                                               or rec.get("ci") == "awaiting_pr_ci"
+                                               or (rec.get("ci") == "red"
+                                                   and rec.get("pr") == "CI 红，未开 PR（分支保留待修）"
+                                                   and type(rec.get("pushed_at")) in (int, float)
+                                                   and rec["pushed_at"] >= LEGACY_CUTOFF)):
                     _mm = re.match(r"([\w./-]+?)@refs", rec.get("detail", ""))
                     if not _mm:
                         rec["pr"] = "detail 无仓库信息，跳过"; save(st); continue
@@ -716,7 +720,7 @@ def main():
                         continue
                     if ci == "pending":
                         continue
-                    if ci == "none" and age < 1800:
+                    if ci == "none" and (age < 1800 or rec.get("ci") == "red"):
                         continue
                     if ci == "none":
                         # v5.8 F1（11-03 六仓红事故）: workflow 只在 main push/PR 触发，agent 分支
@@ -738,6 +742,11 @@ def main():
                         log(f"m{mid_s} 分支无 push CI，PR handoff {rec['ci']}: {str(result)[:60]}")
                         k += 1; time.sleep(0.5); save(st); continue
                     if ci == "failure":
+                        if (rec.get("ci") == "red"
+                                and rec.get("pr") == "CI 红，未开 PR（分支保留待修）"
+                                and rec.get("last_push_ci_failure") == run_url):
+                            continue
+                        rec["last_push_ci_failure"] = run_url
                         rec["ci"] = "red"; rec["pr"] = f"CI 红，未开 PR（分支保留待修）"
                         log(f"m{mid_s} CI 红，不开 PR: {run_url}")
                         k += 1; save(st); continue
