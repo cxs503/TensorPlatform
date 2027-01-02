@@ -418,9 +418,34 @@ def api_push(wt, mid, headline):
         return False, f"ref 失败 {s} {str(d)[:100]}"
     return True, f"{full}@{ref} → {sha[:12]}（{len(entries)} 文件）"
 
-LATEST_BY_GOAL = None   # {规范化goal: 最大mission_id} — main() 每轮刷新
+LATEST_BY_GOAL = None   # {(repo, normalized goal): latest mission ID}
 
-def handle(mid, goal, st):
+def _goal_key(repo, goal):
+    """Deduplicate within an explicit mission repository, never across repositories."""
+    repo = (repo or "").strip()
+    goal = re.sub(r"\s+", " ", (goal or "").strip().lower())
+    if not repo or not goal:
+        return None
+    return repo, goal
+
+
+def _latest_by_goal(rows):
+    latest = {}
+    for line in rows.splitlines():
+        parts = line.split(chr(2))
+        if len(parts) != 3:
+            continue
+        try:
+            mid = int(parts[0])
+        except ValueError:
+            continue
+        key = _goal_key(parts[1], parts[2])
+        if key is not None and mid > 0:
+            latest[key] = max(mid, latest.get(key, 0))
+    return latest
+
+
+def handle(mid, goal, st, *, repo=""):
     rec = st.get(str(mid)) or {"status": "pending", "attempts": 0}
     if "NOPUSH" in (goal or ""):
         st[str(mid)] = {"status": "skipped", "reason": "goal 标记 NOPUSH"}; return
@@ -438,8 +463,8 @@ def handle(mid, goal, st):
         st[str(mid)] = {"status": "skipped", "reason": "验证性跑批 (案例验证/扫荡), 不上传"}; return
     # 同目标多轮重跑: 只留最新一轮上传
     if LATEST_BY_GOAL is not None:
-        _g = re.sub(r"\s+", " ", (goal or "").strip().lower())
-        _last = LATEST_BY_GOAL.get(_g)
+        _key = _goal_key(repo, goal)
+        _last = LATEST_BY_GOAL.get(_key) if _key is not None else None
         if _last and _last != mid:
             st[str(mid)] = {"status": "skipped", "reason": f"同目标已被更高轮次重跑 (m{_last})"}; return
     _r = git(WORK / f"m{mid}", "remote", "get-url", "origin").stdout.strip()
@@ -634,19 +659,7 @@ def main():
                      "from tensor_dev_missions where status='succeeded' and repo is not null "
                      f"and created_at >= '{SINCE}' order by id")
             global LATEST_BY_GOAL
-            LATEST_BY_GOAL = {}
-            for line in rows.splitlines():
-                _p = line.split(chr(2))
-                if len(_p) == 3:
-                    _g = re.sub(r"\s+", " ", (_p[2] or "").strip().lower())
-                    try:
-                        _id = int(_p[0])
-                    except ValueError:
-                        continue
-                    if not _g:
-                        continue
-                    if _g not in LATEST_BY_GOAL or LATEST_BY_GOAL[_g] < _id:
-                        LATEST_BY_GOAL[_g] = _id
+            LATEST_BY_GOAL = _latest_by_goal(rows)
             n = 0
             for line in rows.splitlines():
                 parts = line.split(chr(2))
@@ -658,7 +671,7 @@ def main():
                                                  "blocked_code_overlap"):
                     continue
                 try:
-                    handle(int(mid), goal, st)
+                    handle(int(mid), goal, st, repo=_repo)
                     save(st)          # 逐单落盘（v2 教训：轮中断不丢已完成单）
                 except Exception as e:
                     log(f"m{mid} 单级异常 {type(e).__name__}: {e}")
