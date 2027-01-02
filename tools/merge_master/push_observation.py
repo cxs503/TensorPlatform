@@ -4,6 +4,11 @@ import json
 import re
 from pathlib import Path
 
+if __package__:
+    from .state_json import load_state_json
+else:  # Preserve direct script invocation.
+    from state_json import load_state_json
+
 
 def audit_push_observation(snapshot, *, repository, branch, sha):
     """Require a complete exact-SHA push snapshot; separate other branches.
@@ -82,8 +87,10 @@ def main():
     parser.add_argument("sha")
     args = parser.parse_args()
     try:
-        report = audit_push_observation(json.loads(Path(args.snapshot).read_text(encoding="utf-8")),
-                                        repository=args.repository, branch=args.branch, sha=args.sha)
+        with Path(args.snapshot).open(encoding="utf-8") as stream:
+            snapshot = load_state_json(stream)
+        report = audit_push_observation(snapshot, repository=args.repository,
+                                        branch=args.branch, sha=args.sha)
     except (OSError, ValueError) as exc:
         parser.exit(2, f"push observation failed: {exc}\n")
     print(json.dumps(report, indent=2, sort_keys=True))
