@@ -249,6 +249,12 @@ class GitHub:
                     or run["id"] <= 0 or run["id"] in seen or run.get("head_sha") != sha
                     or run.get("event") != "pull_request"):
                 return block("invalid_workflow_identity")
+            source = run.get("repository")
+            expected = "%s/%s" % (self.OWNER, repo)
+            if (not isinstance(source, dict)
+                    or not isinstance(source.get("full_name"), str)
+                    or source["full_name"].casefold() != expected.casefold()):
+                return block("invalid_workflow_repository")
             seen.add(run["id"])
             if run.get("status") != "completed" or run.get("conclusion") != "success":
                 # Keep the synthetic failure (the merge gate stays closed), but
