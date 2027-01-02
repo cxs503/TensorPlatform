@@ -518,11 +518,9 @@ def ci_state(full, mid, sha12="", *, event="push", pr_number=None):
             if type(pr_number) is not int or pr_number <= 0:
                 return "pending", ""
             s, pr = gh("GET", f"/repos/{full}/pulls/{pr_number}")
-            head = (pr or {}).get("head") or {}
-            source = (head.get("repo") or {}).get("full_name")
-            if (s != 200 or pr.get("state") != "open" or head.get("ref") != branch
-                    or not isinstance(source, str) or source.casefold() != full.casefold()
-                    or head.get("sha") != sha):
+            base = _default_branch(full)
+            if (s != 200 or _pr_handoff_url(full, mid, base, pr) is None
+                    or pr["number"] != pr_number or pr["head"].get("sha") != sha):
                 return "pending", ""
         elif event != "push" or not sha12 or not sha.startswith(sha12):
             return "pending", ""
