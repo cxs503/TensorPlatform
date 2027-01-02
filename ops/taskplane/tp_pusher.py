@@ -55,7 +55,35 @@ def load():
     return json.loads(STATE_F.read_text()) if STATE_F.exists() else {}
 
 def save(st):
-    STATE_F.write_text(json.dumps(st, ensure_ascii=False, indent=1))
+    """Publish a complete queue snapshot atomically on the same filesystem."""
+    import stat
+    import tempfile
+
+    payload = json.dumps(st, ensure_ascii=False, indent=1)
+    try:
+        mode = stat.S_IMODE(STATE_F.stat().st_mode)
+    except FileNotFoundError:
+        mode = None
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=STATE_F.parent,
+                                         prefix=f".{STATE_F.name}.", delete=False) as f:
+            tmp = pathlib.Path(f.name)
+            if mode is not None:
+                os.fchmod(f.fileno(), mode)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, STATE_F)
+        # Persist the rename as well as the file data on the Linux taskplane.
+        fd = os.open(STATE_F.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 def _headline(mid):
     try:
@@ -80,6 +108,25 @@ def _default_branch(full):
     status, data = gh("GET", f"/repos/{full}")
     return _branch_from_response(status, data)
 
+def _pr_handoff_url(full, mid, base, item):
+    """Bind PR handoff evidence to the requested repository and branch pair."""
+    if not isinstance(item, dict) or item.get("state") != "open":
+        return None
+    number = item.get("number")
+    if type(number) is not int or number <= 0:
+        return None
+    for key, ref in (("head", f"agent/m{mid}"), ("base", base)):
+        side = item.get(key)
+        repo = side.get("repo") if isinstance(side, dict) else None
+        name = repo.get("full_name") if isinstance(repo, dict) else None
+        if (not isinstance(name, str) or name.casefold() != full.casefold()
+                or side.get("ref") != ref):
+            return None
+    url = item.get("html_url")
+    expected = f"https://github.com/{full}/pull/{number}"
+    return url if isinstance(url, str) and url.casefold() == expected.casefold() else None
+
+
 def _ensure_pr(full, mid, headline, detail=""):
     """推送成功后自动开 PR（base=默认分支）。幂等：已有开着的 PR / 无领先提交则跳过。"""
     try:
@@ -88,7 +135,11 @@ def _ensure_pr(full, mid, headline, detail=""):
         if s != 200 or not isinstance(d, list):
             return f"PR 查询失败 {s}"
         if d:
-            return f"PR 已开 {d[0]['html_url']}"
+            urls = [url for item in d
+                    if (url := _pr_handoff_url(full, mid, base, item)) is not None]
+            if len(urls) != 1:
+                return "PR identity unavailable or ambiguous; retain for review"
+            return f"PR 已开 {urls[0]}"
         s, d = gh("GET", f"/repos/{full}/compare/{base}...agent/m{mid}")
         if s != 200 or not isinstance(d, dict) or type(d.get("ahead_by")) is not int or d["ahead_by"] < 0:
             return f"PR compare 查询失败 {s}"
@@ -105,7 +156,10 @@ def _ensure_pr(full, mid, headline, detail=""):
                   {"title": f"m{mid} {headline}"[:118],
                    "head": f"agent/m{mid}", "base": base, "body": body})
         if s == 201:
-            return f"PR {d['html_url']}"
+            url = _pr_handoff_url(full, mid, base, d)
+            if url is None:
+                return "PR creation receipt identity unavailable; retain for review"
+            return f"PR {url}"
         return f"PR 开启失败 {s} {str(d.get('message'))[:80]}"
     except Exception as e:
         return f"PR 异常 {type(e).__name__}: {str(e)[:80]}"
@@ -364,9 +418,34 @@ def api_push(wt, mid, headline):
         return False, f"ref 失败 {s} {str(d)[:100]}"
     return True, f"{full}@{ref} → {sha[:12]}（{len(entries)} 文件）"
 
-LATEST_BY_GOAL = None   # {规范化goal: 最大mission_id} — main() 每轮刷新
+LATEST_BY_GOAL = None   # {(repo, normalized goal): latest mission ID}
 
-def handle(mid, goal, st):
+def _goal_key(repo, goal):
+    """Deduplicate within an explicit mission repository, never across repositories."""
+    repo = (repo or "").strip()
+    goal = re.sub(r"\s+", " ", (goal or "").strip().lower())
+    if not repo or not goal:
+        return None
+    return repo, goal
+
+
+def _latest_by_goal(rows):
+    latest = {}
+    for line in rows.splitlines():
+        parts = line.split(chr(2))
+        if len(parts) != 3:
+            continue
+        try:
+            mid = int(parts[0])
+        except ValueError:
+            continue
+        key = _goal_key(parts[1], parts[2])
+        if key is not None and mid > 0:
+            latest[key] = max(mid, latest.get(key, 0))
+    return latest
+
+
+def handle(mid, goal, st, *, repo=""):
     rec = st.get(str(mid)) or {"status": "pending", "attempts": 0}
     if "NOPUSH" in (goal or ""):
         st[str(mid)] = {"status": "skipped", "reason": "goal 标记 NOPUSH"}; return
@@ -384,8 +463,8 @@ def handle(mid, goal, st):
         st[str(mid)] = {"status": "skipped", "reason": "验证性跑批 (案例验证/扫荡), 不上传"}; return
     # 同目标多轮重跑: 只留最新一轮上传
     if LATEST_BY_GOAL is not None:
-        _g = re.sub(r"\s+", " ", (goal or "").strip().lower())
-        _last = LATEST_BY_GOAL.get(_g)
+        _key = _goal_key(repo, goal)
+        _last = LATEST_BY_GOAL.get(_key) if _key is not None else None
         if _last and _last != mid:
             st[str(mid)] = {"status": "skipped", "reason": f"同目标已被更高轮次重跑 (m{_last})"}; return
     _r = git(WORK / f"m{mid}", "remote", "get-url", "origin").stdout.strip()
@@ -422,9 +501,10 @@ def handle(mid, goal, st):
         st[str(mid)] = rec
         log(f"m{mid} push 失败({rec['attempts']}/{limit}): {msg[:130]}")
 
-def _classify_ci_runs(snapshot, sha, event):
+def _classify_ci_runs(snapshot, sha, event, full):
     """Classify complete observed exact-head runs; never authorize merging."""
-    if (not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
+    if (not isinstance(full, str) or not re.fullmatch(r"[^/\s]+/[^/\s]+", full)
+            or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
             or event not in ("push", "pull_request") or not isinstance(snapshot, dict)):
         return "pending", ""
     runs, total = snapshot.get("workflow_runs"), snapshot.get("total_count")
@@ -435,6 +515,11 @@ def _classify_ci_runs(snapshot, sha, event):
            or r.get("event") != event or type(r.get("id")) is not int
            or r["id"] <= 0 for r in runs):
         return "pending", ""
+    for r in runs:
+        repo = r.get("repository")
+        name = repo.get("full_name") if isinstance(repo, dict) else None
+        if not isinstance(name, str) or name.casefold() != full.casefold():
+            return "pending", ""
     if len({r["id"] for r in runs}) != len(runs):
         return "pending", ""
     if not runs:
@@ -492,18 +577,16 @@ def ci_state(full, mid, sha12="", *, event="push", pr_number=None):
             if type(pr_number) is not int or pr_number <= 0:
                 return "pending", ""
             s, pr = gh("GET", f"/repos/{full}/pulls/{pr_number}")
-            head = (pr or {}).get("head") or {}
-            source = (head.get("repo") or {}).get("full_name")
-            if (s != 200 or pr.get("state") != "open" or head.get("ref") != branch
-                    or not isinstance(source, str) or source.casefold() != full.casefold()
-                    or head.get("sha") != sha):
+            base = _default_branch(full)
+            if (s != 200 or _pr_handoff_url(full, mid, base, pr) is None
+                    or pr["number"] != pr_number or pr["head"].get("sha") != sha):
                 return "pending", ""
         elif event != "push" or not sha12 or not sha.startswith(sha12):
             return "pending", ""
         s, runs = gh("GET", f"/repos/{full}/actions/runs?head_sha={sha}&event={event}&per_page=100")
         if s != 200:
             return "pending", ""
-        return _classify_ci_runs(runs, sha, event)
+        return _classify_ci_runs(runs, sha, event, full)
     except Exception:
         return "pending", ""
 
@@ -576,19 +659,7 @@ def main():
                      "from tensor_dev_missions where status='succeeded' and repo is not null "
                      f"and created_at >= '{SINCE}' order by id")
             global LATEST_BY_GOAL
-            LATEST_BY_GOAL = {}
-            for line in rows.splitlines():
-                _p = line.split(chr(2))
-                if len(_p) == 3:
-                    _g = re.sub(r"\s+", " ", (_p[2] or "").strip().lower())
-                    try:
-                        _id = int(_p[0])
-                    except ValueError:
-                        continue
-                    if not _g:
-                        continue
-                    if _g not in LATEST_BY_GOAL or LATEST_BY_GOAL[_g] < _id:
-                        LATEST_BY_GOAL[_g] = _id
+            LATEST_BY_GOAL = _latest_by_goal(rows)
             n = 0
             for line in rows.splitlines():
                 parts = line.split(chr(2))
@@ -600,7 +671,7 @@ def main():
                                                  "blocked_code_overlap"):
                     continue
                 try:
-                    handle(int(mid), goal, st)
+                    handle(int(mid), goal, st, repo=_repo)
                     save(st)          # 逐单落盘（v2 教训：轮中断不丢已完成单）
                 except Exception as e:
                     log(f"m{mid} 单级异常 {type(e).__name__}: {e}")
@@ -624,7 +695,11 @@ def main():
                 if k >= 8:
                     break
                 if rec.get("status") == "pushed" and (not rec.get("pr")
-                                               or rec.get("ci") == "awaiting_pr_ci"):
+                                               or rec.get("ci") == "awaiting_pr_ci"
+                                               or (rec.get("ci") == "red"
+                                                   and rec.get("pr") == "CI 红，未开 PR（分支保留待修）"
+                                                   and type(rec.get("pushed_at")) in (int, float)
+                                                   and rec["pushed_at"] >= LEGACY_CUTOFF)):
                     _mm = re.match(r"([\w./-]+?)@refs", rec.get("detail", ""))
                     if not _mm:
                         rec["pr"] = "detail 无仓库信息，跳过"; save(st); continue
@@ -645,7 +720,7 @@ def main():
                         continue
                     if ci == "pending":
                         continue
-                    if ci == "none" and age < 1800:
+                    if ci == "none" and (age < 1800 or rec.get("ci") == "red"):
                         continue
                     if ci == "none":
                         # v5.8 F1（11-03 六仓红事故）: workflow 只在 main push/PR 触发，agent 分支
@@ -667,6 +742,11 @@ def main():
                         log(f"m{mid_s} 分支无 push CI，PR handoff {rec['ci']}: {str(result)[:60]}")
                         k += 1; time.sleep(0.5); save(st); continue
                     if ci == "failure":
+                        if (rec.get("ci") == "red"
+                                and rec.get("pr") == "CI 红，未开 PR（分支保留待修）"
+                                and rec.get("last_push_ci_failure") == run_url):
+                            continue
+                        rec["last_push_ci_failure"] = run_url
                         rec["ci"] = "red"; rec["pr"] = f"CI 红，未开 PR（分支保留待修）"
                         log(f"m{mid_s} CI 红，不开 PR: {run_url}")
                         k += 1; save(st); continue
