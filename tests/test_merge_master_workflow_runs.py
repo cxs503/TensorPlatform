@@ -9,6 +9,7 @@ JOB = {"id": 1, "name": "unit-tests", "head_sha": SHA,
 
 def run(id=50563765946, **changes):
     return dict({"id": id, "head_sha": SHA, "event": "pull_request",
+                 "repository": {"full_name": f"{GitHub.OWNER}/TensorPlatform"},
                  "status": "completed", "conclusion": "success"}, **changes)
 
 
