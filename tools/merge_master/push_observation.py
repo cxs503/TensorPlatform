@@ -41,8 +41,30 @@ def audit_push_observation(snapshot, *, repository, branch, sha):
             continue
         matched.append(row)
     non_success = [r["id"] for r in matched if (r.get("status"), r.get("conclusion")) != ("completed", "success")]
+    pending, terminal, unknown = [], [], []
+    for row in matched:
+        status, conclusion = row.get("status"), row.get("conclusion")
+        if status == "completed" and conclusion == "success":
+            continue
+        if status in ("queued", "requested", "waiting", "pending", "in_progress") and conclusion is None:
+            pending.append(row["id"])
+        elif status == "completed" and conclusion in (
+                "failure", "cancelled", "timed_out", "action_required", "neutral",
+                "skipped", "stale", "startup_failure"):
+            terminal.append(row["id"])
+        else:
+            unknown.append(row["id"])
+    # Missing, waiting and terminal evidence have different follow-up actions.
+    # Preserve all categories even when more than one is present.
+    lifecycle = ("no_default_branch_runs" if not matched else
+                 "unknown" if unknown else "terminal_non_success" if terminal else
+                 "pending" if pending else "all_observed_success")
     return {
         "schema": "tp.merge_master.push_observation/v1",
+        "observation_state": lifecycle,
+        "pending_run_ids": sorted(pending),
+        "terminal_non_success_run_ids": sorted(terminal),
+        "unknown_lifecycle_run_ids": sorted(unknown),
         "repository": repository, "default_branch": branch, "sha": sha,
         "observed_count": len(matched), "excluded_other_branch_run_ids": sorted(excluded),
         "default_branch_run_ids": sorted(r["id"] for r in matched),
