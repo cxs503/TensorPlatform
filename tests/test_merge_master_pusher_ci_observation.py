@@ -12,22 +12,22 @@ PLATFORM_BASE = "7fec56c71b15b0314a8c2d93605ac1f0f542c4e4"
 LBM_HEAD = "c9f7be1fc4e0cd70f891a0b9a2df1cfb5018074b"
 
 
-def snapshot(head, ids, status, conclusion):
+def snapshot(head, ids, status, conclusion, full):
     # Normalized projections of exact-head pull_request lookups, not raw REST captures.
     return {"total_count": len(ids), "workflow_runs": [
         {"id": i, "head_sha": head, "event": "pull_request", "status": status,
-         "conclusion": conclusion} for i in ids]}
+         "conclusion": conclusion, "repository": {"full_name": full}} for i in ids]}
 
 
 GREEN = snapshot(PLATFORM_HEAD, [52981850100, 52981850132, 52981850083,
-                                 52981850075, 52981850094], "completed", "success")
+                                 52981850075, 52981850094], "completed", "success", "cxs503/TensorPlatform")
 QUEUED = snapshot(LBM_HEAD, [52989191404, 52989191441, 52989191409,
-                             52989191326, 52989191389], "queued", None)
+                             52989191326, 52989191389], "queued", None, "cxs503/TensorLBM")
 
 
 def test_actual_platform_and_lbm_observations():
-    assert _classify_ci_runs(GREEN, PLATFORM_HEAD, "pull_request")[0] == "success"
-    assert _classify_ci_runs(QUEUED, LBM_HEAD, "pull_request")[0] == "pending"
+    assert _classify_ci_runs(GREEN, PLATFORM_HEAD, "pull_request", "cxs503/TensorPlatform")[0] == "success"
+    assert _classify_ci_runs(QUEUED, LBM_HEAD, "pull_request", "cxs503/TensorLBM")[0] == "pending"
 
 
 @pytest.mark.parametrize("kind", ["stale", "event", "truncated", "duplicate", "queued", "failed"])
@@ -47,12 +47,12 @@ def test_negative_controls(kind):
     else:
         data["workflow_runs"][0]["conclusion"] = "failure"
         expected = "failure"
-    assert _classify_ci_runs(data, head, event)[0] == expected
+    assert _classify_ci_runs(data, head, event, "cxs503/TensorPlatform")[0] == expected
 
 
 def test_no_runs_is_not_success_and_missing_count_is_unknown():
-    assert _classify_ci_runs({"total_count": 0, "workflow_runs": []}, PLATFORM_HEAD, "push")[0] == "none"
-    assert _classify_ci_runs({"workflow_runs": []}, PLATFORM_HEAD, "push")[0] == "pending"
+    assert _classify_ci_runs({"total_count": 0, "workflow_runs": []}, PLATFORM_HEAD, "push", "cxs503/TensorPlatform")[0] == "none"
+    assert _classify_ci_runs({"workflow_runs": []}, PLATFORM_HEAD, "push", "cxs503/TensorPlatform")[0] == "pending"
 
 
 def test_failed_pr_remains_in_recheck_queue_without_repeated_writes():
@@ -76,3 +76,17 @@ def test_active_pusher_does_not_close_pr_or_reopen_mission_on_ci_observation():
     assert "_record_pr_ci_observation" in calls
     assert "_close_pr" not in calls
     assert "_reopen_inherited_red" not in calls
+
+
+@pytest.mark.parametrize("repo,expected", [
+    ({"full_name": "cxs503/TensorPlatform"}, "success"),
+    ({"full_name": "CXS503/TENSORPLATFORM"}, "success"),
+    ({"full_name": "other/TensorPlatform"}, "pending"),
+    ({"full_name": "cxs503/TensorAI4S"}, "pending"),
+    ({}, "pending"), (None, "pending"), ("invalid", "pending"),
+    ({"full_name": 42}, "pending"),
+])
+def test_run_repository_identity(repo, expected):
+    data = deepcopy(GREEN)
+    data["workflow_runs"][-1]["repository"] = repo
+    assert _classify_ci_runs(data, PLATFORM_HEAD, "pull_request", "cxs503/TensorPlatform")[0] == expected

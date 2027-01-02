@@ -448,9 +448,10 @@ def handle(mid, goal, st):
         st[str(mid)] = rec
         log(f"m{mid} push 失败({rec['attempts']}/{limit}): {msg[:130]}")
 
-def _classify_ci_runs(snapshot, sha, event):
+def _classify_ci_runs(snapshot, sha, event, full):
     """Classify complete observed exact-head runs; never authorize merging."""
-    if (not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
+    if (not isinstance(full, str) or not re.fullmatch(r"[^/\s]+/[^/\s]+", full)
+            or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)
             or event not in ("push", "pull_request") or not isinstance(snapshot, dict)):
         return "pending", ""
     runs, total = snapshot.get("workflow_runs"), snapshot.get("total_count")
@@ -461,6 +462,11 @@ def _classify_ci_runs(snapshot, sha, event):
            or r.get("event") != event or type(r.get("id")) is not int
            or r["id"] <= 0 for r in runs):
         return "pending", ""
+    for r in runs:
+        repo = r.get("repository")
+        name = repo.get("full_name") if isinstance(repo, dict) else None
+        if not isinstance(name, str) or name.casefold() != full.casefold():
+            return "pending", ""
     if len({r["id"] for r in runs}) != len(runs):
         return "pending", ""
     if not runs:
@@ -527,7 +533,7 @@ def ci_state(full, mid, sha12="", *, event="push", pr_number=None):
         s, runs = gh("GET", f"/repos/{full}/actions/runs?head_sha={sha}&event={event}&per_page=100")
         if s != 200:
             return "pending", ""
-        return _classify_ci_runs(runs, sha, event)
+        return _classify_ci_runs(runs, sha, event, full)
     except Exception:
         return "pending", ""
 

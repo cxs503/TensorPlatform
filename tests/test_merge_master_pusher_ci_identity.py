@@ -27,7 +27,7 @@ def test_ci_observation_rebinds_handoff(monkeypatch, kind, expected):
     elif kind == "wrong_sha": pr["head"]["sha"] = "b" * 40
     event = "push" if kind == "push" else "pull_request"
     run = {"id": 42, "head_sha": SHA, "event": event,
-           "status": "completed", "conclusion": "success"}
+           "status": "completed", "conclusion": "success", "repository": {"full_name": FULL}}
     if kind == "failure": run["conclusion"] = "failure"
     elif kind == "queued": run.update(status="queued", conclusion=None)
     called = []
