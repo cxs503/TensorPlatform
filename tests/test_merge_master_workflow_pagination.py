@@ -15,6 +15,12 @@ SHA = 'a' * 40
 
 @pytest.mark.parametrize('fault,expected', [
     (None, None),
+    ('case_alias', None),
+    ('wrong_owner', 'invalid_workflow_repository'),
+    ('wrong_repo', 'invalid_workflow_repository'),
+    ('missing_repository', 'invalid_workflow_repository'),
+    ('malformed_repository', 'invalid_workflow_repository'),
+    ('missing_name', 'invalid_workflow_repository'),
     ('late_failure', 'workflow_not_successful:101:status=completed:conclusion=failure'),
     ('late_pending', 'workflow_not_successful:101:status=queued:conclusion=none'),
     ('missing_required', 'missing_required_workflows:2'),
@@ -31,6 +37,7 @@ def test_workflow_pages(fault, expected):
     def run(i):
         return {'id': i, 'workflow_id': 1 if i < 101 else 2,
                 'head_sha': SHA, 'event': 'pull_request',
+                'repository': {'full_name': 'cxs503/Example'},
                 'status': 'completed', 'conclusion': 'success'}
 
     class Handler(BaseHTTPRequestHandler):
@@ -47,6 +54,18 @@ def test_workflow_pages(fault, expected):
                 batch = [run(i) for i in range(1, 101)]
             else:
                 batch = [run(101)]
+                if fault == 'case_alias':
+                    batch[0]['repository']['full_name'] = 'CXS503/example'
+                if fault == 'wrong_owner':
+                    batch[0]['repository']['full_name'] = 'other/Example'
+                if fault == 'wrong_repo':
+                    batch[0]['repository']['full_name'] = 'cxs503/Other'
+                if fault == 'missing_repository':
+                    del batch[0]['repository']
+                if fault == 'malformed_repository':
+                    batch[0]['repository'] = 'cxs503/Example'
+                if fault == 'missing_name':
+                    batch[0]['repository'] = {}
                 if fault == 'late_failure':
                     batch[0]['conclusion'] = 'failure'
                 if fault == 'late_pending':
