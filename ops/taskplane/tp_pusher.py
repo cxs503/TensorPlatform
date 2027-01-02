@@ -80,6 +80,25 @@ def _default_branch(full):
     status, data = gh("GET", f"/repos/{full}")
     return _branch_from_response(status, data)
 
+def _pr_handoff_url(full, mid, base, item):
+    """Bind PR handoff evidence to the requested repository and branch pair."""
+    if not isinstance(item, dict) or item.get("state") != "open":
+        return None
+    number = item.get("number")
+    if type(number) is not int or number <= 0:
+        return None
+    for key, ref in (("head", f"agent/m{mid}"), ("base", base)):
+        side = item.get(key)
+        repo = side.get("repo") if isinstance(side, dict) else None
+        name = repo.get("full_name") if isinstance(repo, dict) else None
+        if (not isinstance(name, str) or name.casefold() != full.casefold()
+                or side.get("ref") != ref):
+            return None
+    url = item.get("html_url")
+    expected = f"https://github.com/{full}/pull/{number}"
+    return url if isinstance(url, str) and url.casefold() == expected.casefold() else None
+
+
 def _ensure_pr(full, mid, headline, detail=""):
     """推送成功后自动开 PR（base=默认分支）。幂等：已有开着的 PR / 无领先提交则跳过。"""
     try:
@@ -88,7 +107,11 @@ def _ensure_pr(full, mid, headline, detail=""):
         if s != 200 or not isinstance(d, list):
             return f"PR 查询失败 {s}"
         if d:
-            return f"PR 已开 {d[0]['html_url']}"
+            urls = [url for item in d
+                    if (url := _pr_handoff_url(full, mid, base, item)) is not None]
+            if len(urls) != 1:
+                return "PR identity unavailable or ambiguous; retain for review"
+            return f"PR 已开 {urls[0]}"
         s, d = gh("GET", f"/repos/{full}/compare/{base}...agent/m{mid}")
         if s != 200 or not isinstance(d, dict) or type(d.get("ahead_by")) is not int or d["ahead_by"] < 0:
             return f"PR compare 查询失败 {s}"
@@ -105,7 +128,10 @@ def _ensure_pr(full, mid, headline, detail=""):
                   {"title": f"m{mid} {headline}"[:118],
                    "head": f"agent/m{mid}", "base": base, "body": body})
         if s == 201:
-            return f"PR {d['html_url']}"
+            url = _pr_handoff_url(full, mid, base, d)
+            if url is None:
+                return "PR creation receipt identity unavailable; retain for review"
+            return f"PR {url}"
         return f"PR 开启失败 {s} {str(d.get('message'))[:80]}"
     except Exception as e:
         return f"PR 异常 {type(e).__name__}: {str(e)[:80]}"
